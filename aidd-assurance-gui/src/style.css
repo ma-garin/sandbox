@@ -27,6 +27,8 @@ main{padding:22px clamp(16px,2.4vw,36px) 80px;display:grid;gap:18px;align-conten
 .head p{color:var(--sub);margin-top:2px}.scrim{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:14px;align-content:start}
 .card>header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}.card.quiet{background:none;border-style:dashed}
+/* 要求が200件を超える案件だけ、画面の外の札の配置を後回しにする。印刷では全部を配置する */
+.card.far{content-visibility:auto;contain-intrinsic-size:auto 240px}@media print{.card.far{content-visibility:visible}}
 .lead{color:var(--sub);max-width:76ch}.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.chips{display:flex;flex-wrap:wrap;gap:6px}
 .plan{display:grid;gap:4px}.plan>div{display:grid;grid-template-columns:9em minmax(60px,1fr) 4.5em;gap:10px;align-items:center}.plan b{position:relative;height:16px;background:#e7ecf1;border-radius:4px}.plan i{position:absolute;inset-block:0;border-radius:4px}.plan u{position:absolute;inset-block:-3px;width:2px;background:var(--ink)}.plan em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px}

@@ -34,6 +34,8 @@ main{padding:22px clamp(16px,2.4vw,36px) 80px;display:grid;gap:18px;align-conten
 .head p{color:var(--sub);margin-top:2px}.scrim{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:14px;align-content:start}
 .card>header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}.card.quiet{background:none;border-style:dashed}
+/* 要求が200件を超える案件だけ、画面の外の札の配置を後回しにする。印刷では全部を配置する */
+.card.far{content-visibility:auto;contain-intrinsic-size:auto 240px}@media print{.card.far{content-visibility:visible}}
 .lead{color:var(--sub);max-width:76ch}.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.chips{display:flex;flex-wrap:wrap;gap:6px}
 .plan{display:grid;gap:4px}.plan>div{display:grid;grid-template-columns:9em minmax(60px,1fr) 4.5em;gap:10px;align-items:center}.plan b{position:relative;height:16px;background:#e7ecf1;border-radius:4px}.plan i{position:absolute;inset-block:0;border-radius:4px}.plan u{position:absolute;inset-block:-3px;width:2px;background:var(--ink)}.plan em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px}
@@ -207,13 +209,18 @@ const written = (v, person) => { if (typeof v !== 'string') return v; const x = 
 const isRow = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 const tidyRow = (x, people, texts = []) => (isRow(x) ? { ...x, ...Object.fromEntries([...people.map((k) => [k, true]), ...texts.map((k) => [k, false])].filter(([k]) => k in x).map(([k, person]) => [k, written(x[k], person)])) } : x);
 const PEOPLE = { requirements: [['approvedBy']], requiredTests: [['expectedBy']], changes: [['author', 'reviewer', 'controlApprovedBy']], exemptions: [['approvedBy'], ['reason']], people: [['evaluator']], risks: [['owner', 'verifiedBy']], issues: [['owner']], defects: [['closedBy'], ['closeReason']] };
-/** 空欄の代わりに書かれた記号や語を空欄に直した案件を返す。元の案件は変えない。 */
+// はい・いいえの欄に別の値（「要確認」など）があると、比べられないまま「違いなし」になる。読めない値は空欄として確かめる対象にする
+const yesNoRow = (x, keys) => (isRow(x) ? { ...x, ...Object.fromEntries(keys.filter((k) => k in x && typeof x[k] !== 'boolean').map((k) => [k, null])) } : x);
+const tidyVendor = (v) => (isRow(v) ? { ...v, ...(isRow(v.contract) ? { contract: yesNoRow(v.contract, ['aiAllowed', 'training', 'logs', 'deletion']) } : {}), ...(isRow(v.actual) ? { actual: yesNoRow(v.actual, ['training', 'logs', 'deletion']) } : {}), ...(isRow(v.declared) ? { declared: yesNoRow(v.declared, ['aiUsed']) } : {}),
+  ...(Array.isArray(v.deliverables) ? { deliverables: v.deliverables.map((d) => yesNoRow(d, ['hasRequirementMap', 'hasBuildInfo', 'hasExecutionLog'])) } : {}) } : v);
+/** 空欄の代わりに書かれた記号や語と、はい・いいえに読めない値を空欄に直した案件を返す。元の案件は変えない。 */
 function tidy(p) {
   const lists = Object.fromEntries(Object.entries(PEOPLE).filter(([k]) => Array.isArray(p[k])).map(([k, [who, texts]]) => [k, p[k].map((x) => tidyRow(x, who, texts))]));
   const one = Object.fromEntries(['requiredBaseline', 'aiPolicy'].filter((k) => isRow(p[k])).map((k) => [k, tidyRow(p[k], ['approvedBy'])]));
   const gates = isRow(p.gates) ? { gates: Object.fromEntries(Object.entries(p.gates).map(([k, x]) => [k, tidyRow(x, [], ['note'])])) } : {};
   const release = isRow(p.release) && Array.isArray(p.release.residualRisks) ? { release: { ...p.release, residualRisks: p.release.residualRisks.map((x) => tidyRow(x, ['acceptedBy'], ['title'])) } } : {};
-  return { ...p, ...lists, ...one, ...gates, ...release };
+  const records = { ...(Array.isArray(p.vendors) ? { vendors: p.vendors.map(tidyVendor) } : {}), ...(Array.isArray(p.aiRuns) ? { aiRuns: p.aiRuns.map((x) => yesNoRow(x, ['blocked'])) } : {}) };
+  return { ...p, ...lists, ...one, ...gates, ...release, ...records };
 }
 
 // ---- 指摘の処理 ----
@@ -2010,11 +2017,12 @@ V.diag = () => {
   ${own(d)}`;
 };
 V.spec = () => {
-  const s = res.spec; const reqs = cur().requirements || []; const by = (id) => res.findings.filter((f) => f.feature === '要求レビュー' && f.target === id);
+  const s = res.spec; const reqs = cur().requirements || []; const mine = new Map(); for (const f of res.findings) if (f.feature === '要求レビュー') mine.set(f.target, [...(mine.get(f.target) || []), f]);
+  const by = (id) => mine.get(id) || []; const traced = new Map(res.trace.rows.map((x) => [x.reqId, x]));
   const mark = (t, l) => { const w = [...new Set(l.flatMap((f) => [...f.evidence.matchAll(/「([^」]+)」/g)].map((m) => m[1])))].filter((x) => t.includes(x)).sort((a, b) => b.length - a.length); if (!w.length) return t; const re = new RegExp(`(${w.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`); return t.split(re).map((x) => (w.includes(x) ? html`<mark>${x}</mark>` : x)); };
   return html`${s.available ? banner(s.openMajor ? '回答待ちの指摘あり' : '重大な指摘なし', `要求 ${s.total}件のうち ${s.flagged}件に指摘。未解決のCritical・High ${s.openMajor}件。`, { tone: s.openMajor ? 'bad' : 'ok', side: btn('qcsv', '質問票を保存') }) : banner('入力待ち', '要求を入力するか、Word・Markdown・Excelから取り込む。', { tone: 'wait' })}
   ${card('要求を追加して点検', html`<form data-form="req" class="ask"><textarea id="newReq" name="text" rows="2" aria-label="追加する要求" placeholder="例: 現行どおり、翌営業日までに通知する。"></textarea><button class="filled">追加して点検</button></form>`, { lead: '1行を1件の要求として追加する。' })}
-  ${[...reqs].sort((x, y) => (by(y.id).length > 0) - (by(x.id).length > 0)).map((r) => { const l = by(r.id); const t = res.trace.rows.find((x) => x.reqId === r.id); return card('', html`<div class="req"><div><h3>${r.id}　${r.critical === true ? chip('重要', 'warn') : r.critical === false ? '' : chip('重要かどうか未記入', 'wait')}</h3><p>${mark(r.text || '', l)}</p><small>版 ${r.version || '空欄'}　承認者 ${r.approvedBy || '空欄'}　設計 ${t?.designs.length ?? 0}　変更 ${t?.changes.length ?? 0}　試験 ${t ? `${t.passed}/${t.needed}` : 0}</small></div>${l.length ? findings(l, { track: true }) : html`<p class="empty">点検規則に該当なし</p>`}</div>`); })}
+  ${[...reqs].sort((x, y) => (by(y.id).length > 0) - (by(x.id).length > 0)).map((r) => { const l = by(r.id); const t = traced.get(r.id); return card('', html`<div class="req"><div><h3>${r.id}　${r.critical === true ? chip('重要', 'warn') : r.critical === false ? '' : chip('重要かどうか未記入', 'wait')}</h3><p>${mark(r.text || '', l)}</p><small>版 ${r.version || '空欄'}　承認者 ${r.approvedBy || '空欄'}　設計 ${t?.designs.length ?? 0}　変更 ${t?.changes.length ?? 0}　試験 ${t ? `${t.passed}/${t.needed}` : 0}</small></div>${l.length ? findings(l, { track: true }) : html`<p class="empty">点検規則に該当なし</p>`}</div>`, { cls: reqs.length > 200 ? 'far' : '' }); })}
   ${editors('requirements')}`;
 };
 V.audit = () => {

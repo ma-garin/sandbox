@@ -112,13 +112,18 @@ const written = (v, person) => { if (typeof v !== 'string') return v; const x = 
 const isRow = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 const tidyRow = (x, people, texts = []) => (isRow(x) ? { ...x, ...Object.fromEntries([...people.map((k) => [k, true]), ...texts.map((k) => [k, false])].filter(([k]) => k in x).map(([k, person]) => [k, written(x[k], person)])) } : x);
 const PEOPLE = { requirements: [['approvedBy']], requiredTests: [['expectedBy']], changes: [['author', 'reviewer', 'controlApprovedBy']], exemptions: [['approvedBy'], ['reason']], people: [['evaluator']], risks: [['owner', 'verifiedBy']], issues: [['owner']], defects: [['closedBy'], ['closeReason']] };
-/** 空欄の代わりに書かれた記号や語を空欄に直した案件を返す。元の案件は変えない。 */
+// はい・いいえの欄に別の値（「要確認」など）があると、比べられないまま「違いなし」になる。読めない値は空欄として確かめる対象にする
+const yesNoRow = (x, keys) => (isRow(x) ? { ...x, ...Object.fromEntries(keys.filter((k) => k in x && typeof x[k] !== 'boolean').map((k) => [k, null])) } : x);
+const tidyVendor = (v) => (isRow(v) ? { ...v, ...(isRow(v.contract) ? { contract: yesNoRow(v.contract, ['aiAllowed', 'training', 'logs', 'deletion']) } : {}), ...(isRow(v.actual) ? { actual: yesNoRow(v.actual, ['training', 'logs', 'deletion']) } : {}), ...(isRow(v.declared) ? { declared: yesNoRow(v.declared, ['aiUsed']) } : {}),
+  ...(Array.isArray(v.deliverables) ? { deliverables: v.deliverables.map((d) => yesNoRow(d, ['hasRequirementMap', 'hasBuildInfo', 'hasExecutionLog'])) } : {}) } : v);
+/** 空欄の代わりに書かれた記号や語と、はい・いいえに読めない値を空欄に直した案件を返す。元の案件は変えない。 */
 export function tidy(p) {
   const lists = Object.fromEntries(Object.entries(PEOPLE).filter(([k]) => Array.isArray(p[k])).map(([k, [who, texts]]) => [k, p[k].map((x) => tidyRow(x, who, texts))]));
   const one = Object.fromEntries(['requiredBaseline', 'aiPolicy'].filter((k) => isRow(p[k])).map((k) => [k, tidyRow(p[k], ['approvedBy'])]));
   const gates = isRow(p.gates) ? { gates: Object.fromEntries(Object.entries(p.gates).map(([k, x]) => [k, tidyRow(x, [], ['note'])])) } : {};
   const release = isRow(p.release) && Array.isArray(p.release.residualRisks) ? { release: { ...p.release, residualRisks: p.release.residualRisks.map((x) => tidyRow(x, ['acceptedBy'], ['title'])) } } : {};
-  return { ...p, ...lists, ...one, ...gates, ...release };
+  const records = { ...(Array.isArray(p.vendors) ? { vendors: p.vendors.map(tidyVendor) } : {}), ...(Array.isArray(p.aiRuns) ? { aiRuns: p.aiRuns.map((x) => yesNoRow(x, ['blocked'])) } : {}) };
+  return { ...p, ...lists, ...one, ...gates, ...release, ...records };
 }
 
 // ---- 指摘の処理 ----

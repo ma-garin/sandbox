@@ -146,3 +146,13 @@ test('体制: 評価日だけ、または評価者だけが空欄の力量を、
     assert.equal(x.st('RL-11'), 'unknown', `${role} ${k}`); assert.match(x.ev('RL-11'), /実演の記録なし/);
   }
 });
+test('日付: まだ実行していない試験でも、基準日より後の期待値の承認日を記録済みと数えない', () => {
+  const at = (v) => on(['del', 'testResults.0'], ['set', 'requiredTests.0.expectedAt', v]).r.audit.findings.filter((f) => f.ruleId === 'TA-27'); const id = base.requiredTests[0].testId;
+  assert.deepEqual(at(base.requiredTests[0].expectedAt), []); assert.equal(at('2026-05-01').length, 1); assert.match(at('2026-05-01')[0].evidence, new RegExp(`${id}.*2026-05-01 は基準日 2026-04-20 より後`));
+});
+test('はい・いいえに読めない値は、違いなしと扱わず空欄として確かめる', () => {
+  const terms = { training: false, retentionDays: 30, region: '国内', logs: true, deletion: true }; const v = { id: 'VD-1', name: 'A社', contract: { aiAllowed: true, tools: ['ToolA'], subcontract: '禁止', approvedSubs: [], ...terms }, actual: { ...terms }, declared: { aiUsed: true, tools: ['ToolA'] }, subs: [], deliverables: [{ id: 'D1', changeId: 'C1', version: 'V2', testReportVersion: 'V2', testedHash: 'h', deliveredHash: 'h', hasRequirementMap: true, hasBuildInfo: true, hasExecutionLog: true }] };
+  const rec = (...ops) => on(['set', 'vendors', [v]], ['set', 'aiRuns.0.company', 'A社'], ...ops); assert.equal(rec().st('RL-8'), 'ok');
+  for (const k of ['contract.aiAllowed', 'contract.training', 'actual.logs', 'actual.deletion', 'declared.aiUsed', 'deliverables.0.hasExecutionLog']) assert.match(rec(['set', `vendors.0.${k}`, '要確認']).rec, /^出荷保留/, k);
+  assert.equal(on(['set', 'aiRuns.0.dest', 'PROD'], ['set', 'aiRuns.0.blocked', '要確認']).rec, NG, '遮断したかどうかが読めない範囲外の実行');
+});

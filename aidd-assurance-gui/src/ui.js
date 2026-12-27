@@ -173,11 +173,12 @@ V.diag = () => {
   ${own(d)}`;
 };
 V.spec = () => {
-  const s = res.spec; const reqs = cur().requirements || []; const by = (id) => res.findings.filter((f) => f.feature === '要求レビュー' && f.target === id);
+  const s = res.spec; const reqs = cur().requirements || []; const mine = new Map(); for (const f of res.findings) if (f.feature === '要求レビュー') mine.set(f.target, [...(mine.get(f.target) || []), f]);
+  const by = (id) => mine.get(id) || []; const traced = new Map(res.trace.rows.map((x) => [x.reqId, x]));
   const mark = (t, l) => { const w = [...new Set(l.flatMap((f) => [...f.evidence.matchAll(/「([^」]+)」/g)].map((m) => m[1])))].filter((x) => t.includes(x)).sort((a, b) => b.length - a.length); if (!w.length) return t; const re = new RegExp(`(${w.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`); return t.split(re).map((x) => (w.includes(x) ? html`<mark>${x}</mark>` : x)); };
   return html`${s.available ? banner(s.openMajor ? '回答待ちの指摘あり' : '重大な指摘なし', `要求 ${s.total}件のうち ${s.flagged}件に指摘。未解決のCritical・High ${s.openMajor}件。`, { tone: s.openMajor ? 'bad' : 'ok', side: btn('qcsv', '質問票を保存') }) : banner('入力待ち', '要求を入力するか、Word・Markdown・Excelから取り込む。', { tone: 'wait' })}
   ${card('要求を追加して点検', html`<form data-form="req" class="ask"><textarea id="newReq" name="text" rows="2" aria-label="追加する要求" placeholder="例: 現行どおり、翌営業日までに通知する。"></textarea><button class="filled">追加して点検</button></form>`, { lead: '1行を1件の要求として追加する。' })}
-  ${[...reqs].sort((x, y) => (by(y.id).length > 0) - (by(x.id).length > 0)).map((r) => { const l = by(r.id); const t = res.trace.rows.find((x) => x.reqId === r.id); return card('', html`<div class="req"><div><h3>${r.id}　${r.critical === true ? chip('重要', 'warn') : r.critical === false ? '' : chip('重要かどうか未記入', 'wait')}</h3><p>${mark(r.text || '', l)}</p><small>版 ${r.version || '空欄'}　承認者 ${r.approvedBy || '空欄'}　設計 ${t?.designs.length ?? 0}　変更 ${t?.changes.length ?? 0}　試験 ${t ? `${t.passed}/${t.needed}` : 0}</small></div>${l.length ? findings(l, { track: true }) : html`<p class="empty">点検規則に該当なし</p>`}</div>`); })}
+  ${[...reqs].sort((x, y) => (by(y.id).length > 0) - (by(x.id).length > 0)).map((r) => { const l = by(r.id); const t = traced.get(r.id); return card('', html`<div class="req"><div><h3>${r.id}　${r.critical === true ? chip('重要', 'warn') : r.critical === false ? '' : chip('重要かどうか未記入', 'wait')}</h3><p>${mark(r.text || '', l)}</p><small>版 ${r.version || '空欄'}　承認者 ${r.approvedBy || '空欄'}　設計 ${t?.designs.length ?? 0}　変更 ${t?.changes.length ?? 0}　試験 ${t ? `${t.passed}/${t.needed}` : 0}</small></div>${l.length ? findings(l, { track: true }) : html`<p class="empty">点検規則に該当なし</p>`}</div>`, { cls: reqs.length > 200 ? 'far' : '' }); })}
   ${editors('requirements')}`;
 };
 V.audit = () => {

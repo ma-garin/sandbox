@@ -88,6 +88,15 @@ def test_old_basis_is_found_in_every_notation(basis: str) -> None:
     assert [f["severity"] for f in found["TR-22"]] == ["Critical"]
 
 
+def test_listed_ids_share_the_version_that_follows() -> None:
+    p = with_design("R1、R2:v1")
+    p["requirements"] = [{**r, "version": "v2" if r["id"] == "R1" else "v1"} for r in p["requirements"]]
+    found = judge(p)[1]
+    assert "R1 根拠 v1・現在 v2" in found["TR-22"][0]["evidence"]
+    assert "R2" not in found["TR-22"][0]["evidence"]
+    assert "TR-23" not in found
+
+
 @pytest.mark.parametrize("basis", ["要求定義書:v1", "全要求:v1", "R1〜R2:v1", "2026-04-01 10:00"])
 def test_unreadable_basis_waits_for_confirmation(basis: str) -> None:
     rec, found = judge(with_design(basis))

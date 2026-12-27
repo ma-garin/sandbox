@@ -29,6 +29,7 @@ test('力量: 実演の記録は役割ごとに見て、別の役割の評価者
   const self = ['QA-1', 'QA-2'].flatMap((id) => [['set', `people.${at(id)}.evaluator`, id]]); assert.equal(run(...self).rec, WAIT);
   const other = run(...self, ...['QA-1', 'QA-2'].map((id) => ['set', `people.${at(id)}.assess.R08`, { ...assess('単独'), evaluator: '評価者-9', assessedAt: '2026-04-01' }])); assert.equal(other.rec, WAIT); assert.ok(other.of('SK-08').some((f) => f.target === 'QA-1'));
   const none = run(...['QA-1', 'QA-2'].map((id) => ['set', `people.${at(id)}.assess.R11`, { ...assess('審査'), evaluator: '', assessedAt: '' }])); assert.equal(none.rec, WAIT); assert.match(none.of('SK-08')[0].evidence, /評価日か評価者が空欄/);
+  const part = run(...self, ...['QA-1', 'QA-2'].map((id) => ['set', `people.${at(id)}.assess.R11`, { ...assess('審査', '審査', '審査', '未評価', '審査'), evaluator: '評価者-9' }])); assert.equal(part.rec, WAIT); // 評価していない観点が残るうちは、役割ごとの評価者を実演の記録に使わない
   const right = run(...self, ...['QA-1', 'QA-2'].map((id) => ['set', `people.${at(id)}.assess.R11`, assess('審査')])); assert.equal(right.rec, OK);
 });
 test('設計: 根拠の版は、まとめた書き方と小文字の番号でも要求ごとに読み、前の版を見逃さない', () => {

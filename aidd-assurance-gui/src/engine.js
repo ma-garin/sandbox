@@ -70,10 +70,16 @@ const same = (a, b) => has(a) && has(b) && String(a).trim() === String(b).trim()
 const ROLE_ID = { R01: ROLE.sponsor, R02: ROLE.po, R03: ROLE.pm, R04: ROLE.pmo, R05: ROLE.gov, R06: ROLE.legal, R07: ROLE.ba, R08: ROLE.arch, R09: ROLE.infra, R10: ROLE.dev, R11: ROLE.qa, R12: ROLE.sec, R13: ROLE.ops, R14: ROLE.vendor };
 const AUTHORITY = { control: ['R11', 'R05'], residual: ['R01', 'R02', 'R03'], ship: ['R01', 'R03'], exempt: ['R11'], baseline: ['R11'], ai: ['R05'] };
 const AI_NAME = /^(ai|bot|llm)$|^(ai|bot|llm)[-_ ]|[-_ ](ai|bot|llm|agent)$|エージェント|ボット/i;
+// AIの名前の一覧。実行記録が多い案件で毎回数え直さないよう、同じ記録の間は使い回す
+const aiNames = new WeakMap();
+function aiNamesOf(p) {
+  const runs = arr(p.aiRuns); const policy = p.aiPolicy; const old = aiNames.get(runs); if (old && old.policy === policy && old.count === runs.length) return old.names;
+  const names = new Set([...arr(policy?.allowedTools), ...arr(policy?.allowedModels), ...runs.flatMap((r) => [r.tool, r.model])].filter(has).map((x) => String(x).trim()));
+  aiNames.set(runs, { policy, count: runs.length, names }); return names;
+}
 export function isAiName(p, who) {
   const w = String(who ?? '').trim(); if (!w) return false;
-  const names = [...arr(p.aiPolicy?.allowedTools), ...arr(p.aiPolicy?.allowedModels), ...arr(p.aiRuns).flatMap((r) => [r.tool, r.model])];
-  return names.some((x) => same(x, w)) || AI_NAME.test(w);
+  return AI_NAME.test(w) || aiNamesOf(p).has(w);
 }
 const authorsOf = (p) => uniq(arr(p.changes).map((c) => String(c.author ?? '').trim()).filter(has));
 /** 承認者に権限があるか。作成者・AI・権限外は ng、確かめられなければ unknown。 */
@@ -214,7 +220,9 @@ export function auditTests(p) {
   // 記録が全件で空欄なら1件にまとめ、一部だけなら試験ごとに示す
   const crit = needed.filter((i) => i.critical);
   const blankOf = (rule, title, action, sec, l, all) => { if (l.length && l.length === all && all > 1) A(rule, 'Medium', title, 'required', `重要な必須試験${all}件すべてで未記入: ${uniq(l.flatMap((x) => x.miss)).join('、')}`, action, ROLE.qa, sec, { status: '不明' }); else for (const x of l) A(rule, 'Medium', title, x.key, `${x.key}: ${x.miss.join('、')}が未記入`, action, ROLE.qa, sec, { status: '不明' }); };
-  const firstRun = (k) => rows.filter((r) => keyOf(r.testId, r.condition) === k && has(r.at)).map((r) => String(r.at).slice(0, 10)).sort()[0] || '';
+  const firstAt = new Map();
+  for (const r of rows) if (has(r.at)) { const k = keyOf(r.testId, r.condition); const at = String(r.at).slice(0, 10); if (!firstAt.has(k) || at < firstAt.get(k)) firstAt.set(k, at); }
+  const firstRun = (k) => firstAt.get(k) || '';
   const expBad = []; const expBlank = [];
   for (const i of crit) {
     const miss = [['basisRef', '期待値の出典'], ['expectedBy', '期待値の承認者'], ['expectedAt', '期待値の承認日']].filter(([k]) => !has(i[k])).map((x) => x[1]); const why = []; const first = firstRun(i.key);
@@ -231,10 +239,11 @@ export function auditTests(p) {
   const source = srcBad.length ? { state: 'ng', evidence: `開発担当の環境だけ: ${list(srcBad)}` } : srcBlank.length ? { state: 'unknown', evidence: `発行元の記録なし: ${list(srcBlank.map((x) => x.key))}` } : !crit.length ? { state: 'unknown', evidence: '重要な必須試験なし' } : { state: 'ok', evidence: `重要な合格${passed.length}件は独立した環境の結果` };
 
   // 重要な要求ごとの許可・拒否の対。対になる要求の試験は合わせて数える
-  const pairBad = []; const pairBlank = []; let pairSeen = 0;
+  const pairBad = []; const pairBlank = []; let pairSeen = 0; const byReq = new Map();
+  for (const i of needed) byReq.set(i.reqId, [...(byReq.get(i.reqId) || []), i]);
   for (const r of arr(p.requirements).filter((x) => x.critical)) {
-    const own = needed.filter((i) => i.reqId === r.id); if (!own.length) continue; pairSeen += 1;
-    const kinds = new Set(needed.filter((i) => [r.id, ...arr(r.pairReqIds)].includes(i.reqId)).map((i) => i.polarity));
+    const own = byReq.get(r.id) || []; if (!own.length) continue; pairSeen += 1;
+    const kinds = new Set([r.id, ...arr(r.pairReqIds)].flatMap((id) => byReq.get(id) || []).map((i) => i.polarity));
     if ((kinds.has('allow') && kinds.has('deny')) || (has(r.pairReason) && has(r.approvedBy))) continue;
     if (own.some((i) => !['allow', 'deny'].includes(i.polarity))) { pairBlank.push(r.id); A('TA-25', 'Medium', '許可・拒否の区分が未記入で、対の有無が分からない', r.id, `${r.id}: 区分が空欄の試験 ${own.filter((i) => !['allow', 'deny'].includes(i.polarity)).length}件`, '試験ごとに許可・拒否を記入する。', ROLE.qa, '1.4', { status: '不明' }); }
     else { pairBad.push(r.id); A('TA-25', 'High', kinds.has('allow') ? '重要な要求に拒否される例の試験がない' : '重要な要求に許可される例の試験がない', r.id, `${r.id}: ${own.length}件すべて${kinds.has('allow') ? '許可' : '拒否'}`, '欠けている側の試験を足すか、対になる要求か片方だけでよい理由を記録する。', ROLE.qa, '1.4'); }

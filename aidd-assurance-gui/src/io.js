@@ -154,7 +154,7 @@ export function mapRows(rows, target, mapping, base = {}) {
 }
 // 文章から要求の候補を取り出す。見出しと短い行は候補にしない
 export function extractRequirements(lines, source, from = 1) {
-  let n = from; return lines.map((l) => (typeof l === 'string' ? { text: l } : l)).filter((l) => !l.heading && l.text.length >= 12 && /[。.）)]$|する|できる|ない|こと|ます|べき/.test(l.text)).map((l) => {
+  let n = from; return lines.map((l) => (typeof l === 'string' ? { text: l } : l)).filter((l) => !l.heading && l.text.length >= 6 && /[。.）)]$|する|できる|ない|こと|ます|べき/.test(l.text)).map((l) => {
     const id = l.text.match(/^((?:REQ|FR|NFR|UC|要求|要件)[-_ ]?\d+(?:[-.]\d+)*)[\s:：.、）)]*/i); return { id: id ? id[1] : `REQ-D${String(n++).padStart(2, '0')}`, text: id ? l.text.slice(id[0].length) : l.text, source, version: '', approvedBy: '', critical: false };
   });
 }

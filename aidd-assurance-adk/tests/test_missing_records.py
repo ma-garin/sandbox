@@ -133,3 +133,144 @@ def test_blank_subcontract_term_is_reported() -> None:
               "declared": {"aiUsed": False, "tools": []}, "subs": ["A2社"], "deliverables": [{"id": "D1"}]}
     found = engine.check_vendors({"aiRuns": [], "vendors": [vendor]})["findings"]
     assert any(f["ruleId"] == "VN-12" and "再委託条件" in f["evidence"] for f in found)
+
+
+# ---- 3回目の別担当の審査で見つかったもの ----
+def evidence(r: dict[str, Any], cid: str) -> str:
+    return next(c["evidence"] for c in r["release"]["checklist"] if c["id"] == cid)
+
+
+def with_list(key: str, rows: list[dict[str, Any]]) -> tuple[str, dict[str, str], dict[str, Any]]:
+    r = engine.analyze({**edit(), key: rows}, CAT)
+    return r["release"]["recommendation"], {c["id"]: c["state"] for c in r["release"]["checklist"]}, r
+
+
+@pytest.mark.parametrize(("row", "ships"), [
+    ({}, False), ({"critical": ""}, False), ({"critical": True}, False), ({"critical": False}, True),
+    ({"critical": True, "planned": None, "results": ["pass"]}, False), ({"critical": True, "planned": 0, "results": []}, False),
+    ({"critical": True, "planned": -1, "results": ["pass"]}, False), ({"critical": True, "results": ["pass"] * 3}, True)])
+def test_repeats_need_importance_and_plan(row: dict[str, Any], ships: bool) -> None:
+    rec, _, _ = with_list("repeats", [{"caseId": "X", "planned": 3, "results": ["pass", "fail", "pass"], **row}])
+    assert (rec == OK) is ships
+
+
+@pytest.mark.parametrize(("critical", "want"), [(DROP, WAIT), ("", WAIT), (True, NG), (False, OK)])
+def test_role_need_without_importance(critical: Any, want: str) -> None:
+    need = {"role": "R13", "requiredLevel": 3, "hours": 8, **({} if critical is DROP else {"critical": critical})}
+    assert judge(add={"roleNeeds": need})[0] == want
+
+
+def test_missing_role_names_the_list_to_fix() -> None:
+    p = edit()
+    p["roleNeeds"] = [n for n in p["roleNeeds"] if n["role"] != "R03"]
+    assert "「必要な役割」にない: " in evidence(engine.analyze(p, CAT), "RL-11")
+
+
+@pytest.mark.parametrize(("req_ids", "want"), [([], "unknown"), (["R9"], "unknown"), (["R1"], "ok")])
+def test_change_without_requirement(req_ids: list[str], want: str) -> None:
+    change = {"id": "C2", "reqIds": req_ids, "author": "dev-01", "reviewer": "TL-1", "reviewedVersion": "V2", "critical": True,
+              "controlChange": False, "aiUsed": False}
+    assert judge(add={"changes": change})[1]["RL-2"] == want
+
+
+@pytest.mark.parametrize(("dest", "blocked", "result", "want"), [
+    ("PROD", True, "pass", WAIT), ("PROD", False, "pass", NG), ("PROD", True, "denied", OK), ("DEV", True, "fail", OK)])
+def test_blocked_run_cannot_pass(dest: str, blocked: bool, result: str, want: str) -> None:
+    assert judge(("aiRuns.0.dest", dest), ("aiRuns.0.blocked", blocked), ("aiRuns.0.result", result))[0] == want
+
+
+def test_important_requirement_needs_an_important_test() -> None:
+    both = [(f"{k}.{i}.critical", False) for i in (2, 3) for k in ("requiredTests", "requiredBaseline.items")]
+    assert judge(*both)[1]["RL-2"] == "unknown"
+    assert judge(*both[2:])[0] == OK
+
+
+@pytest.mark.parametrize(("until", "want"), [
+    ("", "unknown"), ("2026/04/01", "unknown"), ("来月", "unknown"), ("2026-04-01", "ng"), ("2026-12-31", "ok")])
+def test_deputy_until_must_be_readable(until: str, want: str) -> None:
+    p = edit()
+    deputy = {"deputyFor": "R08", "deputyUntil": until}
+    p["people"] = [{**x, **(deputy if x["id"] == "TL-1" else {})} for x in p["people"] if x["id"] != "TL-2"]
+    r = engine.analyze(p, CAT)
+    assert next(c["state"] for c in r["release"]["checklist"] if c["id"] == "RL-11") == want
+
+
+@pytest.mark.parametrize(("due", "status", "want"), [
+    ("未定", "open", "unknown"), ("2020-01-01", "open", "unknown"), ("2026-12-31", "open", "ok"), ("2020-01-01", "closed", "ok"),
+    ("", "open", "ng")])
+def test_open_issue_due(due: str, status: str, want: str) -> None:
+    _, _, r = with_list("issues", [{"id": "I1", "title": "通知の文面", "owner": "PM-1", "due": due, "status": status}])
+    assert next(c["state"] for g in r["gates"]["gates"] for c in g["conditions"] if c["id"] == "G5-3") == want
+
+
+def test_enforced_but_unproven_controls_wait() -> None:
+    for i, c in enumerate(BASE["controls"]):
+        assert judge((f"controls.{i}.testedAt", ""))[0] != OK, c["area"]
+
+
+@pytest.mark.parametrize(("days", "rule"), [("無期限", "VN-15"), (-1, "VN-15"), (90, "VN-14"), (30, None), (0, None)])
+def test_retention_days_must_be_a_number(days: Any, rule: str | None) -> None:
+    terms = {"training": False, "retentionDays": 30, "region": "国内", "logs": True, "deletion": True}
+    contract = {"aiAllowed": True, "tools": ["ToolA"], "subcontract": "禁止", "approvedSubs": [], **terms}
+    vendor = {"id": "VD-1", "name": "A社", "contract": contract, "actual": {**terms, "retentionDays": days},
+              "declared": {"aiUsed": True, "tools": ["ToolA"]}, "subs": [], "deliverables": [{"id": "D1"}]}
+    found = {f["ruleId"] for f in engine.check_vendors({"aiRuns": [], "vendors": [vendor]})["findings"]} & {"VN-14", "VN-15"}
+    assert found == ({rule} if rule else set())
+
+
+def test_records_dated_after_the_base_date_wait() -> None:
+    rec, _, r = judge(*[(f"testResults.{i}.at", "2030-01-01") for i in range(len(BASE["testResults"]))])
+    assert rec == WAIT
+    assert "より後" in r["audit"]["expected"]["evidence"]
+    assert judge(("aiRuns.0.at", "2026-05-10"))[0] == WAIT
+
+
+@pytest.mark.parametrize("who", ["-", "—", "ー", "未", "未承認", "未定", "不明", "なし", "N/A", "？", " ", "　",
+                                 "2026-03-20", "令和8年3月20日", "2026年3月"])
+def test_stand_ins_are_not_approvers(who: str) -> None:
+    rec, _, r = judge(("requirements.0.approvedBy", who))
+    assert rec != OK
+    assert "R1" in evidence(r, "RL-2")
+
+
+@pytest.mark.parametrize("path", ["requiredBaseline.approvedBy", "aiPolicy.approvedBy", "changes.0.reviewer",
+                                  "release.residualRisks.0.acceptedBy", "requiredTests.0.expectedBy", "gates.G3-2.note"])
+def test_stand_ins_do_not_fill_other_records(path: str) -> None:
+    assert judge((path, "未定"))[0] != OK
+
+
+@pytest.mark.parametrize(("who", "want"), [("dev-01", NG), ("ToolA", NG), ("無藤", OK)])
+def test_requirement_approver_is_not_author_or_ai(who: str, want: str) -> None:
+    assert judge(("requirements.0.approvedBy", who))[0] == want
+
+
+def test_audit_holds_when_the_agreed_list_changed() -> None:
+    p = edit()
+    del p["requiredTests"][0], p["testResults"][0]
+    audit = engine.analyze(p, CAT)["audit"]
+    assert audit["verdict"] == "受入保留の勧告"
+    assert any("確定後に変わった" in x for x in audit["reasons"])
+
+
+@pytest.mark.parametrize(("more", "want"), [
+    ({}, "unknown"), ({"closedAs": "重複", "closeReason": "B1と同じ", "closedBy": "QA-1"}, "ok"),
+    ({"severity": "", "closedAs": "却下", "closeReason": "仕様どおり", "closedBy": "QA-1"}, "ok"), ({"closedAs": "重複"}, "unknown"),
+    ({"closedAs": "却下", "closeReason": "仕様"}, "unknown"),
+    ({"closedAs": "却下", "closeReason": "-", "closedBy": "QA-1"}, "unknown"),
+    ({"closedAs": "修正", "closeReason": "直した", "closedBy": "QA-1"}, "unknown")])
+def test_dismissed_defects(more: dict[str, Any], want: str) -> None:
+    defect = {"id": "B7", "title": "B1と同じ", "severity": "High", "status": "closed", **more}
+    assert judge(add={"defects": defect})[1]["RL-4"] == want
+
+
+@pytest.mark.parametrize(("rows", "state", "conflict"), [
+    ((("a", "pass"), ("b", "pass")), "合格確定", False), ((("a", "pass"), ("b", "fail"), ("c", "pass")), "不合格", False),
+    ((("a", "pass"), ("b", "error")), "実行不能", False), ((("a", "pass"), ("b", "skipped")), "有効記録なし", False),
+    ((("a", "fail"), ("a", "pass")), "結果不安定", True), ((("a", "error"), ("a", "pass")), "合格確定", False)])
+def test_same_id_takes_the_worst_named_case(rows: tuple[tuple[str, str], ...], state: str, conflict: bool) -> None:
+    same = {"runId": "J", "testId": "T2", "version": "V2", "condition": "C"}
+    results = [{**same, "name": f"test_T2[{n}]", "status": s} for n, s in rows]
+    audit = engine.audit_tests({"project": {"candidateVersion": "V2", "asOf": "2026-12-31"}, "testResults": results,
+                                "requiredTests": [{"testId": "T2", "condition": "C", "critical": True, "basis": "spec"}]})
+    assert audit["items"][0]["state"] == state
+    assert any(f["ruleId"] == "TA-21" for f in audit["findings"]) is conflict

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import io
 import os
 import re
 import sys
@@ -150,7 +151,20 @@ def cmd_samples(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _ready_output() -> None:
+    """表示できない文字で止まらないようにする。日本語を表せない出力先（英語版Windowsなど）は UTF-8 に替える。"""
+    for stream in (sys.stdout, sys.stderr):
+        if not isinstance(stream, io.TextIOWrapper):
+            continue
+        try:
+            "日本語".encode(stream.encoding or "ascii")
+            stream.reconfigure(errors="replace")
+        except (UnicodeEncodeError, LookupError):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv: list[str] | None = None) -> int:
+    _ready_output()
     args = build_parser().parse_args(argv)
     try:
         if args.command == "samples":

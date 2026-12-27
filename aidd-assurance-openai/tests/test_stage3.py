@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import copy
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -50,3 +53,13 @@ def test_quality_agent_sees_design_review_and_rework() -> None:
     assert view.judgement["設計の点検"] == {"total": 2, "read": 2, "findings": 1}
     assert [x["runs"] for x in view.judgement["生成の設定ごとの手戻り"]] == [2]
     assert any("設計レビュー" in f["key"] or f["target"] == project["designs"][0]["id"] for f in view.findings)
+
+
+@pytest.mark.parametrize("encoding", ["cp1252", "cp932", "ascii"])
+def test_output_does_not_stop_on_windows_encodings(tmp_path: Path, encoding: str) -> None:
+    # Windows では、出力をファイルやほかの命令へ渡すと、画面と違う文字コードになる
+    env = {**os.environ, "PYTHONIOENCODING": encoding, "PYTHONUTF8": "0", "PMO_NO_ENV_FILE": "1"}
+    done = subprocess.run([sys.executable, "-m", "pmo_agents", "samples", "--out", str(tmp_path)],
+                          cwd=Path(__file__).parents[1], env=env, capture_output=True, check=False)
+    assert done.returncode == 0, done.stderr[-300:]
+    assert "図書館" in done.stdout.decode("cp932" if encoding == "cp932" else "utf-8")

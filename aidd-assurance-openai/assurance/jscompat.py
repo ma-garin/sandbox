@@ -75,7 +75,7 @@ def nullish(x: Any, y: Any) -> Any:
 
 
 def has(v: Any) -> bool:
-    return not (v is None or v is UNDEF or (isinstance(v, str) and v == ""))
+    return not (v is None or v is UNDEF or (isinstance(v, str) and v.strip(WS_CHARS) == ""))
 
 
 def number(x: Any) -> float:

@@ -47,7 +47,7 @@ main{padding:22px clamp(16px,2.4vw,36px) 80px;display:grid;gap:18px;align-conten
 .chip.ok{background:var(--ok-c);color:var(--ok)}.chip.bad{background:var(--bad-c);color:var(--bad)}.chip.warn{background:var(--warn-c);color:var(--warn)}.chip.mute{background:#eef1f4;color:var(--sub)}
 .sev{display:inline-block;min-width:72px;text-align:center;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700;background:#e4e9ee}.sev.Critical{background:var(--bad);color:#fff}.sev.High{background:#f9d5d2;color:#8c1d18}.sev.Medium{background:var(--warn-c);color:var(--warn)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stats.many{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
-.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px}.stat>span{color:var(--sub);font-size:14px;display:flex;justify-content:space-between;gap:8px}.stat strong{display:block;font-size:26px;line-height:1.35;font-variant-numeric:tabular-nums}.stat em{font-style:normal;font-size:14px;font-weight:500;margin-left:4px}.stat.bad strong{color:var(--bad)}.stat.warn strong{color:var(--warn)}
+.stat.long strong{font-size:20px;line-height:1.75;white-space:nowrap}.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px}.stat>span{color:var(--sub);font-size:14px;display:flex;justify-content:space-between;gap:8px}.stat strong{display:block;font-size:26px;line-height:1.35;font-variant-numeric:tabular-nums}.stat em{font-style:normal;font-size:14px;font-weight:500;margin-left:4px}.stat.bad strong{color:var(--bad)}.stat.warn strong{color:var(--warn)}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{text-align:left;font-size:13px;color:var(--sub);font-weight:600;padding:6px 10px;border-bottom:2px solid var(--line)}td>select{min-width:124px}td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}tbody tr:last-child td{border-bottom:0}
 .finds td:first-child{width:104px}.finds td:nth-child(2){width:46%}.finds b{display:block}.ev{display:block;color:#2f3d4a}.q{display:block;margin-top:4px;padding:6px 10px;background:#eef4fa;border-radius:8px}.track{display:grid;gap:6px;min-width:150px}
 .link{background:none;color:var(--pri);padding:0;min-height:0;text-align:left;white-space:normal;text-decoration:underline;text-underline-offset:3px;border-radius:4px}
@@ -165,6 +165,8 @@ const remainingBudget = (limit, spent, reservations, endReserve) => limit - spen
 
 // ---- 人と権限 ----
 const same = (a, b) => has(a) && has(b) && String(a).trim() === String(b).trim();
+// 文の中に番号がそのまま書かれているか。K1 は「K10」や「AK1」には一致しない
+const namesId = (text, id) => { const t = String(text ?? ''); const k = String(id ?? '').trim(); const w = /[A-Za-z0-9_-]/; if (!k) return false; for (let i = t.indexOf(k); i >= 0; i = t.indexOf(k, i + 1)) if (!w.test(t[i - 1] || '') && !w.test(t[i + k.length] || '')) return true; return false; };
 // 全角・大文字・前後の空白だけが違う表記。同じものとは決めず、確かめる対象にする
 const fold = (v) => String(v ?? '').normalize('NFKC').trim().toLowerCase();
 const alike = (a, b) => a !== b && fold(a) === fold(b);
@@ -831,7 +833,7 @@ function computeMetrics(p, audit = auditTests(p), cat = null, guardIn = null) {
     const opening = num(m.queueOpening); let cur = opening ?? 0; const known = (v) => (opening === null ? null : v);
     const series = q.map((d) => { cur = cur + (d.newReq || 0) + (d.rereq || 0) - (d.judged || 0) - (d.cancelled || 0); return { label: d.label, inflow: (d.newReq || 0) + (d.rereq || 0), judged: d.judged || 0, cancelled: d.cancelled || 0, closing: known(cur) }; });
     queue = { opening, series, closing: known(cur), inflow: sum(series.map((s) => s.inflow)), judged: sum(series.map((s) => s.judged)), cancelled: sum(series.map((s) => s.cancelled)) };
-    if (queue.inflow > queue.judged) A('ME-02', cur >= (opening ?? 0) * 2 && cur - (opening ?? 0) >= 5 ? 'High' : 'Medium', 'レビュー依頼の流入が判定数を上回る', 'M03', `流入${queue.inflow}件、判定${queue.judged}件、未処理 ${opening === null ? '不明（期首が未入力）' : `${opening}→${queue.closing}件`}`, '新規着手を制限し、最後の一人の審査を待つ仕事から解消する。', ROLE.arch, '3.13');
+    if (queue.inflow > queue.judged) A('ME-02', opening !== null && cur >= opening * 2 && cur - opening >= 5 ? 'High' : 'Medium', 'レビュー依頼の流入が判定数を上回る', 'M03', `流入${queue.inflow}件、判定${queue.judged}件、未処理 ${opening === null ? '不明（期首が未入力）' : `${opening}→${queue.closing}件`}`, '新規着手を制限し、最後の一人の審査を待つ仕事から解消する。', ROLE.arch, '3.13');
     if (opening === null) A('ME-10', 'Medium', 'レビュー待ちの期首が空欄で、滞留を計算できない', 'M03', `未入力: 期首の件数。期間中の増減 ${cur >= 0 ? '＋' : '−'}${Math.abs(cur)}件`, '空欄は0とみなさない。期首の件数を確かめ、0件なら0と入力する。', ROLE.pmo, '3.13', { status: '不明' });
     if (series.some((s) => s.closing !== null && s.closing < 0)) A('ME-09', 'Medium', 'レビュー件数の集計が負になる', 'M03', '期末未処理が0件を下回る期間がある', '期首件数か判定件数の記録を確認する。', ROLE.pmo, '3.13');
   }
@@ -994,10 +996,12 @@ function predictRisks(p, metricsIn = null, auditIn = null) {
     const advice = arisen ? '発生済み。課題として対応する' : r.intolerable ? '費用に関係なく対策' : be === null ? '費用の入力待ち' : prob === null ? `発生確率が${be}%を超えるなら対策` : prob >= be ? '対策する' : '対策費が期待値を上回る';
     const left = has(r.deadline) && asOf ? daysBetween(asOf, r.deadline) : null;
     if (!has(r.owner) || !has(r.trigger)) A('RP-08', 'Medium', 'リスクに担当者か兆候がない', r.id, `${r.id}「${r.title}」`, '兆候・手を打つ時点・担当を決める。', ROLE.pm, '2.19');
-    if (arisen) A('RP-19', r.intolerable ? 'High' : 'Medium', '発生したリスクを課題として扱っていない', r.id, `${r.id}「${r.title}」: 状況 発生済み${num(r.avoidable) === null ? '、損失の見込み 未入力' : `、損失の見込み ${r.avoidable}`}`, '課題に登録して担当と期限を決め、損失の見込みを完了見込み費用に入れる。', r.owner || ROLE.pm, '2.19');
-    if (r.intolerable && !proven) A('RP-16', 'High', '許容しないリスクの対策の効果を確かめていない', r.id, `${r.id}「${r.title}」: 対策の状況 ${r.state || '空欄'}${r.state === '効果確認済み' ? '、確かめた人 空欄' : ''}、期限 ${r.deadline || '空欄'}`, '費用にかかわらず対策し、効果を確かめた人を記録する。', r.owner || ROLE.pm, '2.19');
+    // 担当と期限のある課題に登録したものは、課題の側で追う
+    const raised = arisen && arr(p.issues).some((i) => has(i.owner) && has(i.due) && (same(i.riskId, r.id) || namesId(i.title, r.id)));
+    if (arisen && !raised) A('RP-19', r.intolerable ? 'High' : 'Medium', '発生したリスクを課題として扱っていない', r.id, `${r.id}「${r.title}」: 状況 発生済み${num(r.avoidable) === null ? '、損失の見込み 未入力' : `、損失の見込み ${r.avoidable}`}`, '課題に登録して担当と期限を決め、損失の見込みを完了見込み費用に入れる。', r.owner || ROLE.pm, '2.19');
+    if (r.intolerable && !proven && !arisen) A('RP-16', 'High', '許容しないリスクの対策の効果を確かめていない', r.id, `${r.id}「${r.title}」: 対策の状況 ${r.state || '空欄'}${r.state === '効果確認済み' ? '、確かめた人 空欄' : ''}、期限 ${r.deadline || '空欄'}`, '費用にかかわらず対策し、効果を確かめた人を記録する。', r.owner || ROLE.pm, '2.19');
     if (left !== null && left <= 7 && !arisen && !proven) A('RP-09', r.intolerable ? 'High' : 'Medium', left < 0 ? '対策の期限を過ぎている' : '対策の期限が7日以内', r.id, `${r.id}「${r.title}」期限 ${r.deadline}`, `選択肢が消える前に決める。${advice}。`, r.owner || ROLE.pm, '2.19');
-    return { ...r, breakEven: be, advice, daysLeft: left };
+    return { ...r, breakEven: be, advice: raised ? '発生済み。課題で追跡中' : advice, daysLeft: left };
   }).sort((x, y) => (y.intolerable ? 1 : 0) - (x.intolerable ? 1 : 0) || (x.daysLeft ?? 9999) - (y.daysLeft ?? 9999) || cmp(x.id, y.id));
   const waits = [['推移の表', num(t?.after?.waiting)], ['日別のレビューの期末', metricsIn?.queue ? num(metricsIn.queue.closing) : null], ['審査能力の滞留', num(cp?.backlog)]].filter(([, v]) => v !== null);
   if (uniq(waits.map(([, v]) => v)).length > 1) A('RP-20', 'Medium', 'レビュー待ちの件数が記録によって違う', 'trend', waits.map(([k, v]) => `${k} ${v}件`).join('、'), '対象の範囲と集計の日をそろえるか、違う理由を記録する。違うままだと、投入の上限と解消までの期間が変わる。', ROLE.pmo, '3.13');
@@ -1008,11 +1012,13 @@ function predictRisks(p, metricsIn = null, auditIn = null) {
   // 問題の所見がなくても、入力が欠けていれば「低」とはせず「不明」とする
   const area = (ids, ok, gap) => { const l = lv(F.filter((f) => ids.includes(f.ruleId) && f.status !== '不明')); const open = F.some((f) => ids.includes(f.ruleId) && f.status === '不明'); return !ok ? '不明' : l !== '低' ? l : gap || open ? '不明' : '低'; };
   const late = schedule && (schedule.weeks === null ? schedule.remaining > 0 : schedule.remaining > 0 && schedule.delayDays === null);
-  const levels = { 納期: schedule && schedule.weeks === null && schedule.remaining > 0 ? '高' : area(['RP-06', 'RP-07', 'RP-12'], !!schedule || !!plan, late), 品質: area(['RP-03', 'RP-17'], seen.rework || seen.escaped), 費用: area(['RP-05', 'RP-04', 'RP-13', 'RP-14'], (budget && budget.eac !== null) || seen.verify, budget && budget.eac === null), 検証能力: area(['RP-01', 'RP-02', 'RP-11'], types.length > 0 || retest || seen.wait || (capacity && capacity.inflow !== null), seen.waitGap || (capacity && (capacity.inflow === null || capacity.backlog === null))) };
+  const levels = { 納期: schedule && schedule.weeks === null && schedule.remaining > 0 ? '高' : area(['RP-06', 'RP-07', 'RP-12'], !!schedule || !!plan, late || (plan && plan.finish !== null && dueDay === null)), 品質: area(['RP-03', 'RP-17'], seen.rework || seen.escaped), 費用: area(['RP-05', 'RP-04', 'RP-13', 'RP-14'], (budget && budget.eac !== null) || seen.verify, budget && budget.eac === null), 検証能力: area(['RP-01', 'RP-02', 'RP-11'], types.length > 0 || retest || seen.wait || (capacity && capacity.inflow !== null), seen.waitGap || (capacity && (capacity.inflow === null || capacity.backlog === null))) };
   if (clash) levels.納期 = '不明';
+  // 納期の見通し。画面・回答・案件の一覧は、この値だけを使う
+  const outlook = !schedule && !plan ? null : levels.納期 === '不明' ? 'unknown' : (schedule && schedule.delayDays > 0) || planOver > 0 ? 'late' : levels.納期 === '高' ? 'risk' : (schedule ? schedule.delayDays !== null : planOver === 0) ? 'ok' : 'unknown';
   // 必須試験の合格を確認できない版の品質は、手戻りの傾向がよくても「高」。どの画面と報告書も、この値を使う
   if (auditIn?.available && auditIn.verdict !== '受入可の勧告') levels.品質 = '高';
-  return { types, retest, plan, planOver, period: { before: t?.beforePeriod || '', after: t?.afterPeriod || '' }, hotspots, available: !!(t || cp || s || b || types.length || plan || arr(p.risks).length), levels, signals, capacity, schedule, budget, register, findings: sortFindings(F) };
+  return { types, retest, plan, planOver, outlook, period: { before: t?.beforePeriod || '', after: t?.afterPeriod || '' }, hotspots, available: !!(t || cp || s || b || types.length || plan || arr(p.risks).length), levels, signals, capacity, schedule, budget, register, findings: sortFindings(F) };
 }
 
 // ---- 協力会社 ----
@@ -1151,7 +1157,7 @@ function releaseDecision(p, ctx) {
   // 重大な不具合、AI利用の違反、納入物の不一致が残る変更も、分けて出荷する候補にしない
   const openBad = arr(p.defects).filter((d) => d.status !== 'closed' && heavy(d)); const badRun = new Set(guard.findings.filter(heavy).map((f) => f.target)); const badItem = new Set(vendors.findings.filter((f) => heavy(f) && ['VN-05', 'VN-06', 'VN-07', 'VN-11'].includes(f.ruleId)).map((f) => f.target));
   const tainted = new Set([...openBad.map((d) => d.changeId), ...arr(p.aiRuns).filter((x) => badRun.has(x.id)).map((x) => x.changeId), ...arr(p.vendors).flatMap((v) => arr(v.deliverables)).filter((x) => badItem.has(x.id)).map((x) => x.changeId)].filter(has));
-  const changes = arr(p.changes).map((c) => ({ id: c.id, title: c.title, hold: arr(c.reqIds).some((r) => badReq.has(r) || openBad.some((d) => same(d.reqId, r))) || badChange.has(c.id) || tainted.has(c.id) }));
+  const changes = arr(p.changes).map((c) => ({ id: c.id, title: c.title, hold: arr(c.reqIds).some((r) => badReq.has(r) || openBad.some((d) => same(d.reqId, r))) || badChange.has(c.id) || tainted.has(c.id) || badRun.has(c.id) || arr(c.aiRunIds).some((id) => badRun.has(id)) }));
   const held = changes.filter((c) => c.hold); const free = changes.filter((c) => !c.hold);
   const split = ng.length && held.length && free.length ? { hold: held.map((c) => c.id), candidates: free.map((c) => c.id), note: '分離後は新しい候補版になる。共通部品・配布単位・業務手順の共有を確認し、必要な試験をやり直す。現在の合格結果は引き継がない。' } : null;
   const d = p.release?.decision || {}; const stale = has(d.result) && has(d.version) && d.version !== (p.project?.candidateVersion || ''); const power = has(d.by) ? authority(p, d.by, 'ship') : { state: 'unknown', why: '' }; const decided = has(d.result) && has(d.by) && !stale && power.state !== 'ng'; const diverge = decided && (d.result === '出荷可') !== (recommendation === '出荷可の勧告'); const F = [];
@@ -1211,10 +1217,10 @@ function analyze(raw, cat, extraCases = []) {
 }
 
 function portfolio(projects, cat) {
-  const rows = projects.map((p) => { const r = analyze(p, cat); const b = r.risks.budget; return { id: p.project.id, name: p.project.name, client: p.project.client || '', phase: p.project.phase || '', recommendation: r.release.available ? r.release.recommendation : '入力待ち', fit: r.diagnosis.fit, sufficiency: r.audit.summary.sufficiency, counts: r.counts, levels: r.risks.levels, delayDays: r.risks.schedule?.delayDays ?? null, planOver: r.risks.planOver ?? null, budgetOver: b ? b.over : null, budgetLimit: b ? b.limit : null, eac: b ? b.eac : null, unit: b?.unit || '', costDiff: r.metrics.roi ? r.metrics.roi.costDiff : null, topRisk: r.active[0] ? `${r.active[0].title}（${r.active[0].target}）` : '' }; })
+  const rows = projects.map((p) => { const r = analyze(p, cat); const b = r.risks.budget; return { id: p.project.id, name: p.project.name, client: p.project.client || '', phase: p.project.phase || '', recommendation: r.release.available ? r.release.recommendation : '入力待ち', fit: r.diagnosis.fit, sufficiency: r.audit.summary.sufficiency, counts: r.counts, levels: r.risks.levels, delayDays: r.risks.schedule?.delayDays ?? null, planOver: r.risks.planOver ?? null, outlook: r.risks.outlook, budgetOver: b ? b.over : null, budgetLimit: b ? b.limit : null, eac: b ? b.eac : null, unit: b?.unit || '', costDiff: r.metrics.roi ? r.metrics.roi.costDiff : null, topRisk: r.active[0] ? `${r.active[0].title}（${r.active[0].target}）` : '' }; })
     .sort((a, b) => b.counts.Critical - a.counts.Critical || b.counts.High - a.counts.High || cmp(a.id, b.id));
   const t = (f) => rows.filter(f).length;
-  return { rows, total: rows.length, hold: t((r) => r.recommendation.startsWith('出荷保留')), critical: sum(rows.map((r) => r.counts.Critical)), late: t((r) => r.delayDays > 0 || r.planOver > 0), overBudget: t((r) => r.budgetOver > 0), costDiff: sum(rows.map((r) => r.costDiff)), costKnown: t((r) => r.costDiff !== null) };
+  return { rows, total: rows.length, hold: t((r) => r.recommendation.startsWith('出荷保留')), critical: sum(rows.map((r) => r.counts.Critical)), late: t((r) => r.delayDays > 0 || r.planOver > 0 || r.outlook === 'risk'), overBudget: t((r) => r.budgetOver > 0), costDiff: sum(rows.map((r) => r.costDiff)), costKnown: t((r) => r.costDiff !== null) };
 }
 
 // ---- ソースコード・試験コードの走査 ----
@@ -1924,9 +1930,9 @@ function answer(q, p, r) {
     first: () => [r.pmo.decisions.length ? r.pmo.decisions.slice(0, 3).map((d, i) => `${i + 1}. ${d.title}。推奨は「${d.recommend}」。決めない場合、${d.ifUndecided}。`) : ['決裁を求める事項はない。'], []],
     test: () => [none(r.audit.available ? [`${r.audit.verdict}。報告は ${r.audit.summary.reportedPass}/${r.audit.summary.submitted}件合格、必須試験の充足は ${r.audit.summary.valid}/${r.audit.summary.needed}件。`, ...r.audit.reasons] : []), f(['TA-'])],
     late: () => {
-      const s = r.risks.schedule; const plan = r.risks.plan; const over = r.risks.planOver; const due = p.project.dueDate;
+      const s = r.risks.schedule; const plan = r.risks.plan; const due = p.project.dueDate;
       const pace = !s ? [] : [!s.forecastEnd ? '受入の実績か基準日が足りず、受入の速度からは完了日を計算できない。' : !s.due ? `受入の速度からの完了見込みは ${s.forecastEnd}。納期が未入力のため、間に合うか判定できない。` : s.delayDays > 0 ? `受入の速度からの完了見込みは ${s.forecastEnd}。納期 ${s.due} を暦日で ${s.delayDays}日超過する。` : `受入の速度からの完了見込みは ${s.forecastEnd}。納期 ${s.due} の内に収まる。`, `計画 ${s.planned}件のうち受入済み ${s.accepted}件、残り ${s.remaining}件。`];
-      const lead = r.risks.levels.納期 === '不明' ? ['入力が足りず、納期に間に合うとは言えない。'] : s?.delayDays > 0 || over > 0 ? ['このままでは納期に間に合わない。'] : s?.delayDays === 0 || s?.delayDays < 0 || (over === 0 && !s) ? ['今の見込みでは納期に間に合う。'] : [];
+      const lead = { unknown: ['入力が足りず、納期に間に合うとは言えない。'], late: ['このままでは納期に間に合わない。'], risk: ['納期に間に合わないおそれがある。'], ok: ['今の見込みでは納期に間に合う。'] }[r.risks.outlook] || [];
       return [none(pace.length || plan ? [...lead, ...pace, ...(plan ? [`工程表の計算: ${planLine(r)}。`] : [])] : has(due) ? ['日程と受入の実績が未入力のため、納期に間に合うか判定できない。'] : []), f(['RP-06', 'RP-07', 'RP-12', 'RP-15', 'ME-01'])];
     },
     cost: () => { const m = r.metrics.roi; const b = r.risks.budget; return [none([m && m.costDiff === null && `費用の差は不明。未入力: ${m.missing.join('、')}。`, m && m.costDiff !== null && `従来より工数は ${m.hoursSaved}人時${m.hoursSaved >= 0 ? '減り' : '増え'}、総費用は ${yen(m.costDiff)}円。`, m && m.breakEvenHours && `追加費用を回収するには ${m.breakEvenHours}人時の削減が必要。`, b && `完了見込みは ${b.eac === null ? `不明（未入力: ${b.missing.join('、')}）` : `${b.eac}${b.unit}`}、予算は ${b.limit}${b.unit}。`].filter(Boolean)), f(['ME-0', 'RP-05'])]; },
@@ -1973,7 +1979,7 @@ const HIDDEN = new Raw('<span class="vh">操作</span>'); // 見出しのない�
 const table = (heads, rows, o = {}) => (rows.length ? html`<table class="${o.cls || 'stack'}"><thead><tr>${heads.map((x) => html`<th>${x || HIDDEN}</th>`)}</tr></thead><tbody>${rows.map((r) => html`<tr>${r.map((c, i) => html`<td data-l="${heads[i]}">${c}</td>`)}</tr>`)}</tbody></table>` : html`<p class="empty">${o.empty || '該当なし'}</p>`);
 const banner = (label, text, o = {}) => html`<div class="banner ${o.tone || tone(label)}" data-testid="verdict"><strong><i aria-hidden="true">${MARK[o.tone || tone(label)]}</i>${label}</strong><p>${text}</p>${o.side || ''}</div>`;
 const bar = (label, value, max, t, text) => html`<div class="bar" title="${label}: ${text ?? value}"><span>${label}</span><b><i class="${t}" style="width:${max > 0 ? Math.max(value > 0 ? 1 : 0, Math.min(100, (value / max) * 100)) : 0}%"></i></b><em>${text ?? n(value)}</em></div>`;
-const stat = (label, value, sub, t = '') => html`<div class="stat ${t}"><span>${label}</span><strong>${value}</strong>${sub ? html`<small>${sub}</small>` : ''}</div>`;
+const stat = (label, value, sub, t = '') => html`<div class="stat ${t}${String(value).length > 7 ? ' long' : ''}"><span>${label}</span><strong>${value}</strong>${sub ? html`<small>${sub}</small>` : ''}</div>`;
 const empty = (text, nav) => html`<div class="none"><p>${text}</p>${nav ? nav.map(([v, l]) => btn('go', l, { arg: v })) : ''}</div>`;
 const sec = (s) => (has(s) ? html`<span class="ref">ガイド ${s}</span>` : '');
 
@@ -2049,7 +2055,7 @@ const L = {
   scheduleTypes: ['区分別の受入実績', [['name', '区分'], ['remaining', '残り（件）', 'n'], ['weekly', '週ごとの受入実績', 'an']], {}],
   wbs: ['作業工程', [['id', '作業ID'], ['title', '作業'], ['days', '日数', 'n'], ['deps', '先に終える作業', 'a'], ['useSlot', '予約した試験枠を使う', 'b']], { id: 'W' }],
   testSlots: ['予約した試験枠', [['id', '枠'], ['start', '開始（稼働日）', 'n'], ['readyBy', '準備の締切（稼働日）', 'n']], { id: '枠' }],
-  issues: ['課題', [['id', '番号'], ['title', '内容'], ['kind', '種別', 's', [['', '未設定'], ['決める', '決める'], ['調べる', '調べる']]], ['owner', '担当'], ['due', '期限', 'd'], ['status', '状態', 's', OC]], { id: 'IS-', status: 'open' }],
+  issues: ['課題', [['id', '番号'], ['title', '内容'], ['kind', '種別', 's', [['', '未設定'], ['決める', '決める'], ['調べる', '調べる']]], ['owner', '担当'], ['due', '期限', 'd'], ['status', '状態', 's', OC], ['riskId', '元のリスク']], { id: 'IS-', status: 'open' }],
   vendors: ['協力会社', [['id', '番号'], ['name', '会社'], ['contract.aiAllowed', '契約: AI利用可', 'b'], ['contract.tools', '契約: ツール', 'a'], ['contract.subcontract', '契約: 再委託', 's', [['', '未入力'], ['可', '可'], ['要承認', '要承認'], ['禁止', '禁止']]], ['contract.approvedSubs', '承認済み再委託先', 'a'], ['declared.aiUsed', '申告: AI利用', 'b'], ['declared.tools', '申告: ツール', 'a'], ['subs', '再委託先', 'a'], ...['contract', 'actual'].flatMap((k) => HANDLE.map(([x, l, t]) => [`${k}.${x}`, `${k === 'contract' ? '契約' : '実設定'}: ${l}`, t]))], { id: 'VD-', contract: {}, declared: {}, subs: [], deliverables: [] }],
   deliverables: ['納入物', [['id', '番号'], ['changeId', '変更ID'], ['version', '納入した版'], ['testReportVersion', '試験報告の版'], ['testedHash', '試験した識別値'], ['deliveredHash', '納入した識別値'], ['hasRequirementMap', '要求との対応表', 'b'], ['hasBuildInfo', '版・部品表・AI設定', 'b'], ['hasExecutionLog', '実行・承認の記録', 'b']], { id: 'DL-' }],
   people: ['要員', [['id', '要員ID'], ['org', '所属'], ['levels', '段階（例 R11:3）', 'm'], ['hours', '確保時間（例 R11:8）', 'm'], ['assigned', '担当する役割', 'a'], ['trainee', '育成中', 'b'], ['deputyFor', '代行する役割'], ['deputyUntil', '代行の期限', 'd'], ['weeklyHours', '稼働できる時間（週）', 'n'], ['evaluator', '実演の評価者'], ['assessedAt', '評価日', 'd'], ['reassessDue', '再評価の期限', 'd']], { id: 'QA-', levels: {}, hours: {}, assigned: [] }],
@@ -2102,7 +2108,7 @@ const V = {};
 V.dash = () => {
   const pf = E.portfolio(state.projects, CAT);
   return html`<div class="stats">${stat('案件', pf.total)}${stat('出荷保留', pf.hold, '', pf.hold ? 'bad' : '')}${stat('Critical', pf.critical, '全案件の合計', pf.critical ? 'bad' : '')}${stat('納期超過の見込み', pf.late, '', pf.late ? 'warn' : '')}${stat('予算超過の見込み', pf.overBudget, '', pf.overBudget ? 'warn' : '')}${stat('AI利用の費用差', pf.costKnown ? `${signed(pf.costDiff)}円` : '不明', `入力済み ${pf.costKnown}／${pf.total}案件`)}</div>
-  ${card('案件', table(['案件', '勧告', '必須試験の充足', '重大な所見', '費用・納期', 'リスク'], pf.rows.map((r) => [html`<button type="button" class="link" data-act="open" data-arg="${r.id}">${r.name}</button><small>${r.client || '顧客 未入力'}　${r.phase}</small>`, chip(r.recommendation), r.sufficiency === null ? '入力なし' : bar('', r.sufficiency, 100, r.sufficiency === 100 ? 'ok' : 'bad', `${r.sufficiency}%`), html`Critical ${r.counts.Critical}　High ${r.counts.High}<small>${r.topRisk}</small>`, html`${r.eac === null ? (r.budgetLimit === null ? '費用 入力なし' : '費用 不明') : `${n(r.eac)}／${n(r.budgetLimit)}${r.unit}`}<small>${r.delayDays > 0 ? `${r.delayDays}日超過の見込み` : r.planOver > 0 ? `工程表では ${r.planOver}稼働日の超過` : r.delayDays === null && r.planOver === null ? '納期 入力なし' : r.levels.納期 === '不明' ? '納期 不明' : '納期内の見込み'}</small>`, html`<div class="chips">${Object.entries(r.levels).map(([k, v]) => chip(`${k} ${v}`, tone(v)))}</div>`])), { side: html`<div class="row">${btn('newProject', '案件を作る')}${btn('go', '案件を取り込む', { arg: 'import' })}</div>` })}
+  ${card('案件', table(['案件', '勧告', '必須試験の充足', '重大な所見', '費用・納期', 'リスク'], pf.rows.map((r) => [html`<button type="button" class="link" data-act="open" data-arg="${r.id}">${r.name}</button><small>${r.client || '顧客 未入力'}　${r.phase}</small>`, chip(r.recommendation), r.sufficiency === null ? '入力なし' : bar('', r.sufficiency, 100, r.sufficiency === 100 ? 'ok' : 'bad', `${r.sufficiency}%`), html`Critical ${r.counts.Critical}　High ${r.counts.High}<small>${r.topRisk}</small>`, html`${r.eac === null ? (r.budgetLimit === null ? '費用 入力なし' : '費用 不明') : `${n(r.eac)}／${n(r.budgetLimit)}${r.unit}`}<small>${r.delayDays > 0 ? `${r.delayDays}日超過の見込み` : r.planOver > 0 ? `工程表では ${r.planOver}稼働日の超過` : { unknown: '納期 不明', risk: '納期超過のおそれ', ok: '納期内の見込み' }[r.outlook] || '納期 入力なし'}</small>`, html`<div class="chips">${Object.entries(r.levels).map(([k, v]) => chip(`${k} ${v}`, tone(v)))}</div>`])), { side: html`<div class="row">${btn('newProject', '案件を作る')}${btn('go', '案件を取り込む', { arg: 'import' })}</div>` })}
   ${state.projects.some((p) => ['PJ-LIB', 'PJ-LIB2', 'PJ-INV'].includes(p.project.id)) ? card('標本の案件について', html`<p class="lead">組織・案件・金額・実績はすべて架空。初回提出は「13件合格」と報告されたが9件しか確認できない例、再提出はすべての条件がそろう例、請求照合は結果が揺れる例。</p>${btn('reset', '標本を初期状態に戻す', { cls: 'text' })}`, { cls: 'quiet' }) : ''}`;
 };
 V.pmo = () => {
@@ -2394,13 +2400,14 @@ const ACT = {
   impFind: (a) => {
     const j = ui.imp[a].data.data; const p = cur(); const by = j.generatedBy || 'ai';
     if (j.projectId !== p.project.id) { say(`この所見は案件「${j.projectId || '不明'}」のもの。今の案件（${p.project.id}）には取り込まない。`, 'bad'); return; }
-    // 人が採否を決めた所見は残す。外すのは、同じ作成元の未判断の所見だけ
-    const st = p.findingStatus || {}; const all = p.aiFindings || []; const mine = all.filter((f) => f.generatedBy === by); const judged = mine.filter((f) => !['', '未対応'].includes(st[E.findingKey(f)]?.status || '')); const kept = new Set(judged.map((f) => E.findingKey(f))); const drop = new Set(mine.map((f) => E.findingKey(f)).filter((k) => !kept.has(k)));
+    // 人が採否を決めた所見は残す。外すのは、同じ作成元の未判断の所見だけ。一部の分析が失敗した出力では、調べ直せていない所見があるので外さない
+    const part = ['partial', '一部失敗'].includes(j.status);
+    const st = p.findingStatus || {}; const all = p.aiFindings || []; const mine = all.filter((f) => f.generatedBy === by); const undecided = (f) => ['', '未対応'].includes(st[E.findingKey(f)]?.status || ''); const judged = mine.filter((f) => part || !undecided(f)); const held = judged.filter(undecided).length; const kept = new Set(judged.map((f) => E.findingKey(f))); const drop = new Set(mine.map((f) => E.findingKey(f)).filter((k) => !kept.has(k)));
     const alike = (x, y) => ['severity', 'title', 'target'].every((k) => String(x[k] || '') === String(y[k] || '')); const last = Math.max(0, ...judged.map((f) => Number(f.ruleId.split('-').at(-1)) || 0));
     const add = j.findings.filter((f) => !judged.some((x) => alike(x, f))).map((f, i) => ({ feature: 'AI所見', ruleId: `AI-${by}-${pad(last + i + 1)}`, severity: f.severity, title: String(f.title), target: String(f.target || ''), evidence: aiEvidence(f), action: String(f.action || ''), owner: String(f.owner || ''), section: '', question: String(f.question || ''), refs: Array.isArray(f.refs) ? f.refs.map(String) : [], generatedBy: by }));
     const b = j.brief; const brief = b ? { headline: String(b.headline || ''), decisions: (Array.isArray(b.decisions) ? b.decisions : []).filter((d) => d && typeof d === 'object').map((d) => ({ title: String(d.title || ''), decider: String(d.decider || ''), recommend: String(d.recommend || '') })), unknowns: (Array.isArray(b.unknowns) ? b.unknowns : []).map(String), generatedBy: by, model: String(j.model || ''), generatedAt: String(j.generatedAt || '') } : p.aiBrief;
     ui.imp = ui.imp.filter((_, i) => i !== Number(a));
-    setProject({ ...p, findingStatus: Object.fromEntries(Object.entries(st).filter(([k]) => !drop.has(k))), aiFindings: [...all.filter((f) => f.generatedBy !== by), ...judged, ...add], aiBrief: brief }, `AIの所見 ${add.length}件を候補として取り込んだ。${judged.length ? `採否を決めた ${judged.length}件は残した。` : ''}${drop.size ? `未判断だった ${drop.size}件は入れ替えた。` : ''}`); ui.find = { sev: '', feature: 'AI所見', status: '', q: '' }; go('findings');
+    setProject({ ...p, findingStatus: Object.fromEntries(Object.entries(st).filter(([k]) => !drop.has(k))), aiFindings: [...all.filter((f) => f.generatedBy !== by), ...judged, ...add], aiBrief: brief }, `AIの所見 ${add.length}件を候補として取り込んだ。${judged.length > held ? `採否を決めた ${judged.length - held}件は残した。` : ''}${held ? `一部の分析が失敗しているため、未判断の ${held}件も残した。` : ''}${drop.size ? `未判断だった ${drop.size}件は入れ替えた。` : ''}`); ui.find = { sev: '', feature: 'AI所見', status: '', q: '' }; go('findings');
   },
   impJunit: (a) => { const b = baseOf(a); if (!has(b.version)) { say('この結果を出した対象版を入力する。', 'bad'); document.getElementById(`imp-${a}-version`)?.focus(); return; } const rows = IO.parseJunit(ui.imp[a].data.text, b); ui.imp = ui.imp.filter((_, i) => i !== Number(a)); addResults(rows, b.mode); go('audit'); },
   impSource: (a) => { const f = ui.imp[a].data.scan.findings; ui.imp = ui.imp.filter((_, i) => i !== Number(a)); setProject({ ...cur(), sourceFindings: f }, `ソース走査の指摘 ${f.length}件を反映した。`); ui.find = { sev: '', feature: 'ソース走査', status: '', q: '' }; go('findings'); },

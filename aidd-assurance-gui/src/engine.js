@@ -68,6 +68,8 @@ export const remainingBudget = (limit, spent, reservations, endReserve) => limit
 
 // ---- 人と権限 ----
 const same = (a, b) => has(a) && has(b) && String(a).trim() === String(b).trim();
+// 文の中に番号がそのまま書かれているか。K1 は「K10」や「AK1」には一致しない
+const namesId = (text, id) => { const t = String(text ?? ''); const k = String(id ?? '').trim(); const w = /[A-Za-z0-9_-]/; if (!k) return false; for (let i = t.indexOf(k); i >= 0; i = t.indexOf(k, i + 1)) if (!w.test(t[i - 1] || '') && !w.test(t[i + k.length] || '')) return true; return false; };
 // 全角・大文字・前後の空白だけが違う表記。同じものとは決めず、確かめる対象にする
 const fold = (v) => String(v ?? '').normalize('NFKC').trim().toLowerCase();
 const alike = (a, b) => a !== b && fold(a) === fold(b);
@@ -734,7 +736,7 @@ export function computeMetrics(p, audit = auditTests(p), cat = null, guardIn = n
     const opening = num(m.queueOpening); let cur = opening ?? 0; const known = (v) => (opening === null ? null : v);
     const series = q.map((d) => { cur = cur + (d.newReq || 0) + (d.rereq || 0) - (d.judged || 0) - (d.cancelled || 0); return { label: d.label, inflow: (d.newReq || 0) + (d.rereq || 0), judged: d.judged || 0, cancelled: d.cancelled || 0, closing: known(cur) }; });
     queue = { opening, series, closing: known(cur), inflow: sum(series.map((s) => s.inflow)), judged: sum(series.map((s) => s.judged)), cancelled: sum(series.map((s) => s.cancelled)) };
-    if (queue.inflow > queue.judged) A('ME-02', cur >= (opening ?? 0) * 2 && cur - (opening ?? 0) >= 5 ? 'High' : 'Medium', 'レビュー依頼の流入が判定数を上回る', 'M03', `流入${queue.inflow}件、判定${queue.judged}件、未処理 ${opening === null ? '不明（期首が未入力）' : `${opening}→${queue.closing}件`}`, '新規着手を制限し、最後の一人の審査を待つ仕事から解消する。', ROLE.arch, '3.13');
+    if (queue.inflow > queue.judged) A('ME-02', opening !== null && cur >= opening * 2 && cur - opening >= 5 ? 'High' : 'Medium', 'レビュー依頼の流入が判定数を上回る', 'M03', `流入${queue.inflow}件、判定${queue.judged}件、未処理 ${opening === null ? '不明（期首が未入力）' : `${opening}→${queue.closing}件`}`, '新規着手を制限し、最後の一人の審査を待つ仕事から解消する。', ROLE.arch, '3.13');
     if (opening === null) A('ME-10', 'Medium', 'レビュー待ちの期首が空欄で、滞留を計算できない', 'M03', `未入力: 期首の件数。期間中の増減 ${cur >= 0 ? '＋' : '−'}${Math.abs(cur)}件`, '空欄は0とみなさない。期首の件数を確かめ、0件なら0と入力する。', ROLE.pmo, '3.13', { status: '不明' });
     if (series.some((s) => s.closing !== null && s.closing < 0)) A('ME-09', 'Medium', 'レビュー件数の集計が負になる', 'M03', '期末未処理が0件を下回る期間がある', '期首件数か判定件数の記録を確認する。', ROLE.pmo, '3.13');
   }
@@ -897,10 +899,12 @@ export function predictRisks(p, metricsIn = null, auditIn = null) {
     const advice = arisen ? '発生済み。課題として対応する' : r.intolerable ? '費用に関係なく対策' : be === null ? '費用の入力待ち' : prob === null ? `発生確率が${be}%を超えるなら対策` : prob >= be ? '対策する' : '対策費が期待値を上回る';
     const left = has(r.deadline) && asOf ? daysBetween(asOf, r.deadline) : null;
     if (!has(r.owner) || !has(r.trigger)) A('RP-08', 'Medium', 'リスクに担当者か兆候がない', r.id, `${r.id}「${r.title}」`, '兆候・手を打つ時点・担当を決める。', ROLE.pm, '2.19');
-    if (arisen) A('RP-19', r.intolerable ? 'High' : 'Medium', '発生したリスクを課題として扱っていない', r.id, `${r.id}「${r.title}」: 状況 発生済み${num(r.avoidable) === null ? '、損失の見込み 未入力' : `、損失の見込み ${r.avoidable}`}`, '課題に登録して担当と期限を決め、損失の見込みを完了見込み費用に入れる。', r.owner || ROLE.pm, '2.19');
-    if (r.intolerable && !proven) A('RP-16', 'High', '許容しないリスクの対策の効果を確かめていない', r.id, `${r.id}「${r.title}」: 対策の状況 ${r.state || '空欄'}${r.state === '効果確認済み' ? '、確かめた人 空欄' : ''}、期限 ${r.deadline || '空欄'}`, '費用にかかわらず対策し、効果を確かめた人を記録する。', r.owner || ROLE.pm, '2.19');
+    // 担当と期限のある課題に登録したものは、課題の側で追う
+    const raised = arisen && arr(p.issues).some((i) => has(i.owner) && has(i.due) && (same(i.riskId, r.id) || namesId(i.title, r.id)));
+    if (arisen && !raised) A('RP-19', r.intolerable ? 'High' : 'Medium', '発生したリスクを課題として扱っていない', r.id, `${r.id}「${r.title}」: 状況 発生済み${num(r.avoidable) === null ? '、損失の見込み 未入力' : `、損失の見込み ${r.avoidable}`}`, '課題に登録して担当と期限を決め、損失の見込みを完了見込み費用に入れる。', r.owner || ROLE.pm, '2.19');
+    if (r.intolerable && !proven && !arisen) A('RP-16', 'High', '許容しないリスクの対策の効果を確かめていない', r.id, `${r.id}「${r.title}」: 対策の状況 ${r.state || '空欄'}${r.state === '効果確認済み' ? '、確かめた人 空欄' : ''}、期限 ${r.deadline || '空欄'}`, '費用にかかわらず対策し、効果を確かめた人を記録する。', r.owner || ROLE.pm, '2.19');
     if (left !== null && left <= 7 && !arisen && !proven) A('RP-09', r.intolerable ? 'High' : 'Medium', left < 0 ? '対策の期限を過ぎている' : '対策の期限が7日以内', r.id, `${r.id}「${r.title}」期限 ${r.deadline}`, `選択肢が消える前に決める。${advice}。`, r.owner || ROLE.pm, '2.19');
-    return { ...r, breakEven: be, advice, daysLeft: left };
+    return { ...r, breakEven: be, advice: raised ? '発生済み。課題で追跡中' : advice, daysLeft: left };
   }).sort((x, y) => (y.intolerable ? 1 : 0) - (x.intolerable ? 1 : 0) || (x.daysLeft ?? 9999) - (y.daysLeft ?? 9999) || cmp(x.id, y.id));
   const waits = [['推移の表', num(t?.after?.waiting)], ['日別のレビューの期末', metricsIn?.queue ? num(metricsIn.queue.closing) : null], ['審査能力の滞留', num(cp?.backlog)]].filter(([, v]) => v !== null);
   if (uniq(waits.map(([, v]) => v)).length > 1) A('RP-20', 'Medium', 'レビュー待ちの件数が記録によって違う', 'trend', waits.map(([k, v]) => `${k} ${v}件`).join('、'), '対象の範囲と集計の日をそろえるか、違う理由を記録する。違うままだと、投入の上限と解消までの期間が変わる。', ROLE.pmo, '3.13');
@@ -911,11 +915,13 @@ export function predictRisks(p, metricsIn = null, auditIn = null) {
   // 問題の所見がなくても、入力が欠けていれば「低」とはせず「不明」とする
   const area = (ids, ok, gap) => { const l = lv(F.filter((f) => ids.includes(f.ruleId) && f.status !== '不明')); const open = F.some((f) => ids.includes(f.ruleId) && f.status === '不明'); return !ok ? '不明' : l !== '低' ? l : gap || open ? '不明' : '低'; };
   const late = schedule && (schedule.weeks === null ? schedule.remaining > 0 : schedule.remaining > 0 && schedule.delayDays === null);
-  const levels = { 納期: schedule && schedule.weeks === null && schedule.remaining > 0 ? '高' : area(['RP-06', 'RP-07', 'RP-12'], !!schedule || !!plan, late), 品質: area(['RP-03', 'RP-17'], seen.rework || seen.escaped), 費用: area(['RP-05', 'RP-04', 'RP-13', 'RP-14'], (budget && budget.eac !== null) || seen.verify, budget && budget.eac === null), 検証能力: area(['RP-01', 'RP-02', 'RP-11'], types.length > 0 || retest || seen.wait || (capacity && capacity.inflow !== null), seen.waitGap || (capacity && (capacity.inflow === null || capacity.backlog === null))) };
+  const levels = { 納期: schedule && schedule.weeks === null && schedule.remaining > 0 ? '高' : area(['RP-06', 'RP-07', 'RP-12'], !!schedule || !!plan, late || (plan && plan.finish !== null && dueDay === null)), 品質: area(['RP-03', 'RP-17'], seen.rework || seen.escaped), 費用: area(['RP-05', 'RP-04', 'RP-13', 'RP-14'], (budget && budget.eac !== null) || seen.verify, budget && budget.eac === null), 検証能力: area(['RP-01', 'RP-02', 'RP-11'], types.length > 0 || retest || seen.wait || (capacity && capacity.inflow !== null), seen.waitGap || (capacity && (capacity.inflow === null || capacity.backlog === null))) };
   if (clash) levels.納期 = '不明';
+  // 納期の見通し。画面・回答・案件の一覧は、この値だけを使う
+  const outlook = !schedule && !plan ? null : levels.納期 === '不明' ? 'unknown' : (schedule && schedule.delayDays > 0) || planOver > 0 ? 'late' : levels.納期 === '高' ? 'risk' : (schedule ? schedule.delayDays !== null : planOver === 0) ? 'ok' : 'unknown';
   // 必須試験の合格を確認できない版の品質は、手戻りの傾向がよくても「高」。どの画面と報告書も、この値を使う
   if (auditIn?.available && auditIn.verdict !== '受入可の勧告') levels.品質 = '高';
-  return { types, retest, plan, planOver, period: { before: t?.beforePeriod || '', after: t?.afterPeriod || '' }, hotspots, available: !!(t || cp || s || b || types.length || plan || arr(p.risks).length), levels, signals, capacity, schedule, budget, register, findings: sortFindings(F) };
+  return { types, retest, plan, planOver, outlook, period: { before: t?.beforePeriod || '', after: t?.afterPeriod || '' }, hotspots, available: !!(t || cp || s || b || types.length || plan || arr(p.risks).length), levels, signals, capacity, schedule, budget, register, findings: sortFindings(F) };
 }
 
 // ---- 協力会社 ----
@@ -1054,7 +1060,7 @@ export function releaseDecision(p, ctx) {
   // 重大な不具合、AI利用の違反、納入物の不一致が残る変更も、分けて出荷する候補にしない
   const openBad = arr(p.defects).filter((d) => d.status !== 'closed' && heavy(d)); const badRun = new Set(guard.findings.filter(heavy).map((f) => f.target)); const badItem = new Set(vendors.findings.filter((f) => heavy(f) && ['VN-05', 'VN-06', 'VN-07', 'VN-11'].includes(f.ruleId)).map((f) => f.target));
   const tainted = new Set([...openBad.map((d) => d.changeId), ...arr(p.aiRuns).filter((x) => badRun.has(x.id)).map((x) => x.changeId), ...arr(p.vendors).flatMap((v) => arr(v.deliverables)).filter((x) => badItem.has(x.id)).map((x) => x.changeId)].filter(has));
-  const changes = arr(p.changes).map((c) => ({ id: c.id, title: c.title, hold: arr(c.reqIds).some((r) => badReq.has(r) || openBad.some((d) => same(d.reqId, r))) || badChange.has(c.id) || tainted.has(c.id) }));
+  const changes = arr(p.changes).map((c) => ({ id: c.id, title: c.title, hold: arr(c.reqIds).some((r) => badReq.has(r) || openBad.some((d) => same(d.reqId, r))) || badChange.has(c.id) || tainted.has(c.id) || badRun.has(c.id) || arr(c.aiRunIds).some((id) => badRun.has(id)) }));
   const held = changes.filter((c) => c.hold); const free = changes.filter((c) => !c.hold);
   const split = ng.length && held.length && free.length ? { hold: held.map((c) => c.id), candidates: free.map((c) => c.id), note: '分離後は新しい候補版になる。共通部品・配布単位・業務手順の共有を確認し、必要な試験をやり直す。現在の合格結果は引き継がない。' } : null;
   const d = p.release?.decision || {}; const stale = has(d.result) && has(d.version) && d.version !== (p.project?.candidateVersion || ''); const power = has(d.by) ? authority(p, d.by, 'ship') : { state: 'unknown', why: '' }; const decided = has(d.result) && has(d.by) && !stale && power.state !== 'ng'; const diverge = decided && (d.result === '出荷可') !== (recommendation === '出荷可の勧告'); const F = [];
@@ -1114,10 +1120,10 @@ export function analyze(raw, cat, extraCases = []) {
 }
 
 export function portfolio(projects, cat) {
-  const rows = projects.map((p) => { const r = analyze(p, cat); const b = r.risks.budget; return { id: p.project.id, name: p.project.name, client: p.project.client || '', phase: p.project.phase || '', recommendation: r.release.available ? r.release.recommendation : '入力待ち', fit: r.diagnosis.fit, sufficiency: r.audit.summary.sufficiency, counts: r.counts, levels: r.risks.levels, delayDays: r.risks.schedule?.delayDays ?? null, planOver: r.risks.planOver ?? null, budgetOver: b ? b.over : null, budgetLimit: b ? b.limit : null, eac: b ? b.eac : null, unit: b?.unit || '', costDiff: r.metrics.roi ? r.metrics.roi.costDiff : null, topRisk: r.active[0] ? `${r.active[0].title}（${r.active[0].target}）` : '' }; })
+  const rows = projects.map((p) => { const r = analyze(p, cat); const b = r.risks.budget; return { id: p.project.id, name: p.project.name, client: p.project.client || '', phase: p.project.phase || '', recommendation: r.release.available ? r.release.recommendation : '入力待ち', fit: r.diagnosis.fit, sufficiency: r.audit.summary.sufficiency, counts: r.counts, levels: r.risks.levels, delayDays: r.risks.schedule?.delayDays ?? null, planOver: r.risks.planOver ?? null, outlook: r.risks.outlook, budgetOver: b ? b.over : null, budgetLimit: b ? b.limit : null, eac: b ? b.eac : null, unit: b?.unit || '', costDiff: r.metrics.roi ? r.metrics.roi.costDiff : null, topRisk: r.active[0] ? `${r.active[0].title}（${r.active[0].target}）` : '' }; })
     .sort((a, b) => b.counts.Critical - a.counts.Critical || b.counts.High - a.counts.High || cmp(a.id, b.id));
   const t = (f) => rows.filter(f).length;
-  return { rows, total: rows.length, hold: t((r) => r.recommendation.startsWith('出荷保留')), critical: sum(rows.map((r) => r.counts.Critical)), late: t((r) => r.delayDays > 0 || r.planOver > 0), overBudget: t((r) => r.budgetOver > 0), costDiff: sum(rows.map((r) => r.costDiff)), costKnown: t((r) => r.costDiff !== null) };
+  return { rows, total: rows.length, hold: t((r) => r.recommendation.startsWith('出荷保留')), critical: sum(rows.map((r) => r.counts.Critical)), late: t((r) => r.delayDays > 0 || r.planOver > 0 || r.outlook === 'risk'), overBudget: t((r) => r.budgetOver > 0), costDiff: sum(rows.map((r) => r.costDiff)), costKnown: t((r) => r.costDiff !== null) };
 }
 
 // ---- ソースコード・試験コードの走査 ----

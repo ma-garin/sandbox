@@ -26,9 +26,15 @@ test('AIを実行できていない所見データは取り込まず、採用し
   for (const more of [{ status: 'skipped' }, { status: 'failed' }, { status: 'キー未設定', reason: 'APIキー未設定' }, { status: '失敗' }]) { await app.go('import'); await app.page.setInputFiles('#files', { name: `${more.status}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(output([], more))) }); await app.main.locator('.card', { hasText: `${more.status}.json` }).getByText('取り込む所見がない').waitFor(); assert.equal(await app.page.getByRole('button', { name: '候補として取り込む' }).count(), 0); assert.deepEqual((await app.saved()).projects[0].aiFindings, data.projects[0].aiFindings, more.status); }
   assert.match(await app.verdict(), /出荷保留の勧告/);
 }));
+test('一部の分析が失敗した所見データを取り込んでも、未判断の所見を消さない', () => withState(make(), async (app) => {
+  await put(app, output([finding('他人の履歴が見える'), finding('未判断の候補', { target: '対象B' })], { status: 'done' })); await adopt(app, '他人の履歴が見える');
+  for (const status of ['一部失敗', 'partial']) { await put(app, output([], { status })); await app.page.getByText('一部の分析が失敗しているため、未判断の 1件も残した').waitFor(); assert.deepEqual((await app.saved()).projects[0].aiFindings.map((f) => f.title), ['他人の履歴が見える', '未判断の候補'], status); }
+  await put(app, output([finding('未判断の候補', { target: '対象B' }), finding('追加の候補', { target: '対象C' })], { status: 'partial' })); const p = (await app.saved()).projects[0];
+  assert.deepEqual(p.aiFindings.map((f) => f.title), ['他人の履歴が見える', '未判断の候補', '追加の候補']); assert.equal(new Set(p.aiFindings.map((f) => f.ruleId)).size, 3); assert.equal(Object.values(p.findingStatus).filter((x) => x.status === '採用').length, 1);
+}));
 test('取り込み直しても、人が採否を決めた所見は残り、未判断の所見だけが入れ替わる', () => withState(make(), async (app) => {
   await put(app, output([finding('他人の履歴が見える'), finding('古い候補', { target: '対象B' })], { status: 'done' })); await adopt(app, '他人の履歴が見える');
-  await put(app, output([finding('他人の履歴が見える'), finding('新しい候補', { target: '対象C' })], { status: 'partial' })); await app.page.getByText('採否を決めた 1件は残した。未判断だった 1件は入れ替えた').waitFor();
+  await put(app, output([finding('他人の履歴が見える'), finding('新しい候補', { target: '対象C' })], { status: 'done' })); await app.page.getByText('採否を決めた 1件は残した。未判断だった 1件は入れ替えた').waitFor();
   const p = (await app.saved()).projects[0]; assert.deepEqual(p.aiFindings.map((f) => f.title), ['他人の履歴が見える', '新しい候補']); assert.equal(new Set(p.aiFindings.map((f) => f.ruleId)).size, 2); assert.equal(Object.values(p.findingStatus).filter((x) => x.status === '採用').length, 1); assert.match(await app.verdict(), /出荷保留の勧告/);
   await put(app, output([], { status: 'done' })); assert.deepEqual((await app.saved()).projects[0].aiFindings.map((f) => f.title), ['他人の履歴が見える'], '0件の結果でも、採用した所見は消えない');
 }));

@@ -1,8 +1,10 @@
 // src/ と data/catalog.json から単一の index.html を作る。--check は配布物との一致だけを調べる。
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 
-const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+// Git の設定で改行が CRLF になっていても、同じ配布物になるようにそろえる
+const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const MODULES = ['engine', 'samples', 'io', 'report', 'ui'];
 const wrap = (name) => {
   const names = [];
@@ -20,7 +22,7 @@ export function build() {
   return read('src/template.html').replace(/\/\*(STYLE|CATALOG|SCRIPT)\*\//g, (_, k) => parts[k]);
 }
 export const digest = (s) => createHash('sha256').update(s).digest('hex').slice(0, 12);
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const out = build();
   if (process.argv.includes('--check')) { const same = read('index.html') === out; console.log(same ? `一致 ${digest(out)}` : 'index.html がソースと一致しない'); process.exit(same ? 0 : 1); }
   writeFileSync(new URL('index.html', import.meta.url), out); console.log(`index.html ${(out.length / 1024).toFixed(0)}KB ${digest(out)}`);

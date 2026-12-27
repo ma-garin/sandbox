@@ -87,9 +87,9 @@ export function answer(q, p, r) {
     first: () => [r.pmo.decisions.length ? r.pmo.decisions.slice(0, 3).map((d, i) => `${i + 1}. ${d.title}。推奨は「${d.recommend}」。決めない場合、${d.ifUndecided}。`) : ['決裁を求める事項はない。'], []],
     test: () => [none(r.audit.available ? [`${r.audit.verdict}。報告は ${r.audit.summary.reportedPass}/${r.audit.summary.submitted}件合格、必須試験の充足は ${r.audit.summary.valid}/${r.audit.summary.needed}件。`, ...r.audit.reasons] : []), f(['TA-'])],
     late: () => {
-      const s = r.risks.schedule; const plan = r.risks.plan; const over = r.risks.planOver; const due = p.project.dueDate;
+      const s = r.risks.schedule; const plan = r.risks.plan; const due = p.project.dueDate;
       const pace = !s ? [] : [!s.forecastEnd ? '受入の実績か基準日が足りず、受入の速度からは完了日を計算できない。' : !s.due ? `受入の速度からの完了見込みは ${s.forecastEnd}。納期が未入力のため、間に合うか判定できない。` : s.delayDays > 0 ? `受入の速度からの完了見込みは ${s.forecastEnd}。納期 ${s.due} を暦日で ${s.delayDays}日超過する。` : `受入の速度からの完了見込みは ${s.forecastEnd}。納期 ${s.due} の内に収まる。`, `計画 ${s.planned}件のうち受入済み ${s.accepted}件、残り ${s.remaining}件。`];
-      const lead = r.risks.levels.納期 === '不明' ? ['入力が足りず、納期に間に合うとは言えない。'] : s?.delayDays > 0 || over > 0 ? ['このままでは納期に間に合わない。'] : s?.delayDays === 0 || s?.delayDays < 0 || (over === 0 && !s) ? ['今の見込みでは納期に間に合う。'] : [];
+      const lead = { unknown: ['入力が足りず、納期に間に合うとは言えない。'], late: ['このままでは納期に間に合わない。'], risk: ['納期に間に合わないおそれがある。'], ok: ['今の見込みでは納期に間に合う。'] }[r.risks.outlook] || [];
       return [none(pace.length || plan ? [...lead, ...pace, ...(plan ? [`工程表の計算: ${planLine(r)}。`] : [])] : has(due) ? ['日程と受入の実績が未入力のため、納期に間に合うか判定できない。'] : []), f(['RP-06', 'RP-07', 'RP-12', 'RP-15', 'ME-01'])];
     },
     cost: () => { const m = r.metrics.roi; const b = r.risks.budget; return [none([m && m.costDiff === null && `費用の差は不明。未入力: ${m.missing.join('、')}。`, m && m.costDiff !== null && `従来より工数は ${m.hoursSaved}人時${m.hoursSaved >= 0 ? '減り' : '増え'}、総費用は ${yen(m.costDiff)}円。`, m && m.breakEvenHours && `追加費用を回収するには ${m.breakEvenHours}人時の削減が必要。`, b && `完了見込みは ${b.eac === null ? `不明（未入力: ${b.missing.join('、')}）` : `${b.eac}${b.unit}`}、予算は ${b.limit}${b.unit}。`].filter(Boolean)), f(['ME-0', 'RP-05'])]; },

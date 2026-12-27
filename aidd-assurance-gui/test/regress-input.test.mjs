@@ -2,6 +2,7 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { open, closeBrowser } from './browser.mjs';
+import * as IO from '../src/io.js';
 
 after(closeBrowser);
 const start = async (hash, project) => {
@@ -67,4 +68,27 @@ test('1件の決定を記録しても、ほかの決定の選択と記入が残�
   const s = await start('pmo'); const a = s.page.locator('main article').filter({ has: s.page.getByRole('button', { name: /記録/ }) });
   const second = a.nth(1); await second.getByRole('radio').nth(1).check(); await second.getByRole('textbox').fill('技術責任者'); await a.first().getByRole('textbox').fill('統制部門'); await a.first().getByRole('button', { name: /記録/ }).click(); await s.page.waitForTimeout(80);
   assert.equal(await a.nth(1).getByRole('radio').nth(1).isChecked(), true); assert.equal(await a.nth(1).getByRole('textbox').inputValue(), '技術責任者'); await s.close();
+});
+
+// 実際の試験ツールの出力から取った形
+const JEST = `<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="3" failures="1" errors="0" time="0.377">
+  <testsuite name="予約" errors="0" failures="1" skipped="1" timestamp="2026-12-27T14:51:22" time="0.234" tests="3">
+    <testcase classname="予約 T01 本人" name="予約 T01 本人" time="0.006">
+    </testcase>
+    <testcase classname="予約 T02 失敗" name="予約 T02 失敗" time="0.003"><failure>Error</failure></testcase>
+    <testcase classname="予約 T03 skip" name="予約 T03 skip" time="0"><skipped/></testcase>
+    <testcase classname="予約 T04 todo" name="予約 T04 todo" time="0">
+    </testcase>
+  </testsuite>
+  <testsuite name="別" errors="0" failures="0" skipped="0" timestamp="2026-12-28T01:00:00" time="0" tests="1"><testcase classname="T05" name="T05 速い" time="0"></testcase></testsuite>
+</testsuites>`;
+test('JUnit: 件数の申告より多い、中身も時間もない試験（未作成の試験）は合格に数えない', () => {
+  const r = Object.fromEntries(IO.parseJunit(JEST, { version: 'V' }).map((x) => [x.testId, x.status]));
+  assert.deepEqual(r, { T01: 'pass', T02: 'fail', T03: 'skipped', T04: 'unknown', T05: 'pass' });
+});
+test('JUnit: 実行日は、その試験が入っているまとまりの時刻から取る', () => {
+  assert.deepEqual(IO.parseJunit(JEST, { version: 'V' }).map((x) => x.at), ['2026-12-27', '2026-12-27', '2026-12-27', '2026-12-27', '2026-12-28']);
+  const nest = '<testsuites><testsuite name="外" timestamp="2026-01-02T00:00:00" tests="2"><testsuite name="内" tests="1"><testcase name="T01" time="0.1"/></testsuite><testcase name="T02" time="0"/></testsuite></testsuites>';
+  assert.deepEqual(IO.parseJunit(nest, { version: 'V' }).map((x) => [x.testId, x.at, x.status]), [['T01', '2026-01-02', 'pass'], ['T02', '2026-01-02', 'pass']]);
 });

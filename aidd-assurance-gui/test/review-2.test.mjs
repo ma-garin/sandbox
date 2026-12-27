@@ -84,6 +84,17 @@ test('判定: 読めない評価日、基準日より後の評価、再評価の
   for (const [k, v] of [['assessedAt', '昨年'], ['assessedAt', '2026-12-01'], ['reassessDue', ''], ['reassessDue', '来年']]) { const x = both(k, v); assert.equal(x.rl['RL-11'], 'unknown', `${k}=${v}`); assert.equal(x.rec, WAIT); }
   const y = on(['set', 'project.asOf', ''], ['set', 'aiPolicy.validUntil', '2026-12-31']); assert.ok(y.has('SK-08'), '基準日がなければ、再評価の期限内かも分からない');
 });
+test('判定: 重大度・重要の印・許容しない印・再委託の条件の空欄で、保留が出荷可に変わらない', () => {
+  const closed = on(['add', 'defects', { id: 'B9', title: '予約が二重になる', severity: '', status: 'closed', testId: '' }]); assert.equal(closed.rl['RL-4'], 'unknown'); assert.ok(closed.has('DF-01', 'B9')); assert.equal(on(['add', 'defects', { id: 'B9', title: '文字のずれ', severity: 'Low', status: 'closed' }]).rec, OK);
+  assert.ok(on(['add', 'defects', { id: 'B8', title: '本番で落ちる', severity: '', status: 'open', escaped: true }]).r.findings.some((f) => f.ruleId === 'DF-02' && f.severity === 'High'), '重大度が空欄でも、本番で見つかった不具合を示す');
+  assert.equal(on(['set', 'requiredTests.3.critical', false]).rec, NG); assert.equal(on(['set', 'requiredTests.3.critical', false], ['set', 'requiredBaseline.items.3.critical', '']).rl['RL-2'], 'unknown');
+  const risk = (more) => on(['set', 'risks', [{ id: 'K1', title: '共通説明の誤り', owner: 'QA責任者', trigger: '参照が偏る', deadline: '2026-06-01', mitigation: 6, avoidable: 20, probability: 10, state: '未着手', ...more }]]).rl['RL-9'];
+  assert.deepEqual([risk({ intolerable: true }), risk({ intolerable: '' }), risk({}), risk({ intolerable: false }), risk({ state: '効果確認済み' })], ['unknown', 'unknown', 'unknown', 'ok', 'ok']);
+});
+test('照合: 再委託先があるのに契約の再委託条件が空欄なら、確認できない項目として示す', () => {
+  const v = (subcontract) => E.checkVendors({ aiRuns: [], vendors: [{ id: 'VD-1', name: 'A社', contract: { aiAllowed: false, subcontract, approvedSubs: ['A2社'] }, declared: { aiUsed: false, tools: [] }, subs: ['A2社'], deliverables: [{ id: 'D1' }] }] }).findings;
+  assert.ok(v('').some((f) => f.ruleId === 'VN-12' && f.status === '不明' && f.evidence.includes('再委託条件'))); assert.ok(!v('要承認').some((f) => f.ruleId === 'VN-12')); assert.ok(v('禁止').some((f) => f.ruleId === 'VN-04'));
+});
 test('判定: 重大度の分からない走査の指摘と、対象版での結果不明を軽く扱わない', () => {
   const f = { feature: 'ソース走査', ruleId: 'SC-02', severity: '', title: '走査の指摘', target: 'a.js:1', evidence: 'x', action: '除く', owner: '担当', section: '4.3' }; assert.equal(on(['set', 'sourceFindings', [f]]).rec, NG); assert.equal(on(['set', 'sourceFindings', [{ ...f, severity: 'Low' }]]).rec, OK);
   assert.match(on(row({ testId: 'X1', status: 'unknown' })).rec, /^出荷保留/); assert.equal(on(row({ testId: 'X1', status: 'unknown', version: 'V1' })).rec, OK);

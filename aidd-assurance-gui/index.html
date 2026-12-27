@@ -367,7 +367,7 @@ function auditTests(p) {
       const ch = [['reqId', '要求'], ['title', '確認内容'], ['polarity', '許可・拒否']].filter(([f]) => (b[f] ?? '') !== (t[f] ?? '')).map((x) => x[1]); if (ch.length) put('High', `${ch.join('・')}が変わった`);
     }
     const added = required.filter((t) => !then.has(t.key)).length; const au = authority(p, bl.approvedBy, 'baseline', authors);
-    baseline = diff.length ? { state: 'ng', evidence: `確定後の変更 ${diff.length}件: ${list(diff.map((d) => `${d.key} ${d.what}`), 3)}` } : au.state !== 'ok' ? { state: au.state, evidence: `一覧の承認者を認められない: ${au.why}` } : !validDate(bl.at) ? { state: 'unknown', evidence: '必須一覧を確定した日の記録なし' } : { state: 'ok', evidence: `確定版 ${bl.version || '空欄'}（${bl.approvedBy}、${bl.at || '日付なし'}）と一致${added ? `。確定後の追加 ${added}件` : ''}` };
+    baseline = diff.length ? { state: 'ng', evidence: `確定後の変更 ${diff.length}件: ${list(diff.map((d) => `${d.key} ${d.what}`), 3)}` } : au.state !== 'ok' ? { state: au.state, evidence: `一覧の承認者を認められない: ${au.why}` } : bl.items.some((b) => typeof b.critical !== 'boolean') ? { state: 'unknown', evidence: `確定した一覧に、重要かどうかの記録がない: ${list(bl.items.filter((b) => typeof b.critical !== 'boolean').map((b) => keyOf(b.testId, b.condition)))}` } : !validDate(bl.at) ? { state: 'unknown', evidence: '必須一覧を確定した日の記録なし' } : { state: 'ok', evidence: `確定版 ${bl.version || '空欄'}（${bl.approvedBy}、${bl.at || '日付なし'}）と一致${added ? `。確定後の追加 ${added}件` : ''}` };
   }
   baseline = { ...baseline, diff };
 
@@ -547,6 +547,8 @@ function checkTrace(p, audit = auditTests(p)) {
 }
 
 // ---- 品質ゲート G0〜G5 ----
+// 許容しないかどうかが未記入の、対策が済んでいないリスク
+const unsureRisk = (p) => arr(p.risks).filter((r) => typeof r.intolerable !== 'boolean' && r.state !== '効果確認済み');
 const untreated = (p) => arr(p.risks).filter((r) => r.intolerable && !(r.state === '効果確認済み' && has(r.verifiedBy)));
 function evaluateGates(p, cat, ctx = {}) {
   const audit = ctx.audit || auditTests(p); const trace = ctx.trace || checkTrace(p, audit);
@@ -558,9 +560,9 @@ function evaluateGates(p, cat, ctx = {}) {
   const openDefects = arr(p.defects).filter((d) => d.status !== 'closed'); const F = [];
   const passOf = (id) => audit.rows.some((r) => same(r.testId, id) && r.version === version && r.status === 'pass') && !audit.rows.some((r) => same(r.testId, id) && r.version === version && ['fail', 'error'].includes(r.status));
   for (const d of arr(p.defects)) {
-    const major = ['Critical', 'High'].includes(d.severity);
-    if (d.status === 'closed' && major && !(has(d.testId) && has(version) && passOf(d.testId))) F.push(finding('品質ゲート', 'DF-01', 'Medium', '解決した重大な不具合の再現試験を確かめられない', d.id, `${d.id}（${d.severity}）: ${has(d.testId) ? `再現試験 ${d.testId} が対象版 ${version || '未入力'} で合格していない` : '再現試験 空欄'}`, '不具合を再現する試験を必須一覧に加え、対象版で合格させる。', ROLE.qa, '1.36', { status: '不明' }));
-    if (d.escaped && d.status !== 'closed' && major) F.push(finding('品質ゲート', 'DF-02', d.severity, '本番で見つかった重大な不具合が未解決', d.id, `${d.id}${has(d.changeId) ? `（変更 ${d.changeId}）` : ''}: ${d.title || ''}`, '観測の満了を待たず、影響の範囲と復旧の方法を決める。', ROLE.ops, '3.15'));
+    const major = !['Medium', 'Low'].includes(d.severity); // 重大度が空欄か読めない不具合は、軽いものとして外さない
+    if (d.status === 'closed' && major && !(has(d.testId) && has(version) && passOf(d.testId))) F.push(finding('品質ゲート', 'DF-01', 'Medium', '解決した重大な不具合の再現試験を確かめられない', d.id, `${d.id}（${d.severity || '重大度 空欄'}）: ${has(d.testId) ? `再現試験 ${d.testId} が対象版 ${version || '未入力'} で合格していない` : '再現試験 空欄'}`, '不具合を再現する試験を必須一覧に加え、対象版で合格させる。', ROLE.qa, '1.36', { status: '不明' }));
+    if (d.escaped && d.status !== 'closed' && major) F.push(finding('品質ゲート', 'DF-02', SEV.includes(d.severity) ? d.severity : 'High', '本番で見つかった重大な不具合が未解決', d.id, `${d.id}${has(d.changeId) ? `（変更 ${d.changeId}）` : ''}: ${d.title || ''}`, '観測の満了を待たず、影響の範囲と復旧の方法を決める。', ROLE.ops, '3.15'));
   }
   const basisOnly = () => { const i = audit.independence; return !i ? S('unknown', '期待値の根拠の記録なし') : i.implDependent + i.unknown ? S('ng', `実装由来${i.implDependent}件・根拠不明${i.unknown}件`) : S('ok', `${i.reviewed}件すべて独立した根拠`); };
   // 取込み前以降の申告は、判定した対象版と同じときだけ使う
@@ -602,7 +604,7 @@ function evaluateGates(p, cat, ctx = {}) {
       const uncovered = [...openDefects.map((d) => d.id), ...audit.exemptions.filter((e) => e.accepted).map((e) => e.key)].filter((x) => !refs.has(x));
       const ng = [blank.length ? `受容者か期限が空欄: ${list(blank.map((r) => r.id))}` : '', late.length ? `受容の期限切れ: ${list(late.map((r) => r.id))}` : '', ...au.filter((x) => x.state === 'ng').map((x) => `${x.id}: ${x.why}`), uncovered.length ? `残留リスクに載っていない不具合・対象外: ${list(uncovered)}` : ''].filter(has);
       if (ng.length) return S('ng', ng.join('、'));
-      const un = [...au.filter((x) => x.state === 'unknown').map((x) => `${x.id}: ${x.why}`), ...undue.map((r) => `${r.id}: ${noCompare(r.due, today)}`), ...l.filter((r) => !has(r.title)).map((r) => `${r.id}: リスクの内容が空欄`), ...untreated(p).map((r) => `許容しないリスク ${r.id} の対策の効果が未確認`)];
+      const un = [...au.filter((x) => x.state === 'unknown').map((x) => `${x.id}: ${x.why}`), ...undue.map((r) => `${r.id}: ${noCompare(r.due, today)}`), ...l.filter((r) => !has(r.title)).map((r) => `${r.id}: リスクの内容が空欄`), ...unsureRisk(p).map((r) => `${r.id}: 許容しないリスクかどうかが未記入`), ...untreated(p).map((r) => `許容しないリスク ${r.id} の対策の効果が未確認`)];
       return un.length ? S('unknown', un.join('、')) : S('ok', l.length ? `${l.length}件すべて受容済み` : '残留リスクなしと申告');
     },
     rollback: () => (rel.rollbackTested === true ? (rel.rollbackVersion === version ? S('ok', '切戻しを実証済み') : S('unknown', has(rel.rollbackVersion) ? `前の版（${rel.rollbackVersion}）での実証` : '切戻しを確かめた版の記録なし')) : rel.rollbackTested === false ? S('ng', '切戻しが未実証') : S('unknown', '切戻しの実証の入力なし')),
@@ -982,7 +984,7 @@ function checkVendors(p) {
       if (differ.length) A('VN-14', 'High', '情報の取扱いが契約の条件と違う', v.id, `${v.name}: ${differ.join('、')}`, '該当する利用を止め、設定を直すか契約責任者の承認を受ける。', ROLE.sec, '2.1');
       if (missing.length) A('VN-15', 'Medium', '情報の取扱いの条件を照合できない', v.id, `${v.name}: ${missing.join('、')}が未入力`, '契約の条件と実際の設定を取り寄せて入力する。', ROLE.sec, '2.5', { status: '不明' });
     }
-    const blank = [[!has(v.name), '会社名'], [v.contract && !has(c.aiAllowed), '契約のAI利用'], [!has(d.aiUsed), '申告のAI利用'], [c.aiAllowed === true && used.length > 0 && !Array.isArray(c.tools), '契約のツール']].filter((x) => x[0]).map((x) => x[1]);
+    const blank = [[!has(v.name), '会社名'], [v.contract && !has(c.aiAllowed), '契約のAI利用'], [!has(d.aiUsed), '申告のAI利用'], [c.aiAllowed === true && used.length > 0 && !Array.isArray(c.tools), '契約のツール'], [arr(v.subs).length > 0 && !has(c.subcontract), '契約の再委託条件']].filter((x) => x[0]).map((x) => x[1]);
     if (blank.length) A('VN-12', 'Medium', '契約か申告の入力がなく照合できない', v.id, `${v.name || v.id}: ${blank.join('、')}が未入力`, '契約と申告を取り寄せて入力する。', ROLE.vendor, '2.1', { status: '不明' });
     if (!arr(v.deliverables).length) A('VN-13', 'Medium', '納入物の登録がなく照合できない', v.id, `${v.name || v.id}: 納入物 0件`, '納入物・版・識別値を登録する。', ROLE.vendor, '5.10', { status: '不明' });
     if (!v.contract) A('VN-09', 'High', '契約条件の入力がなく照合できない', v.id, `${v.name}`, 'AI利用・ツール・再委託の条件を契約から転記する。', ROLE.legal, '2.1', { status: '不明' });

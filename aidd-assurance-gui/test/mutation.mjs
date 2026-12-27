@@ -1,7 +1,7 @@
 // 欠陥注入。engine.js の写しに業務上の誤りを1件ずつ入れ、画面を使わない試験で検出できるかを調べる。
 // 実行: node test/mutation.mjs （quality/mutation.json を書き換える。src/ は変更しない）
 // 一部だけ: node test/mutation.mjs M83 M84 （結果は表示だけ。記録は書き換えない）
-import { execFile, spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readdirSync, readFileSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { tmpdir, availableParallelism } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -516,7 +516,7 @@ const M = [
   ['M457', false, '全角の版を、別の版とみなす', `arr(l).filter((x) => x !== flat(r.version))`, `arr(l).filter((x) => x !== String(r.version).trim())`],
   ['M458', true, '根拠の版を読めないことを示さない', `if (unread) A('TR-25'`, `if (false) A('TR-25'`],
   ['M459', true, '根拠の版を読めなくても、追跡の条件を成立にする', `[trace.unread, '設計が根拠にした要求の版を読めない'], `, ``],
-  ['M460', false, '根拠の版の「-」を、版の名前と読む', `designs: [['approvedBy'], ['version', 'reqVersion']]`, `designs: [['approvedBy']]`],
+  ['M460', false, '根拠の版の「-」を、版の名前と読む', `designs: [['approvedBy'], ['version', 'reqVersion']]`, `designs: [['approvedBy']]`, '版の欄の「-」は、先に全項目へ適用する処理（plain）が同じ空欄に直すので、結果は変わらない'],
   ['M461', true, '番号が重複した設計の指摘を、1件の却下でまとめて外す', `!twinDesign(p, f) && `, ``],
   ['M462', false, '設計の番号の重複を示さない', `for (const id of twins) A('TR-26'`, `for (const id of []) A('TR-26'`],
   ['M463', true, '「・」を含む番号の内容が変わっても、前の判断を有効にする', `(arr(l).some((x) => idIs(x, target)) ? [target] : target.split('・'))`, `target.split('・')`],
@@ -570,7 +570,7 @@ const M = [
   ['M509', true, '「本人以外は閲覧できない画面」を、確認待ちの文と読む', `  \`以外[^。、]{0,20}\${STEM}(?:ない|ません)\`,
 `, ``],
   ['M510', false, '「使えない端末」のように決められない文を、拒否の条件と断定する', `if (doubt) return { said: doubt, sure: false, doubt: true };`, `if (doubt) return { said: doubt, sure: true };`],
-  ['M511', false, '「使えなくなった端末」を、拒否の条件と断定する', `(?:ない|なくなった)|断る)';`, `ない|断る)';`],
+  ['M511', false, '「できなくなった会員は」を、確認待ちの文と読む', `(?:ない|なくなった)|断る)';`, `ない|断る)';`],
   ['M512', true, '「承認できない担当者として登録する」を、人を指すだけの文と読む', `(?:(?:と(?:して)?|に)`, `(?:(?:と|に)`],
   ['M513', true, '「受け付けない時間帯に設定する」を、時間帯を指すだけの文と読む', `(?:設定|指定|登録|分類|区分|変更|移行|判定|判断)`, `(?:指定|登録|分類|区分|変更|移行|判定|判断)`],
   ['M514', true, '「断ります」を拒否の条件と読まない', `断(?:る|ります)\${END}`, `断る\${END}`],
@@ -627,10 +627,17 @@ const tests = readdirSync(join(ROOT, 'test')).filter((f) => f.endsWith('.test.mj
   .filter((f) => !/browser\.mjs|playwright|build\.mjs|index\.html/.test(readFileSync(join(ROOT, 'test', f), 'utf8'))).sort();
 const base = mkdtempSync(join(tmpdir(), 'mut-'));
 const make = (name) => { const d = join(base, name); mkdirSync(d); for (const s of ['src', 'data', 'test', 'quality', 'package.json']) cpSync(join(ROOT, s), join(d, s), { recursive: true }); return d; };
-const runTests = (dir) => new Promise((done) => {
-  execFile(process.execPath, ['--test', '--test-reporter=tap', ...tests.map((f) => join('test', f))], { cwd: dir, timeout: 60000, maxBuffer: 32 * 1024 * 1024 }, (err, out) => {
-    done({ timedOut: !!err?.killed, failed: new Set([...out.matchAll(/^\s*not ok \d+ - (.*)$/gm)].map((m) => m[1])), ran: Number(out.match(/^# tests (\d+)/m)?.[1] || 0) });
-  });
+// 計算例の試験から順に実行する。基準にない失敗が1件出たら検出は決まるので、残りの試験は打ち切る
+const first = (f) => (/^golden/.test(f) ? 0 : /^engine/.test(f) ? 1 : 2);
+const ordered = [...tests].sort((a, b) => first(a) - first(b) || a.localeCompare(b));
+const runTests = (dir, known) => new Promise((done) => {
+  const p = spawn(process.execPath, ['--test', '--test-reporter=tap', ...ordered.map((f) => join('test', f))], { cwd: dir, detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'ignore'] });
+  const stop = () => { try { if (process.platform === 'win32') p.kill(); else process.kill(-p.pid, 'SIGKILL'); } catch { /* すでに終わっている */ } };
+  let text = ''; let timedOut = false; const timer = setTimeout(() => { timedOut = true; stop(); }, 60000);
+  const failed = () => new Set([...text.slice(0, text.lastIndexOf('\n') + 1).matchAll(/^\s*not ok \d+ - (.*)$/gm)].map((m) => m[1]));
+  p.stdout.setEncoding('utf8');
+  p.stdout.on('data', (x) => { text += x; if (known && /\n/.test(x) && [...failed()].some((n) => !known.failed.has(n))) stop(); });
+  p.on('close', () => { clearTimeout(timer); done({ timedOut, failed: failed(), ran: Number(text.match(/^# tests (\d+)/m)?.[1] || 0) }); });
 });
 
 const baseline = await runTests(make('baseline'));
@@ -645,7 +652,7 @@ async function worker(w) {
     const file = join(dir, 'src/engine.js'); writeFileSync(file, SRC.replace(from, () => to));
     if (spawnSync(process.execPath, ['--check', file]).status !== 0) { out.buildFail += 1; console.error(`${id} ビルド失敗（構文）`); continue; }
     if (equivalent) { out.equivalent += 1; console.log(`${id} 等価: ${equivalent}`); continue; }
-    const r = await runTests(dir);
+    const r = await runTests(dir, baseline);
     if (r.timedOut) { out.undetermined += 1; continue; }
     // 基準で失敗している試験（製品の不具合）は検出の根拠にしない
     if ([...r.failed].some((n) => !baseline.failed.has(n)) || r.ran < baseline.ran) out.detected += 1;

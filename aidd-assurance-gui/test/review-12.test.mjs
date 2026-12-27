@@ -62,12 +62,14 @@ const TEXTS = {
     "実施時刻より前の登録を禁ずる。",
     "住民票の写しは、本人以外には交付しない。",
     "対象年齢でない人の申込みをはじく。",
+    "期限後は申請できない\nこと。",
   ],
   maybe: [
     "来店できない方は、電話で予約を変更できる。",
     "予約できなくても、来館は受け付ける。",
     "断りなく住所を変更しない。",
     "取消済みの伝票は合計に含めない。",
+    "ログインできなくなった会員は、窓口で再登録できる。",
   ],
 };
 test('拒否の条件: 文か句の終わりで拒否を述べる文だけを断定し、決められない文は確認待ちにする', () => {
@@ -75,6 +77,31 @@ test('拒否の条件: 文か句の終わりで拒否を述べる文だけを断
   for (const [k, texts] of Object.entries(TEXTS)) for (const x of texts) assert.deepEqual(read(x), want[k], x);
 });
 
+// 欠陥注入で未検出だった条件
+test('境界: 全角の数字で書いた上限も、境界の試験の不足として示す', () => {
+  for (const text of ['利用者は１０件まで予約できる。', '利用者は10件まで予約できる。']) {
+    const p = patch(base, [
+      ['add', 'requirements', { id: 'R3', text, version: 'v1', approvedBy: '業務責任者', critical: false }],
+      ['add', 'requiredTests', { ...base.requiredTests[0], testId: 'T-R3', title: '許可', reqId: 'R3', polarity: 'allow', critical: false, reqVersion: 'v1' }],
+    ]);
+    const found = E.analyze(p, cat).findings.filter((f) => f.ruleId === 'TA-31');
+    assert.deepEqual(found.map((f) => [f.target, f.severity]), [['R3', 'Medium']], text);
+  }
+});
+test('分離の候補: AIの実行記録の側だけで結び付く違反も、変更を保留にする', () => {
+  const change = { ...base.changes[0], id: 'C9', reqIds: ['R1'], aiRunIds: [] };
+  const split = (run) => {
+    const p = patch(base, [
+      ['add', 'requirements', { id: 'R9', text: '本人だけが履歴を閲覧できる。', version: 'v1', approvedBy: '業務責任者', critical: true }],
+      ['add', 'changes', { ...change, id: 'C8', reqIds: ['R9'] }],
+      ['add', 'changes', change],
+      ['add', 'aiRuns', { ...base.aiRuns[0], id: 'A-C9', changeId: 'C9', ...run }],
+    ]);
+    return E.analyze(p, cat).release.split;
+  };
+  assert.ok(split({}).candidates.includes('C9'));
+  assert.ok(split({ op: '本番書込み' }).hold.includes('C9'));
+});
 test('取込み先の推定: 取込み画面に示す列名で書いた表は、すべての一覧で取込み先が決まる', () => {
   for (const [target, { cols, key, need = [] }] of Object.entries(IMPORTS)) {
     const few = [...new Set([...(cols.id ? ['id'] : []), ...key, ...need])].map((k) => cols[k][0]);

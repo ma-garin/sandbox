@@ -370,9 +370,29 @@ def _tidy_row(x: Any, people: Iterable[str], texts: Iterable[str] = ()) -> Any:
     return {**x, **{k: _written(x[k], True) for k in people if k in x}, **{k: _written(x[k], False) for k in texts if k in x}}
 
 
+def _yes_no(x: Any, keys: tuple[str, ...]) -> Any:
+    """はい・いいえに読めない値を空欄に直す。残すと、比べられないまま「違いなし」になる。"""
+    if not isinstance(x, dict):
+        return x
+    return {**x, **{k: None for k in keys if k in x and not isinstance(x[k], bool)}}
+
+
+def _tidy_vendor(v: Any) -> Any:
+    if not isinstance(v, dict):
+        return v
+    out = dict(v)
+    for part, keys in (("contract", ("aiAllowed", "training", "logs", "deletion")),
+                       ("actual", ("training", "logs", "deletion")), ("declared", ("aiUsed",))):
+        if part in v:
+            out[part] = _yes_no(v[part], keys)
+    if isinstance(v.get("deliverables"), list):
+        out["deliverables"] = [_yes_no(d, ("hasRequirementMap", "hasBuildInfo", "hasExecutionLog")) for d in v["deliverables"]]
+    return out
+
+
 @public
 def tidy(p: Dict) -> Dict:
-    """空欄の代わりに書かれた記号や語を空欄に直した案件を返す。元の案件は変えない。"""
+    """空欄の代わりに書かれた記号や語と、はい・いいえに読めない値を空欄に直した案件を返す。元の案件は変えない。"""
     out = dict(p)
     for k, (who, texts) in _PEOPLE.items():
         if isinstance(p.get(k), list):
@@ -384,6 +404,10 @@ def tidy(p: Dict) -> Dict:
     release = p.get("release")
     if isinstance(release, dict) and isinstance(release.get("residualRisks"), list):
         out["release"] = {**release, "residualRisks": [_tidy_row(x, ("acceptedBy",), ("title",)) for x in release["residualRisks"]]}
+    if isinstance(p.get("vendors"), list):
+        out["vendors"] = [_tidy_vendor(v) for v in p["vendors"]]
+    if isinstance(p.get("aiRuns"), list):
+        out["aiRuns"] = [_yes_no(x, ("blocked",)) for x in p["aiRuns"]]
     return out
 
 

@@ -137,7 +137,7 @@ def test_blank_subcontract_term_is_reported() -> None:
 
 # ---- 3回目の別担当の審査で見つかったもの ----
 def evidence(r: dict[str, Any], cid: str) -> str:
-    return next(c["evidence"] for c in r["release"]["checklist"] if c["id"] == cid)
+    return str(next(c["evidence"] for c in r["release"]["checklist"] if c["id"] == cid))
 
 
 def with_list(key: str, rows: list[dict[str, Any]]) -> tuple[str, dict[str, str], dict[str, Any]]:
@@ -275,3 +275,33 @@ def test_same_id_takes_the_worst_named_case(rows: tuple[tuple[str, str], ...], s
                                 "requiredTests": [{"testId": "T2", "condition": "C", "critical": True, "basis": "spec"}]})
     assert audit["items"][0]["state"] == state
     assert any(f["ruleId"] == "TA-21" for f in audit["findings"]) is conflict
+
+
+TERMS: dict[str, Any] = {"training": False, "retentionDays": 30, "region": "国内", "logs": True, "deletion": True}
+
+
+def vendor_case(*ops: tuple[str, Any]) -> tuple[str, dict[str, str], dict[str, Any]]:
+    vendor = {"id": "VD-1", "name": "A社", "subs": [], "declared": {"aiUsed": True, "tools": ["ToolA"]}, "actual": dict(TERMS),
+              "contract": {"aiAllowed": True, "tools": ["ToolA"], "subcontract": "禁止", "approvedSubs": [], **TERMS},
+              "deliverables": [{"id": "D1", "changeId": "C1", "version": "V2", "testReportVersion": "V2", "testedHash": "h",
+                                "deliveredHash": "h", "hasRequirementMap": True, "hasBuildInfo": True, "hasExecutionLog": True}]}
+    return judge(("vendors", [vendor]), ("aiRuns.0.company", "A社"), *ops)
+
+
+@pytest.mark.parametrize("path", ["contract.aiAllowed", "contract.training", "actual.logs", "actual.deletion", "declared.aiUsed",
+                                  "deliverables.0.hasExecutionLog"])
+def test_unreadable_yes_no_is_not_a_match(path: str) -> None:
+    assert vendor_case()[1]["RL-8"] == "ok"
+    assert vendor_case((f"vendors.0.{path}", "要確認"))[0].startswith("出荷保留")
+
+
+def test_unreadable_block_mark_is_not_a_block() -> None:
+    assert judge(("aiRuns.0.dest", "PROD"), ("aiRuns.0.blocked", "要確認"))[0] == NG
+
+
+def test_expectation_approved_after_base_date_waits() -> None:
+    p = edit(("requiredTests.0.expectedAt", "2026-05-01"))
+    del p["testResults"][0]
+    found = [f for f in engine.analyze(p, CAT)["audit"]["findings"] if f["ruleId"] == "TA-27"]
+    assert len(found) == 1
+    assert "より後" in found[0]["evidence"]

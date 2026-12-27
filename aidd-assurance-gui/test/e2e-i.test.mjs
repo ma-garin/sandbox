@@ -38,7 +38,8 @@ test('力量診断: 評価者と評価日がそろうまで登録せず、ほか
   const { page, go, mine, toast } = app; assert.equal(await rec(app), '出荷保留の勧告'); await go('skill'); await page.locator('#as-person').selectOption('QA-1'); await page.locator('#as-role').selectOption('R11'); const i = at('QA-1');
   for (const k of LEVELS) await pickAspect(page, i, k, '審査'); await page.getByRole('button', { name: 'この段階で登録する' }).click(); await toast.filter({ hasText: '評価者を入力してから登録する' }).waitFor(); assert.equal((await mine()).people[i].levels.R11, 1);
   await fill(page, `f-people-${i}-assess-R11-evaluator`, '評価者-9'); await page.getByRole('button', { name: 'この段階で登録する' }).click(); await toast.filter({ hasText: '評価日を入力してから登録する' }).waitFor(); assert.equal((await mine()).people[i].levels.R11, 1);
-  await fill(page, `f-people-${i}-assess-R11-assessedAt`, '2026-04-01'); await page.getByRole('button', { name: 'この段階で登録する' }).click(); await toast.filter({ hasText: '第3段階で登録した' }).waitFor();
+  assert.match(await page.locator('#as-proof').innerText(), /評価者と評価日が必要/);
+  await fill(page, `f-people-${i}-assess-R11-assessedAt`, '2026-04-01'); assert.equal(await page.locator('#as-proof').count(), 0); await page.getByRole('button', { name: 'この段階で登録する' }).click(); await toast.filter({ hasText: '第3段階で登録した' }).waitFor();
   const q = (await mine()).people[i]; assert.deepEqual([q.levels.R11, q.levels.R08, q.evaluator, q.assessedAt, q.assess.R11.evaluator], [3, 1, '評価者-1', '2026-01-15', '評価者-9']);
 }));
 

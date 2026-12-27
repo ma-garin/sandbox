@@ -35,6 +35,7 @@ test('力量: 実演の記録は役割ごとに見て、別の役割の評価者
 test('設計: 根拠の版は、まとめた書き方と小文字の番号でも要求ごとに読み、前の版を見逃さない', () => {
   assert.equal(run(...v2, ...design({ reqVersion: 'v2' })).rec, OK);
   for (const reqVersion of ['R1・R2:v1', 'R1/R2:v1', 'R1、R2:v1', 'r1:v1、r2:v1', 'R1：ｖ１、R2：ｖ１', 'R1:v2、R1:v1、R2:v2']) { const x = run(...v2, ...design({ reqVersion })); assert.equal(x.rec, NG, reqVersion); assert.deepEqual(x.of('TR-22').map((f) => f.severity), ['Critical'], reqVersion); }
+  const one = run(...v2.filter((x) => x[1] !== 'requirements.1.version'), ['set', 'requirements.1.version', 'v1'], ...design({ reqVersion: 'R1、R2:v1' })); assert.match(one.of('TR-22')[0].evidence, /R1 根拠 v1・現在 v2/); assert.doesNotMatch(one.of('TR-22')[0].evidence, /R2/); assert.equal(one.of('TR-23').length, 0);
   assert.match(run(...v2, ...design({ reqVersion: 'R1:v2、R1:v1、R2:v2' })).of('TR-22')[0].evidence, /R1 根拠 v2とv1・現在 v2/);
 });
 test('設計: 根拠の版を要求に割り当てられないときは、空欄とせず確認待ちにする', () => {

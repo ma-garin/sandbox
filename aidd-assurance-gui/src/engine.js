@@ -657,7 +657,8 @@ export function analyze(p, cat, extraCases = []) {
   const source = arr(p.sourceFindings); const imported = arr(p.aiFindings).map((f) => ({ ...f, status: '候補（AI）' }));
   const all = sortFindings([audit, spec, trace, guard, gates, diagnosis, harness, metrics, risks, vendors, skills, release, pmo].flatMap((r) => r.findings).concat(source, imported));
   const st = p.findingStatus || {}; const withKey = all.map((f) => { const k = findingKey(f); const s = st[k] || {}; return { ...f, key: k, progress: s.status || '未対応', assignee: s.assignee || '', due: s.due || '', note: s.note || '' }; });
-  const active = withKey.filter((f) => !(['却下', '解消'].includes(f.progress) && f.status !== '確定') && f.progress !== '解消');
+  // 却下・解消で外せるのは指摘候補だけ。確定した所見は入力が直ったときに消える
+  const active = withKey.filter((f) => !(['却下', '解消'].includes(f.progress) && f.status.startsWith('候補')));
   const knowledge = matchKnowledge(active, [...cat.knowledge, ...extraCases]);
   return { audit, spec, trace, guard, gates, diagnosis, harness, metrics, risks, vendors, skills, release, pmo, knowledge, findings: withKey, active, counts: countSeverity(active) };
 }

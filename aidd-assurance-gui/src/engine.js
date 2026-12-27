@@ -591,7 +591,7 @@ export function checkGuardrails(p, cat) {
       if (!pol[l].includes(r[k])) { bad.push(label); A(rule, r.blocked ? 'Low' : sev, r.blocked ? `承認範囲外の${label}を遮断した` : `承認範囲外の${label}を使っている`, r.id, `${r.id}（${r.company || '自社'}・${r.changeId || '変更ID なし'}）: ${r[k]}`, r.blocked ? '遮断と記録を確認し、試行の理由を調べる。' : (sev === 'Critical' ? '該当する経路と資格情報を停止し、影響範囲と記録を保全する。' : '利用を止め、承認の要否を判定する。'), sev === 'Critical' ? ROLE.sec : ROLE.gov, '4.6'); }
     }
     for (const [k, label] of [['company', '会社'], ['user', '利用者'], ['changeId', '変更ID']]) if (!has(r[k])) unknown.push(label);
-    if (!validDate(r.at)) unknown.push('実行日'); if (!VALID_STATUS.includes(r.result) || r.result === 'unknown') unknown.push('結果');
+    if (!validDate(r.at)) unknown.push('実行日'); if (![...VALID_STATUS, 'denied'].includes(r.result)) unknown.push('結果');
     if (unknown.length) A('GR-12', 'Medium', '実行記録に項目の欠落がある', r.id, `${r.id}: ${unknown.join('・')}が空欄`, '記録を補い、確認できない操作は結果不明として扱う。', ROLE.infra, '3.19', { status: '不明' });
     if (has(r.changeId) && changeIds.size && !changeIds.has(r.changeId)) A('GR-11', 'Medium', '変更に結び付かないAI実行がある', r.id, `${r.id}: 変更ID ${r.changeId} は台帳にない`, '変更台帳の漏れか、目的外の利用かを確認する。', ROLE.pmo, '3.16', { status: '不明' });
     return { ...r, violations: bad, unknown };

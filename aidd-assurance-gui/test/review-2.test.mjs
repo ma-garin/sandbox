@@ -74,6 +74,7 @@ test('判定: 一覧を確定した日、残留リスクの内容、構成を変
 });
 test('判定: AI実行の利用者・実行日・結果の空欄と、負の時間・費用を見逃さない', () => {
   for (const [k, v] of [['user', ''], ['at', ''], ['at', '4/15'], ['result', ''], ['result', '完了'], ['minutes', -5], ['cost', -100], ['cost', ''], ['minutes', '五分']]) assert.equal(on(['set', `aiRuns.0.${k}`, v]).rec, WAIT, `${k}=${v}`);
+  assert.ok(!on(['set', 'aiRuns.0.result', 'denied'], ['set', 'aiRuns.0.blocked', true]).has('GR-12'), '遮断された実行の「拒否」は、結果の記録として扱う');
   // 負の費用で、ほかの実行の超過を打ち消せない
   const x = on(['set', 'aiRuns.0.cost', 2000], ['add', 'aiRuns', { ...base.aiRuns[0], id: 'AI-2', cost: -1500 }], ['set', 'changes.0.aiRunIds', ['AI-1', 'AI-2']]); assert.ok(x.has('GR-09')); assert.equal(x.rec, NG);
 });
@@ -151,4 +152,9 @@ test('取込み: 重要の列がない表は「重要でない」とせず未記
   for (const csv of [req, list]) { assert.equal(load(csv).items[0].critical, ''); assert.equal(load(csv, { critical: 'true' }).items[0].critical, true); assert.equal(load(csv, { critical: 'false' }).items[0].critical, false); }
   const marked = load('要求ID,要求内容,版,承認者,重要\nR7,本人の予約だけを表示する。,v1,業務責任者,○', { critical: 'false' }); assert.equal(marked.items[0].critical, true, '列があれば列の値を使う');
   assert.match(recOf({ requirements: [...base.requirements, load(req).items[0]] }), /^出荷保留/);
+});
+test('取込み: AI実行の「拒否」「遮断」を、結果不明や実行済みの違反と読まない', () => {
+  const run = (v) => load(`実行ID,変更ID,利用者,ツール,モデル,操作,結果,実行日\nAI-7,C1,dev-01,ToolA,m1,本番反映,${v},2026-04-15`).items[0];
+  for (const v of ['拒否', '遮断', 'denied', 'Blocked']) assert.deepEqual([run(v).result, run(v).blocked], ['denied', true], v);
+  for (const [v, want] of [['成功', 'pass'], ['失敗', 'fail'], ['拒否したかも', 'unknown'], ['', 'unknown']]) assert.deepEqual([run(v).result, run(v).blocked], [want, false], v);
 });

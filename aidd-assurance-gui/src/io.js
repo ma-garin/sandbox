@@ -116,6 +116,8 @@ export function parseMarkdown(text) {
 
 // ---- 試験結果 ----
 const STATUS = [['pass', /^(pass(ed)?|ok|success(ful)?|合格|成功|正常|○|〇|◯|✓|✔|✅)$/i], ['fail', /^(fail(ed|ure)?|ng|不合格|失敗|×|✕|✗|❌)$/i], ['error', /^(error(ed)?|broken|実行エラー|エラー|異常終了|timeout|timed ?out|時間切れ)$/i], ['skipped', /^(skip(ped)?|disabled|ignored|スキップ|省略|除外|対象外)$/i], ['neutral', /^(neutral|中立)$/i], ['notrun', /^(not ?run|no ?run|untested|pending|blocked|未実行|未実施|未着手|未|保留|-|－|ー)$/i]];
+// AI実行の記録で、実行の制御が操作を止めたことを表す語
+const DENIED = /^(denied|blocked|rejected|拒否|遮断|ブロック)$/i;
 export const normalizeStatus = (v) => { const s = String(v ?? '').normalize('NFKC').trim(); return STATUS.find(([, re]) => re.test(s) || re.test(String(v ?? '').trim()))?.[0] || 'unknown'; };
 export const testIdOf = (s) => String(s).match(/(?<![A-Za-z0-9])[A-Z]{1,6}[-_]?\d{2,}(?![0-9])/)?.[0] || '';
 // testcase の status・result 属性。書かれていなければ合格、知らない値は不明とする
@@ -244,7 +246,7 @@ export function mapRows(rows, target, mapping, base = {}) {
     else if (target === 'requirements') out.push({ id: o.id || `REQ-N${n + 1}`, text: o.text, source: o.source || base.source || '', version: o.version || '', approvedBy: o.approvedBy || '', critical: 'critical' in o ? o.critical === true : { true: true, false: false }[base.critical] ?? '', ...more('pairReqIds', 'pairReason') });
     else if (target === 'defects') out.push({ id: o.id || `BUG-N${n + 1}`, title: o.title, severity: SEVERITY.find(([, re]) => re.test(String(o.severity || '').normalize('NFKC').trim()))?.[0] || '', raw: o.severity || '', status: closedOf(o.status), ...more('testId', 'reqId', 'changeId', 'escaped', 'matured') });
     else if (spec.base) out.push(Object.entries(o).filter(([k, v]) => k !== 'id' || has(v)).reduce((x, [k, v]) => { const [g, sub] = k.split('.'); return { ...x, [g]: sub ? { ...x[g], [sub]: v } : v }; }, spec.base(n, base)));
-    else { if (ratio && has(o.probability)) o.probability = Number((o.probability * 100).toFixed(6)); if (target === 'issues') o.status = closedOf(o.status); if (target === 'aiRuns') { o.result = normalizeStatus(o.result); o.blocked = false; } out.push({ id: `${target === 'issues' ? 'IS' : target === 'risks' ? 'RK' : 'AI'}-N${n + 1}`, ...Object.fromEntries(Object.entries(o).filter(([k, v]) => k !== 'id' || has(v))) }); }
+    else { if (ratio && has(o.probability)) o.probability = Number((o.probability * 100).toFixed(6)); if (target === 'issues') o.status = closedOf(o.status); if (target === 'aiRuns') { o.blocked = DENIED.test(String(o.result ?? '').normalize('NFKC').trim()); o.result = o.blocked ? 'denied' : normalizeStatus(o.result); } out.push({ id: `${target === 'issues' ? 'IS' : target === 'risks' ? 'RK' : 'AI'}-N${n + 1}`, ...Object.fromEntries(Object.entries(o).filter(([k, v]) => k !== 'id' || has(v))) }); }
   });
   return { items: out, skipped, dropped, ratio, invalid, unknown: target === 'testResults' ? out.filter((x) => x.status === 'unknown').length : 0 };
 }

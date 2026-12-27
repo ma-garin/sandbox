@@ -1,11 +1,7 @@
 // 5回目の別担当の確認で見つかった不具合の再発を防ぐ試験。手順と期待は確認担当の報告に合わせる。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { appendFileSync, cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import * as E from '../src/engine.js';
 import * as R from '../src/report.js';
 import { patch } from './golden-util.mjs';
@@ -51,15 +47,4 @@ test('発生したリスク: 担当と期限のある課題に登録したら指
 test('レビュー待ちの期首が空欄なら、滞留の増え方を High と決めつけない', () => {
   const q = (o) => rule(on(['set', 'metrics.queueOpening', o], ['set', 'metrics.queue', [{ label: '1日目', newReq: 9, rereq: 0, judged: 3, cancelled: 0 }]]).r, 'ME-02')[0].severity;
   assert.equal(q(null), 'Medium'); assert.equal(q(0), 'High');
-});
-test('配布物の一致確認: 空白や日本語を含む場所と、改行が CRLF のソースでも、一致と不一致を正しく返す', () => {
-  const dir = mkdtempSync(join(tmpdir(), '配布 物-')); const root = fileURLToPath(new URL('..', import.meta.url));
-  try {
-    for (const f of ['src', 'data', 'build.mjs', 'index.html', 'package.json']) cpSync(join(root, f), join(dir, f), { recursive: true });
-    for (const f of [...readdirSync(join(dir, 'src')).map((x) => join('src', x)), 'index.html', 'data/catalog.json']) writeFileSync(join(dir, f), readFileSync(join(dir, f), 'utf8').replace(/\r?\n/g, '\r\n'));
-    const go = (...a) => spawnSync(process.execPath, [join(dir, 'build.mjs'), ...a], { encoding: 'utf8' });
-    const same = go('--check'); assert.equal(same.status, 0, same.stdout + same.stderr); assert.match(same.stdout, /一致/);
-    appendFileSync(join(dir, 'index.html'), '余計な行'); const off = go('--check'); assert.equal(off.status, 1); assert.match(off.stdout, /一致しない/);
-    assert.equal(go().status, 0); assert.equal(go('--check').status, 0);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

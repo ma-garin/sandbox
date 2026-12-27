@@ -1,7 +1,10 @@
-// 第3段で足した取込みの規則。画面を使わずに確かめる。
+// 第3段で足した取込みと判定の規則。画面を使わずに確かめる。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as E from '../src/engine.js';
 import { readFile, checkProject, mergeCases, exportCases, checkCases, mapRows } from '../src/io.js';
+import { patch } from './golden-util.mjs';
 
 const enc = (s) => new TextEncoder().encode(s); const kase = (id, title, more = {}) => ({ id, title, cause: '原因', measure: '対策', section: '', tags: [], rules: [], ...more });
 
@@ -32,4 +35,27 @@ test('案件データ: 新しい項目の形が違えば、項目名を示して
   const p = (more) => ({ project: { name: '案件' }, ...more });
   assert.doesNotThrow(() => checkProject(p({ aiPolicy: { allowedUsers: ['dev-01'], allowedCompanies: ['A社'] }, people: [{ id: 'QA-1', assess: { R11: { premise: '単独' } } }], designs: [{ id: 'D1', text: '内容', version: 'd1' }] }), true));
   assert.throws(() => checkProject(p({ aiPolicy: { allowedUsers: 'dev-01' } })), /allowedUsers/); assert.throws(() => checkProject(p({ people: [{ id: 'QA-1', assess: { R11: '単独' } }] })), /assess/); assert.throws(() => checkProject(p({ designs: [{ id: 'D1', text: ['内容'] }] })), /text/);
+});
+
+// 判定。計算例にない境界を確かめる
+const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url))); const cat = read('catalog.json'); const { base } = read('golden-add.json');
+const on = (...ops) => E.analyze(patch(base, ops), cat); const rule = (r, id, target) => r.findings.filter((f) => f.ruleId === id && (!target || f.target === target));
+const vague = '対象のデータを適切に処理する。';
+
+test('拒否の条件: 「不可欠」は拒否と読まず、「不可」は読む', () => {
+  const req = (text) => on(['push', 'requirements', { id: 'R-Z', text, version: 'v1', approvedBy: '業務責任者', critical: false }], ['push', 'requiredTests', { testId: 'T-Z', reqId: 'R-Z', condition: '', polarity: 'allow', basis: 'spec', title: '確認' }]);
+  assert.equal(rule(req('記録の保存は運用に不可欠とする。'), 'TA-30', 'R-Z').length, 0); assert.equal(rule(req('期間外の予約は不可とする。'), 'TA-30', 'R-Z').length, 1);
+});
+test('設計の指摘: 要求と番号が同じでも別の指摘として扱い、設計の内容が変われば判断をやり直す', () => {
+  const id = base.requirements[0].id; const design = (text) => ({ id, title: '設計', reqIds: [id], text, version: 'd1', approvedBy: 'TL-1', reqVersion: base.requirements[0].version });
+  const ops = [['set', 'requirements.0.text', vague], ['set', 'designs', [design(vague)]]]; const r = on(...ops); const l = r.findings.filter((f) => f.target === id && f.ruleId.startsWith('RQ-') && f.evidence.includes('適切'));
+  assert.deepEqual(l.map((f) => f.feature).sort(), ['要求レビュー', '設計レビュー']); assert.equal(new Set(l.map((f) => f.key)).size, 2);
+  const d = l.find((f) => f.feature === '設計レビュー'); const status = { [d.key]: { status: '却下', note: '別紙で定義', by: '業務責任者', basis: d.basis } };
+  const settled = (x) => x.findings.find((f) => f.key === d.key)?.settled; assert.equal(settled(on(...ops, ['set', 'findingStatus', status])), true);
+  assert.equal(settled(on(['set', 'requirements.0.text', vague], ['set', 'designs', [design(`${vague}追記。`)]], ['set', 'findingStatus', status])), false);
+});
+test('投資対効果: AI利用料が空欄なら計算しない', () => {
+  // 従来 240人時、AI利用 220人時、単価8,000円。差 160,000円から増えた費用 200,000円を引くと -40,000円
+  const cost = (ai) => ({ before: { accepted: 20, prepH: 160, reviewH: 40, retestH: 20, fixH: 20, rate: 8000, other: 0 }, after: { accepted: 20, prepH: 100, reviewH: 60, retestH: 30, fixH: 30, rate: 8000, ai, other: 50000 } });
+  const roi = (ai) => on(['set', 'metrics.cost', cost(ai)]).metrics.roi.roi; assert.equal(roi(150000), -20); assert.equal(roi(null), null);
 });

@@ -48,7 +48,12 @@ test('空欄の代わりの語: 識別値どうしの「-」は一致とみな�
   const f = run(text).of('RQ-01')[0];
   const put = (more) => run(text, ['set', 'findingStatus', { [f.key]: { status: '却下', note: '別紙で範囲を限定した', by: '業務責任者', basis: f.basis, ...more } }]).rec;
   assert.equal(put({}), OK);
-  for (const more of [{ note: '-' }, { by: '未定' }, { by: '2026-04-01' }]) assert.notEqual(put(more), OK, JSON.stringify(more));
+  for (const more of [{ note: '-' }, { by: '未定' }, { by: '2026-04-01' }]) {
+    assert.notEqual(put(more), OK, JSON.stringify(more));
+    // 画面は、空欄に直す前の案件で処理済みかを見る
+    const raw = patch(base, [text, ['set', 'findingStatus', { [f.key]: { status: '却下', note: '別紙', by: '業務責任者', basis: f.basis, ...more } }]]);
+    assert.equal(E.settled(raw, f), false, JSON.stringify(more));
+  }
 });
 test('選択肢の値の na と none は空欄にせず、自由に書く欄の na は空欄とみなす', () => {
   assert.equal(E.tidy({ controls: [{ area: 'GR-1', enforced: 'none' }], gates: { x: { state: 'na', note: 'N/A' } } }).controls[0].enforced, 'none');

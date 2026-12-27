@@ -358,7 +358,7 @@ _STAND_IN = re.compile(r"(?:[-‐–—―ー_.*・?]+|未|未定|未承認|未�
 _DATE_LIKE = re.compile(rf"(?:[0-9]{{4}}[{WS}]*[-/.年][{WS}]*[0-9]{{1,2}}|(?:令和|平成)[{WS}]*(?:[0-9]{{1,2}}|元)[{WS}]*[-/.年]"
                         r"|[rh][0-9]{1,2}[./][0-9])", re.I)
 _PEOPLE: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
-    "requirements": (("approvedBy",), ()), "requiredTests": (("expectedBy",), ()), "designs": (("approvedBy",), ()),
+    "requirements": (("approvedBy",), ()), "requiredTests": (("expectedBy",), ()), "designs": (("approvedBy",), ("version", "reqVersion")),
     "changes": (("author", "reviewer", "controlApprovedBy"), ()), "exemptions": (("approvedBy",), ("reason",)),
     "people": (("evaluator",), ()), "risks": (("owner", "verifiedBy"), ()), "issues": (("owner",), ()),
     "defects": (("closedBy",), ("closeReason",)),
@@ -439,13 +439,21 @@ def _req_basis(rows: Any, target: str) -> str:
         r = next((x for x in reqs if same(get(x, "id"), rid)), None)
         return "" if r is None else f"{text(nullish(get(r, 'version'), ''))}|{text(nullish(get(r, 'text'), ''))}"
 
-    return "\n".join(of(rid) for rid in target.split("・"))
+    whole = any(same(get(x, "id"), target) for x in reqs)
+    return "\n".join(of(rid) for rid in ([target] if whole else target.split("・")))
+
+
+def _twin_design(p: Dict, f: Dict) -> bool:
+    """同じ番号の設計が2件以上あると、どちらへの判断か分からない。"""
+    target = get(f, "target")
+    return get(f, "feature") == "設計レビュー" and sum(1 for d in objs(get(p, "designs")) if same(get(d, "id"), target)) > 1
 
 
 @public
 def status_basis(p: Dict, f: Dict) -> str:
     """要求の指摘は、却下・解消したときの版と文を残し、変わったら未処理に戻す。"""
-    if not text(get(f, "ruleId")).startswith("RQ-"):
+    rule = text(get(f, "ruleId"))
+    if not rule.startswith("RQ-") and rule != "TA-30":
         return ""
     source = "designs" if get(f, "feature") == "設計レビュー" else "requirements"
     return _req_basis(get(p, source), text(get(f, "target")))
@@ -457,7 +465,7 @@ def settled(p: Dict, f: Dict) -> bool:
     s = either(get(either(get(p, "findingStatus"), {}), finding_key(f)), {})
     status = get(f, "status")
     return (get(s, "status") in ("却下", "解消") and isinstance(status, str) and status.startswith("候補")
-            and has(get(s, "note")) and has(get(s, "by")) and same(nullish(get(s, "basis"), ""), status_basis(p, f)))
+            and has(get(s, "note")) and has(get(s, "by")) and not _twin_design(p, f) and same(nullish(get(s, "basis"), ""), status_basis(p, f)))
 
 
 # ---- テスト監査 ----
@@ -480,8 +488,20 @@ def _count(rows: Iterable[Dict], key: str, value: str) -> int:
 
 
 # 要求の文にある拒否の条件と、数値の境界
-_DENY_WORDS = re.compile(r"拒否|できない|させない|不可(?![欠逆視侵分])|禁止|認めない|許可しない|エラー|超える|超えた")
-_EDGE_WORDS = re.compile(rf"[0-9][0-9,.]*[{WS}]*[^{WS}0-9、。,.]{{0,4}}?(?:以下|以上|未満|以内|まで|を超え|超)")
+_DENY_WORDS = re.compile(rf"拒否|できない|できません|させない|させません|[^かごま、。{WS}]せない|[^かごま、。{WS}]せません|不可(?![欠逆視侵分])|禁止"
+                         "|認めない|認めません|許可しない|許可しません|受け?付けない|受け?付けません|エラー|超える|超えた")
+# 語はあっても拒否の条件ではない言い方。探す前に除く
+_NOT_DENY = re.compile("エラー(?:なく|なし|が出ない|が出ず|が発生しない|が起きない|にならない|にしない)|拒否し(?:ない|ません|なく)|禁止し(?:ない|ません|なく)")
+# 「来館できない利用者は電話で申し込める」のように、できない人や場合を指すだけのことがある
+_DENY_WHOM = re.compile("(?:できない|させない|せない|認めない|許可しない|付けない)(?:利用者|会員|人|方|者|職員|場合|とき|時)")
+_EDGE_WORDS = re.compile(rf"[0-9][0-9,.]*[{WS}]*[^{WS}0-9、。,.]{{0,8}}?[{WS}]*(?:以下|以上|未満|以内|まで|を超え|超)")
+
+
+def _deny_in(body: str) -> tuple[str, bool] | None:
+    """要求の文から、拒否の条件に当たる語を返す。2つ目は、拒否すると言い切っているか。"""
+    rest = _NOT_DENY.sub("", body)
+    said = _DENY_WORDS.search(rest)
+    return (_chars(said[0]), _DENY_WORDS.search(_DENY_WHOM.sub("", rest)) is not None) if said else None
 
 
 @public
@@ -834,17 +854,24 @@ def audit_tests(p: Dict) -> Dict:
         if not own:
             continue
         body = _units(unicodedata.normalize("NFKC", text(either(get(r, "text"), ""))))
-        said = _DENY_WORDS.search(body)
+        deny = _deny_in(body)
         waived = has(get(r, "pairReason")) and has(get(r, "approvedBy"))
-        if not truthy(get(r, "critical")) and said and not waived:
+        if not truthy(get(r, "critical")) and deny and not waived:
+            said, sure = deny
             both = [i for x in [rid, *arr(get(r, "pairReqIds"))] for i in needed if same(get(i, "reqId"), x)]
             unset = sum(1 for i in both if get(i, "polarity") not in ("allow", "deny"))
-            if not any(get(i, "polarity") == "deny" for i in both):
+            denied = any(get(i, "polarity") == "deny" for i in both)
+            if not denied and not sure:
+                A("TA-30", "Medium", "拒否の条件かもしれない文があり、拒否される例の試験がない", rid,
+                  f"{text(rid)}: 要求の文に「{said}」、試験{len(both)}件",
+                  "拒否する条件なら拒否される例の試験を足す。そうでなければ、許可だけでよい理由と承認者を要求に記録する。",
+                  ROLE["qa"], "1.4", status="候補")
+            elif not denied:
                 (pair_blank if unset else pair_bad).append(rid)
                 A("TA-30", "Medium" if unset else "High",
                   "拒否の条件がある要求で、許可・拒否の区分が未記入の試験がある" if unset
                   else "要求に拒否の条件があるのに、拒否される例の試験がない", rid,
-                  f"{text(rid)}: 要求の文に「{said[0]}」、"
+                  f"{text(rid)}: 要求の文に「{said}」、"
                   + (f"区分が空欄の試験 {unset}件" if unset else f"試験{len(both)}件すべて許可"),
                   "試験ごとに許可・拒否を記入する。" if unset
                   else "拒否される例の試験を足すか、許可だけでよい理由と承認者を要求に記録する。",
@@ -1209,19 +1236,47 @@ def review_requirements(p: Dict, cat: Dict) -> Dict:
 
 
 # ---- 追跡(要求→設計→変更→試験→結果) ----
-def _basis_of(d: Dict, req_id: Any) -> str:
-    """設計が根拠にした要求の版。「v1」なら対応する要求すべて、「R1:v2、R2:v1」なら要求ごと。"""
-    v = _trim(unicodedata.normalize("NFKC", text(nullish(get(d, "reqVersion"), ""))))
+def _flat(v: Any) -> str:
+    return _trim(unicodedata.normalize("NFKC", text(nullish(v, ""))))
+
+
+def _basis_of(d: Dict, based: list[Dict]) -> tuple[dict[Any, list[str]], list[str]]:
+    """設計が根拠にした要求の版。「v1」なら対応する要求すべて、「R1:v2、R2:v1」「R1・R2:v1」なら要求ごと。
+
+    返すのは要求番号から版の一覧への対応と、対応する要求に割り当てられない書き方。
+    """
+    v = _flat(get(d, "reqVersion"))
+    versions: dict[Any, list[str]] = {key_of_value(get(r, "id")): [] for r in based}
     if ":" not in v:
-        return v
-    wanted = unicodedata.normalize("NFKC", text(nullish(req_id, "")))
-    hit = next((x for x in (part.split(":") for part in re.split(r"[、,;\n]+", v)) if _same_text(x[0], wanted)), None)
-    return _trim(":".join(hit[1:])) if hit else ""
+        return {k: [v] if v else [] for k in versions}, []
+    lost: list[str] = []
+    ids: list[str] = []
+    for part in re.split(r"[、,;\n]+", v):
+        left, colon, right = part.partition(":")
+        if _trim(left):
+            ids.append(_trim(left))
+        if not colon:
+            continue
+        for x in ids:
+            names = {_flat(y).lower() for y in (x, *re.split(r"[・/&+]", x))}
+            found = [r for r in based if _flat(get(r, "id")).lower() in names]
+            if not found:
+                lost.append(x)
+            if _trim(right):
+                for r in found:
+                    versions[key_of_value(get(r, "id"))].append(_trim(right))
+        ids = []
+    return versions, [*lost, *ids]
 
 
-def _old_basis(d: Dict, r: Dict) -> bool:
-    basis, current = _basis_of(d, get(r, "id")), get(r, "version")
-    return has(basis) and has(current) and not _same_text(basis, current)
+def _base_reqs(d: Dict, reqs: list[Dict]) -> list[Dict]:
+    return [r for r in reqs if any(_same_text(x, get(r, "id")) for x in arr(get(d, "reqIds")))]
+
+
+def _old_basis(found: list[str], r: Dict) -> bool:
+    """現在と違う版が1つでもあれば、前の版を根拠にしている。全角と半角の違いは同じ版とみなす。"""
+    current = get(r, "version")
+    return has(current) and any(x != _flat(current) for x in found)
 
 
 @public
@@ -1259,7 +1314,10 @@ def check_trace(p: Dict, audit: Dict | None = None) -> Dict:
         unsure = [t for t in need if truthy(get(t, "critical")) and not has(get(t, "reqVersion"))]
         if stale:
             gaps.append(f"前の版の要求が根拠{len(stale)}件")
-        old_designs = sum(1 for d in ds if _old_basis(d, r))
+        bases = [_basis_of(d, _base_reqs(d, reqs)) for d in ds]
+        rkey = key_of_value(rid)
+        old_designs = sum(1 for of, _ in bases if _old_basis(of.get(rkey, []), r))
+        unread = sum(1 for of, lost in bases if lost and not of.get(rkey, []))
         if old_designs:
             gaps.append(f"前の版の要求が設計の根拠{old_designs}件")
         for t in stale:
@@ -1268,7 +1326,7 @@ def check_trace(p: Dict, audit: Dict | None = None) -> Dict:
               f"{t['key']}: 根拠 {text(rid)} {text(get(t, 'reqVersion'))}、現在 {text(current)}",
               "要求の変更点と期待値を見直し、根拠の版を更新してから再実行する。", ROLE["qa"], "1.4")
         no_version.extend(t["key"] for t in unsure)
-        return {"unsure": len(unsure), "stale": len(stale), "reqId": rid, "text": get(r, "text"), "critical": truthy(get(r, "critical")),
+        return {"unsure": len(unsure) + unread, "stale": len(stale), "reqId": rid, "text": get(r, "text"), "critical": truthy(get(r, "critical")),
                 "designs": [get(d, "id") for d in ds], "changes": [get(c, "id") for c in cs],
                 "tests": [t["key"] for t in ts], "passed": ok, "needed": len(need), "gaps": gaps}
 
@@ -1280,24 +1338,41 @@ def check_trace(p: Dict, audit: Dict | None = None) -> Dict:
             A("TR-16", "Medium", "根拠にした要求の版の記録がない", k,
               f"重要な必須試験{count}件すべてで、根拠にした要求の版が空欄" if k == "required" else f"{k}: 根拠にした要求の版 空欄",
               "試験ごとに、根拠にした要求の版を記録する。", ROLE["qa"], "1.4", status="不明")
+    named = [d for d in arr(get(p, "designs")) if isinstance(d, dict)]
+    design_ids = [get(d, "id") for d in named]
+    twins = uniq(x for i, x in enumerate(design_ids) if has(x) and any(same(x, y) for y in design_ids[:i]))
+    for x in twins:
+        A("TR-26", "Medium", "設計の番号が重複している", x, f"{text(x)}: {sum(1 for y in design_ids if same(x, y))}件",
+          "番号を振り直す。重複している間は、内容の指摘を却下や解消にできない。", ROLE["arch"], "2.15")
     # 設計の内容・版・承認者・根拠にした要求の版
-    for d in (x for x in arr(get(p, "designs")) if isinstance(x, dict)):
+    for d in named:
         did = get(d, "id")
         if not any(has(get(d, k)) for k in ("text", "version", "approvedBy", "reqVersion")):
             A("TR-24", "Low", "設計の内容と版の記録がなく、点検できない", did,
               f"{text(did)}: 内容・版・承認者・根拠にした要求の版が空欄",
               "設計の要点と版、承認者、根拠にした要求の版を記録する。", ROLE["arch"], "2.15")
             continue
-        based = [r for r in reqs if any(_same_text(x, get(r, "id")) for x in arr(get(d, "reqIds")))]
-        old = [r for r in based if _old_basis(d, r)]
+        based = _base_reqs(d, reqs)
+        basis, lost = _basis_of(d, based)
+
+        def basis_for(r: Dict, basis: dict[Any, list[str]] = basis) -> list[str]:
+            return basis.get(key_of_value(get(r, "id")), [])
+
+        old = [r for r in based if _old_basis(basis_for(r), r)]
+        none = [r for r in based if not basis_for(r)]
+        unread = bool(lost and none)
         if old:
-            detail = _list([f"{text(get(r, 'id'))} 根拠 {_basis_of(d, get(r, 'id'))}・現在 {text(get(r, 'version'))}" for r in old])
+            detail = _list([f"{text(get(r, 'id'))} 根拠 {'と'.join(uniq(basis_for(r)))}・現在 {text(get(r, 'version'))}" for r in old])
             A("TR-22", "Critical" if any(truthy(get(r, "critical")) for r in old) else "High", "前の版の要求を根拠にした設計がある",
               did, f"{text(did)}: {detail}", "要求の変更点を設計に反映し、根拠の版を更新して承認を受け直す。", ROLE["arch"], "1.4")
         missing = [label for bad, label in (
             (not has(get(d, "version")), "設計の版"), (not has(get(d, "approvedBy")), "承認者"),
-            (not has(get(d, "reqVersion")) or any(not has(_basis_of(d, get(r, "id"))) for r in based), "根拠にした要求の版"),
+            (not has(get(d, "reqVersion")) or (bool(none) and not unread), "根拠にした要求の版"),
         ) if bad]
+        if unread:
+            A("TR-25", "Medium", "根拠にした要求の版を読めず、古いかどうか分からない", did,
+              f"{text(did)}: 「{_flat(get(d, 'reqVersion'))}」。版の分からない要求 {_list([get(r, 'id') for r in none])}",
+              "「R1:v2、R2:v1」のように、要求の番号ごとに版を書く。", ROLE["arch"], "1.4", status="不明")
         if missing:
             A("TR-23", "Medium", "設計の版か承認の記録がない", did, f"{text(did)}: 空欄 {'・'.join(missing)}",
               "版と承認者を記録し、根拠にした要求の版を要求ごとに書く。", ROLE["arch"], "2.15")
@@ -1429,7 +1504,7 @@ def check_trace(p: Dict, audit: Dict | None = None) -> Dict:
 
     soft = [get(r, "id") for r in reqs if is_soft(r)]
     return {"available": len(reqs) > 0, "rows": rows, "lost": lost, "unmarked": unmarked, "baseless": baseless, "soft": soft,
-            "unsure": no_version, "coverage": pct(full, len(rows)), "complete": full, "findings": sort_findings(F)}
+            "unsure": no_version, "unread": uniq(f["target"] for f in F if f["ruleId"] == "TR-25"), "coverage": pct(full, len(rows)), "complete": full, "findings": sort_findings(F)}
 
 
 # ---- 品質ゲート G0〜G5 ----
@@ -1683,7 +1758,7 @@ def evaluate_gates(p: Dict, cat: Dict, ctx: Dict | None = None) -> Dict:
         ng = [r for r in trace["rows"] if r["gaps"]]
         if ng:
             return _state("ng", f"追跡が切れている要求: {_list([get(r, 'reqId') for r in ng])}")
-        doubts = ((trace["unsure"], "根拠にした要求の版が空欄"), (trace["lost"], "要求の台帳にない番号への参照"), (trace["unmarked"], "重要かどうかが未記入"),
+        doubts = ((trace["unsure"], "根拠にした要求の版が空欄"), (trace["unread"], "設計が根拠にした要求の版を読めない"), (trace["lost"], "要求の台帳にない番号への参照"), (trace["unmarked"], "重要かどうかが未記入"),
                   (trace["baseless"], "要求IDのない変更"), (trace["soft"], "重要な要求なのに、試験がどれも重要でない"))
         q = [f"{label}: {_list(found)}" for found, label in doubts if found]
         if q:
@@ -2116,7 +2191,7 @@ def diagnose_harness(p: Dict, cat: Dict) -> Dict:
 
 # ---- メトリクス ----
 COST_KEYS = (("prepH", "作成・準備"), ("reviewH", "レビュー"), ("retestH", "再試験"), ("fixH", "手戻り"),
-             ("rate", "時間単価"), ("ai", "AI利用料"))
+             ("rate", "時間単価"), ("ai", "AI利用料"), ("other", "その他の費用"))
 
 
 def _cost_missing(g: Any, other: Any, is_before: bool) -> list[str]:
@@ -3110,9 +3185,12 @@ def diagnose_level(a: Any) -> Dict:
     got = [(label, _ASPECT_LEVELS.get(_trim(nullish(get(a, k), "")))) for k, label in ASPECTS]
     failed = [label for label, v in got if v == 0]
     blank = [label for label, v in got if v is None]
-    level = 0 if failed else None if blank else min(v for _, v in got if v is not None)
-    lowest = [label for label, v in got if v == level] if level else failed
-    return {"level": level, "blank": blank, "failed": failed, "lowest": lowest}
+    # 未評価の観点があって段階を決められなくても、評価した観点の最低より上にはならない
+    known = [v for _, v in got if v is not None]
+    cap = min(known) if known else None
+    level = 0 if failed else None if blank else cap
+    lowest = [label for label, v in got if v == cap] if cap else failed
+    return {"level": level, "cap": cap, "blank": blank, "failed": failed, "lowest": lowest}
 
 
 def _assessed(x: Any) -> list[tuple[str, Dict]]:
@@ -3126,7 +3204,7 @@ def levels_of(x: Dict) -> Any:
     levels = get(x, "levels")
     low = {}
     for k, a in _assessed(x):
-        v, now = diagnose_level(a)["level"], num(get(levels, k))
+        v, now = diagnose_level(a)["cap"], num(get(levels, k))
         if v is not None and now is not None and v < now:
             low[k] = v
     return {**levels, **low} if low else levels
@@ -3165,6 +3243,24 @@ def assess_skills(p: Dict, cat: Dict) -> Dict:
             return f"再評価の{_no_compare(due, as_of)}"
         return ""
 
+    def proof(x: Dict, role: Any) -> Dict:
+        """5観点がそろった役割は、その役割の評価者と評価日で見る。別の役割の評価を流用しない。"""
+        a = get(get(x, "assess"), role)
+        if not isinstance(a, dict) or diagnose_level(a)["level"] is None:
+            return x
+        return {**x, "evaluator": _written(get(a, "evaluator"), True), "assessedAt": get(a, "assessedAt")}
+
+    def held(x: Dict) -> list[Any]:
+        return [get(n, "role") for n in needs
+                if ge(either(num(get(get(x, "levels"), get(n, "role"))), 0), either(get(n, "requiredLevel"), 2))]
+
+    def doubt(x: Dict) -> str:
+        own = held(x)
+        open_roles = [(k, why, proof(x, k) is not x) for k in own if (why := evaluated(proof(x, k)))]
+        if any(e[2] for e in open_roles) or 0 < len(open_roles) < len(own):
+            return "、".join(f"{text(name(k))} {why}" for k, why, _ in open_roles)
+        return open_roles[0][1] if open_roles else ""
+
     def assigned_hours(x: Dict) -> float:
         return total(_values(either(get(x, "hours"), {})))
 
@@ -3191,7 +3287,7 @@ def assess_skills(p: Dict, cat: Dict) -> Dict:
         each = ([sum(1 for x in q if not _same_text(get(x, "id"), get(c, "author"))) for c in changes]
                 if role in ("R08", "R11") else [])
         heads = min([len(q), *each])
-        rated = [x for x in q if evaluated(x) == ""]
+        rated = [x for x in q if evaluated(proof(x, role)) == ""]
         main = [x for x in q if not same(get(x, "deputyFor"), role)]
         hours = total(either(num(get(get(x, "hours"), role)), 0) for x in q)
         need = num(get(n, "hours"))
@@ -3249,19 +3345,17 @@ def assess_skills(p: Dict, cat: Dict) -> Dict:
           f"{text(name(r))}: 影響度「{text(either(impact, '未入力'))}」、AI利用{'あり' if ai_used else 'なし'}",
           "必要な段階と時間を決めて登録する。", ROLE["pm"], "5.2")
 
-    def holds(x: Dict) -> bool:
-        return any(ge(either(num(get(get(x, "levels"), get(n, "role"))), 0), either(get(n, "requiredLevel"), 2)) for n in needs)
-
-    holders = [x for x in people if holds(x)]
-    unrated = [x for x in holders if evaluated(x) != ""]
+    holders = [x for x in people if held(x)]
+    unrated = [x for x in holders if doubt(x) != ""]
     action = "本人以外の評価者が実演を確かめ、評価日と再評価日を記録する。"
-    if len(holders) > 1 and all(not has(get(x, "assessedAt")) and not has(get(x, "evaluator")) for x in holders):
+    if len(holders) > 1 and all(
+            not has(get(proof(x, k), "assessedAt")) and not has(get(proof(x, k), "evaluator")) for x in holders for k in held(x)):
         A("SK-08", "Medium", "力量の実演の記録がない", "people", f"有資格とした{len(holders)}人すべてで、評価日と評価者が空欄", action,
           ROLE["pm"], "5.25", status="不明")
     else:
         for x in unrated:
             xid = get(x, "id")
-            A("SK-08", "Medium", "力量の実演を確かめられない", xid, f"{text(xid)}: {evaluated(x)}", action, ROLE["pm"], "5.25",
+            A("SK-08", "Medium", "力量の実演を確かめられない", xid, f"{text(xid)}: {doubt(x)}", action, ROLE["pm"], "5.25",
               status="不明")
     for x in objs(get(p, "people")):
         for k, a in _assessed(x):
@@ -3269,8 +3363,8 @@ def assess_skills(p: Dict, cat: Dict) -> Dict:
                 continue
             d = diagnose_level(a)
             xid, level_now = get(x, "id"), num(get(get(x, "levels"), k))
-            if d["level"] is not None and gt(level_now, d["level"]):
-                result = f"第{d['level']}段階" if d["level"] else "支援付きにも達しない"
+            if d["cap"] is not None and gt(level_now, d["cap"]):
+                result = f"第{d['cap']}段階{'まで' if d['level'] is None else ''}" if d["cap"] else "支援付きにも達しない"
                 A("SK-10", "High", "登録した段階が、観点別の結果より高い", xid,
                   f"{text(xid)} {text(name(k))}: 登録 第{text(level_now)}段階、観点別の結果 {result}（{'・'.join(d['lowest'])}）",
                   "登録した段階を直すか、足りない観点を実演で確かめ直す。", ROLE["pm"], "5.25")

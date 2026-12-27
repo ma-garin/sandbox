@@ -1,0 +1,824 @@
+{
+ "note": "第2段の追加計画。第1段の plan.json は変えていない。要求・必須試験・計算例の期待値（data/golden-add.json）を、判定処理と画面を直す前に固定した。",
+ "fixedAt": "2026-12-27",
+ "requirements": [
+  {
+   "id": "RG-24",
+   "text": "リリース判定は、ソース走査の指摘と採用したAI所見のうち未処理のCritical・Highがあれば出荷可にしない。採用していないAI所見では変えない。",
+   "source": "構想A／4.3・5.24",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-25",
+   "text": "未解決の不具合と承認した対象外は、受容者と期限のある残留リスクに対応付くまで出荷可にしない。",
+   "source": "構想A／2.19・4.19",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-26",
+   "text": "必須一覧を確定した時点の写しを残し、確定後の削除・条件変更・重要の解除・内容の変更を示して保留にする。確定していない一覧は確認待ちにする。",
+   "source": "4.3・4.19",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-27",
+   "text": "重要な要求ごとに、許可される例と拒否される例の両方の試験があることを確かめる。片方だけなら、対になる要求か理由の記録を求める。",
+   "source": "1.4・1.17",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-28",
+   "text": "必須試験がすべて対象外になった要求を、追跡できている要求に数えない。",
+   "source": "1.4・1.25",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-29",
+   "text": "対象外は、QA責任者が対象版と失効日を付けて承認した、重要でなく不合格もない試験だけに認める。",
+   "source": "4.19・5.2",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-30",
+   "text": "必須一覧にない試験の不合格と実行エラーは、不具合として起票されるまで保留の理由にする。",
+   "source": "4.19",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-31",
+   "text": "要求を改版したら、前の版を根拠にした試験を合格の根拠に使わない。",
+   "source": "1.4",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-32",
+   "text": "重要な試験は、期待値の出典・承認者・承認日を持ち、最初の実行より前に作成者以外が承認していることを確かめる。",
+   "source": "1.25・3.20",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-33",
+   "text": "重要な試験の合格は、開発担当の環境ではなく独立した環境の結果で確定する。",
+   "source": "4.2",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-34",
+   "text": "取込み前・出荷・検収・本番の申告と、識別値・切戻しの確認は、判定した対象版と結び付け、版が変われば確認待ちに戻す。",
+   "source": "2.2・4.20",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-35",
+   "text": "独立レビューは、要員表にいる、必要な段階に達した、作成者でもAIでもない人が行ったときだけ成立とする。",
+   "source": "4.2・5.23",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-36",
+   "text": "制御の変更・残留リスク・出荷・利用承認の承認者は、役割の権限があり作成者でないことを確かめる。確かめられなければ確認待ちにする。",
+   "source": "5.2・A4・A10",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-37",
+   "text": "審査・QA・利用承認などの重要な役割がそろっているかをリリース判定に含める。",
+   "source": "5.2・5.20",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-38",
+   "text": "案件の影響度とAI利用に応じて必要な役割の漏れと、有資格者がいるのに誰も割り当てていない役割を示す。",
+   "source": "1.3・5.2",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-39",
+   "text": "力量は、本人以外が評価した期限内の実演記録があるものだけを数える。作成者や期限の切れた代行は代行に数えず、時間の合計超過を示す。",
+   "source": "5.21・5.22・5.25",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-40",
+   "text": "変更のAI利用の申告と実行記録を双方向に照合する。",
+   "source": "構想③／2.5・5.10",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-41",
+   "text": "AI利用の承認に承認者と期限があり、失効していないことを確かめる。",
+   "source": "A1・5.16",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-42",
+   "text": "理由の書かれていない連続失敗も同じ失敗として数え、上限の未設定と、上限を超えたあとの実行を示す。",
+   "source": "4.4",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-43",
+   "text": "制御の実証は、基準日以前の日付で、構成を最後に変えた日以後に行われたものだけを数える。",
+   "source": "4.5",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-44",
+   "text": "要求の指摘の却下・解消は、理由と判断者があり、要求の版と文が変わっていないときだけ有効にする。",
+   "source": "1.4",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-45",
+   "text": "性能の要求は、データ量・同時利用・測定する区間・期間・指標の5項目の抜けを項目名で示す。",
+   "source": "1.5・1.14",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-46",
+   "text": "同じ主体と操作に許可と拒否の両方がある要求を、矛盾の候補として示す。",
+   "source": "構想B／1.9",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-47",
+   "text": "影響が大きい案件では、専門審査と業務合意の記録を出荷の条件に加える。影響度が空欄なら確認待ちにする。",
+   "source": "1.3",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-48",
+   "text": "解決した重大な不具合は、対象版で合格した再現試験があるときだけ解決とみなす。",
+   "source": "1.36",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-49",
+   "text": "本番で見つかった不具合を番号で重複なく数え、流出の率を出す。重大なものは観測の満了を待たずに保留の理由にする。",
+   "source": "3.2・3.15",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-50",
+   "text": "審査の能力を区分ごとに計算し、ある区分の余りで別の区分の不足を埋めない。再試験できる件数の不足も示す。",
+   "source": "2.23",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-51",
+   "text": "作業の前後関係と試験の枠から出荷判定の日を計算し、枠を逃したときの遅れを示す。",
+   "source": "2.12・2.13",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-52",
+   "text": "予算内でも、予備の食い込み・契約額の超過・リスクが起きた場合の超過額を示す。",
+   "source": "2.10",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-53",
+   "text": "計画・実装・受入の件数の矛盾を示し、納期の見込みに使わない。",
+   "source": "2.16",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-54",
+   "text": "形式ごとに受入の速さが違う場合は、最も遅い形式で完了の時期を見積もる。",
+   "source": "3.43",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-55",
+   "text": "損益分岐は、審査できる件数を上限にして計算する。",
+   "source": "3.17",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-56",
+   "text": "受入の進捗を、当初の計画と現行の合意の2つの率で示す。",
+   "source": "3.2・3.11",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-57",
+   "text": "許容しないリスクは、対策の効果を確かめるまで確認待ちにする。",
+   "source": "2.19",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-58",
+   "text": "配布の実績とAI費用の空欄を0とみなさず、不明として示す。",
+   "source": "3.4・3.16",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-59",
+   "text": "AI利用の拡大・据え置き・停止を、主指標・品質・観測・余力・費用の条件から勧告する。",
+   "source": "3.6・3.46",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-60",
+   "text": "失敗0件や少数の合格から言える範囲と、必要な回数を示す。",
+   "source": "3.25",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-61",
+   "text": "本番の失敗の枠の残りと消費の速さを計算し、続けるかどうかの判断材料を示す。",
+   "source": "3.33",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-62",
+   "text": "協力会社の情報の取扱い（学習・保持・場所・記録・削除）を契約と実際の設定で照合する。再委託の禁止は承認の一覧より優先する。",
+   "source": "2.1・2.5",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-63",
+   "text": "終結の関門は、残っている課題のすべてに担当と期限があるかを課題の一覧から判定する。",
+   "source": "2.2・2.17",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-64",
+   "text": "品質の劣化を流出の率からも判定し、不具合が集まっている要求を示す。",
+   "source": "構想②／3.2",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-65",
+   "text": "画面で必須一覧を確定でき、その後の削除・条件変更・重要の解除が差分として表示され、確定し直すと消える。",
+   "source": "4.19",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-66",
+   "text": "関門の申告・識別値・切戻しには入力したときの対象版が自動で残り、対象版を変えると前の版の確認だと表示する。",
+   "source": "2.2・4.20",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-67",
+   "text": "追加した入力項目はすべて画面で入力・保存・再読込でき、狭い幅でも横にはみ出さない。",
+   "source": "構想",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-68",
+   "text": "追加項目のない前の形式の案件を開いても止まらず、足りない記録を確認待ちとして示す。",
+   "source": "4.20",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-69",
+   "text": "報告書に、対象外の一覧・一覧の確定の状態・追加した不成立の条件を載せる。",
+   "source": "4.19・A10",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-70",
+   "text": "追加した項目の列をCSVとExcelから取り込める。",
+   "source": "構想",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-71",
+   "text": "要求の指摘を却下・解消するときに理由と判断者を求め、そろうまで処理済みにしない。",
+   "source": "1.4",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  }
+ ],
+ "requiredTests": [
+  {
+   "testId": "TG31",
+   "reqId": "RG-24",
+   "title": "計算例7件（TG31-1〜7）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG32",
+   "reqId": "RG-25",
+   "title": "計算例4件（TG32-1〜4）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG33",
+   "reqId": "RG-26",
+   "title": "計算例7件（TG33-1〜7）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG34",
+   "reqId": "RG-27",
+   "title": "計算例4件（TG34-1〜4）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG35",
+   "reqId": "RG-28",
+   "title": "計算例2件（TG35-1〜2）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG36",
+   "reqId": "RG-29",
+   "title": "計算例9件（TG36-1〜9）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG37",
+   "reqId": "RG-30",
+   "title": "計算例5件（TG37-1〜5）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG38",
+   "reqId": "RG-31",
+   "title": "計算例2件（TG38-1〜2）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG39",
+   "reqId": "RG-32",
+   "title": "計算例4件（TG39-1〜4）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG40",
+   "reqId": "RG-33",
+   "title": "計算例3件（TG40-1〜3）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG41",
+   "reqId": "RG-34",
+   "title": "計算例3件（TG41-1〜3）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG42",
+   "reqId": "RG-35",
+   "title": "計算例5件（TG42-1〜5）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG43",
+   "reqId": "RG-36",
+   "title": "計算例10件（TG43-1〜10）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG44",
+   "reqId": "RG-37",
+   "title": "計算例4件（TG44-1〜4）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG45",
+   "reqId": "RG-38",
+   "title": "計算例3件（TG45-1〜3）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG46",
+   "reqId": "RG-39",
+   "title": "計算例7件（TG46-1〜7）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG47",
+   "reqId": "RG-40",
+   "title": "計算例2件（TG47-1〜2）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG48",
+   "reqId": "RG-41",
+   "title": "計算例4件（TG48-1〜4）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG49",
+   "reqId": "RG-42",
+   "title": "計算例3件（TG49-1〜3）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG50",
+   "reqId": "RG-43",
+   "title": "計算例3件（TG50-1〜3）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG51",
+   "reqId": "RG-44",
+   "title": "計算例6件（TG51-1〜6）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG52",
+   "reqId": "RG-45",
+   "title": "計算例4件（TG52-1〜4）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG53",
+   "reqId": "RG-46",
+   "title": "計算例3件（TG53-1〜3）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG54",
+   "reqId": "RG-47",
+   "title": "計算例3件（TG54-1〜3）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG55",
+   "reqId": "RG-48",
+   "title": "計算例3件（TG55-1〜3）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG56",
+   "reqId": "RG-49",
+   "title": "計算例3件（TG56-1〜3）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG57",
+   "reqId": "RG-50",
+   "title": "計算例3件（TG57-1〜3）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG58",
+   "reqId": "RG-51",
+   "title": "計算例6件（TG58-1〜6）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG59",
+   "reqId": "RG-52",
+   "title": "計算例3件（TG59-1〜3）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG60",
+   "reqId": "RG-53",
+   "title": "計算例3件（TG60-1〜3）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG61",
+   "reqId": "RG-54",
+   "title": "計算例1件（TG61-1〜1）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG62",
+   "reqId": "RG-55",
+   "title": "計算例1件（TG62-1〜1）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG63",
+   "reqId": "RG-56",
+   "title": "計算例1件（TG63-1〜1）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG64",
+   "reqId": "RG-57",
+   "title": "計算例3件（TG64-1〜3）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG65",
+   "reqId": "RG-58",
+   "title": "計算例3件（TG65-1〜3）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG66",
+   "reqId": "RG-59",
+   "title": "計算例5件（TG66-1〜5）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG67",
+   "reqId": "RG-60",
+   "title": "計算例3件（TG67-1〜3）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG68",
+   "reqId": "RG-61",
+   "title": "計算例3件（TG68-1〜3）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG69",
+   "reqId": "RG-62",
+   "title": "計算例8件（TG69-1〜8）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG70",
+   "reqId": "RG-63",
+   "title": "計算例2件（TG70-1〜2）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG71",
+   "reqId": "RG-64",
+   "title": "計算例3件（TG71-1〜3）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG72",
+   "reqId": "RG-65",
+   "title": "画面で一覧を確定→試験を1件削除→差分に試験IDが出て出荷保留→承認者を入れて確定し直すと消える",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG73",
+   "reqId": "RG-66",
+   "title": "申告を入力すると対象版が付き、対象版を変えると該当の条件がすべて未確認に戻って前の版の番号が表示される",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG74",
+   "reqId": "RG-67",
+   "title": "追加した入力項目のすべてに値を入れて再読込しても残り、幅344・690・1280で横はみ出しがない",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG75",
+   "reqId": "RG-68",
+   "title": "前の形式の案件ファイルを開いて全画面を表示しても例外がなく、出荷可にならず、足りない記録の一覧が出る",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG76",
+   "reqId": "RG-69",
+   "title": "対象外と未確定の一覧を持つ案件の報告書に、試験ID・理由・承認者・失効日と確定の状態が出る",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG77",
+   "reqId": "RG-70",
+   "title": "追加項目の列を持つCSVを取り込むと、対応する項目に値が入り、読めない値は行番号付きで示される",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG78",
+   "reqId": "RG-71",
+   "title": "却下を選んで理由が空のままなら未処理の件数が変わらず、理由と判断者を入れると減る",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  }
+ ]
+}

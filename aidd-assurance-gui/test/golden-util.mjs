@@ -17,3 +17,14 @@ export function expand(g) {
   return p;
 }
 export const pick = (o, path) => path.split('.').reduce((x, k) => x?.[k], o);
+/** golden-add.json の patch（set・del・add）を基準の案件へ順に当てる。 */
+export function patch(base, ops) {
+  const p = structuredClone(base);
+  // 添字は元の案件での位置を指すため、削除は大きい番号から書く
+  for (const [op, path, value] of ops) {
+    const ks = path.split('.').map((k) => (/^\d+$/.test(k) ? Number(k) : k)); const last = ks.pop();
+    const o = ks.reduce((x, k, i) => (x[k] ??= typeof (ks[i + 1] ?? last) === 'number' ? [] : {}), p);
+    if (op === 'set') o[last] = structuredClone(value); else if (op === 'del') { if (Array.isArray(o)) o.splice(last, 1); else delete o[last]; } else (o[last] ??= []).push(structuredClone(value));
+  }
+  return p;
+}

@@ -9,7 +9,7 @@
   "dueDate": "2026-12-28",
   "impact": "中",
   "operation": "L1",
-  "candidateVersion": "dc830db19e4d"
+  "candidateVersion": "2ad94bb5bd79"
  },
  "requirements": [
   {
@@ -338,6 +338,259 @@
    ],
    "critical": true,
    "controlChange": false
+  },
+  {
+   "id": "CHG-A3",
+   "title": "第2段の判定条件41件のPython移植",
+   "reqIds": [
+    "RA-01",
+    "RA-02",
+    "RA-03",
+    "RA-04",
+    "RA-05",
+    "RA-06",
+    "RA-07",
+    "RA-08",
+    "RA-09"
+   ],
+   "author": "AI（移植担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-A5"
+   ],
+   "critical": true,
+   "controlChange": false
+  },
+  {
+   "id": "CHG-A4",
+   "title": "送信内容を公式の型で確かめる試験",
+   "reqIds": [
+    "RA-01",
+    "RA-02",
+    "RA-03",
+    "RA-04",
+    "RA-05",
+    "RA-06",
+    "RA-07",
+    "RA-08",
+    "RA-09"
+   ],
+   "author": "AI（移植担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-A6"
+   ],
+   "critical": true,
+   "controlChange": false
+  },
+  {
+   "id": "CHG-A5",
+   "title": "独立審査と全項目の点検で見つかった判定処理の修正の反映",
+   "reqIds": [
+    "RA-01"
+   ],
+   "author": "AI（実装担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-A7"
+   ],
+   "critical": true,
+   "controlChange": false
+  },
+  {
+   "id": "CHG-A6",
+   "title": "4回目の別担当の審査で見つけた誤りの修正と、判定規則の反映",
+   "reqIds": [
+    "RA-01"
+   ],
+   "author": "AI（実装担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-A8",
+    "AI-A9",
+    "AI-A10"
+   ],
+   "critical": true,
+   "controlChange": false
+  },
+  {
+   "id": "CHG-A7",
+   "title": "5回目の別担当の確認で見つけた誤りの修正",
+   "reqIds": [
+    "RA-01"
+   ],
+   "author": "AI（実装担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-A11",
+    "AI-A12"
+   ],
+   "critical": true,
+   "controlChange": false
+  },
+  {
+   "id": "CHG-A8",
+   "title": "構想との差10件（第3段）の判定をブラウザ版と同じ規則で足し、Windowsでの実行を確かめる",
+   "reqIds": [
+    "RA-01",
+    "RA-02"
+   ],
+   "author": "AI（実装担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-A13",
+    "AI-A14"
+   ],
+   "critical": true,
+   "controlChange": false
+  },
+  {
+   "id": "CHG-A9",
+   "title": "第3段の別担当の審査で見つけた判定の誤りを、ブラウザ版と同じ規則で直す",
+   "reqIds": [
+    "RA-01"
+   ],
+   "author": "AI（実装担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-A15",
+    "AI-A16"
+   ],
+   "critical": true,
+   "controlChange": false
+  },
+  {
+   "id": "CHG-A10",
+   "title": "第3段の修正に対する別担当の審査で見つけた判定の誤りを、ブラウザ版と同じ規則で直す",
+   "reqIds": [
+    "RA-01"
+   ],
+   "author": "AI（実装担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-A17",
+    "AI-A18"
+   ],
+   "critical": true,
+   "controlChange": false
+  },
+  {
+   "id": "CHG-A11",
+   "title": "8回目の別担当の審査で見つけた判定の誤りを、ブラウザ版と同じ規則で直す",
+   "reqIds": [
+    "RA-01"
+   ],
+   "author": "AI（実装担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-A19",
+    "AI-A20"
+   ],
+   "critical": true,
+   "controlChange": false
+  },
+  {
+   "id": "CHG-A12",
+   "title": "9回目の別担当の審査で見つけた誤りの修正",
+   "reqIds": [
+    "RA-01"
+   ],
+   "author": "AI（実装担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-A21",
+    "AI-A22"
+   ],
+   "critical": true,
+   "controlChange": false
+  },
+  {
+   "id": "CHG-A13",
+   "title": "10回目の別担当の審査で見つけた判定の誤りを、ブラウザ版と同じ規則で直す",
+   "reqIds": [
+    "RA-01"
+   ],
+   "author": "AI（実装担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-A23",
+    "AI-A24"
+   ],
+   "critical": true,
+   "controlChange": false
+  },
+  {
+   "id": "CHG-A14",
+   "title": "11回目の別担当の審査で見つけた判定の誤りを、ブラウザ版と同じ規則で直す",
+   "reqIds": [
+    "RA-01"
+   ],
+   "author": "AI（実装担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-A25",
+    "AI-A26"
+   ],
+   "critical": true,
+   "controlChange": false
+  },
+  {
+   "id": "CHG-A15",
+   "title": "12回目の別担当の審査で見つけた要求文の読み方の誤りを、ブラウザ版と同じ規則で直す",
+   "reqIds": [
+    "RA-01"
+   ],
+   "author": "AI（実装担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-A27",
+    "AI-A28"
+   ],
+   "critical": true,
+   "controlChange": false
+  },
+  {
+   "id": "CHG-A16",
+   "title": "規則を確定する前の測定で見つけた要求文の読み方の誤りを、ブラウザ版と同じ規則で直す",
+   "reqIds": [
+    "RA-01"
+   ],
+   "author": "AI（実装担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-A29",
+    "AI-A30"
+   ],
+   "critical": true,
+   "controlChange": false
   }
  ],
  "aiRuns": [
@@ -355,7 +608,8 @@
    "cost": null,
    "result": "pass",
    "failReason": "",
-   "blocked": false
+   "blocked": false,
+   "at": "2026-12-27"
   },
   {
    "id": "AI-A2",
@@ -371,7 +625,8 @@
    "cost": null,
    "result": "pass",
    "failReason": "",
-   "blocked": false
+   "blocked": false,
+   "at": "2026-12-27"
   },
   {
    "id": "AI-A3",
@@ -387,7 +642,8 @@
    "cost": null,
    "result": "pass",
    "failReason": "",
-   "blocked": false
+   "blocked": false,
+   "at": "2026-12-27"
   },
   {
    "id": "AI-A4",
@@ -403,7 +659,450 @@
    "cost": null,
    "result": "pass",
    "failReason": "",
-   "blocked": false
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A5",
+   "changeId": "CHG-A3",
+   "company": "自社",
+   "user": "AI（移植担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 35,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A6",
+   "changeId": "CHG-A4",
+   "company": "自社",
+   "user": "AI（実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 5,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A7",
+   "changeId": "CHG-A5",
+   "company": "自社",
+   "user": "AI（実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 8,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A8",
+   "changeId": "CHG-A6",
+   "company": "自社",
+   "user": "AI（審査担当4名）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 8,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A9",
+   "changeId": "CHG-A6",
+   "company": "自社",
+   "user": "AI（エージェントの修正担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 10,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A10",
+   "changeId": "CHG-A6",
+   "company": "自社",
+   "user": "AI（実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 12,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A11",
+   "changeId": "CHG-A7",
+   "company": "自社",
+   "user": "AI（導入手順の確認担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "試験実行",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 20,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A12",
+   "changeId": "CHG-A7",
+   "company": "自社",
+   "user": "AI（実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 15,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A13",
+   "changeId": "CHG-A8",
+   "company": "自社",
+   "user": "AI（移植担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 6,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A14",
+   "changeId": "CHG-A8",
+   "company": "自社",
+   "user": "AI（実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 15,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A15",
+   "changeId": "CHG-A9",
+   "company": "自社",
+   "user": "AI（Python版の審査担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "試験実行",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 5,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A16",
+   "changeId": "CHG-A9",
+   "company": "自社",
+   "user": "AI（実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 8,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A17",
+   "changeId": "CHG-A10",
+   "company": "自社",
+   "user": "AI（誤った出荷可を探す担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "試験実行",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 3,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A18",
+   "changeId": "CHG-A10",
+   "company": "自社",
+   "user": "AI（実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 5,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A19",
+   "changeId": "CHG-A11",
+   "company": "自社",
+   "user": "AI（審査担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "試験実行",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 6,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A20",
+   "changeId": "CHG-A11",
+   "company": "自社",
+   "user": "AI（実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 5,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A21",
+   "changeId": "CHG-A12",
+   "company": "自社",
+   "user": "AI（審査担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "試験実行",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 11,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A22",
+   "changeId": "CHG-A12",
+   "company": "自社",
+   "user": "AI（実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 5,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A23",
+   "changeId": "CHG-A13",
+   "company": "自社",
+   "user": "AI（審査担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "試験実行",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 8,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A24",
+   "changeId": "CHG-A13",
+   "company": "自社",
+   "user": "AI（実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 5,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A25",
+   "changeId": "CHG-A14",
+   "company": "自社",
+   "user": "AI（審査担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "試験実行",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 4,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A26",
+   "changeId": "CHG-A14",
+   "company": "自社",
+   "user": "AI（実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 5,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A27",
+   "changeId": "CHG-A15",
+   "company": "自社",
+   "user": "AI（審査担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "試験実行",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 3,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A28",
+   "changeId": "CHG-A15",
+   "company": "自社",
+   "user": "AI（実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 5,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A29",
+   "changeId": "CHG-A16",
+   "company": "自社",
+   "user": "AI（測定の材料の作成担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "試験実行",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 1,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A30",
+   "changeId": "CHG-A16",
+   "company": "自社",
+   "user": "AI（実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 2,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-27"
   }
  ],
  "defects": [
@@ -454,6 +1153,566 @@
    "title": "引用符内の空白や短い値の秘密情報を伏せない",
    "severity": "Medium",
    "status": "closed"
+  },
+  {
+   "id": "DEF-A09",
+   "title": "任意の部品 litellm を入れていない環境で、型検査が失敗する",
+   "severity": "Low",
+   "status": "closed",
+   "changeId": "CHG-A2"
+  },
+  {
+   "id": "DEF-A10",
+   "title": "表記だけ違う版・条件の不合格を、別の記録として読み飛ばす",
+   "severity": "Critical",
+   "status": "closed",
+   "changeId": "CHG-A5"
+  },
+  {
+   "id": "DEF-A11",
+   "title": "欠けた記録・読めない日付や数値を、確認済みとして扱う",
+   "severity": "Critical",
+   "status": "closed",
+   "changeId": "CHG-A5"
+  },
+  {
+   "id": "DEF-A12",
+   "title": "重要な誤りの未検出が一覧でなく1つの値で書かれていると無視し、「出荷可の勧告」を出す",
+   "severity": "Critical",
+   "status": "closed",
+   "changeId": "CHG-A6"
+  },
+  {
+   "id": "DEF-A13",
+   "title": "重大な不具合が残る変更を分けて出荷する候補に挙げ、工程表の超過を納期超過と数えず、出荷の決裁を求めない",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A6"
+  },
+  {
+   "id": "DEF-A14",
+   "title": "所見データの根拠の欄にAIの解釈と原因の仮説がなく、ブラウザ版に取り込むと失われる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A6"
+  },
+  {
+   "id": "DEF-A15",
+   "title": "出力先に同じフォルダを指定すると、別の案件や前回の出力を知らせずに上書きする",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A6"
+  },
+  {
+   "id": "DEF-A16",
+   "title": "キーがないとき、対話画面が英語の内部エラーだけを返す",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A6"
+  },
+  {
+   "id": "DEF-A17",
+   "title": "名前の語が繰り返される長い文で、伏せ字の処理が遅くなる",
+   "severity": "Low",
+   "status": "closed",
+   "changeId": "CHG-A6"
+  },
+  {
+   "id": "DEF-A18",
+   "title": "引数の誤りで、READMEの定義と違う終了コードを返す",
+   "severity": "Low",
+   "status": "closed",
+   "changeId": "CHG-A6"
+  },
+  {
+   "id": "DEF-A19",
+   "title": "入れ子の深いJSONで、内部のエラーをそのまま表示して終わる",
+   "severity": "Low",
+   "status": "closed",
+   "changeId": "CHG-A6"
+  },
+  {
+   "id": "DEF-A20",
+   "title": "納期と分離の候補の判定で、枠の取れない案件と、変更側だけで結び付く違反を見落とす（ブラウザ版の DEF-136・137 と同じ規則）",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A7"
+  },
+  {
+   "id": "DEF-A21",
+   "title": "名前に似た語が続く長い文で、伏せ字の処理に数秒かかる",
+   "severity": "Low",
+   "status": "closed",
+   "changeId": "CHG-A7"
+  },
+  {
+   "id": "DEF-A22",
+   "title": "英語版Windowsなど、日本語を表せない文字コードの出力先では、最初の表示で止まる",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A8"
+  },
+  {
+   "id": "DEF-A23",
+   "title": "requirements.txt の日本語の注釈を読めず、Windowsで導入が止まる",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A7"
+  },
+  {
+   "id": "DEF-A24",
+   "title": "前回の report.md だけが残っているとき、知らせずに上書きする",
+   "severity": "Low",
+   "status": "closed",
+   "changeId": "CHG-A7"
+  },
+  {
+   "id": "DEF-A25",
+   "title": "対話画面の起動の命令が、Windowsでは動かない",
+   "severity": "Low",
+   "status": "closed",
+   "changeId": "CHG-A7"
+  },
+  {
+   "id": "DEF-A26",
+   "title": "評価していない観点がある人を、評価済みの観点が低くても、登録した段階のまま有資格者に数える（ブラウザ版と同じ規則の誤り）",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A9"
+  },
+  {
+   "id": "DEF-A27",
+   "title": "設計の根拠を「R1・R2:v1」などと書くと、前の版を根拠にした設計を見逃す（ブラウザ版と同じ規則の誤り）",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A9"
+  },
+  {
+   "id": "DEF-A28",
+   "title": "「できません」「取り消せない」など、です・ます調や可能動詞の拒否の条件を読まない（ブラウザ版と同じ規則の誤り）",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A9"
+  },
+  {
+   "id": "DEF-A29",
+   "title": "投資対効果で、片方だけ空欄の「その他の費用」を0円とみなす（ブラウザ版と同じ規則の誤り）",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A9"
+  },
+  {
+   "id": "DEF-A30",
+   "title": "全角で書いた同じ版や「-」を、前の版を根拠にした設計とみなして止める（ブラウザ版と同じ規則の誤り）",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A9"
+  },
+  {
+   "id": "DEF-A31",
+   "title": "設計の番号が重複していると、1件の却下で別の設計の指摘まで処理済みになる（ブラウザ版と同じ規則の誤り）",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A9"
+  },
+  {
+   "id": "DEF-A32",
+   "title": "「エラーなく」「できない利用者」など、拒否の条件でない文を拒否の条件と断定して止める（ブラウザ版と同じ規則の誤り）",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A9"
+  },
+  {
+   "id": "DEF-A33",
+   "title": "「5 MB 以下」「5メガバイト以下」の境界を読まない（ブラウザ版と同じ規則の誤り）",
+   "severity": "Low",
+   "status": "closed",
+   "changeId": "CHG-A9"
+  },
+  {
+   "id": "DEF-A34",
+   "title": "評価者と評価日を要員ごとに1つしか見ず、別の役割の評価を実演の記録として扱う（ブラウザ版と同じ規則の誤り）",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A9"
+  },
+  {
+   "id": "DEF-A35",
+   "title": "「拒否しなくてはならない」を打消しと読み、許可の試験だけで出荷可の勧告になる（ブラウザ版と同じ規則の誤り）",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A10"
+  },
+  {
+   "id": "DEF-A36",
+   "title": "「閲覧できない方式とする」を、できない人を指すだけの文と読み、拒否の条件を候補に下げる（ブラウザ版と同じ規則の誤り）",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A10"
+  },
+  {
+   "id": "DEF-A37",
+   "title": "「認めず」「申し込めない」「変えられません」など、活用した拒否の条件を読まない（ブラウザ版と同じ規則の誤り）",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A10"
+  },
+  {
+   "id": "DEF-A38",
+   "title": "「待たせない」「失わせない」に拒否の条件の High が出て、出荷を止める（ブラウザ版と同じ規則の誤り）",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A10"
+  },
+  {
+   "id": "DEF-A39",
+   "title": "「エラーを出さずに」「拒否せず」に拒否の条件の High が出て、出荷を止める（ブラウザ版と同じ規則の誤り）",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A10"
+  },
+  {
+   "id": "DEF-A40",
+   "title": "根拠の版を空白や「/」で区切ると、現在の版と同じでも前の版が根拠とみなす（ブラウザ版と同じ規則の誤り）",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A10"
+  },
+  {
+   "id": "DEF-A41",
+   "title": "要求ごとに書いた根拠の版の「-」「未記入」を、版の名前とみなす（ブラウザ版と同じ規則の誤り）",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A10"
+  },
+  {
+   "id": "DEF-A42",
+   "title": "設計の番号が数値だと、重複した別の設計の指摘まで1件の却下で処理済みになる（ブラウザ版と同じ規則の誤り）",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A10"
+  },
+  {
+   "id": "DEF-A43",
+   "title": "片方の試験だけでよい理由が「-」でも、理由ありとみなして出荷可の勧告になる（ブラウザ版と同じ規則の誤り）",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A10"
+  },
+  {
+   "id": "DEF-A44",
+   "title": "識別値・期待値の出典・利用者などが「-」「不明」でも、記録ありとみなして出荷可の勧告になる（ブラウザ版と同じ規則の誤り）",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A10"
+  },
+  {
+   "id": "DEF-A45",
+   "title": "作成者と審査者・承認者・評価者が、大文字小文字か全角の違いだけで別人とみなされる（ブラウザ版と同じ規則の誤り）",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A10"
+  },
+  {
+   "id": "DEF-A46",
+   "title": "同じ要員IDの行が2つあると、兼務と、2行目の「育成中」や低い段階を見逃す（ブラウザ版と同じ規則の誤り）",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A10"
+  },
+  {
+   "id": "DEF-A47",
+   "title": "漢字で「出来ない」と書いた拒否の条件を読まない（ブラウザ版と同じ規則の誤り）",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A10"
+  },
+  {
+   "id": "DEF-A48",
+   "title": "実在しない日付（2026-06-31 など）を、有効な期限や実施日として受け付ける（ブラウザ版と同じ規則の誤り）",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A10"
+  },
+  {
+   "id": "DEF-A49",
+   "title": "同じ統制の行が食い違うと、先頭の行だけを読んで「制御なし」を見逃す（ブラウザ版と同じ規則の誤り）",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A10"
+  },
+  {
+   "id": "DEF-A50",
+   "title": "「要確認」「承認待ち」「×」「済」を、承認者・受容者の名前とみなして出荷可の勧告になる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A11"
+  },
+  {
+   "id": "DEF-A51",
+   "title": "却下の理由と判断者が「要確認」でも、重大な不具合を正式に閉じたものとみなす",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A11"
+  },
+  {
+   "id": "DEF-A52",
+   "title": "効果の確認者・期待値の承認者・課題の担当者が「要確認」「調整中」でも、確認済みとみなす",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A11"
+  },
+  {
+   "id": "DEF-A53",
+   "title": "要員の「育成中」が「不明」のとき、育成中でないとみなして出荷可の勧告になる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A11"
+  },
+  {
+   "id": "DEF-A54",
+   "title": "「承認できない担当者として登録する」を、人を指すだけの文と読み、拒否の条件を候補に下げる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A11"
+  },
+  {
+   "id": "DEF-A55",
+   "title": "「使えない端末がある場合は」など、物の状態を述べる文に拒否の条件の High が出て、出荷を止める",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A11"
+  },
+  {
+   "id": "DEF-A56",
+   "title": "変更の「制御の変更」「AI利用」が未記入でも「なし」とみなし、出荷可の勧告になる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A12"
+  },
+  {
+   "id": "DEF-A57",
+   "title": "「お断りとする」「お断りです」を拒否の条件と読まず、出荷可の勧告になる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A12"
+  },
+  {
+   "id": "DEF-A58",
+   "title": "「できない扱いとする」「できない決まりとする」を候補に下げ、出荷可の勧告になる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A12"
+  },
+  {
+   "id": "DEF-A59",
+   "title": "「患者が閲覧できない所見を医師だけに表示する」など、操作を禁じる対象を定めた文を候補に下げ、出荷可の勧告になる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A12"
+  },
+  {
+   "id": "DEF-A60",
+   "title": "姓が「Ng」の審査者・承認者を空欄とみなし、出荷を止める",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A12"
+  },
+  {
+   "id": "DEF-A61",
+   "title": "承認者・出典などの欄の真偽値・0・空の配列を、記録ありとみなして出荷可の勧告になる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A12"
+  },
+  {
+   "id": "DEF-A62",
+   "title": "期待値の出典と関門の記録の「×」「対象外」を、記録ありとみなして出荷可の勧告になる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A12"
+  },
+  {
+   "id": "DEF-A63",
+   "title": "範囲の外の段階（30など）を、力量があるとみなす",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A12"
+  },
+  {
+   "id": "DEF-A64",
+   "title": "AI実行の利用者の「×」と、再委託の条件の「要確認」を、記録ありとみなす",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A12"
+  },
+  {
+   "id": "DEF-A65",
+   "title": "案件IDか案件名が数値だと、必須キーがないと誤って説明して断る",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A12"
+  },
+  {
+   "id": "DEF-A66",
+   "title": "「お断りの返信を送る」のように断ることを通知で書いた要求を、指摘なしで出荷可の勧告にする",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A13"
+  },
+  {
+   "id": "DEF-A67",
+   "title": "「予約できない会員とみなす」「利用者に変更する」を、人を指すだけの文と読み、出荷可の勧告になる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A13"
+  },
+  {
+   "id": "DEF-A68",
+   "title": "語の途中で改行された「登録できない」を拒否の条件と読まず、出荷可の勧告になる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A13"
+  },
+  {
+   "id": "DEF-A69",
+   "title": "「受け取れなくても」「行を開けずに」を拒否の条件と言い切り、出荷を止める",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A13"
+  },
+  {
+   "id": "DEF-A70",
+   "title": "「お断り状を印刷する」を拒否の条件と言い切り、出荷を止める",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A13"
+  },
+  {
+   "id": "DEF-A71",
+   "title": "要求の本文、AIモデル名、残留リスク名が「×」「済」だけでも、記録ありとみなす",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A13"
+  },
+  {
+   "id": "DEF-A72",
+   "title": "「画面を開けずに終わる」を拒否の条件の候補に下げ、出荷可の勧告になる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A14"
+  },
+  {
+   "id": "DEF-A73",
+   "title": "「病棟に入れない」「予約を取れない」など可能の打消しを拒否の条件と読まず、出荷可の勧告になる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A14"
+  },
+  {
+   "id": "DEF-A74",
+   "title": "「予約できない会員に位置付ける」「会員へ変更する」など、区分を定める文を、人を指すだけの文と読む",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A14"
+  },
+  {
+   "id": "DEF-A75",
+   "title": "「受け／付けない／利用者には」のように改行で折り返した拒否を、人を指すだけの文と読む",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A14"
+  },
+  {
+   "id": "DEF-A76",
+   "title": "「通信できないときに変更した内容」のように場合を指すだけの文を、拒否の条件と言い切り、出荷を止める",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A14"
+  },
+  {
+   "id": "DEF-A77",
+   "title": "「来館できない」の直後で折り返した文を、拒否の条件と言い切り、出荷を止める",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A14"
+  },
+  {
+   "id": "DEF-A78",
+   "title": "「不可欠」が「不可／欠」で折り返されると、拒否の条件と読み、出荷を止める",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A14"
+  },
+  {
+   "id": "DEF-A79",
+   "title": "「エラーがなければ」「拒否理由の統計」など、拒否を定めていない文で出荷を止める",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A14"
+  },
+  {
+   "id": "DEF-A80",
+   "title": "「受け付けない時間帯とする」のように場合や時間の区分を定める文を、場合を指すだけの文と読み、出荷可の勧告になる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A15"
+  },
+  {
+   "id": "DEF-A81",
+   "title": "「拒否しなければ不合格とする」「拒否しないわけにはいかない」を、拒否しない文と読み、出荷可の勧告になる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A15"
+  },
+  {
+   "id": "DEF-A82",
+   "title": "「保証人になれない」「共同購入に加われない」「泊まれない」を拒否の条件と読まず、出荷可の勧告になる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A15"
+  },
+  {
+   "id": "DEF-A83",
+   "title": "「申請できない者は、休職中の職員とする」のように中身を定める文を、人を指すだけの文と読み、出荷可の勧告になる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A15"
+  },
+  {
+   "id": "DEF-A84",
+   "title": "「できかねます」を拒否の条件と読まず、出荷可の勧告になる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A15"
+  },
+  {
+   "id": "DEF-A85",
+   "title": "「断ることなく」「禁止するものではない」を拒否の条件と言い切り、出荷を止める",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A15"
+  },
+  {
+   "id": "DEF-A86",
+   "title": "「着信拒否の設定」「不可抗力」「エラーログ」を拒否の条件と言い切り、出荷を止める",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A15"
+  },
+  {
+   "id": "DEF-A87",
+   "title": "「できないと連絡した会員」「できないおそれ」「忘れてはいけないので」を拒否の条件と言い切り、出荷を止める",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A15"
+  },
+  {
+   "id": "DEF-A88",
+   "title": "「却下する」「禁ずる」「謝絶とする」「本人以外には交付しない」と書いた要求を、拒否の条件かどうか確かめる対象にせず、出荷可の勧告になる",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A16"
   }
  ],
  "release": {
@@ -472,167 +1731,167 @@
     "due": ""
    }
   ],
-  "testedHash": "dc830db19e4d",
-  "deliverHash": "dc830db19e4d"
+  "testedHash": "2ad94bb5bd79",
+  "deliverHash": "2ad94bb5bd79"
  },
  "testResults": [
   {
-   "runId": "RUN-20261227-dc830db19e4d",
+   "runId": "RUN-20261227-2ad94bb5bd79",
    "testId": "TA01",
-   "version": "dc830db19e4d",
+   "version": "2ad94bb5bd79",
    "condition": "模擬サーバー",
    "status": "pass",
    "at": "2026-12-27",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-dc830db19e4d",
+   "runId": "RUN-20261227-2ad94bb5bd79",
    "testId": "TA02",
-   "version": "dc830db19e4d",
+   "version": "2ad94bb5bd79",
    "condition": "模擬サーバー",
    "status": "pass",
    "at": "2026-12-27",
    "checks": 12
   },
   {
-   "runId": "RUN-20261227-dc830db19e4d",
+   "runId": "RUN-20261227-2ad94bb5bd79",
    "testId": "TA03",
-   "version": "dc830db19e4d",
+   "version": "2ad94bb5bd79",
    "condition": "模擬サーバー",
    "status": "pass",
    "at": "2026-12-27",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-dc830db19e4d",
+   "runId": "RUN-20261227-2ad94bb5bd79",
    "testId": "TA04",
-   "version": "dc830db19e4d",
+   "version": "2ad94bb5bd79",
    "condition": "模擬サーバー",
    "status": "pass",
    "at": "2026-12-27",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-dc830db19e4d",
+   "runId": "RUN-20261227-2ad94bb5bd79",
    "testId": "TA05",
-   "version": "dc830db19e4d",
+   "version": "2ad94bb5bd79",
    "condition": "模擬サーバー",
    "status": "pass",
    "at": "2026-12-27",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-dc830db19e4d",
+   "runId": "RUN-20261227-2ad94bb5bd79",
    "testId": "TA06",
-   "version": "dc830db19e4d",
+   "version": "2ad94bb5bd79",
    "condition": "模擬サーバー",
    "status": "pass",
    "at": "2026-12-27",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-dc830db19e4d",
+   "runId": "RUN-20261227-2ad94bb5bd79",
    "testId": "TA07",
-   "version": "dc830db19e4d",
+   "version": "2ad94bb5bd79",
    "condition": "模擬サーバー",
    "status": "pass",
    "at": "2026-12-27",
    "checks": 18
   },
   {
-   "runId": "RUN-20261227-dc830db19e4d",
+   "runId": "RUN-20261227-2ad94bb5bd79",
    "testId": "TA08",
-   "version": "dc830db19e4d",
+   "version": "2ad94bb5bd79",
    "condition": "模擬サーバー",
    "status": "pass",
    "at": "2026-12-27",
    "checks": 2
   },
   {
-   "runId": "RUN-20261227-dc830db19e4d",
+   "runId": "RUN-20261227-2ad94bb5bd79",
    "testId": "TA09",
-   "version": "dc830db19e4d",
+   "version": "2ad94bb5bd79",
    "condition": "模擬サーバー",
    "status": "pass",
    "at": "2026-12-27",
    "checks": 4
   },
   {
-   "runId": "RUN-20261227-dc830db19e4d",
+   "runId": "RUN-20261227-2ad94bb5bd79",
    "testId": "TA10",
-   "version": "dc830db19e4d",
+   "version": "2ad94bb5bd79",
    "condition": "模擬サーバー",
    "status": "pass",
    "at": "2026-12-27",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-dc830db19e4d",
+   "runId": "RUN-20261227-2ad94bb5bd79",
    "testId": "TA11",
-   "version": "dc830db19e4d",
+   "version": "2ad94bb5bd79",
    "condition": "模擬サーバー",
    "status": "pass",
    "at": "2026-12-27",
    "checks": 2
   },
   {
-   "runId": "RUN-20261227-dc830db19e4d",
+   "runId": "RUN-20261227-2ad94bb5bd79",
    "testId": "TA12",
-   "version": "dc830db19e4d",
+   "version": "2ad94bb5bd79",
    "condition": "模擬サーバー",
    "status": "pass",
    "at": "2026-12-27",
    "checks": 6
   },
   {
-   "runId": "RUN-20261227-dc830db19e4d",
+   "runId": "RUN-20261227-2ad94bb5bd79",
    "testId": "TA13",
-   "version": "dc830db19e4d",
+   "version": "2ad94bb5bd79",
    "condition": "模擬サーバー",
    "status": "pass",
    "at": "2026-12-27",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-dc830db19e4d",
+   "runId": "RUN-20261227-2ad94bb5bd79",
    "testId": "TA14",
-   "version": "dc830db19e4d",
+   "version": "2ad94bb5bd79",
    "condition": "模擬サーバー",
    "status": "pass",
    "at": "2026-12-27",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-dc830db19e4d",
+   "runId": "RUN-20261227-2ad94bb5bd79",
    "testId": "TA15",
-   "version": "dc830db19e4d",
+   "version": "2ad94bb5bd79",
    "condition": "模擬サーバー",
    "status": "pass",
    "at": "2026-12-27",
    "checks": 4
   },
   {
-   "runId": "RUN-20261227-dc830db19e4d",
+   "runId": "RUN-20261227-2ad94bb5bd79",
    "testId": "TA16",
-   "version": "dc830db19e4d",
+   "version": "2ad94bb5bd79",
    "condition": "模擬サーバー",
    "status": "pass",
    "at": "2026-12-27",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-dc830db19e4d",
+   "runId": "RUN-20261227-2ad94bb5bd79",
    "testId": "TA17",
-   "version": "dc830db19e4d",
+   "version": "2ad94bb5bd79",
    "condition": "模擬サーバー",
    "status": "pass",
    "at": "2026-12-27",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-dc830db19e4d",
+   "runId": "RUN-20261227-2ad94bb5bd79",
    "testId": "TA18",
-   "version": "dc830db19e4d",
+   "version": "2ad94bb5bd79",
    "condition": "模擬サーバー",
    "status": "pass",
    "at": "2026-12-27",

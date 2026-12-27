@@ -34,7 +34,7 @@ aidd-assurance-adk/
 
 ## 対象外ファイル
 
-- `quality/plan.json`、`assurance/data/golden.json`: 期待値。実装に合わせて変えない
+- `quality/plan.json`、`assurance/data/golden.json`、`assurance/data/golden-add.json`、`assurance/data/golden-3.json`: 期待値。実装に合わせて変えない
 - `assurance/`: OpenAI版と同じ内容を保つ。片方だけを直さない
 - `.env`: 読まない、コミットしない
 

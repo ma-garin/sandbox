@@ -22,6 +22,10 @@ aidd-assurance-adk
 - 判定処理、一括分析、質問、対話画面を実装した
 - 必須試験 TA01〜TA18 に対応する試験を模擬サーバーで実行し、すべて合格した（記録: `quality/RESULT.md`）
 - 審査の指摘8件を直し、試験を足した（伏せ字、AIの文の印、食い違いの検出、会話の保存）
+- 判定処理に第2段の規則（計算例161件）を加え、審査と全項目の点検で見つかった誤りを直した。ブラウザ版と同じ規則で、`tests/test_golden_add.py` と `tests/test_missing_records.py` が確かめる
+- 4回目の審査の指摘8件を直した。再発防止の試験は `tests/test_round4.py` と `tests/test_rules_round4.py`
+- 送信内容と模擬応答を、公式の型で確かめる試験を加えた（`tests/test_contract.py`）
+- 第3段の規則（計算例92件）を加え、5〜12回目の審査とWindowsでの実行で見つかった誤りを直した。試験は `tests/test_golden_3.py`、`tests/test_stage3.py`、`tests/test_review_6.py`〜`tests/test_review_12.py`
 - LiteLLM 経由の分析と `adk run` は、模擬サーバーで1回ずつ手動で確かめた。自動の試験はない
 
 ## 次のタスク（最優先）

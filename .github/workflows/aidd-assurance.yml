@@ -68,6 +68,61 @@ jobs:
       - run: mypy
       - run: python -m pytest
 
+  # README の Windows 用の手順を、書いてあるとおりに実行する
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: aidd-assurance-gui
+          - project: aidd-assurance-openai
+            package: pmo_agents
+            target: samples/PJ-LIB.json
+          - project: aidd-assurance-adk
+            package: pmo_agent
+            target: PJ-LIB
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        if: ${{ !matrix.package }}
+        with:
+          node-version: 22
+      - name: 配布ファイルがソースと一致し、画面を含む試験が通る
+        if: ${{ !matrix.package }}
+        run: |
+          node build.mjs --check
+          if ($LASTEXITCODE) { exit 1 }
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install chromium
+          pip install openpyxl python-docx
+          node --test "test/*.test.mjs"
+      - name: README の準備と使い方
+        if: ${{ matrix.package }}
+        run: |
+          py -3.13 -m venv .venv
+          .venv\Scripts\Activate.ps1
+          pip install -r requirements.txt
+          copy .env.example .env
+          python -m ${{ matrix.package }} samples
+          python -m ${{ matrix.package }} analyze ${{ matrix.target }} --out out
+          if ($LASTEXITCODE) { exit 1 }
+          dir out
+      - name: 試験
+        if: ${{ matrix.package }}
+        run: |
+          .venv\Scripts\Activate.ps1
+          pip install -r requirements-dev.txt
+          python -m pytest
+
   same-rules:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -77,4 +132,4 @@ jobs:
         run: |
           diff -r --exclude=__pycache__ aidd-assurance-openai/assurance aidd-assurance-adk/assurance
           diff aidd-assurance-gui/data/catalog.json aidd-assurance-openai/assurance/data/catalog.json
-          for f in golden.json golden-add.json; do diff "aidd-assurance-gui/data/$f" "aidd-assurance-openai/assurance/data/$f"; done
+          for f in golden.json golden-add.json golden-3.json; do diff "aidd-assurance-gui/data/$f" "aidd-assurance-openai/assurance/data/$f"; done

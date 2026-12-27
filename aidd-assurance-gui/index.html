@@ -2473,7 +2473,7 @@ function render() {
   if (notice) { const m = notice; clearTimeout(render.t); render.t = setTimeout(() => { if (notice === m) { notice = null; const t = root.querySelector('.toast'); if (t) t.className = 'toast'; } }, 6000); }
 }
 const say = (text, t = 'ok') => { notice = { t, text }; render(); };
-const route = () => { const v = location.hash.slice(1); if (V[v]) { ui.view = v; ui.nav = false; render(); window.scrollTo(0, 0); document.getElementById('main')?.focus({ preventScroll: true }); } };
+const route = () => { const v = location.hash.slice(1); if (V[v]) { if (ui.view === 'knowledge' && v !== 'knowledge') ui.refused = []; ui.view = v; ui.nav = false; render(); window.scrollTo(0, 0); document.getElementById('main')?.focus({ preventScroll: true }); } };
 const go = (v) => { if (location.hash === `#${v}`) route(); else location.hash = v; };
 
 // ---- 保存 ----
@@ -2510,7 +2510,7 @@ const addCases = ({ cases, refused }) => {
   const r = IO.mergeCases(state.cases, cases, CAT.knowledge.map((k) => k.id)); ui.refused = refused; const l = [r.added ? `事例 ${r.added}件を加えた` : '', r.skipped ? `同じ内容の ${r.skipped}件は飛ばした` : '', r.moved ? `${r.moved}件は番号を付け直した` : '', refused.length ? `${refused.length}件は断った` : ''].filter(Boolean); const text = l.length ? `${l.join('。')}。` : '事例の行がなかった。';
   if (r.added) commit({ ...state, cases: r.cases }, text); else say(text, refused.length ? 'bad' : 'warn');
 };
-const readCases = async (file) => { let d; try { d = await IO.readFile(file.name, await file.arrayBuffer()); } catch (e) { say(`「${file.name}」を読み込めない。${e.message}`, 'bad'); return; } if (d.kind !== 'cases') { say(`「${file.name}」は事例のファイルではない。形式（schema）が aidd-cases/1 のJSONを選ぶ。`, 'bad'); return; } addCases(d); };
+const readCases = async (file) => { let d; ui.refused = []; try { d = await IO.readFile(file.name, new Uint8Array(await file.arrayBuffer())); } catch (e) { say(`「${file.name}」を読み込めない。${e instanceof IO.ImportError ? e.message : '形式を確かめる。'}`, 'bad'); return; } if (d.kind !== 'cases') { say(`「${file.name}」は事例のファイルではない。形式（schema）が aidd-cases/1 のJSONを選ぶ。`, 'bad'); return; } addCases(d); };
 const ACT = {
   caseOut: () => { if (!state.cases.length) { say('書き出す事例がない。', 'warn'); return; } download('aidd-cases.json', `${JSON.stringify(IO.exportCases(state.cases), null, 1)}\n`, 'application/json'); },
   caseTo: (a) => {

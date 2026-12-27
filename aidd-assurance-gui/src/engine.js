@@ -42,11 +42,14 @@ export const sortFindings = (a) => [...a].sort((x, y) => SEV.indexOf(x.severity)
 export const countSeverity = (a) => Object.fromEntries(SEV.map((s) => [s, a.filter((f) => f.severity === s).length]));
 
 // ---- 標本・率の計算 ----
-export function wilson(success, n, z = 1.96) {
-  if (!(n > 0)) return null;
+function wilsonRaw(success, n, z = 1.96) {
   const p = success / n; const d = 1 + (z * z) / n;
   const c = p + (z * z) / (2 * n); const h = z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n));
-  return { low: round(((c - h) / d) * 100, 2), high: round(((c + h) / d) * 100, 2) };
+  return { low: ((c - h) / d) * 100, high: ((c + h) / d) * 100 };
+}
+export function wilson(success, n, z = 1.96) {
+  if (!(n > 0)) return null;
+  const w = wilsonRaw(success, n, z); return { low: round(w.low, 2), high: round(w.high, 2) };
 }
 export const zeroFailureRuns = (maxFailRate, confidence = 0.95) => Math.ceil(Math.log(1 - confidence) / Math.log(1 - maxFailRate) - 1e-9);
 export function boundRate(pass, fail, unknown) {
@@ -257,10 +260,10 @@ export function auditTests(p) {
   // 標本の結果から言える範囲（失敗0件の片側95%上限、それ以外は両側95%区間）
   const samples = arr(p.samples).map((x) => {
     const n = num(x.trials); const f = num(x.failures); const allow = num(x.allowRate); if (!(n > 0) || f === null || f > n) return { ...x, upper: null, low: null, high: null, needed: null, ok: null };
-    const w = wilson(n - f, n); const upper = f ? round(100 - w.low, 2) : round((1 - 0.05 ** (1 / n)) * 100, 2);
-    return { ...x, upper, ...w, needed: allow > 0 && allow < 100 ? zeroFailureRuns(allow / 100) : null, ok: allow === null ? null : upper <= allow };
+    const w = wilson(n - f, n); const raw = f ? 100 - wilsonRaw(n - f, n).low : (1 - 0.05 ** (1 / n)) * 100; const upper = f ? round(100 - w.low, 2) : round(raw, 2);
+    return { ...x, upper, ...w, needed: allow > 0 && allow < 100 ? zeroFailureRuns(allow / 100) : null, ok: allow === null ? null : raw <= allow + 1e-9 }; // 丸めた上限で比べると、わずかに超えるものを見逃す
   });
-  for (const x of samples) if (x.ok !== true) A('TA-29', 'Medium', x.ok === null ? '標本の件数か許容する失敗の率が未入力' : '回数が足りず、許容する失敗の率を満たすと言えない', x.id, x.ok === null ? `${x.id}: 計算できない` : `${x.id}: ${x.trials}回中の失敗${x.failures}件。失敗の率の上限 ${x.upper}%、許容 ${x.allowRate}%${x.needed ? `、失敗0件で必要な回数 ${x.needed}回` : ''}`, '回数を増やすか、言える範囲を付けて報告する。', ROLE.qa, '3.25', x.ok === null ? { status: '不明' } : {});
+  for (const x of samples) if (x.ok !== true) A('TA-29', 'Medium', x.ok === null ? '標本の件数か許容する失敗の率が未入力' : '回数が足りず、許容する失敗の率を満たすと言えない', x.id, x.ok === null ? `${x.id}: 計算できない` : `${x.id}: ${x.trials}回中の失敗${x.failures}件。失敗の率の上限 ${x.upper}%、許容 ${x.allowRate}%${x.upper <= x.allowRate ? '（丸める前の値では許容を超える）' : ''}${x.needed ? `、失敗0件で必要な回数 ${x.needed}回` : ''}`, '回数を増やすか、言える範囲を付けて報告する。', ROLE.qa, '3.25', x.ok === null ? { status: '不明' } : {});
 
   const pol = uniq(required.map((t) => t.polarity).filter((x) => x === 'allow' || x === 'deny'));
   if (pol.length === 1) A('TA-18', 'High', pol[0] === 'allow' ? '拒否される例の試験がない' : '成功する例の試験がない', 'required', `必須一覧の許可・拒否区分が「${pol[0] === 'allow' ? '許可' : '拒否'}」だけ`, '各条件について成功例と拒否例を対にする。', ROLE.qa, '1.4');
@@ -688,9 +691,11 @@ export function computeMetrics(p, audit = auditTests(p), cat = null, guardIn = n
   const c = guard?.controlTest; card('M10', '禁止操作の成立・不明', c ? c.denyDone + c.denyUnknown + c.denyUnlogged : null, '件', c ? `禁止${c.denyPlanned}件：遮断${c.denyBlocked}、成立${c.denyDone}、不明${c.denyUnknown}` : '遮断試験の入力なし', c && (c.denyDone || c.denyUnknown || c.denyUnlogged) ? 'bad' : '');
   let breakeven = null; const be = m.breakeven;
   if (be && has(be.unitBefore) && has(be.unitAfter)) {
-    const d = be.unitBefore - be.unitAfter; const cap = num(be.reviewPerMonth) !== null && num(be.months) !== null ? num(be.reviewPerMonth) * num(be.months) : null; const plan = num(be.volume); const vol = plan === null ? null : cap === null ? plan : Math.min(plan, cap);
-    breakeven = { unitDiff: d, count: d > 0 ? Math.ceil(be.fixed / d - 1e-9) : null, volume: plan, cap, effective: vol, diffAtVolume: vol === null ? null : d * vol - be.fixed };
-    if (vol !== null && breakeven.diffAtVolume < 0) A('ME-08', 'Medium', '見込み件数では初期費用を回収できない', 'breakeven', d > 0 ? `損益分岐${breakeven.count}件、見込み${plan}件${cap !== null ? `、審査できる件数${cap}件` : ''}、差額 ${breakeven.diffAtVolume.toLocaleString('en-US')}円` : '1件当たりの費用が従来以上', '審査できる件数を上限に計算し直し、対象か条件を変える。', ROLE.sponsor, '3.17');
+    const d = be.unitBefore - be.unitAfter; const fixed = num(be.fixed); const half = (num(be.reviewPerMonth) === null) !== (num(be.months) === null); const cap = num(be.reviewPerMonth) !== null && num(be.months) !== null ? num(be.reviewPerMonth) * num(be.months) : null; const plan = num(be.volume); const vol = plan === null || half ? null : cap === null ? plan : Math.min(plan, cap);
+    breakeven = { unitDiff: d, count: d > 0 && fixed !== null ? Math.max(0, Math.ceil(fixed / d - 1e-9)) : null, volume: plan, cap, effective: vol, diffAtVolume: vol === null || fixed === null ? null : d * vol - fixed };
+    const blank = [...(fixed === null ? ['初期費用'] : []), ...(half ? [num(be.months) === null ? '対象期間（月）' : '審査できる件数（月）'] : [])];
+    if (blank.length) A('ME-08', 'Medium', '損益分岐の入力に空欄があり、回収できるか計算できない', 'breakeven', `未入力: ${blank.join('、')}`, '空欄は0や上限なしとみなさない。値を入力して計算し直す。', ROLE.sponsor, '3.17', { status: '不明' });
+    if (breakeven.diffAtVolume !== null && breakeven.diffAtVolume < 0) A('ME-08', 'Medium', '見込み件数では初期費用を回収できない', 'breakeven', d > 0 ? `損益分岐${breakeven.count}件、見込み${plan}件${cap !== null ? `、審査できる件数${cap}件` : ''}、差額 ${breakeven.diffAtVolume.toLocaleString('en-US')}円` : '1件当たりの費用が従来以上', '審査できる件数を上限に計算し直し、対象か条件を変える。', ROLE.sponsor, '3.17');
   }
   let dora = null; const o = m.dora;
   if (o && num(o.deploys) > 0) dora = { frequency: o.weeks ? round(o.deploys / o.weeks, 1) : null, leadMedian: median(nums(o.leadHours)), leadP90: p90(nums(o.leadHours)), changeFailRate: num(o.failed) === null ? null : pct(o.failed, o.deploys), reworkRate: num(o.unplanned) === null ? null : pct(o.unplanned, o.deploys), recoveryMedian: median(nums(o.recoveryHours)), unrecovered: num(o.unrecovered) };

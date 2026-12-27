@@ -202,3 +202,25 @@ test('RG-63 担当と期限の片方でも空欄なら不成立。完了した�
 test('RG-64 流出の率が下がったときは劣化としない', () => {
   const x = on(['set', 'trend', { before: { escapedRate: 75 }, after: { escapedRate: 5 } }]); assert.ok(!x.has('RP-17')); assert.equal(x.val('risks.levels.品質'), '低');
 });
+test('RG-60 許容する率との比較は、表示用に丸める前の値で行う', () => {
+  // 0.99^298 ≒ 0.05003 > 0.05。上限は1.0002…%で、表示は1%でも許容1%を超えている
+  const x = sample({ trials: 298 }); assert.deepEqual([x.val('audit.samples.0.upper'), x.val('audit.samples.0.needed'), x.val('audit.samples.0.ok')], [1, 299, false]);
+  assert.ok(x.has('TA-29', 'S1')); assert.match(x.r.findings.find((f) => f.ruleId === 'TA-29').evidence, /丸める前の値では許容を超える/);
+  // 失敗がある場合も同じ。上限は表示の桁より細かく比べる
+  // 400回中の失敗1件の上限は、判定処理とは別に計算して 1.40236…%
+  assert.equal(sample({ trials: 400, failures: 1, allowRate: 1.4 }).val('audit.samples.0.ok'), false);
+  assert.equal(sample({ trials: 400, failures: 1, allowRate: 1.41 }).val('audit.samples.0.ok'), true);
+});
+const even = (o) => on(['set', 'metrics.breakeven', { unitBefore: 36000, unitAfter: 26000, fixed: 1160000, volume: 180, reviewPerMonth: 15, months: 6, ...o }]);
+test('RG-55 審査できる件数か期間の片方だけが空欄なら、上限なしで計算せず不明として示す', () => {
+  for (const [o, name] of [[{ months: null }, /対象期間/], [{ reviewPerMonth: null }, /審査できる件数（月）/]]) {
+    const x = even(o); assert.deepEqual(['cap', 'effective', 'diffAtVolume'].map((k) => x.val(`metrics.breakeven.${k}`)), [null, null, null]);
+    assert.ok(x.has('ME-08', 'breakeven', { status: '不明' })); assert.match(x.r.findings.find((f) => f.ruleId === 'ME-08').evidence, name);
+  }
+  // 両方とも空欄の案件は、これまでどおり見込み件数で計算する
+  const x = even({ reviewPerMonth: null, months: null }); assert.deepEqual([x.val('metrics.breakeven.effective'), x.val('metrics.breakeven.diffAtVolume')], [180, 640000]); assert.ok(!x.has('ME-08'));
+});
+test('RG-55 初期費用が空欄なら、0円とみなさず不明として示す', () => {
+  const x = even({ fixed: null }); assert.deepEqual([x.val('metrics.breakeven.count'), x.val('metrics.breakeven.diffAtVolume')], [null, null]);
+  assert.ok(x.has('ME-08', 'breakeven', { status: '不明' })); assert.equal(even({ fixed: 0 }).val('metrics.breakeven.count'), 0);
+});

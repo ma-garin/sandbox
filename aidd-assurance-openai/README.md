@@ -10,12 +10,25 @@ APIキーがなくても、判定処理だけの報告書を作る。
 
 Python 3.13 以上を使う。
 
+macOS・Linux:
+
 ```bash
 python3.13 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env          # OPENAI_API_KEY を記入する。キーなしで使うなら不要
-set -a; . ./.env; set +a      # .env は自動では読み込まれない
 ```
+
+Windows（PowerShell）:
+
+```powershell
+py -3.13 -m venv .venv
+.venv\Scripts\Activate.ps1      # 実行を断られたら、コマンドプロンプトで .venv\Scripts\activate.bat を使う
+pip install -r requirements.txt
+copy .env.example .env
+```
+
+`.env` は起動時に自動で読む。対象は `OPENAI_` と `PMO_` で始まる項目だけで、設定済みの環境変数は変えない。
+Windows での手順は、Linux 上での再現と資料で確かめた。Windows の実機では動かしていない。
 
 ## 使い方
 

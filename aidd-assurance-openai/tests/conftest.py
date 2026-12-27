@@ -50,6 +50,7 @@ def clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
     for name in list(os.environ):
         if name.startswith(("OPENAI_", "PMO_")):
             monkeypatch.delenv(name)
+    monkeypatch.setenv("PMO_NO_ENV_FILE", "1")  # 開発者の .env で実APIを呼ばない
     monkeypatch.setenv("NO_PROXY", "127.0.0.1")
     monkeypatch.setenv("no_proxy", "127.0.0.1")
 

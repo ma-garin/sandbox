@@ -27,7 +27,7 @@ _BEARER = re.compile(rf"{_START}(Bearer|Basic)\s+[A-Za-z0-9._~+/-]{{12,}}=*", re
 _URL_LOGIN = re.compile(r"((?<![A-Za-z0-9+.-])[a-z][a-z0-9+.-]*://)[^\s/:@]*:[^\s/]+@", re.IGNORECASE)
 # 名前の前の英数字は一致に含めない。含めると、長い英数字で文字数の2乗の時間がかかる。後ろの *+ も同じ理由
 _NAMED = re.compile(
-    r"((?:(?:(?:api|access|private)[\s_-]?key|secret|passw(?:or)?d|pwd|token|credential)[A-Za-z0-9_-]*+"
+    r"((?:(?:(?:api|access|private)[\s_-]?key|secret|passw(?:or)?d|pwd|token|credential)[A-Za-z0-9_-]{0,400}+"
     r"|パスワード|暗証番号|(?:秘密|暗号|接続)鍵|API\s?キー|アクセス\s?キー|トークン)"
     r"\\?[\"'」]?\s*(?:(?:[:：=＝]|は)\s*|(?=[「『])))"
     # 引用符で囲んだ値は、空白を含めて閉じる引用符まで。それ以外は空白か閉じる引用符まで

@@ -1,15 +1,21 @@
-"""環境変数から読む設定。APIキーは環境変数だけから受け取る。"""
+"""環境変数と .env から読む設定。APIキーはこの2つだけから受け取る。"""
 
 from __future__ import annotations
 
 import math
 import os
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from pathlib import Path
 from urllib.parse import urlsplit
 
 DEFAULT_MODEL = "gpt-6.2-sol"
 DEFAULT_BASE_URL = "https://api.openai.com/v1"
+ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
+# 名前=値。値は引用符で囲んでもよい。囲まない値の後ろの「 #」以降は注釈
+_ENV_LINE = re.compile(r"""\s*(?:export\s+)?((?:OPENAI|PMO)_[A-Z_]+)\s*=\s*"""
+                       r"""(?:"([^"]*)"|'([^']*)'|([^\s"'#]\S*))?\s*(?:\s#.*)?\Z""")
 _LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 
@@ -70,6 +76,20 @@ def _base_url(raw: str) -> str:
     if parts.scheme == "http" and parts.hostname not in _LOCAL_HOSTS:
         raise ConfigError("環境変数 OPENAI_BASE_URL に http:// を使えるのは、このPC内の接続先だけです。")
     return url
+
+
+def load_env_file(path: Path = ENV_FILE) -> None:
+    """プロジェクト直下の .env から OPENAI_ と PMO_ で始まる項目を読む。設定済みの環境変数は変えない。"""
+    if os.environ.get("PMO_NO_ENV_FILE", "").strip() or not path.is_file():
+        return
+    try:
+        lines = path.read_text(encoding="utf-8-sig").splitlines()
+    except (OSError, UnicodeDecodeError) as e:
+        raise ConfigError(f"{path.name} を読めません。UTF-8 で保存してください。") from e
+    for line in lines:
+        found = _ENV_LINE.match(line)
+        if found and (value := found[2] or found[3] or found[4] or ""):
+            os.environ.setdefault(found[1], value)
 
 
 def load_settings(env: Mapping[str, str] | None = None) -> Settings:

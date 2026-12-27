@@ -12,7 +12,7 @@ from typing import NoReturn
 
 from assurance import analyze, dump_json, load_catalog, load_project, load_samples
 
-from .config import ConfigError, Settings, load_settings
+from .config import ConfigError, Settings, load_env_file, load_settings
 from .preview import render
 from .redact import one_line, redact, screen
 from .report import findings_json, report_markdown
@@ -155,6 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "samples":
             return cmd_samples(args)
+        load_env_file()
         settings = load_settings()
         return cmd_analyze(args, settings) if args.command == "analyze" else cmd_ask(args, settings)
     except ConfigError as e:

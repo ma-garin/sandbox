@@ -1,0 +1,190 @@
+{
+ "project": {
+  "phase": "独立検証"
+ },
+ "changes": [
+  {
+   "id": "CHG-A1",
+   "title": "判定処理のPython移植",
+   "reqIds": [
+    "RA-01",
+    "RA-02",
+    "RA-03",
+    "RA-04",
+    "RA-05",
+    "RA-06",
+    "RA-07",
+    "RA-08",
+    "RA-09"
+   ],
+   "author": "AI（移植担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-A1"
+   ],
+   "critical": true,
+   "controlChange": false
+  },
+  {
+   "id": "CHG-A2",
+   "title": "Google ADKで動くエージェントと試験",
+   "reqIds": [
+    "RA-01",
+    "RA-02",
+    "RA-03",
+    "RA-04",
+    "RA-05",
+    "RA-06",
+    "RA-07",
+    "RA-08",
+    "RA-09"
+   ],
+   "author": "AI（実装担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-A2",
+    "AI-A3",
+    "AI-A4"
+   ],
+   "critical": true,
+   "controlChange": false
+  }
+ ],
+ "aiRuns": [
+  {
+   "id": "AI-A1",
+   "changeId": "CHG-A1",
+   "company": "自社",
+   "user": "AI（移植担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 28.5,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false
+  },
+  {
+   "id": "AI-A2",
+   "changeId": "CHG-A2",
+   "company": "自社",
+   "user": "AI（実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 16.5,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false
+  },
+  {
+   "id": "AI-A3",
+   "changeId": "CHG-A2",
+   "company": "自社",
+   "user": "AI（審査担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "試験実行",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 4.3,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false
+  },
+  {
+   "id": "AI-A4",
+   "changeId": "CHG-A2",
+   "company": "自社",
+   "user": "AI（修正担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 10.7,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false
+  }
+ ],
+ "defects": [
+  {
+   "id": "DEF-A01",
+   "title": "対象IDと案件IDに入った認証情報が、所見データと画面に出る",
+   "severity": "Critical",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-A02",
+   "title": "「出荷できます」などの断定に警告が付かない",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-A03",
+   "title": "決裁の選択肢と未確認事項が照合されない",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-A04",
+   "title": "道具の呼出しと同じ応答に書かれた「出荷可」に警告が付かない",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-A05",
+   "title": "対話画面が、会話と秘密情報を平文でファイルに保存する",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-A06",
+   "title": "案件IDを通じて、対話画面の指示文に指示を混入できる",
+   "severity": "Medium",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-A07",
+   "title": "AIの要約の先頭の記号が、報告書の見出しになる",
+   "severity": "Medium",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-A08",
+   "title": "引用符内の空白や短い値の秘密情報を伏せない",
+   "severity": "Medium",
+   "status": "closed"
+  }
+ ],
+ "release": {
+  "reviewedHash": "",
+  "residualRisks": [
+   {
+    "id": "RR-1",
+    "title": "実際のAPIでは一度も動かしていない。模擬サーバーだけで検証した",
+    "acceptedBy": "",
+    "due": ""
+   },
+   {
+    "id": "RR-2",
+    "title": "AIが書く所見の質、費用、所要時間を測っていない",
+    "acceptedBy": "",
+    "due": ""
+   }
+  ]
+ }
+}

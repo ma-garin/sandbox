@@ -1,0 +1,48 @@
+[project]
+name = "aidd-assurance-adk"
+version = "0.1.0"
+description = "AI駆動開発の第三者品質保証・PMO支援（Google ADK版）"
+requires-python = ">=3.13"
+dependencies = ["google-adk==2.17.1", "google-genai==3.12.0", "pydantic==2.14.4", "python-dotenv==1.2.5"]
+
+[project.optional-dependencies]
+litellm = ["litellm==1.115.1"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "ANN", "N", "PT", "SIM", "RUF", "ARG", "TRY"]
+ignore = [
+  "RUF001", "RUF002", "RUF003", # 日本語の全角記号
+  "TRY003",
+  "ANN401",
+]
+
+[tool.ruff.lint.pycodestyle]
+max-line-length = 140 # 全角を2桁と数えるため、整形の幅より広げる
+
+[tool.ruff.lint.per-file-ignores]
+"quality/collect.py" = ["E501", "S314", "S603", "RUF001"]  # 2つのPython版で同じ内容を保つ
+"pmo_agent/plugin.py" = ["ARG002"] # ADK が呼ぶ関数の引数名を変えられない
+"pmo_agent/agent.py" = ["ARG001"]
+"assurance/*" = ["E501", "N806", "ARG001", "UP047"] # 2つのPython版で同じ内容を保つ共通部分
+"tests/*" = ["S", "ARG"]
+"tests/test_golden.py" = ["SIM108", "S", "ARG", "E501", "N812"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["assurance", "pmo_agent", "tests"]
+
+[[tool.mypy.overrides]]
+module = "tests.test_golden" # 共通の試験。関数の表を型なしで引く
+disallow_untyped_calls = false
+disable_error_code = ["operator"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+filterwarnings = ["ignore:Inheritance class AiohttpClientSession:DeprecationWarning"]

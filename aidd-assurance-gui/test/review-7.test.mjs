@@ -48,7 +48,7 @@ test('空欄の代わりの語: 識別値どうしの「-」は一致とみな�
   const f = run(text).of('RQ-01')[0];
   const put = (more) => run(text, ['set', 'findingStatus', { [f.key]: { status: '却下', note: '別紙で範囲を限定した', by: '業務責任者', basis: f.basis, ...more } }]).rec;
   assert.equal(put({}), OK);
-  for (const more of [{ note: '-' }, { by: '未定' }, { by: '2026-04-01' }]) {
+  for (const more of [{ note: '-' }, { note: '要確認' }, { by: '未定' }, { by: '2026-04-01' }, { by: '済' }]) {
     assert.notEqual(put(more), OK, JSON.stringify(more));
     // 画面は、空欄に直す前の案件で処理済みかを見る
     const raw = patch(base, [text, ['set', 'findingStatus', { [f.key]: { status: '却下', note: '別紙', by: '業務責任者', basis: f.basis, ...more } }]]);
@@ -141,7 +141,7 @@ test('設計の根拠の版: 区切り方が違っても要求ごとに読み、
   const kinds = (reqVersion) => { const x = run(...v2, ...design({ reqVersion })); return [['TR-22', 'TR-23', 'TR-25'].filter((k) => x.of(k).length).join(), x.rec]; };
   for (const v of ['R1:v2 R2:v2', 'R1:v2/R2:v2', 'R1:v2・R2:v2', 'R1 v2、R2 v2', 'R1 v2 R2 v2', 'R1・R2:v2', 'v2', 'ｖ２']) assert.deepEqual(kinds(v), ['', OK], v);
   for (const v of ['R1:v1 R2:v2', 'R1:v1/R2:v2', 'R1 v1、R2 v2', 'R1・R2:v1', 'v1']) assert.deepEqual(kinds(v), ['TR-22', NG], v);
-  for (const v of ['R1:-、R2:-', 'R1:未記入、R2:v2', '-']) assert.equal(kinds(v)[0], 'TR-23', v);
+  for (const v of ['R1:-、R2:-', 'R1:未記入、R2:v2', 'R1:要確認、R2:v2', '-']) assert.equal(kinds(v)[0], 'TR-23', v);
   for (const v of ['V2', '要求定義書:v2', '要求定義書 v2', 'v1、v2', 'R1:v2・追補、R2:v2']) assert.deepEqual(kinds(v), ['TR-25', WAIT], v);
 });
 test('事例の読込み: 台帳が参照している番号は、別の事例に使わない', () => {

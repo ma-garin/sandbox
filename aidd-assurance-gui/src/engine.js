@@ -114,7 +114,12 @@ const noCompare = (due, asOf) => (validDate(asOf) ? `期限「${due}」を日付
 // 「-」「未定」などは、承認者・審査者・記録の所在の欄では空欄と同じ。人の欄に書かれた日付も、人の名前とは読まない
 const STAND_IN = /^(?:[-‐–—―ー_.*・?]+|未|未定|未承認|未記入|未入力|未設定|未確認|未実施|不明|なし|無し|無|n\/?a|tbd|none|null)$/i;
 const DATE_LIKE = /^(?:\d{4}\s*[-/.年]\s*\d{1,2}|(?:令和|平成)\s*(?:\d{1,2}|元)\s*[-/.年]|[rh]\d{1,2}[./]\d)/i;
-const written = (v, person) => { if (typeof v !== 'string') return v; const x = v.normalize('NFKC').trim(); return STAND_IN.test(x) || (person && DATE_LIKE.test(x)) ? '' : v; };
+// 「要確認」「承認待ち」は、名前・理由・版・識別値の欄では空欄と同じ。「○」「済」「対象外」は、人の欄では名前ではない
+const PENDING = /^(?:要(?:確認|検討|調整|承認|記入|入力|設定)|(?:確認|検討|調整|承認|申請|作成|対応|依頼|選定|照会|問い?合わせ)(?:中|待ち)|差し?戻し|保留中?|別途(?:連絡|確認|記入)?|後日(?:連絡|確認|記入)?)$/;
+const MARK = /^(?:[×✕✖✗✘○〇◯◎△▲●レ✓✔✅☑]|済み?|承認(?:済み?)?|不承認|却下|対象外|該当なし|非該当|ok|ng|有り?|あり|不?可|否|はい|いいえ|yes|no|true|false)$/i;
+const written = (v, person, free = person) => { if (typeof v !== 'string') return v; const x = v.normalize('NFKC').trim(); return STAND_IN.test(x) || (free && PENDING.test(x)) || (person && (DATE_LIKE.test(x) || MARK.test(x))) ? '' : v; };
+/** 人の欄に書かれていても、名前と読めない語（「×」「要確認」「済」や日付）か */
+export const notName = (v) => has(v) && !has(written(v, true));
 const isRow = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 const tidyRow = (x, people, texts = []) => (isRow(x) ? { ...x, ...Object.fromEntries([...people.map((k) => [k, true]), ...texts.map((k) => [k, false])].filter(([k]) => k in x).map(([k, person]) => [k, written(x[k], person)])) } : x);
 const PEOPLE = { requirements: [['approvedBy']], requiredTests: [['expectedBy']], designs: [['approvedBy'], ['version', 'reqVersion']], changes: [['author', 'reviewer', 'controlApprovedBy']], exemptions: [['approvedBy'], ['reason']], people: [['evaluator']], risks: [['owner', 'verifiedBy']], issues: [['owner']], defects: [['closedBy'], ['closeReason']] };
@@ -128,7 +133,10 @@ const survivedList = (v) => (Array.isArray(v) ? v : !has(v) || /^(?:0|なし|無
 const CODE_KEY = /^(?:id|version)$|(?:Id|Ids|Version|Hash)$/;
 // 選択肢の値の na（対象外）と none（なし）は残す。自由に書く欄では空欄とみなす
 const FREE_KEY = /(?:Hash|Ref|By|At|Reason|Version|Until|Due)$|^(?:id|version|text|note|reason|user|owner|evaluator|author|reviewer|title|due|tool|model)$/;
-const plain = (x, k = '') => (typeof x === 'string' ? (/^(?:na|none)$/.test(x) && !FREE_KEY.test(k) ? x : written(x)) : typeof x === 'number' && CODE_KEY.test(k) ? String(x) : Array.isArray(x) ? x.map((v) => plain(v, k)) : isRow(x) ? Object.fromEntries(Object.entries(x).map(([n, v]) => [n, plain(v, n)])) : x);
+// 「はい」だと条件が厳しくなる項目。「不明」を空欄にすると「いいえ」と読まれるので、「いいえ」と読める語のほかは「はい」とする
+const STRICT_KEY = /^(?:trainee|controlChange|aiUsed|escaped)$/;
+const NOT_SO = /^(?:[-‐–—―ー]+|なし|無し|無|n\/?a|none|null|いいえ|false|no|×|✕|対象外|該当なし|非該当|該当しない)?$/i;
+const plain = (x, k = '', up = '') => (typeof x === 'string' ? (STRICT_KEY.test(k) && up !== 'declared' ? !NOT_SO.test(x.normalize('NFKC').trim()) : /^(?:na|none)$/.test(x) && !FREE_KEY.test(k) ? x : written(x, false, FREE_KEY.test(k))) : typeof x === 'number' && CODE_KEY.test(k) ? String(x) : Array.isArray(x) ? x.map((v) => plain(v, k)) : isRow(x) ? Object.fromEntries(Object.entries(x).map(([n, v]) => [n, plain(v, n, k)])) : x);
 /** 空欄の代わりに書かれた記号や語と、はい・いいえに読めない値を空欄に直した案件を返す。元の案件は変えない。 */
 export function tidy(raw) {
   const p = plain(raw);
@@ -152,7 +160,7 @@ export const statusBasis = (p, f) => (f.ruleId.startsWith('RQ-') || f.ruleId ===
 /** 却下・解消で外せるのは、理由と判断者がある指摘候補だけ。確定した所見は入力が直ったときに消える。 */
 export function settled(p, f) {
   const s = (p.findingStatus || {})[findingKey(f)] || {};
-  return ['却下', '解消'].includes(s.status) && f.status.startsWith('候補') && has(written(s.note)) && has(written(s.by, true)) && !twinDesign(p, f) && (s.basis ?? '') === statusBasis(p, f);
+  return ['却下', '解消'].includes(s.status) && f.status.startsWith('候補') && has(written(s.note, false, true)) && has(written(s.by, true)) && !twinDesign(p, f) && (s.basis ?? '') === statusBasis(p, f);
 }
 
 // ---- テスト監査 ----
@@ -165,20 +173,22 @@ export const TEST_STATES = ['合格確定', '不合格', '結果不安定', '実
 // 「〜しなければならない」は義務なので、語尾だけを除いて前の語を残す
 const OBLIGE = /(?:し|せ)?(?:なければ|なくては|なくちゃ|ないと|ねば)(?:なら|いけ|なり)(?:ない|ません|ず)|(?:し|せ)?なければだめ/g;
 const NEG = '(?:ない|ません|なく|ず(?!つ))';
-const DENY_WORDS = new RegExp(['拒否|拒絶|禁止|不可(?![欠逆視侵分避])|エラー|超える|超えた|お断り|(?<![判決横中縦])断る|[てで]は(?:なら|いけ)(?:ない|ません|ず)|[てで]はなりません',
+const DENY_WORDS = new RegExp(['拒否|拒絶|禁止|不可(?![欠逆視侵分避])|エラー|超える|超えた|お断り(?:する|します|し|いた|[。、]|$)|(?<![判決横中縦])断(?:る|ります)|[てで]は(?:なら|いけ)(?:ない|ません|ず)|[てで]はなりません',
   `(?:でき|させ|認め|認められ|許可し|許可され|許さ|許され|受理し|受け?付け|受け?付けられ)${NEG}`,
   `(?:申し?込め|取り?消せ|使え|読め|書け|選べ|押せ|戻せ|消せ|返せ|出せ|渡せ|貸せ|直せ|移せ|送れ|行え|開けられ|見せ|変えられ|借りられ|受けられ|得られ|加えられ|見られ|入れられ|進め(?:られ)?|使えなくな)${NEG}`].join('|'));
 // 語はあっても拒否の条件ではない言い方。探す前に除く
 const NOT_DENY = /エラー(?:表示|画面|メッセージ)?[がをもはにと]?(?:な[くし]|無[くし]|ない|ありません|出(?:ない|ず|ません)|出さ(?:ない|ず)|発生し(?:ない|ません|なく|ず)|発生させ(?:ない|ず)|起き(?:ない|ず|ません)|起こ(?:らない|らず|りません|さない|さず)|なら(?:ない|ず)|なりません|し(?:ない|ません|ず)|せず|返さ(?:ない|ず)|表示し(?:ない|ません)|表示せず)|(?:拒否|拒絶|禁止)[をは]?(?:(?:し|され)(?:ない|ません|なく)|せず|されず)/g;
-// 「来館できない利用者は電話で申し込める」のように、できない人や場合を指すだけのことがある。「できない方式とする」は拒否の条件として読む
-const DENY_WHOM = /(?:できない|させない|認めない|認められない|許可しない|許可されない|付けない|[めえけせれべ]ない)(?:利用者|会員|職員|担当者?|人|方(?![式針法向面策])|者|場合|とき|時(?:間帯|間(?!帯)|刻|期|点|(?![間刻期点])))(?!と(?:する|します|し、)|で(?:ある|す)|。|$)/g;
+// 「来館できない利用者は電話で申し込める」「使えない端末は台帳から外す」のように、できない人や物を指すだけのことがある。
+// 「できない方式とする」「承認できない担当者として登録する」や「本人以外は閲覧できない画面」は、拒否の条件として読む
+const NOUN = '[一-龠々ァ-ヶーA-Za-z0-9]';
+const DENY_WHOM = new RegExp(`(?:(?:でき|させ|[めえけせれべし])(?:ない|なくなった)|断る)(?!方(?:式|針|法|向|策)|仕(?:様|組|掛)|設計|設定|構(?:成|造)|状態|制(?:御|限|約)|作り|形|旨|事|様|為)(?:とき|ひと|かた|ところ|${NOUN}+(?!${NOUN}))(?!として|と(?:する|します|し、)|に(?:する|します|し、|なる|なり|設定|指定|登録|分類|区分|含め|入れ|当た|回す)|で(?:ある|す)|。|$)`, 'g');
 // ほかの打消し。拒否の条件かどうかを決められないので、確かめる対象として示すだけにする
 const NOT_NEG = /欠かせない|やむを得ない|差し支えない|問題(?:が|は)?ない|限らない|かもしれない|(?:かか|関)わらず|問わ(?:ない|ず)|だけでなく|のみならず|少な[いく]|間もなく|まもなく|必ず|[ま先]ず[、は]|はず|いずれ|ないし/g;
 const NEG_ANY = /[^\s、。]{0,5}(?:ない|ません|[かがさたなばまらわいえきぎけげしじせぜちてでにねびべみめりれ]ず(?=[、。に]|$))/;
 const EDGE_WORDS = /[0-9][0-9,.]*\s*[^\s0-9、。,.]{0,8}?\s*(?:以下|以上|未満|以内|まで|を超え|超)/;
 /** 要求の文から、拒否の条件に当たる語を返す。sure は、拒否すると言い切っているか。 */
 const denyIn = (text) => {
-  const t = text.replace(/出来/g, 'でき').replace(OBLIGE, '').replace(NOT_DENY, ''); const sure = t.replace(DENY_WHOM, '').match(DENY_WORDS)?.[0]; if (sure) return { said: sure, sure: true };
+  const t = text.replace(/出来/g, 'でき').replace(OBLIGE, '').replace(NOT_DENY, ''); const sure = (/以外/.test(t) ? t : t.replace(DENY_WHOM, '')).match(DENY_WORDS)?.[0]; if (sure) return { said: sure, sure: true };
   const said = t.match(DENY_WORDS)?.[0] || t.replace(NOT_NEG, '').match(NEG_ANY)?.[0]; return said ? { said, sure: false } : null;
 };
 export function auditTests(p) {
@@ -483,7 +493,7 @@ const basisOf = (d, based) => {
   const v = flat(d.reqVersion); const of = new Map(based.map((r) => [r.id, []])); const lost = [];
   const isReq = (x) => (r) => flatId(r.id) === flatId(x);
   // 区切りの記号が残る版や、大文字と小文字だけが違う版は、前の版とは決めない
-  const take = (text, l, label) => { const ver = flat(written(text)); if (!ver) return; for (const r of l) { const now = flat(r.version); if (ver !== now && has(now) && (flatId(ver) === flatId(now) || (ver.match(/[\s、,;:・/&+]/g) || []).some((c) => !now.includes(c)))) lost.push(label); else of.get(r.id).push(ver); } };
+  const take = (text, l, label) => { const ver = flat(written(text, false, true)); if (!ver) return; for (const r of l) { const now = flat(r.version); if (ver !== now && has(now) && (flatId(ver) === flatId(now) || (ver.match(/[\s、,;:・/&+]/g) || []).some((c) => !now.includes(c)))) lost.push(label); else of.get(r.id).push(ver); } };
   const pairs = (x) => { const k = x.split(/\s+/); return k.length % 2 === 0 && k.every((y, i) => i % 2 === 1 || based.some(isReq(y))) ? k.flatMap((y, i) => (i % 2 ? [] : [`${y}:${k[i + 1]}`])) : [x]; };
   const parts = v.split(/[、,;\n]+/).map((x) => x.trim()).filter(has).flatMap((x) => (x.includes(':') ? [x] : pairs(x))); if (!parts.some((x) => x.includes(':'))) { take(v, based, v); return { of, lost }; }
   let ids = [];

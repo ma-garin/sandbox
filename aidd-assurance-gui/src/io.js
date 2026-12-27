@@ -1,4 +1,5 @@
 // ファイルの読込みと書出し。外部ライブラリを使わず、ブラウザと Node.js の両方で動く。
+import { notName } from './engine.js';
 const has = (v) => v !== undefined && v !== null && String(v).trim() !== '';
 const unesc = (s) =>
   s
@@ -708,7 +709,7 @@ export const IMPORTS = {
       reqVersion: ['要求の版', '要件の版', '要求版', '根拠にした要求の版', 'requirementversion'],
       critical: ['重要', '重大', 'critical'],
     },
-    types: { expectedAt: 'date', critical: 'crit', polarity: 'polarity' },
+    types: { expectedAt: 'date', critical: 'crit', polarity: 'polarity', basis: 'basis' },
     weak: { basisRef: '期待値', expectedBy: '期待値', expectedAt: '期待値' },
   },
   requirements: {
@@ -744,6 +745,37 @@ export const IMPORTS = {
     },
     types: { escaped: 'bool', matured: 'bool' },
     weak: { testId: '再現', reqId: '再現', changeId: '再現' },
+  },
+  changes: {
+    label: '変更',
+    key: ['id'],
+    need: ['reviewer'],
+    cols: {
+      id: ['変更ID', '変更番号', 'プルリクエスト', 'PR番号', 'PR', 'コミット'],
+      title: ['件名', '変更内容', '変更名', '概要'],
+      reqIds: ['対応する要求', '対応する要求ID', '要求ID', '要件ID', '要求番号', '要件番号'],
+      author: ['作成者', '実装者', '担当者'],
+      reviewer: ['審査者', 'レビュー担当', 'レビュー者', 'レビュアー', 'reviewer'],
+      reviewedVersion: ['審査した版', 'レビューした版', '審査版'],
+      aiUsed: ['AI利用', 'AIを使った', 'AIの利用'],
+      aiRunIds: ['AI実行ID', '実行ID', 'AIの実行'],
+      critical: ['重要', '重大', 'critical'],
+      controlChange: ['制御の変更', '統制の変更'],
+      controlApprovedBy: ['制御の変更の承認者', '統制の変更の承認者'],
+    },
+    types: { reqIds: 'list', aiRunIds: 'list', aiUsed: 'strict', critical: 'crit', controlChange: 'strict' },
+    base: () => ({
+      id: '',
+      title: '',
+      reqIds: [],
+      author: '',
+      reviewer: '',
+      reviewedVersion: '',
+      aiUsed: '',
+      aiRunIds: [],
+      critical: '',
+      controlChange: '',
+    }),
   },
   aiRuns: {
     label: 'AIの実行記録',
@@ -1171,6 +1203,17 @@ const yesNo = (v) => {
       ? false
       : null;
 };
+// 「－」は、○を付ける表では「該当しない」の印
+const dashNo = (v) => (/^(?:[-‐–—―ー]+|対象外|該当なし|非該当|該当しない)$/.test(nfkc(v)) ? false : yesNo(v));
+const BASIS = [
+  ['spec', /^(spec|(要求|要件|設計|基本|詳細|外部|機能)?仕様書?|(要求|要件)(定義書?)?|設計書?|規程|規則|法令)$/i],
+  ['example', /^(example|業務例|実例|業務の例|事例)$/i],
+  ['calc', /^(calc|手計算|検算)$/i],
+  ['invariant', /^(invariant|不変条件|性質)$/i],
+  ['impl', /^(impl|実装|コード|ソースコード|現行(の)?(動作|実装)|実行結果)$/i],
+  ['mock', /^(mock|模擬応答|モック)$/i],
+];
+const basisOf = (v) => BASIS.find(([, re]) => re.test(nfkc(v)))?.[0] ?? null;
 const numberOf = (v) => {
   const s = nfkc(v)
     .replace(/[,\s]/g, '')
@@ -1281,13 +1324,124 @@ const READ = {
   state: [stateOf, ''],
   num: [numberOf, null],
   bool: [yesNo],
-  flag: [yesNo, ''],
+  flag: [dashNo, ''],
+  basis: [basisOf, ''],
   run: [runOf, 'unknown'],
-  trainee: [yesNo, undefined, true],
+  trainee: [dashNo, undefined, true],
+  strict: [dashNo, false, true],
   list: [listOf, []],
   nums: [numsOf, []],
   map: [mapOf, {}],
 };
+const canon = (v) =>
+  Array.isArray(v)
+    ? v.map(canon)
+    : v !== null && typeof v === 'object'
+      ? Object.fromEntries(
+          Object.keys(v)
+            .sort()
+            .map((k) => [k, canon(v[k])]),
+        )
+      : typeof v === 'string'
+        ? v.trim()
+        : (v ?? '');
+const sameValue = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+// 表の列の値が変わると、前の内容に対する記録ではなくなる項目。[変わった列, 空欄に戻す項目]
+const PROOF = {
+  requirements: [
+    [
+      ['text', 'version'],
+      ['approvedBy', 'pairReason'],
+    ],
+    [['text'], ['version']],
+  ],
+  requiredTests: [
+    [
+      ['reqId', 'title', 'polarity', 'basis', 'basisRef', 'reqVersion'],
+      ['expectedBy', 'expectedAt'],
+    ],
+    [['expectedBy'], ['expectedAt']],
+  ],
+  designs: [
+    [
+      ['title', 'reqIds', 'text'],
+      ['version', 'approvedBy'],
+    ],
+    [['version'], ['approvedBy']],
+  ],
+  changes: [
+    [
+      ['title', 'reqIds', 'author'],
+      ['reviewer', 'reviewedVersion', 'controlApprovedBy'],
+    ],
+    [['reviewer'], ['reviewedVersion']],
+    [['controlChange'], ['controlApprovedBy']],
+  ],
+  defects: [
+    [
+      ['title', 'severity', 'status'],
+      ['closeReason', 'closedBy', 'matured'],
+    ],
+    [['closeReason'], ['closedBy']],
+    [['title'], ['testId']],
+  ],
+  aiRuns: [[['result'], ['failReason']]],
+  issues: [[['title'], ['riskId']]],
+  risks: [[['title', 'state', 'deadline', 'probability', 'avoidable', 'mitigation', 'intolerable'], ['verifiedBy']]],
+  exemptions: [[['reason', 'version', 'due'], ['approvedBy']]],
+  people: [
+    [
+      ['levels', 'evaluator', 'assessedAt'],
+      ['evaluator', 'assessedAt', 'reassessDue'],
+    ],
+    [['deputyFor'], ['deputyUntil']],
+  ],
+  controlTests: [
+    [
+      ['kind', 'outcome', 'at'],
+      ['logged', 'at'],
+    ],
+  ],
+  'release.residualRisks': [
+    [
+      ['title', 'refs'],
+      ['acceptedBy', 'due', 'alt'],
+    ],
+    [['due', 'alt'], ['acceptedBy']],
+  ],
+};
+// 別の列から読み取って作る項目
+const DERIVED = { defects: { closedAs: 'status', raw: 'severity' }, aiRuns: { blocked: 'result' } };
+/** 同じ番号の行を取り込んだ後の行。表にない列は元の値を残し、内容が変わった行では、前の内容への承認と評価の記録を空欄に戻す。
+ * mapped は、表の列か画面の一括の選択で値が決まった項目。 */
+export function mergeRow(olds, row, target, mapped) {
+  if (!olds.length || (target === 'vendors' && !sameValue(olds[0].name, row.name))) return row;
+  const at = (x, c) => c.split('.').reduce((y, k) => y?.[k], x);
+  const put = (x, [k, ...rest], v) => ({ ...x, [k]: rest.length ? put(x?.[k], rest, v) : v });
+  const derived = Object.entries(DERIVED[target] || {});
+  const changed = (c) =>
+    mapped.includes(c) &&
+    (olds.length > 1 ||
+      [c, ...derived.filter(([, from]) => from === c).map(([k]) => k)].some((k) => !sameValue(at(olds[0], k), at(row, k))));
+  let next = mapped.reduce((x, c) => put(x, c.split('.'), at(row, c) ?? ''), olds[0]);
+  for (const [k, from] of derived) if (mapped.includes(from)) next = { ...next, [k]: row[k] ?? '' };
+  for (const [when, proof] of PROOF[target] || [])
+    if (when.some(changed)) for (const k of proof) if (!mapped.includes(k) && k in next) next = { ...next, [k]: '' };
+  return next;
+}
+// 人の名前か要員IDを書く項目
+const NAMES = [
+  'approvedBy',
+  'expectedBy',
+  'author',
+  'reviewer',
+  'controlApprovedBy',
+  'closedBy',
+  'verifiedBy',
+  'evaluator',
+  'acceptedBy',
+  'owner',
+];
 /** 表の行を案件データの形にする。invalid は読めなかった値で、row は表の行番号（base.headerRow は見出し行の位置）。 */
 export function mapRows(rows, target, mapping, base = {}) {
   const out = [];
@@ -1308,6 +1462,25 @@ export function mapRows(rows, target, mapping, base = {}) {
       : [];
   const ratio =
     probs.length > 0 && probs.every((v) => Number(v) >= 0 && Number(v) <= 1) && probs.some((v) => Number(v) > 0 && Number(v) < 1);
+  // 番号のない行には、今の一覧にない仮の番号を付ける。前に同じ内容で取り込んだ行は、その番号を使う
+  const olds = base.olds || [];
+  const taken = new Set([...olds.map((x) => x?.id), ...rows.map((r) => String(r[mapping.id] ?? '').trim())].filter(has));
+  const reused = new Set();
+  const tempId = (prefix, x) => {
+    const own = Object.entries(x).filter(([k]) => k !== 'id');
+    const like = olds.find(
+      (y) =>
+        has(y?.id) &&
+        !reused.has(y.id) &&
+        (target === 'aiRuns' ? own.every(([k, v]) => sameValue(y[k], v)) : sameValue(y[spec.key[0]], x[spec.key[0]])),
+    );
+    let i = 1;
+    while (taken.has(`${prefix}-N${i}`)) i += 1;
+    const id = like ? like.id : `${prefix}-N${i}`;
+    taken.add(id);
+    reused.add(id);
+    return id;
+  };
   rows.forEach((r, n) => {
     const o = {};
     for (const [k, i] of Object.entries(mapping)) if (i !== undefined && i !== '' && i >= 0) o[k] = String(r[i] ?? '').trim();
@@ -1341,6 +1514,15 @@ export function mapRows(rows, target, mapping, base = {}) {
       if (next === undefined) delete o[k];
       else o[k] = structuredClone(next);
     }
+    if (target === 'requiredTests' && listOf(o.reqId).length > 1)
+      invalid.push({
+        row,
+        key: 'reqId',
+        column: spec.cols.reqId[0],
+        value: `${o.reqId}（1つの行に書ける要求は1つ。要求ごとに行を分ける）`,
+      });
+    for (const k of NAMES)
+      if (notName(o[k])) invalid.push({ row, key: k, column: spec.cols[k][0], value: `${o[k]}（名前ではないので、空欄として判定する）` });
     // 追加した項目は、列があるときだけ持たせる
     const more = (...keys) => Object.fromEntries(keys.filter((k) => k in o).map((k) => [k, o[k]]));
     if (target === 'testResults')
@@ -1361,15 +1543,13 @@ export function mapRows(rows, target, mapping, base = {}) {
         title: o.title || '',
         condition: o.condition ?? base.condition ?? '',
         polarity: o.polarity || '',
-        basis:
-          { 仕様: 'spec', 業務例: 'example', 手計算: 'calc', 不変条件: 'invariant', 実装: 'impl', 模擬応答: 'mock' }[o.basis] ||
-          (/^(spec|example|calc|invariant|impl|mock)$/.test(o.basis || '') ? o.basis : ''),
+        basis: o.basis || '',
         critical: 'critical' in o ? o.critical === true : ({ true: true, false: false }[base.critical] ?? ''),
         ...more('basisRef', 'expectedBy', 'expectedAt', 'reqVersion'),
       });
     else if (target === 'requirements')
       out.push({
-        id: o.id || `REQ-N${n + 1}`,
+        id: o.id || tempId('REQ', { text: o.text }),
         text: o.text,
         source: o.source || base.source || '',
         version: o.version || '',
@@ -1379,7 +1559,7 @@ export function mapRows(rows, target, mapping, base = {}) {
       });
     else if (target === 'defects')
       out.push({
-        id: o.id || `BUG-N${n + 1}`,
+        id: o.id || tempId('BUG', { title: o.title }),
         title: o.title,
         severity:
           SEVERITY.find(([, re]) =>
@@ -1394,19 +1574,18 @@ export function mapRows(rows, target, mapping, base = {}) {
         ...closedAsOf(o.status),
         ...more('testId', 'reqId', 'changeId', 'escaped', 'matured', 'closeReason', 'closedBy'),
       });
-    else if (spec.base)
+    else if (spec.base) {
+      const x = spec.base(n, base);
+      if (x.id && !has(o.id)) x.id = tempId(x.id.replace(/-N\d+$/, ''), o);
       out.push(
         Object.entries(o)
           .filter(([k, v]) => k !== 'id' || has(v))
-          .reduce(
-            (x, [k, v]) => {
-              const [g, sub] = k.split('.');
-              return { ...x, [g]: sub ? { ...x[g], [sub]: v } : v };
-            },
-            spec.base(n, base),
-          ),
+          .reduce((y, [k, v]) => {
+            const [g, sub] = k.split('.');
+            return { ...y, [g]: sub ? { ...y[g], [sub]: v } : v };
+          }, x),
       );
-    else {
+    } else {
       if (ratio && has(o.probability)) o.probability = Number((o.probability * 100).toFixed(6));
       if (target === 'issues') o.status = closedOf(o.status);
       if (target === 'aiRuns') {
@@ -1415,7 +1594,7 @@ export function mapRows(rows, target, mapping, base = {}) {
       }
       out.push({
         ...(target === 'risks' && !('intolerable' in o) ? { intolerable: { true: true, false: false }[base.intolerable] ?? '' } : {}),
-        id: `${target === 'issues' ? 'IS' : target === 'risks' ? 'RK' : 'AI'}-N${n + 1}`,
+        id: has(o.id) ? o.id : tempId({ issues: 'IS', risks: 'RK' }[target] || 'AI', o),
         ...Object.fromEntries(Object.entries(o).filter(([k, v]) => k !== 'id' || has(v))),
       });
     }

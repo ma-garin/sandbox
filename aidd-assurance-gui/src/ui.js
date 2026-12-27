@@ -2009,10 +2009,15 @@ const importBody = (x, i) => {
     const spec = IO.IMPORTS[m.target];
     const head = t.rows[m.headerRow] || [];
     const prev = spec
-      ? IO.mapRows(t.rows.slice(m.headerRow + 1), m.target, m.mapping, { ...b, headerRow: m.headerRow, header: head })
+      ? IO.mapRows(t.rows.slice(m.headerRow + 1), m.target, m.mapping, {
+          ...b,
+          headerRow: m.headerRow,
+          header: head,
+          olds: getIn(cur(), m.target.split('.')),
+        })
       : null;
     const same1 =
-      prev && b.mode === 'add' && m.target !== 'testResults'
+      prev && m.target !== 'testResults'
         ? prev.items.filter((o) => (getIn(cur(), m.target.split('.')) || []).some((y) => rowKey(m.target)(y) === rowKey(m.target)(o)))
             .length
         : 0;
@@ -2066,7 +2071,7 @@ const importBody = (x, i) => {
                     : (optionLabel(m.target, c, o[c]) ?? cell(o[c] ?? getIn(o, c.split('.')))),
                 ),
             ),
-          )}<p class="lead">${prev.items.length}件を取り込む。${prev.skipped ? `必須の列が空の ${prev.skipped}行は取り込まない。` : ''}${prev.ratio ? '発生確率は0〜1の値なので、百分率に直した。' : ''}${prev.unknown ? `結果を読み取れない ${prev.unknown}件は「不明」とし、合格に数えない。` : ''}${same1 ? `同じ番号の ${same1}件は置き換わり、この表にない項目は元の値を残す。内容が変わる行は、表にない承認と評価の記録を空欄に戻す。` : ''}</p>${prev.invalid.length ? html`<div class="error" role="alert"><b>読めない値 ${prev.invalid.length}件。取込み後に入力する。</b><ul>${prev.invalid.slice(0, 20).map((v) => html`<li>${v.row}行目　${v.column}: ${v.value}${v.key === 'critical' ? '（重要として取り込む）' : ''}</li>`)}</ul>${prev.invalid.length > 20 ? html`<p>ほか ${prev.invalid.length - 20}件</p>` : ''}</div>` : ''}${prev.dropped.length ? html`<div class="error" role="alert"><b>必須の列が空で取り込まない行 ${prev.dropped.length}件。必要な行なら、原本の空欄を埋めて取り込み直す。</b><ul>${prev.dropped.slice(0, 20).map((v) => html`<li>${v.row}行目　${v.text}</li>`)}</ul>${prev.dropped.length > 20 ? html`<p>ほか ${prev.dropped.length - 20}件</p>` : ''}</div>` : ''}${choice}<div class="row">${btn('impTable', `${spec.label}に取り込む`, { arg: `${i}.${k}`, cls: 'filled', off: !prev.items.length || (m.choices && m.mapping.status === undefined) })}</div>`
+          )}<p class="lead">${prev.items.length}件を取り込む。${prev.skipped ? `必須の列が空の ${prev.skipped}行は取り込まない。` : ''}${prev.ratio ? '発生確率は0〜1の値なので、百分率に直した。' : ''}${prev.unknown ? `結果を読み取れない ${prev.unknown}件は「不明」とし、合格に数えない。` : ''}${same1 ? `同じ番号の ${same1}件は置き換わり、この表にない項目は元の値を残す。内容か版が変わる行は、表にない承認・評価・確認の記録を空欄に戻す。` : ''}</p>${prev.invalid.length ? html`<div class="error" role="alert"><b>読めない値 ${prev.invalid.length}件。取込み後に入力する。</b><ul>${prev.invalid.slice(0, 20).map((v) => html`<li>${v.row}行目　${v.column}: ${v.value}${v.key === 'critical' ? '（重要として取り込む）' : ''}</li>`)}</ul>${prev.invalid.length > 20 ? html`<p>ほか ${prev.invalid.length - 20}件</p>` : ''}</div>` : ''}${prev.dropped.length ? html`<div class="error" role="alert"><b>必須の列が空で取り込まない行 ${prev.dropped.length}件。必要な行なら、原本の空欄を埋めて取り込み直す。</b><ul>${prev.dropped.slice(0, 20).map((v) => html`<li>${v.row}行目　${v.text}</li>`)}</ul>${prev.dropped.length > 20 ? html`<p>ほか ${prev.dropped.length - 20}件</p>` : ''}</div>` : ''}${choice}<div class="row">${btn('impTable', `${spec.label}に取り込む`, { arg: `${i}.${k}`, cls: 'filled', off: !prev.items.length || (m.choices && m.mapping.status === undefined) })}</div>`
         : ''
     }</div>`;
   });
@@ -2133,7 +2138,6 @@ const clearForm = (sel1) =>
     if ('value' in e && e.tagName !== 'BUTTON') e.value = '';
   });
 function render() {
-  shown = null;
   if (ui.wait) return;
   if (hold) {
     ui.due = true;
@@ -2147,6 +2151,7 @@ function render() {
     return;
   }
   ui.due = false;
+  shown = null;
   const at = `${ui.view}|${state.current}`;
   // 画面を移っても、書きかけの内容は案件と画面ごとに残す
   if (render.at && render.at !== at) ui.kept = { ...ui.kept, [render.at]: [drafts(), picks()] };
@@ -2372,16 +2377,6 @@ const mergeList = (old, add, mode, key) => {
   const ks = new Set(add.map(key));
   return [...(old || []).filter((x) => !ks.has(key(x))), ...add];
 };
-// 取り込む表にない列は、元の行の値を残す。内容が変わった行は、前の内容への承認と評価を引き継がない
-const APPROVAL = ['version', 'approvedBy', 'expectedBy', 'expectedAt', 'evaluator', 'assessedAt', 'reassessDue', 'verifiedBy', 'closedBy'];
-const keepOld = (olds, row, cols, mapped) => {
-  if (!olds.length) return row;
-  const val = (x, c) => getIn(x, c.split('.'));
-  const next = mapped.reduce((x, c) => setIn(x, c.split('.'), val(row, c) ?? ''), olds[0]);
-  const text = (v) => JSON.stringify(v ?? '');
-  const changed = olds.length > 1 || mapped.some((c) => !APPROVAL.includes(c) && text(val(olds[0], c)) !== text(val(row, c)));
-  return changed ? cols.filter((c) => APPROVAL.includes(c) && !mapped.includes(c)).reduce((x, c) => setIn(x, [c], ''), next) : next;
-};
 const addResults = (items, mode) => {
   const p = cur();
   const asOf = p.project.asOf || '';
@@ -2399,7 +2394,11 @@ const usedCaseIds = (incoming = []) =>
     .flatMap((p) => [...(p.risks || []), ...(p.issues || [])])
     .filter((x) => has(x?.caseId) && !incoming.some((k) => k.id === x.caseId && k.title === x.title))
     .map((x) => x.caseId);
-const addCases = ({ cases, refused }) => {
+const addCases = ({ cases: read, refused }) => {
+  // 同じ番号の事例が2件あるときは、台帳に登録した事例を先に入れて、番号を変えない
+  const known = (k) =>
+    state.projects.some((p) => [...(p.risks || []), ...(p.issues || [])].some((x) => x?.caseId === k.id && x.title === k.title));
+  const cases = [...read.filter(known), ...read.filter((k) => !known(k))];
   const r = IO.mergeCases(
     state.cases,
     cases,
@@ -2931,11 +2930,13 @@ const ACT = {
       ...b,
       headerRow: m.headerRow,
       header: t.rows[m.headerRow],
+      olds: getIn(cur(), m.target.split('.')),
     });
     const dest = {
       testResults: 'audit',
       requiredTests: 'audit',
       requirements: 'spec',
+      changes: 'gates',
       defects: 'gates',
       aiRuns: 'guard',
       issues: 'pmo',
@@ -2957,10 +2958,18 @@ const ACT = {
       const p = cur();
       const path = m.target.split('.');
       const old = getIn(p, path) || [];
-      const cols = Object.keys(IO.IMPORTS[m.target].cols);
-      // 「許容しない」は、列がなくても画面で一括して選べる
-      const mapped = cols.filter((c) => m.mapping[c] !== undefined || (c === 'intolerable' && has(b.intolerable)));
-      const rows = items.map((o) => keepOld(old.filter((y) => rowKey(m.target)(y) === rowKey(m.target)(o)), o, cols, mapped));
+      // 「許容しない」「重要」は、列がなくても画面で一括して選べる
+      const mapped = Object.keys(IO.IMPORTS[m.target].cols).filter(
+        (c) => m.mapping[c] !== undefined || (['intolerable', 'critical'].includes(c) && has(b[c])),
+      );
+      const rows = items.map((o) =>
+        IO.mergeRow(
+          old.filter((y) => rowKey(m.target)(y) === rowKey(m.target)(o)),
+          o,
+          m.target,
+          mapped,
+        ),
+      );
       setProject(
         setIn(p, path, mergeList(old, rows, b.mode, rowKey(m.target))),
         `${IO.IMPORTS[m.target].label} ${items.length}件を取り込んだ。`,
@@ -3196,10 +3205,13 @@ root.addEventListener('change', (e) => {
   }
   if (/^cand-/.test(t.name || '')) {
     const j = Number(t.value);
-    ui.imp = ui.imp.map((x, i) => (i === Number(t.name.slice(5)) ? { ...x, off: [...(x.off || []).filter((v) => v !== j), ...(t.checked ? [] : [j])] } : x));
+    ui.imp = ui.imp.map((x, i) =>
+      i === Number(t.name.slice(5)) ? { ...x, off: [...(x.off || []).filter((v) => v !== j), ...(t.checked ? [] : [j])] } : x,
+    );
     return;
   }
-  if ((d.find || d.gate || d.harn || d.ctrl) && shown) {
+  // 番号で行が決まる記録の文は、そのまま残す。選択は、新しい内容を見てからやり直してもらう
+  if ((d.find || d.gate || d.harn || d.ctrl) && shown && t.tagName === 'SELECT') {
     later(stale);
     return;
   }
@@ -3240,7 +3252,8 @@ root.addEventListener('change', (e) => {
       if (path.length === 3 && path[0] === 'people' && path[2] === 'id' && ui.assess?.person && getIn(cur(), path) === ui.assess.person)
         ui.assess = { ...ui.assess, person: has(v) ? v : '（IDを空欄にした要員）' };
       // 選ばずに始めた診断も、途中で別の人や役割へ替わらないように固定する
-      if (path[0] === 'people' && path[2] === 'assess') ui.assess = { ...ui.assess, person: getIn(cur(), ['people', path[1], 'id']), role: path[3] };
+      if (path[0] === 'people' && path[2] === 'assess')
+        ui.assess = { ...ui.assess, person: getIn(cur(), ['people', path[1], 'id']), role: path[3] };
       const q = setIn(cur(), path, v);
       setProject(mark ? setIn(q, ['release', mark], q.project.candidateVersion || '') : q);
     });

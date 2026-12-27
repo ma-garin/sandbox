@@ -40,7 +40,7 @@ def test_contradiction_is_detected(text: str) -> None:
 
 @pytest.mark.parametrize("text", [
     "出荷を保留する。", "出荷可とは判断できない。", "条件がそろうまで出荷を承認しない。", "不足4件の解消後に出荷可否を判断する。",
-    "全件合格と報告されているが、4件は確認できない。", "必須試験の充足率は69.2%。", "Critical 13件。", "出荷を認めるか。",
+    "全件合格と報告されているが、4件は確認できない。", "必須試験の充足率は69.2%。", "Critical 15件。", "出荷を認めるか。",
     "出荷できない。", "受入可能性を下げる要因がある。", "",
     "出荷する", "出荷可とはいえない", "「出荷可」とはいえない", "出荷可とは、いえない", "合格していない", "全試験に合格していない",
     "出荷できません", "出荷を推奨しない", "出荷を進めてはならない", "出荷OKではない", "不足を解消すれば出荷できる", "条件がそろえば出荷可",
@@ -223,7 +223,10 @@ def test_ask_without_key_exits_2(capsys: pytest.CaptureFixture[str]) -> None:
 
 
 def test_case_without_findings(server: GeminiServer, analyze_cli: Callable[..., Run]) -> None:
-    run = analyze_cli(sample("PJ-LIB2"))
+    # 標本は予備を使う見込み(RP-13)が1件残るため、見込みを予備を除く枠に収めて指摘なしにする
+    project = sample("PJ-LIB2")
+    project["budget"]["remaining"] = 370
+    run = analyze_cli(project)
     assert run.findings["status"] == "done"
     assert run.findings["findings"] == []
     assert "**出荷可の勧告**" in run.report

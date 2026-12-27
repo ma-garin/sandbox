@@ -57,5 +57,5 @@ aidd-assurance-adk
 
 ```
 CURRENT_STATE.mdを読んで、次のタスクから作業を再開してください。
-プロジェクト: /Users/fujimagariyuki/Desktop/app/sandbox/aidd-assurance-adk/
+プロジェクト: sandbox/aidd-assurance-adk/
 ```

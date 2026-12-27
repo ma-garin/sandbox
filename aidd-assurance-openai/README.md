@@ -28,7 +28,7 @@ copy .env.example .env
 ```
 
 `.env` は起動時に自動で読む。対象は `OPENAI_` と `PMO_` で始まる項目だけで、設定済みの環境変数は変えない。
-Windows での手順は、Linux 上での再現と資料で確かめた。Windows の実機では動かしていない。
+この手順と全試験は、GitHub Actions の Windows（英語版、Python 3.13）でも変更のたびに実行している。日本語版の Windows の実機では動かしていない。
 
 ## 使い方
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass
+from importlib import import_module
 from pathlib import Path
 from types import ModuleType
 
@@ -97,7 +98,6 @@ def import_litellm() -> ModuleType:
     # 起動時に外部の価格表を取りに行かせない
     os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
     try:
-        import litellm
+        return import_module("litellm")
     except ImportError as e:
         raise SettingsError('このモデル名には litellm が必要。`pip install "litellm==1.115.1"` を実行する。') from e
-    return litellm

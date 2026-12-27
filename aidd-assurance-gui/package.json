@@ -1,0 +1,12 @@
+{
+  "name": "aidd-assurance-gui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check",
+    "test": "node --test \"test/*.test.mjs\"",
+    "quality": "node quality/collect.mjs"
+  }
+}

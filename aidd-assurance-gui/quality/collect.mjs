@@ -1,0 +1,39 @@
+// この開発自体を、このツールの判定処理で照合する。
+// 固定済みの必須試験（plan.json）、試験の実行結果、欠陥注入の結果、開発の記録（evidence.json）を合わせて判定する。
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { build, digest } from '../build.mjs';
+import { analyze } from '../src/engine.js';
+import { parseJunit } from '../src/io.js';
+import { buildReport } from '../src/report.js';
+
+const here = (f) => new URL(f, import.meta.url); const json = (f) => JSON.parse(readFileSync(here(f), 'utf8'));
+const pad = (x) => String(x).padStart(2, '0'); const d = new Date(); const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const html = readFileSync(here('../index.html'), 'utf8'); const version = digest(html);
+if (build() !== html) { console.error('index.html がソースと一致しない。node build.mjs を実行してからやり直す。'); process.exit(1); }
+
+// 1. 全試験を実行し、JUnit形式で受け取る
+const out = join(mkdtempSync(join(tmpdir(), 'gui-quality-')), 'junit.xml');
+const run = spawnSync(process.execPath, ['--test', '--test-reporter=junit', `--test-reporter-destination=${out}`, 'test/*.test.mjs'], { cwd: here('..'), encoding: 'utf8', env: { ...process.env, GUI_HTML: '' } });
+if (!existsSync(out)) { console.error(`試験を起動できない。${run.stderr}`); process.exit(1); }
+const cases = parseJunit(readFileSync(out, 'utf8'));
+
+// 2. 1つの必須試験に複数の確認がある場合、すべて合格したときだけ合格とする
+const plan = json('plan.json'); const condition = plan.requiredTests[0].condition; const runId = `RUN-${day.replace(/-/g, '')}-${version}`;
+const group = new Map(); for (const c of cases) { const id = c.name.match(/\bTG\d\d\b/)?.[0]; if (id) group.set(id, [...(group.get(id) || []), c.status]); }
+const worst = (l) => ['fail', 'error', 'skipped'].find((s) => l.includes(s)) || 'pass';
+const testResults = [...group].sort(([a], [b]) => (a < b ? -1 : 1)).map(([testId, l]) => ({ runId, testId, version, condition, status: worst(l), at: day, checks: l.length }));
+
+// 3. 判定
+const ev = existsSync(here('evidence.json')) ? json('evidence.json') : {};
+const project = { ...plan, ...ev, project: { ...plan.project, ...ev.project, candidateVersion: version }, testResults, ...(existsSync(here('mutation.json')) ? { mutation: json('mutation.json') } : {}) };
+const catalog = json('../data/catalog.json'); const r = { ...analyze(project, catalog), catalogVersion: catalog.version };
+writeFileSync(here('project.json'), `${JSON.stringify(project, null, 1)}\n`);
+const other = cases.filter((c) => !/\bTG\d\d\b/.test(c.name)); const bad = cases.filter((c) => c.status !== 'pass');
+writeFileSync(here('RESULT.md'), `${buildReport('audit', project, r, day)}\n## 実行した試験\n\n全${cases.length}件（必須試験に対応する確認 ${cases.length - other.length}件、追加の確認 ${other.length}件）。合格以外 ${bad.length}件${bad.length ? `: ${bad.map((c) => c.name).join('、')}` : ''}。\n`);
+const s = r.audit.summary; console.log(`対象版 ${version}\n実行 ${cases.length}件、合格以外 ${bad.length}件\n必須試験 ${s.valid}/${s.needed}件（${r.audit.verdict}）\n${r.release.recommendation}`);
+for (const c of r.release.checklist.filter((x) => x.state !== 'ok')) console.log(`  ${c.state === 'ng' ? '不成立' : '未確認'} ${c.label}: ${c.evidence}`);
+try { console.log(`コミット ${execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: here('..'), encoding: 'utf8' }).trim()}`); } catch { /* git がなくても判定は変わらない */ }
+process.exit(s.valid === s.needed && !bad.length ? 0 : 1);

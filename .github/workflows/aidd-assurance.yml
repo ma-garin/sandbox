@@ -1,0 +1,80 @@
+# AIDD品質保証の3プロジェクト（GUI版・OpenAI API版・Google ADK版）を点検する。
+# 実APIには接続しない。鍵も使わない。
+name: aidd-assurance
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'aidd-assurance-*/**'
+      - '.github/workflows/aidd-assurance.yml'
+  pull_request:
+    paths:
+      - 'aidd-assurance-*/**'
+      - '.github/workflows/aidd-assurance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aidd-assurance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: aidd-assurance-gui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: 画面試験の道具を入れる
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+          pip install openpyxl python-docx
+      - name: 配布ファイルがソースと一致する
+        run: node build.mjs --check
+      - name: 判定処理・取込み・画面の試験
+        run: node --test "test/*.test.mjs"
+
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [aidd-assurance-openai, aidd-assurance-adk]
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: ${{ matrix.project }}/requirements*.txt
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: ruff check .
+      - run: mypy
+      - run: python -m pytest
+
+  same-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: 判定規則・計算例・標本が3プロジェクトで一致する
+        run: |
+          diff -r --exclude=__pycache__ aidd-assurance-openai/assurance aidd-assurance-adk/assurance
+          diff aidd-assurance-gui/data/catalog.json aidd-assurance-openai/assurance/data/catalog.json
+          for f in golden.json golden-add.json; do diff "aidd-assurance-gui/data/$f" "aidd-assurance-openai/assurance/data/$f"; done

@@ -55,7 +55,8 @@ test('TG73 申告・識別値・切戻しに対象版が付き、対象版を変
   const ids = ['G2-6', 'G3-2', 'G3-4', 'G3-9']; const row = (id) => main(page).locator('tbody tr').filter({ hasText: `${id}　` });
   // 入力し直した申告には、いまの対象版が付く
   await page.locator('[data-gate="G4a-1"][data-k="state"]').selectOption('ok'); await until(async () => (await saved(page)).gates['G4a-1']?.version === 'APP-17', '申告の版');
-  await until(async () => (await row('G4a-1').innerText()).includes('APP-17 で確認'), '申告の版の表示');
+  await until(async () => (await row('G4a-1').innerText()).includes('記録の所在の記入がない'), '根拠のない申告は未確認');
+  await page.locator('[data-gate="G4a-1"][data-k="note"]').fill('記録1'); await page.locator('[data-gate="G4a-1"][data-k="note"]').press('Tab'); await until(async () => (await row('G4a-1').innerText()).includes('APP-17 で確認'), '申告の版の表示');
   await unfold(page, 'release'); await put(page, 'release.deliverHash', 'e55b'); await put(page, 'release.deliverHash', 'e55a'); await put(page, 'release.rollbackTested', 'false'); await put(page, 'release.rollbackTested', 'true');
   let r = (await saved(page)).release; assert.deepEqual([r.hashVersion, r.rollbackVersion], ['APP-17', 'APP-17']);
   await go('data'); await put(page, 'project.candidateVersion', 'APP-18'); await go('gates');
@@ -63,7 +64,8 @@ test('TG73 申告・識別値・切戻しに対象版が付き、対象版を変
   for (const id of ['G3-3', 'G3-6']) { const t = await row(id).innerText(); assert.match(t, /未確認/, id); assert.match(t, /前の版（APP-17）/, id); }
   await unfold(page, 'release'); assert.match(await page.getByTestId('madeAt').innerText(), /識別値: 前の版 APP-17.*切戻し: 前の版 APP-17/); await go('release'); assert.match(await verdict(page), /^出荷保留の勧告/);
   // 確かめ直すと、新しい対象版の確認になる
-  await go('gates'); await page.locator('[data-gate="G3-2"][data-k="note"]').fill('QA判定票 QA-90'); await page.locator('[data-gate="G3-2"][data-k="note"]').press('Tab');
+  await go('gates'); await page.locator('[data-gate="G3-2"][data-k="note"]').fill('QA判定票 QA-90'); await page.locator('[data-gate="G3-2"][data-k="note"]').press('Tab'); await until(async () => (await saved(page)).gates['G3-2'].note.includes('QA-90'), '根拠の書き直し');
+  assert.match(await row('G3-2').innerText(), /前の版（APP-17）/, '根拠を書き直しただけでは、新しい版の確認にならない'); await row('G3-2').getByRole('button', { name: 'APP-18 でも確かめた' }).click();
   await until(async () => (await row('G3-2').innerText()).includes('APP-18 で確認'), '確かめ直し'); await unfold(page, 'release'); await put(page, 'release.testedHash', 'f001');
   r = (await saved(page)).release; assert.deepEqual([r.hashVersion, r.rollbackVersion], ['APP-18', 'APP-17']);
 }));

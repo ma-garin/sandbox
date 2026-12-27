@@ -128,8 +128,8 @@ test('RG-46 「できる」と「できない」で書かれた要求も矛盾�
 
 // ---- 不具合・日程・費用 ----
 test('RG-48 前の版だけで合格した再現試験と、対象版で不合格もある再現試験では、解決とみなさない', () => {
-  for (const l of [[result('X9', { version: 'V1' })], [result('X9'), result('X9', { status: 'fail' })]]) {
-    const x = on(['set', 'defects.1.testId', 'X9'], ...l); assert.ok(x.has('DF-01', 'B2')); assert.equal(x.cond['G2-2'], 'unknown');
+  for (const [state, ...l] of [['unknown', result('X9', { version: 'V1' })], ['ng', result('X9'), result('X9', { status: 'fail' })]]) {
+    const x = on(['set', 'defects.1.testId', 'X9'], ...l); assert.ok(x.has('DF-01', 'B2')); assert.equal(x.cond['G2-2'], state);
   }
   assert.equal(on(['set', 'defects.1.testId', 'X9'], result('X9')).cond['G2-2'], 'ok');
 });

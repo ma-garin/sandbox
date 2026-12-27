@@ -1,0 +1,11 @@
+{
+  "planned": 67,
+  "buildFail": 0,
+  "equivalent": 1,
+  "detected": 66,
+  "survived": 0,
+  "undetermined": 0,
+  "threshold": 80,
+  "criticalSurvived": [],
+  "survivors": []
+}

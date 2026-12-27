@@ -6,8 +6,15 @@ import { expand, pick } from './golden-util.mjs';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url)));
 const cat = read('catalog.json');
-for (const c of read('golden.json').cases) {
-  test(`${c.id}（ガイド ${c.section}）`, () => {
+const { cases } = read('golden.json');
+test('TG29 計算例は32件あり、どれも比較する期待値を持つ', () => {
+  assert.equal(cases.length, 32);
+  assert.equal(new Set(cases.map((c) => c.id)).size, 32, '計算例のIDが重複');
+  const idle = cases.filter((c) => !('value' in c) && ![c.expect, c.states].some((o) => Object.keys(o || {}).length) && !(c.rules || []).length);
+  assert.deepEqual(idle.map((c) => c.id), []);
+});
+for (const c of cases) {
+  test(`TG29 ${c.id}（ガイド ${c.section}）`, () => {
     const p = c.project && expand(c.project);
     const r = c.args ? E[c.fn](...c.args) : c.fn === 'checkGuardrails' ? E[c.fn](p, cat) : E[c.fn](p);
     if ('value' in c) assert.equal(r, c.value);

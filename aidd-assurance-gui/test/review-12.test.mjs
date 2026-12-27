@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as E from '../src/engine.js';
+import { IMPORTS, guessTable } from '../src/io.js';
 import { patch } from './golden-util.mjs';
 
 const load = (n) => JSON.parse(readFileSync(new URL(n, import.meta.url)));
@@ -72,4 +73,21 @@ const TEXTS = {
 test('拒否の条件: 文か句の終わりで拒否を述べる文だけを断定し、決められない文は確認待ちにする', () => {
   const want = { sure: ['High 確定', NG], doubt: ['Medium 不明', WAIT], maybe: ['Medium 候補', OK] };
   for (const [k, texts] of Object.entries(TEXTS)) for (const x of texts) assert.deepEqual(read(x), want[k], x);
+});
+
+test('取込み先の推定: 取込み画面に示す列名で書いた表は、すべての一覧で取込み先が決まる', () => {
+  for (const [target, { cols, key, need = [] }] of Object.entries(IMPORTS)) {
+    const few = [...new Set([...(cols.id ? ['id'] : []), ...key, ...need])].map((k) => cols[k][0]);
+    for (const head of [few, Object.values(cols).map((c) => c[0])]) assert.equal(guessTable([head, head.map(() => 'x')])?.target, target, head.join());
+  }
+});
+test('取込み先の推定: 手がかりが1つの一覧を指さない表は、似た列の数だけで決めない', () => {
+  // 別の担当が、課題管理・変更管理・AI利用記録の書き出しを想定して作った見出し
+  for (const head of [
+    'Pull Request,Title,Author,Reviewers,Labels,Base Branch,Merged At',
+    'No,作業内容,先行タスク,工数(人日),主担当,レビュー担当,完了条件',
+    '実行ID,実行日時,利用者,AIモデル,プロンプト概要,出力の採否,確認者',
+    'Key,Summary,Epic Link,Sprint,Story Points,Reporter,Resolution',
+    '社員番号,氏名,所属,役割,スキル,参画開始日,参画終了日',
+  ]) assert.ok(!guessTable([head.split(','), head.split(',').map(() => 'x')])?.target, head);
 });

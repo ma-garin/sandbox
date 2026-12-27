@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import logging
 import re
@@ -201,8 +202,21 @@ def _samples() -> int:
     return 0
 
 
+def _ready_output() -> None:
+    """表示できない文字で止まらないようにする。日本語を表せない出力先（英語版Windowsなど）は UTF-8 に替える。"""
+    for stream in (sys.stdout, sys.stderr):
+        if not isinstance(stream, io.TextIOWrapper):
+            continue
+        try:
+            "日本語".encode(stream.encoding or "ascii")
+            stream.reconfigure(errors="replace")
+        except (UnicodeEncodeError, LookupError):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """入口。終了コードを返す。"""
+    _ready_output()
     args = _parser().parse_args(argv)
     logging.getLogger("google_adk").setLevel(logging.CRITICAL)
     logging.getLogger("google_genai").setLevel(logging.ERROR)

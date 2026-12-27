@@ -1110,6 +1110,7 @@ export function joinHeader(rows) {
   });
   return rows.map((x, i) => (i === at ? x.map(() => '') : i === at + 1 ? head : x));
 }
+const ownId = (m, target) => m[target === 'requiredTests' || target === 'testResults' ? 'testId' : 'id'] ?? Infinity;
 export function guessTable(rows) {
   let best = null;
   rows.slice(0, 15).forEach((r, i) => {
@@ -1117,6 +1118,9 @@ export function guessTable(rows) {
       const m = guessMapping(r, t);
       if (![...key, ...need].every((k) => m[k] !== undefined)) continue;
       if (t === 'exemptions' && guessMapping(r, 'testResults').status !== undefined) continue;
+      // 不具合や試験の一覧にも、変更IDとレビュー担当の列がある。変更の番号より左に別の番号の列があれば、変更の一覧ではない
+      if (t === 'changes' && ['defects', 'requiredTests', 'testResults', 'issues'].some((o) => ownId(guessMapping(r, o), o) < m.id))
+        continue;
       const score = Object.entries(m).filter(([k, j]) => !weak[k] || norm(r[j]).includes(weak[k])).length - i * 0.01;
       if (!best || score > best.score) best = { target: t, headerRow: i, mapping: m, score };
     }
@@ -1328,14 +1332,15 @@ const READ = {
   basis: [basisOf, ''],
   run: [runOf, 'unknown'],
   trainee: [dashNo, undefined, true],
-  strict: [dashNo, false, true],
+  strict: [dashNo, '', true],
   list: [listOf, []],
   nums: [numsOf, []],
   map: [mapOf, {}],
 };
+// 番号の並びや段階の書き順だけの違いは、同じ内容とみなす
 const canon = (v) =>
   Array.isArray(v)
-    ? v.map(canon)
+    ? v.map(canon).sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1))
     : v !== null && typeof v === 'object'
       ? Object.fromEntries(
           Object.keys(v)
@@ -1409,24 +1414,47 @@ const PROOF = {
     ],
     [['due', 'alt'], ['acceptedBy']],
   ],
+  vendors: [[['name'], ['contract.aiAllowed', 'contract.approvedSubs']]],
 };
-// 別の列から読み取って作る項目
-const DERIVED = { defects: { closedAs: 'status', raw: 'severity' }, aiRuns: { blocked: 'result' } };
+// 別の列から読み取って作る項目。[項目, 元の列, 値が食い違えば内容の変化とみなすか]
+const DERIVED = {
+  defects: [
+    ['closedAs', 'status', true],
+    ['raw', 'severity', false],
+  ],
+  aiRuns: [['blocked', 'result', true]],
+};
+/** 同じ番号の行とみなすための番号 */
+export const rowKey = (target) =>
+  ['requiredTests', 'exemptions'].includes(target)
+    ? (o) => `${o?.testId}@${o?.condition || ''}`
+    : ['capacityTypes', 'scheduleTypes'].includes(target)
+      ? (o) => o?.name
+      : (o) => o?.id;
 /** 同じ番号の行を取り込んだ後の行。表にない列は元の値を残し、内容が変わった行では、前の内容への承認と評価の記録を空欄に戻す。
  * mapped は、表の列か画面の一括の選択で値が決まった項目。 */
 export function mergeRow(olds, row, target, mapped) {
-  if (!olds.length || (target === 'vendors' && !sameValue(olds[0].name, row.name))) return row;
+  if (!olds.length) return row;
+  const old = olds[0];
   const at = (x, c) => c.split('.').reduce((y, k) => y?.[k], x);
   const put = (x, [k, ...rest], v) => ({ ...x, [k]: rest.length ? put(x?.[k], rest, v) : v });
-  const derived = Object.entries(DERIVED[target] || {});
+  const differs = (c) => !sameValue(at(old, c), at(row, c));
+  const derived = DERIVED[target] || [];
+  // 「クローズ」のように閉じ方の分からない語や、画面で記入しただけの行は、内容の変化とみなさない
   const changed = (c) =>
     mapped.includes(c) &&
     (olds.length > 1 ||
-      [c, ...derived.filter(([, from]) => from === c).map(([k]) => k)].some((k) => !sameValue(at(olds[0], k), at(row, k))));
-  let next = mapped.reduce((x, c) => put(x, c.split('.'), at(row, c) ?? ''), olds[0]);
-  for (const [k, from] of derived) if (mapped.includes(from)) next = { ...next, [k]: row[k] ?? '' };
+      differs(c) ||
+      derived.some(([k, from, counts]) => counts && from === c && has(old[k]) && has(row[k]) && differs(k)));
+  let next = mapped.reduce((x, c) => put(x, c.split('.'), at(row, c) ?? ''), old);
+  for (const [k, from] of derived) if (mapped.includes(from) && (has(row[k]) || differs(from))) next = { ...next, [k]: row[k] ?? '' };
+  // 「いいえ」と書かれた不利な記録は消さない
   for (const [when, proof] of PROOF[target] || [])
-    if (when.some(changed)) for (const k of proof) if (!mapped.includes(k) && k in next) next = { ...next, [k]: '' };
+    if (when.some(changed))
+      for (const k of proof) {
+        const v = at(next, k);
+        if (!mapped.includes(k) && v !== undefined && v !== false) next = put(next, k.split('.'), Array.isArray(v) ? [] : '');
+      }
   return next;
 }
 // 人の名前か要員IDを書く項目
@@ -1442,6 +1470,8 @@ const NAMES = [
   'acceptedBy',
   'owner',
 ];
+// 「はい」のときに条件が厳しくなる項目
+const MARKED = ['critical', 'controlChange', 'aiUsed', 'trainee', 'escaped', 'intolerable'];
 /** 表の行を案件データの形にする。invalid は読めなかった値で、row は表の行番号（base.headerRow は見出し行の位置）。 */
 export function mapRows(rows, target, mapping, base = {}) {
   const out = [];
@@ -1514,6 +1544,19 @@ export function mapRows(rows, target, mapping, base = {}) {
       if (next === undefined) delete o[k];
       else o[k] = structuredClone(next);
     }
+    // 「○」の列の空欄は、登録済みの「はい」を消さない
+    const mine = rowKey(target)({ condition: base.condition, ...o });
+    const before = has(mine) ? olds.find((y) => rowKey(target)(y) === mine) : undefined;
+    for (const k of MARKED)
+      if (mapping[k] !== undefined && before?.[k] === true && !has(String(r[mapping[k]] ?? ''))) {
+        o[k] = true;
+        invalid.push({
+          row,
+          key: k,
+          column: spec.cols[k][0],
+          value: '空欄（登録済みの「はい」を残す。変えるときは「いいえ」と書く）',
+        });
+      }
     if (target === 'requiredTests' && listOf(o.reqId).length > 1)
       invalid.push({
         row,

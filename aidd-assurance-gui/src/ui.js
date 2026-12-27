@@ -1938,12 +1938,7 @@ const baseOf = (i) => ({
 V.import =
   () => html`${card('ファイルを取り込む', html`<label class="drop" id="drop"><input type="file" id="files" multiple accept=".xlsx,.xlsm,.docx,.md,.markdown,.txt,.csv,.tsv,.xml,.json,.js,.mjs,.cjs,.ts,.tsx,.jsx,.py,.java,.kt,.go,.rb,.php,.cs,.c,.cc,.cpp,.h,.rs,.swift,.sql,.sh,.yml,.yaml,.vue"><b>ファイルを選ぶか、ここへ置く</b><span>Excel・Word・Markdown・CSV・JUnit XML・JSON・ソースコード。読込みはこの端末の中だけで行う。</span></label><div class="row"><label class="folder tonal">フォルダを選ぶ<input type="file" id="folder" webkitdirectory multiple></label></div>${fold('paste', '貼り付けて取り込む', html`<form data-form="paste"><textarea name="text" id="paste" rows="5" aria-label="貼り付ける内容" placeholder="表計算の範囲、CSV、要求の文章、JSON、JUnit XML"></textarea><button class="filled">読み取る</button></form>`)}`, { lead: `取込み先: ${cur().project.name}` })}
   ${ui.imp.map((x, i) => card(x.name, x.error ? html`<p class="error" role="alert">読み込めない。${x.error}</p><p class="lead">案件データは変更していない。</p>` : importBody(x, i), { side: btn('impDrop', '閉じる', { arg: i, cls: 'text' }) }))}`;
-const rowKey = (target) =>
-  ['requiredTests', 'exemptions'].includes(target)
-    ? (o) => `${o.testId}@${o.condition || ''}`
-    : ['capacityTypes', 'scheduleTypes'].includes(target)
-      ? (o) => o.name
-      : (o) => o.id;
+const { rowKey } = IO;
 // 選択肢のある列は、入力欄と同じ言葉で示す
 const optionLabel = (list, col, v) => {
   const o = L[list]?.[1].find(([k]) => k === col)?.[3];

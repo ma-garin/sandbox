@@ -64,11 +64,11 @@ test('「はい」だと厳しくなる項目: 「不明」は「はい」とみ
   // 協力会社の申告は、読めなければ確認待ちのままにする
   assert.equal(E.tidy({ vendors: [{ declared: { aiUsed: '不明' } }] }).vendors[0].declared.aiUsed, null);
 });
-test('拒否の条件: できない人や物を指すだけの文は候補、役割や区分として定める文は拒否の条件とする', () => {
+test('拒否の条件: 物を指すだけか決められない文は確認待ち、役割や区分として定める文は拒否の条件とする', () => {
   const kind = (t) => { const x = run(...simple(t)); return [x.of('TA-30').map((f) => `${f.severity} ${f.status}`).join(), x.rec]; };
   for (const t of ['使えない端末がある場合は、予備の端末で受付できる。', '読めないバーコードは、番号を手で入力できる。', '使えなくなった端末を台帳から外す。', '開けられない箱は倉庫の担当へ回す。',
     '漢字が読めない子ども向けに、ふりがなを表示する。', '電話を断る患者には郵便で通知する。', '利用できない機能は灰色で表示する。', '進められない作業は、理由を付けて保留にする。'])
-    assert.deepEqual(kind(t), ['Medium 候補', OK], t);
+    assert.deepEqual(kind(t), ['Medium 不明', WAIT], t);
   for (const t of ['兼務の職員は、自分が起票した伝票を承認できない担当者として登録する。', '研修中の職員は、返金を実行できない職員として扱う。', '延滞中の会員は予約できない会員になる。', '延滞者は、貸出を許可しない者に含める。',
     '18時以降は受け付けない時間帯に設定する。', '本人以外は閲覧できない画面を用意する。', '締切後の申込みは断ります。', '締切後の申込みはお断りします。'])
     assert.deepEqual(kind(t), ['High 確定', NG], t);
@@ -91,7 +91,9 @@ test('取込み: 内容か版が変わった行では、表にない承認・受
   assert.deepEqual(merge({ levels: { R05: 1, R11: 3 } }, ['levels']).evaluator, person.evaluator, '順序だけの違い');
   assert.deepEqual([merge({ levels: { R11: 2 } }, ['levels']).evaluator, merge({ levels: { R11: 2 } }, ['levels']).trainee], ['', true]);
   assert.equal(merge({ weeklyHours: 20 }, ['weeklyHours']).evaluator, person.evaluator, '評価に関わらない列');
-  assert.equal(mergeRow([{ id: 'VD-1', name: 'A社', contract: { aiAllowed: true } }], { id: 'VD-1', name: 'B社', contract: {} }, 'vendors', ['id', 'name']).contract.aiAllowed, undefined);
+  const vendor = { id: 'VD-1', name: 'A社', contract: { aiAllowed: true, tools: [], approvedSubs: ['A2社'] }, declared: { aiUsed: false }, deliverables: [{ id: 'DL1' }] };
+  const renamed = mergeRow([vendor], { id: 'VD-1', name: 'B社', contract: {} }, 'vendors', ['id', 'name']);
+  assert.deepEqual([renamed.contract, renamed.declared, renamed.deliverables], [{ aiAllowed: '', tools: [], approvedSubs: [] }, { aiUsed: false }, [{ id: 'DL1' }]], '前の会社への許可だけを空欄に戻す');
 });
 test('取込み: 状態や結果から決まる項目も、表の値に合わせて変わる', () => {
   const bug = { id: 'B3', title: '集計の誤り', severity: 'High' };

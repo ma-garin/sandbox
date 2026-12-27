@@ -31,16 +31,19 @@ _URL_USER = re.compile(r"(?<=://)[^\s/@:]*:[^\s/@]+(?=@)")
 
 _NAME = (r"pass(?:word|wd|phrase|code)|(?<![A-Za-z])pwd|secret|(?:api|access|private|secret)[\s_-]?key|token|credential")
 _JP_NAME = r"パスワード|パスフレーズ|暗証番号|秘密鍵|認証キー|API\s?キー|アクセスキー|シークレット|トークン"
-_LABEL = rf"(?:(?:{_NAME})[A-Za-z0-9_-]*|{_JP_NAME})\\?[\"']?"
+# *+ は後戻りを防ぐ。後戻りすると、長い英数字で文字数の2乗の時間がかかる
+_LABEL = rf"(?:(?:{_NAME})[A-Za-z0-9_-]*+|{_JP_NAME})\\?[\"']?"
+# 名前と is が続く「tokenis …」も対象にするため、直前が is の場合も認める
+_IS = r"(?:is|(?<=is))\s"
 # 引用符の中は、閉じる引用符まで伏せる
 _QUOTED = re.compile(
-    rf"({_LABEL}\s*(?:[:=：＝]|は|is\s)\s*)(?:(\\\")(?:\\[^\"]|[^\"\\])+\\\"|(\")(?:\\.|[^\"\\])+\""
+    rf"({_LABEL}\s*(?:[:=：＝]|は|{_IS})\s*)(?:(\\\")(?:\\[^\"]|[^\"\\])+\\\"|(\")(?:\\.|[^\"\\])+\""
     r"|(')[^']+'(?![!-~])|(「)[^」]+」)",
     re.IGNORECASE)
 _BRACKETED = re.compile(rf"((?:{_NAME}|{_JP_NAME})\s*)「([!-~][ -~]*)」", re.IGNORECASE)
 _ASSIGNED = re.compile(
     rf"({_LABEL}\s*[:=：＝]\s*\\?[\"'「]?)((?:[!#-~]|\"(?![\s,:\]}}]|$)){{3,}})"
-    rf"|({_LABEL}\s*(?:は|is\s)\s*[\"'「]?)((?=[!-~]*[0-9])(?=[!-~]*[A-Za-z])[!#-~]{{4,}}|[!#-~]{{6,}})",
+    rf"|({_LABEL}\s*(?:は|{_IS})\s*[\"'「]?)((?=[!-~]*[0-9])(?=[!-~]*[A-Za-z])[!#-~]{{4,}}|[!#-~]{{6,}})",
     re.IGNORECASE)
 _SECRET_KEY = re.compile(rf"(?:^|[_-])(?:{_NAME})s?$", re.IGNORECASE)
 

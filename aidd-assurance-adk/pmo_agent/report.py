@@ -18,6 +18,12 @@ _FINDING_KEYS = ("feature", "ruleId", "severity", "title", "target", "evidence",
 _STATE = {"ng": "不成立", "unknown": "確認できていない"}
 
 
+def _basis(finding: Dict) -> str:
+    """所見の根拠の欄。取り込む側はこの欄だけを表示するため、AIの解釈と仮説も印を付けて含める。"""
+    return (f"判定処理の根拠: {finding['evidence']}／AIの解釈: {finding['interpretation']}"
+            f"／AIが考えた原因（仮説）: {finding['cause']}")
+
+
 def findings_document(case: Case, outcome: Outcome, model: str, now: datetime) -> Dict:
     """ブラウザ版が取り込む所見データ。"""
     checked = outcome.checked
@@ -25,7 +31,8 @@ def findings_document(case: Case, outcome: Outcome, model: str, now: datetime) -
     document: Dict = mask_data({
         "schema": FINDINGS_SCHEMA, "projectId": case.id, "generatedBy": "adk",
         "model": "" if outcome.status == "skipped" else model, "generatedAt": now.isoformat(timespec="seconds"),
-        "status": outcome.status, "findings": [{k: f[k] for k in _FINDING_KEYS} for f in checked.findings],
+        "status": outcome.status,
+        "findings": [{**{k: f[k] for k in _FINDING_KEYS}, "evidence": _basis(f)} for f in checked.findings],
         "brief": brief, "excluded": checked.excluded, "warnings": checked.warnings,
     })
     return document

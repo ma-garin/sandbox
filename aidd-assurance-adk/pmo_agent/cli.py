@@ -1,6 +1,6 @@
 """コマンドライン。
 
-終了コード: 0 報告書か回答を出した、1 入力・設定・出力の誤り、2 --require-ai の条件を満たさない、またはAIで回答できない。
+終了コード: 0 報告書か回答を出した、1 引数・入力・設定・出力の誤り、2 --require-ai の条件を満たさない、またはAIで回答できない。
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import warnings
 from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
-from typing import Any, TextIO
+from typing import Any, NoReturn, TextIO
 
 from assurance import dump_json, load_project
 from assurance.project_io import DATA_DIR
@@ -42,10 +42,19 @@ def _load_case(source: str) -> Case:
     return Case(load_project(path))
 
 
+class Parser(argparse.ArgumentParser):
+    def error(self, message: str) -> NoReturn:
+        # 終了コード2は「AIの結果が得られない」に使うため、引数の誤りは1にする
+        self.print_usage(sys.stderr)
+        _say(f"引数の誤り: {message}", file=sys.stderr)
+        self.exit(1)
+
+
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="python -m pmo_agent", description="AI駆動開発の第三者品質保証・PMO支援")
-    sub = parser.add_subparsers(dest="command", required=True, metavar="{analyze,ask,samples}")
-    common = argparse.ArgumentParser(add_help=False)
+    parser = Parser(prog="python -m pmo_agent", description="AI駆動開発の第三者品質保証・PMO支援")
+    sub = parser.add_subparsers(dest="command", required=True, metavar="{analyze,ask,samples}",
+                                parser_class=Parser)
+    common = Parser(add_help=False)
     common.add_argument("project", help="案件データのJSON。同梱の架空案件は PJ-LIB のように番号でも指定できる")
     common.add_argument("--model", help="モデル名（環境変数 ADK_MODEL より優先）")
     common.add_argument("--show-input", action="store_true", help="AIに送る内容を表示して終わる。送信しない")
@@ -92,6 +101,29 @@ def _show_input(case: Case, settings: Settings, question: str | None) -> int:
     return 0
 
 
+def _previous(folder: Path, case: Case) -> str:
+    """出力先に残っている前回の出力の日時。ほかの案件の出力があれば断る。"""
+    old = folder / "findings.json"
+    if not old.exists():
+        return ""
+    try:
+        data = json.loads(old.read_text(encoding="utf-8"))
+        owner, at = data.get("projectId"), str(data.get("generatedAt") or "")
+    except (OSError, ValueError, AttributeError):
+        owner, at = None, ""
+    if owner != mask_text(case.id):
+        raise ValueError(f"出力先にほかの案件の出力がある: {folder}（案件 {one_line(owner or '不明')}）。--out で別のフォルダを指定する。")
+    return re.sub(r"\D", "", at)[:14] or "前回"
+
+
+def _keep(folder: Path, stamp: str) -> None:
+    """前回の出力を、日時を付けた名前に変えて残す。AIの所見は作り直しても同じにならない。"""
+    for name in ("report.md", "findings.json"):
+        old = folder / name
+        if stamp and old.exists():
+            old.replace(old.with_stem(f"{old.stem}-{stamp}"))
+
+
 def _analyze(args: argparse.Namespace) -> int:
     from .report import findings_document, report_markdown
     from .workflow import Outcome, run_analysis
@@ -100,6 +132,8 @@ def _analyze(args: argparse.Namespace) -> int:
     case = _load_case(args.project)
     if args.show_input:
         return _show_input(case, settings, None)
+    folder = Path(args.out) if args.out else Path("out") / (re.sub(r"[^\w.-]+", "_", one_line(case.id)).strip(".") or "project")
+    stamp = _previous(folder, case)
     if args.no_ai:
         outcome = Outcome("skipped", "--no-ai の指定によりAIの分析は行っていない。")
     elif lacking := missing_key(settings):
@@ -108,9 +142,9 @@ def _analyze(args: argparse.Namespace) -> int:
         _say(f"AIの分析を開始する（{settings.model}、上限 {settings.max_llm_calls}回・{settings.timeout:g}秒）。")
         outcome = run_analysis(case, settings)
     now = datetime.now().astimezone()
-    folder = Path(args.out) if args.out else Path("out") / (re.sub(r"[^\w.-]+", "_", one_line(case.id)).strip(".") or "project")
     try:
         folder.mkdir(parents=True, exist_ok=True)
+        _keep(folder, stamp)
         (folder / "report.md").write_text(report_markdown(case, outcome, settings.model, now), encoding="utf-8")
     except OSError as e:
         raise OSError(f"出力先に書き込めません: {folder}（{e.strerror}）") from e
@@ -121,6 +155,8 @@ def _analyze(args: argparse.Namespace) -> int:
     if outcome.agents:
         _say(f"AIの所見 {len(checked.findings)}件、除外 {len(checked.excluded)}件、警告 {len(checked.warnings)}件")
     _say(f"報告書: {folder / 'report.md'}\n所見データ: {folder / 'findings.json'}")
+    if stamp:
+        _say(f"前回の出力は findings-{stamp}.json と report-{stamp}.md に残した。")
     return 2 if args.require_ai and outcome.status not in ("done", "partial") else 0
 
 

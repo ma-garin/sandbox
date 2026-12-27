@@ -1291,6 +1291,8 @@
   }
  },
  "trend": {
+  "beforePeriod": "3月第1週",
+  "afterPeriod": "4月第3週",
   "before": {
    "implemented": 100,
    "waiting": 10,
@@ -1299,7 +1301,7 @@
   },
   "after": {
    "implemented": 120,
-   "waiting": 11,
+   "waiting": 4,
    "reworkRate": 8,
    "verifyHours": 210
   }

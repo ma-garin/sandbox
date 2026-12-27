@@ -1404,6 +1404,8 @@
   }
  },
  "trend": {
+  "beforePeriod": "3月第1週",
+  "afterPeriod": "4月第1週",
   "before": {
    "implemented": 100,
    "waiting": 10,

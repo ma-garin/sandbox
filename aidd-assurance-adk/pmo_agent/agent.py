@@ -14,12 +14,12 @@ from google.genai import types
 from assurance import load_project
 
 from .case import Case
-from .cli import sample_path
+from .cli import NO_KEY, sample_path
 from .models import build_model, generation_config
 from .plugin import GuardPlugin, mask_content
 from .prompts import chat_instruction
 from .redact import one_line
-from .settings import Settings, load_dotenv_file, load_settings
+from .settings import Settings, load_dotenv_file, load_settings, missing_key
 from .tools import build_tools
 from .verify import MAX_REF, contradiction
 
@@ -77,8 +77,23 @@ def check_parts(case: Case, parts: list[types.Part]) -> list[types.Part]:
     return checked
 
 
+def key_note(case: Case, settings: Settings) -> str | None:
+    """キーがないときに、AIの回答の代わりに返す文。キーがあれば None。"""
+    if os.environ.get("GOOGLE_GENAI_USE_VERTEXAI", "").strip().lower() in ("1", "true") and not settings.uses_litellm:
+        return None  # この接続先は、APIキーの代わりにクラウドの認証を使う
+    lacking = missing_key(settings)
+    if lacking is None:
+        return None
+    return (f"{NO_KEY}（{lacking}）。質問には答えられない。.env にキーを書いて起動し直す。\n\n"
+            f"判定処理の勧告: {case.verdict_line()}")
+
+
 def build_root_agent(case: Case, settings: Settings) -> LlmAgent:
     """案件の判定結果を読んで質問に答えるエージェント。"""
+
+    def require_key(callback_context: CallbackContext) -> types.Content | None:
+        note = key_note(case, settings)
+        return types.Content(role="model", parts=[types.Part(text=note)]) if note else None
 
     def append_check(callback_context: CallbackContext, llm_response: LlmResponse) -> LlmResponse | None:
         if not llm_response.content:
@@ -94,7 +109,8 @@ def build_root_agent(case: Case, settings: Settings) -> LlmAgent:
     return LlmAgent(
         name="pmo_agent", description="AI駆動開発の案件の判定結果を読み、根拠を示して質問に答える",
         model=build_model(settings), instruction=lambda _ctx: instruction, tools=list(build_tools(case, None)),
-        generate_content_config=generation_config(settings), after_model_callback=append_check,
+        generate_content_config=generation_config(settings), before_agent_callback=require_key,
+        after_model_callback=append_check,
     )
 
 

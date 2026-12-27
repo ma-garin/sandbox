@@ -58,5 +58,5 @@ aidd-assurance-openai
 
 ```
 CURRENT_STATE.mdを読んで、次のタスクから作業を再開してください。
-プロジェクト: /Users/fujimagariyuki/Desktop/app/sandbox/aidd-assurance-openai/
+プロジェクト: sandbox/aidd-assurance-openai/
 ```

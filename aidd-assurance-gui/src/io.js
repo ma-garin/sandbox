@@ -109,15 +109,20 @@ export function parseMarkdown(text) {
 const STATUS = [['pass', /^(pass(ed)?|ok|success(ful)?|合格|成功|正常|○|〇|◯|✓|✔|✅)$/i], ['fail', /^(fail(ed|ure)?|ng|不合格|失敗|×|✕|✗|❌)$/i], ['error', /^(error(ed)?|broken|実行エラー|エラー|異常終了|timeout|timed ?out|時間切れ)$/i], ['skipped', /^(skip(ped)?|disabled|ignored|スキップ|省略|除外|対象外)$/i], ['neutral', /^(neutral|中立)$/i], ['notrun', /^(not ?run|no ?run|untested|pending|blocked|未実行|未実施|未着手|未|保留|-|－|ー)$/i]];
 export const normalizeStatus = (v) => { const s = String(v ?? '').normalize('NFKC').trim(); return STATUS.find(([, re]) => re.test(s) || re.test(String(v ?? '').trim()))?.[0] || 'unknown'; };
 export const testIdOf = (s) => String(s).match(/(?<![A-Za-z0-9])[A-Z]{1,6}[-_]?\d{2,}(?![0-9])/)?.[0] || '';
+// testcase の status・result 属性。書かれていなければ合格、知らない値は不明とする
+const attrStatus = (a) => { const l = [a.status, a.result].filter(has).map((x) => x.trim().toLowerCase()); const any = (...w) => l.some((x) => w.includes(x)); return any('fail', 'failed', 'failure') ? 'fail' : any('error', 'errored', 'aborted', 'timeout') ? 'error' : any('notrun', 'suppressed', 'skipped', 'skip', 'disabled', 'ignored', 'pending', 'todo') ? 'skipped' : l.every((x) => ['run', 'completed', 'pass', 'passed', 'success', 'successful', 'succeeded', 'ok', 'fixed'].includes(x)) ? 'pass' : 'unknown'; };
 export function parseJunit(source, base = {}) {
   // コメントと本文中の引用を除いてから、引用符の中の「>」を区切りとみなさずに読む
   const xml = String(source).replace(/<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>/g, ''); const inner = `(?:[^>"'/]|/(?!>)|"[^"]*"|'[^']*')*`;
   if (!/<testcase\b/.test(xml)) throw new ImportError('JUnit形式の試験結果（testcase）が見つからない。');
   const attrs = (t) => Object.fromEntries([...(t || '').matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((m) => [m[1], unesc(m[2] ?? m[3] ?? '')]));
   const open = attrs(new RegExp(`<testsuites?\\b(${inner})/?>`).exec(xml)?.[1]);
-  return [...xml.matchAll(new RegExp(`<testcase\\b(${inner})(?:/>|>([\\s\\S]*?)</testcase\\s*>)`, 'g'))].map((m) => {
-    const { name = '', classname: cls = '' } = attrs(m[1]); const b = m[2] || '';
-    return { runId: base.runId || open.name || 'JUnit', testId: testIdOf(name.toUpperCase()) || testIdOf(cls) || name, version: base.version || '', condition: base.condition || '', status: /<failure\b/.test(b) ? 'fail' : /<error\b/.test(b) ? 'error' : /<skipped\b/.test(b) ? 'skipped' : 'pass', at: (open.timestamp || '').slice(0, 10), name };
+  return [...xml.matchAll(new RegExp(`<testcase\\b(${inner})(?:/>|>([\\s\\S]*?)</testcase\\s*>)`, 'g'))].flatMap((m) => {
+    const a = attrs(m[1]); const { name = '', classname: cls = '' } = a; const b = m[2] || '';
+    const row = { runId: base.runId || open.name || 'JUnit', testId: testIdOf(name.toUpperCase()) || testIdOf(cls) || name, version: base.version || '', condition: base.condition || '', at: (open.timestamp || '').slice(0, 10), name };
+    const status = /<failure\b/.test(b) ? 'fail' : /<error\b/.test(b) ? 'error' : /<skipped\b/.test(b) ? 'skipped' : attrStatus(a);
+    // 再実行で合格に変わった試験は、不合格の記録も残して「結果不安定」と判定させる
+    return status === 'pass' && /<(?:flaky|rerun)(?:Failure|Error)\b/.test(b) ? [{ ...row, status: 'fail' }, { ...row, status }] : [{ ...row, status }];
   });
 }
 

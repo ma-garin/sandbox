@@ -89,7 +89,7 @@ test('判定: 重大度・重要の印・許容しない印・再委託の条件
   assert.ok(on(['add', 'defects', { id: 'B8', title: '本番で落ちる', severity: '', status: 'open', escaped: true }]).r.findings.some((f) => f.ruleId === 'DF-02' && f.severity === 'High'), '重大度が空欄でも、本番で見つかった不具合を示す');
   assert.equal(on(['set', 'requiredTests.3.critical', false]).rec, NG); assert.equal(on(['set', 'requiredTests.3.critical', false], ['set', 'requiredBaseline.items.3.critical', '']).rl['RL-2'], 'unknown');
   const risk = (more) => on(['set', 'risks', [{ id: 'K1', title: '共通説明の誤り', owner: 'QA責任者', trigger: '参照が偏る', deadline: '2026-06-01', mitigation: 6, avoidable: 20, probability: 10, state: '未着手', ...more }]]).rl['RL-9'];
-  assert.deepEqual([risk({ intolerable: true }), risk({ intolerable: '' }), risk({}), risk({ intolerable: false }), risk({ state: '効果確認済み' })], ['unknown', 'unknown', 'unknown', 'ok', 'ok']);
+  assert.deepEqual([risk({ intolerable: true }), risk({ intolerable: '' }), risk({}), risk({ intolerable: false }), risk({ state: '効果確認済み' }), risk({ state: '効果確認済み', verifiedBy: 'QA責任者' })], ['unknown', 'unknown', 'unknown', 'ok', 'unknown', 'ok']);
 });
 test('照合: 再委託先があるのに契約の再委託条件が空欄なら、確認できない項目として示す', () => {
   const v = (subcontract) => E.checkVendors({ aiRuns: [], vendors: [{ id: 'VD-1', name: 'A社', contract: { aiAllowed: false, subcontract, approvedSubs: ['A2社'] }, declared: { aiUsed: false, tools: [] }, subs: ['A2社'], deliverables: [{ id: 'D1' }] }] }).findings;

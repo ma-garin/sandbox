@@ -548,8 +548,9 @@ function checkTrace(p, audit = auditTests(p)) {
 
 // ---- 品質ゲート G0〜G5 ----
 // 許容しないかどうかが未記入の、対策が済んでいないリスク
-const unsureRisk = (p) => arr(p.risks).filter((r) => typeof r.intolerable !== 'boolean' && r.state !== '効果確認済み');
-const untreated = (p) => arr(p.risks).filter((r) => r.intolerable && !(r.state === '効果確認済み' && has(r.verifiedBy)));
+const treated = (r) => r.state === '効果確認済み' && has(r.verifiedBy);
+const unsureRisk = (p) => arr(p.risks).filter((r) => typeof r.intolerable !== 'boolean' && !treated(r));
+const untreated = (p) => arr(p.risks).filter((r) => r.intolerable && !treated(r));
 function evaluateGates(p, cat, ctx = {}) {
   const audit = ctx.audit || auditTests(p); const trace = ctx.trace || checkTrace(p, audit);
   const spec = ctx.spec || reviewRequirements(p, cat); const guard = ctx.guard || checkGuardrails(p, cat);

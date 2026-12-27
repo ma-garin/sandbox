@@ -40,7 +40,7 @@ AIを使う開発案件について、要求・試験結果・AIの実行記録�
 ```bash
 node build.mjs           # src/ と data/ から index.html を作る
 node build.mjs --check   # 配布物がソースと一致するか調べる
-npm test                 # 計算例・関門・取込み・画面の試験（Playwright が必要）
+npm test                 # 計算例・関門・取込み・画面の試験。Playwright と、openpyxl・python-docx を入れた python3 が要る
 npm run quality          # 必須試験と実行結果を照合し、quality/RESULT.md を作る
 ```
 

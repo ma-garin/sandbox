@@ -28,7 +28,7 @@ const testResults = [...group].sort(([a], [b]) => (a < b ? -1 : 1)).map(([testId
 
 // 3. 判定
 const ev = existsSync(here('evidence.json')) ? json('evidence.json') : {};
-const project = { ...plan, ...ev, project: { ...plan.project, ...ev.project, candidateVersion: version }, testResults, ...(existsSync(here('mutation.json')) ? { mutation: json('mutation.json') } : {}) };
+const project = { ...plan, ...ev, project: { ...plan.project, ...ev.project, candidateVersion: version }, testResults, release: { ...ev.release, testedHash: version, deliverHash: version }, ...(existsSync(here('mutation.json')) ? { mutation: json('mutation.json') } : {}) };
 const catalog = json('../data/catalog.json'); const r = { ...analyze(project, catalog), catalogVersion: catalog.version };
 writeFileSync(here('project.json'), `${JSON.stringify(project, null, 1)}\n`);
 const other = cases.filter((c) => !/\bTG\d\d\b/.test(c.name)); const bad = cases.filter((c) => c.status !== 'pass');

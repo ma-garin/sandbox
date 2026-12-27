@@ -1,0 +1,1254 @@
+{
+ "schema": "aidd-assurance/1",
+ "project": {
+  "id": "DEV-GUI",
+  "name": "本開発: ブラウザ版",
+  "client": "",
+  "phase": "独立検証",
+  "asOf": "2026-12-27",
+  "dueDate": "2026-12-28",
+  "impact": "中",
+  "operation": "L1",
+  "candidateVersion": "1dceb1520537"
+ },
+ "requirements": [
+  {
+   "id": "RG-01",
+   "text": "APIキーと外部通信なしで、14機能すべての画面を開いて判定結果を表示できる。",
+   "source": "依頼文",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-02",
+   "text": "プロジェクト診断は、未回答と不明を合格に数えず、停止条件に当たる回答があれば着手保留と判定する。",
+   "source": "構想S1／ガイド1.2・1.3",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-03",
+   "text": "テスト監査は、必須試験の一覧と実行結果を試験ID・版・条件で照合し、1件でも満たさなければ受入保留と判定する。",
+   "source": "構想S5／ガイド3.18・4.19",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-04",
+   "text": "品質ゲートは関門ごとに条件を判定し、確認できない条件が1つでもあれば条件充足にしない。",
+   "source": "構想S2／ガイド2.2・4.20",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-05",
+   "text": "要求レビューは、曖昧な要求を根拠の語句とともに示し、発注者へ出す質問を作る。",
+   "source": "構想S4／ガイド1.7",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-06",
+   "text": "PMO画面は、決めるべきことを選択肢・推奨・決裁者・未決のときの影響とともに示す。",
+   "source": "構想S3／ガイド2.20",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-07",
+   "text": "ガードレール管理は、禁止操作の成立・遮断・結果不明を分けて数え、成立が1件でもあれば不合格とする。",
+   "source": "構想A／ガイド3.19",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-08",
+   "text": "ハーネス診断は、用意しただけの仕組みと動作を確かめた仕組みを区別する。",
+   "source": "構想A／ガイド4.1",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-09",
+   "text": "メトリクス管理は、検証と手戻りを含む総費用で効果を計算する。",
+   "source": "構想A／ガイド3.5・3.45",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-10",
+   "text": "リスク予測は、実装量・レビュー待ち・手戻り率・検証工数の変化から破綻の兆候を示す。",
+   "source": "構想A／差別化機能",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-11",
+   "text": "協力会社管理は、AI利用の申告と実行記録、試験した配布物と納入物の不一致を示す。",
+   "source": "構想A／ガイド2.5・A7",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-12",
+   "text": "スキル管理は、役割ごとに必要な段階と確保時間の不足、兼務の衝突を示す。",
+   "source": "構想B／ガイド5章",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-13",
+   "text": "ナレッジ管理は、所見に対応する過去の事例を示し、事例を追加・検索できる。",
+   "source": "構想B",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-14",
+   "text": "リリース判定は、判定処理の勧告と人の決裁を分けて残す。決裁の記録で勧告を書き換えない。",
+   "source": "構想A／ガイドA4・A10",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-15",
+   "text": "経営ダッシュボードは、案件ごとの勧告・費用・遅延・重大な所見を一覧にし、個別案件へ移動できる。",
+   "source": "構想B／ガイド3.49",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-16",
+   "text": "診断報告書（PMO・経営・顧客監査・週次）を作り、確認済みの事実と確認できていない事項を分けて書く。",
+   "source": "構想／ガイド3.47",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-17",
+   "text": "Excel・Word・Markdown・CSV・JUnit XML・JSON・ソースコードを取り込み、読めないファイルでは理由を示して既存データを変えない。",
+   "source": "構想",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-18",
+   "text": "入力した内容は再読込みしても残り、書き出した案件データを取り込むと同じ判定に戻る。",
+   "source": "単一HTML規約",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-19",
+   "text": "AIエージェントの所見は候補として取り込み、人が採用するまで判定に影響させない。",
+   "source": "設計原則",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-20",
+   "text": "所見に担当・期限・対応状況を付けられる。確定した所見は却下や解消の操作で判定から外せない。",
+   "source": "ガイド2.17",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-21",
+   "text": "取り込んだ文章に含まれるHTMLやスクリプトを実行しない。",
+   "source": "ISO/IEC 25010 セキュリティ",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-22",
+   "text": "幅360pxから1440pxまで、画面全体が横にはみ出さず操作できる。",
+   "source": "利用環境（折りたたみ端末）",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-23",
+   "text": "配布するindex.htmlは、審査したソースから作ったものと一致する。",
+   "source": "ガイド4.21",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  }
+ ],
+ "designs": [
+  {
+   "id": "DES-G1",
+   "title": "判定処理とAI・画面の分離",
+   "reqIds": [
+    "RG-01",
+    "RG-02",
+    "RG-03",
+    "RG-04",
+    "RG-05",
+    "RG-06",
+    "RG-07",
+    "RG-08",
+    "RG-09",
+    "RG-10",
+    "RG-11",
+    "RG-12",
+    "RG-13",
+    "RG-14",
+    "RG-15",
+    "RG-16",
+    "RG-17",
+    "RG-18",
+    "RG-19",
+    "RG-20",
+    "RG-21",
+    "RG-22",
+    "RG-23"
+   ]
+  }
+ ],
+ "requiredTests": [
+  {
+   "testId": "TG01",
+   "reqId": "RG-01",
+   "title": "14機能の画面を順に開く。エラーが0件、外部への通信が0件、各画面に判定結果が出る",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG02",
+   "reqId": "RG-02",
+   "title": "空の案件で未回答のとき「着手可」にならない。1問を不明にしても「着手可」にならない",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG03",
+   "reqId": "RG-02",
+   "title": "全問が良好な案件で停止条件の設問を1つ悪い回答に変えると「着手保留」になる",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG04",
+   "reqId": "RG-03",
+   "title": "標本PJ-LIBで、提出13・有効9・未充足4・充足率69.2%・受入保留の勧告と表示される",
+   "polarity": "deny",
+   "basis": "calc",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG05",
+   "reqId": "RG-03",
+   "title": "必須13件に対しT02を欠く12行を取り込むと受入保留とT02が示され、T02の合格を足すと受入可の勧告になる",
+   "polarity": "allow",
+   "basis": "calc",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG06",
+   "reqId": "RG-03",
+   "title": "合否の語が読み取れない結果を取り込んでも合格に数えない",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG07",
+   "reqId": "RG-04",
+   "title": "条件充足の関門で1条件を「不明」に変えると「確認待ち」になり、「不成立」に変えると「保留」になる",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG08",
+   "reqId": "RG-05",
+   "title": "要求に「現行どおり、翌営業日までに通知する」を追加すると、根拠の語句と質問が出る",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG09",
+   "reqId": "RG-06",
+   "title": "PJ-LIBで決裁事項に選択肢・推奨・決裁者・未決のときの影響が出る",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG10",
+   "reqId": "RG-07",
+   "title": "PJ-LIBで禁止20件の内訳が遮断17・成立1・不明2、誤拒否3と出て不合格になる",
+   "polarity": "deny",
+   "basis": "calc",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG11",
+   "reqId": "RG-08",
+   "title": "用意ありの項目を「実演なし」に変えると所見が増え、「実演あり」に戻すと消える",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG12",
+   "reqId": "RG-09",
+   "title": "PJ-LIBで削減20人時、総費用の差＋40,000円、損益分岐25人時、分岐件数116件と出る",
+   "polarity": "allow",
+   "basis": "calc",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG13",
+   "reqId": "RG-10",
+   "title": "PJ-LIBで実装1.8倍・レビュー待ち6.5倍・手戻り8%→23%・検証1.7倍の兆候が出る",
+   "polarity": "allow",
+   "basis": "calc",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG14",
+   "reqId": "RG-11",
+   "title": "PJ-LIBでB社の申告不一致と配布物の不一致が出て、A社には出ない",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG15",
+   "reqId": "RG-12",
+   "title": "PJ-LIBでR09の担当不在とR11の4時間不足が出る",
+   "polarity": "deny",
+   "basis": "calc",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG16",
+   "reqId": "RG-13",
+   "title": "所見に対応する事例が出る。事例を追加して検索すると見つかる",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG17",
+   "reqId": "RG-14",
+   "title": "出荷保留の案件に「出荷可」の決裁を記録しても、勧告は保留のまま残り、相違が表示される。理由が空なら記録できない",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG18",
+   "reqId": "RG-14",
+   "title": "全条件がそろったPJ-LIB2は「出荷可の勧告」になる",
+   "polarity": "allow",
+   "basis": "calc",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG19",
+   "reqId": "RG-15",
+   "title": "3案件が一覧に出て、選ぶとその案件の画面へ移る",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG20",
+   "reqId": "RG-16",
+   "title": "4種の報告書を作成・保存でき、どれにも確認できていない事項と判定の限界が書かれる",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG21",
+   "reqId": "RG-17",
+   "title": "xlsx・docx・md・csv・JUnit XML・json・ソースコードを取り込み、内容が画面に反映される",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG22",
+   "reqId": "RG-17",
+   "title": "壊れたxlsxと形式違いのjsonで理由が表示され、案件データが変わらない",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG23",
+   "reqId": "RG-18",
+   "title": "編集して再読込みしても残る。書き出したJSONを取り込むと判定が一致する",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG24",
+   "reqId": "RG-19",
+   "title": "AIの所見を取り込むと候補として並び、勧告と件数は変わらない。別案件の所見は取り込まない",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG25",
+   "reqId": "RG-20",
+   "title": "確定した重大所見を却下・解消にしても勧告と件数が変わらない。担当と期限は残る",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG26",
+   "reqId": "RG-21",
+   "title": "要求本文と取込みファイル名にscriptやonerrorを入れても実行されず、文字として表示される",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG27",
+   "reqId": "RG-22",
+   "title": "幅360・720・884・1440pxで全画面に横はみ出しがない",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG28",
+   "reqId": "RG-23",
+   "title": "ソースから作り直したindex.htmlが配布物と一致する",
+   "polarity": "allow",
+   "basis": "invariant",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG29",
+   "reqId": "RG-09",
+   "title": "ガイドの計算例32件が期待値と一致する",
+   "polarity": "allow",
+   "basis": "calc",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG30",
+   "reqId": "RG-04",
+   "title": "版・必須試験・重大な不適合・承認の組合せ7通りの判定がガイド4.20の表と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  }
+ ],
+ "aiPolicy": {
+  "allowedTools": [
+   "開発用エージェント"
+  ],
+  "allowedModels": [],
+  "allowedOps": [
+   "参照",
+   "作業ブランチ編集",
+   "試験実行"
+  ],
+  "allowedDest": [
+   "隔離コンテナ"
+  ],
+  "allowedData": [
+   "依頼者提供のガイド",
+   "合成データ"
+  ],
+  "maxRuns": 3,
+  "maxMinutes": 60,
+  "maxCost": null,
+  "maxSameFail": 2
+ },
+ "changes": [
+  {
+   "id": "CHG-G1",
+   "title": "判定処理と判定規則",
+   "reqIds": [
+    "RG-02",
+    "RG-03",
+    "RG-04",
+    "RG-05",
+    "RG-06",
+    "RG-07",
+    "RG-08",
+    "RG-09",
+    "RG-10",
+    "RG-11",
+    "RG-12",
+    "RG-22"
+   ],
+   "author": "AI（実装担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-G1"
+   ],
+   "critical": true,
+   "controlChange": false
+  },
+  {
+   "id": "CHG-G2",
+   "title": "画面・取込み・書出し・報告書",
+   "reqIds": [
+    "RG-01",
+    "RG-13",
+    "RG-14",
+    "RG-15",
+    "RG-16",
+    "RG-17",
+    "RG-18",
+    "RG-19",
+    "RG-20",
+    "RG-21",
+    "RG-22",
+    "RG-23"
+   ],
+   "author": "AI（実装担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-G2"
+   ],
+   "critical": true,
+   "controlChange": false
+  },
+  {
+   "id": "CHG-G3",
+   "title": "必須試験・再発防止の試験・自己照合の処理",
+   "reqIds": [
+    "RG-01",
+    "RG-02",
+    "RG-03",
+    "RG-04",
+    "RG-05",
+    "RG-06",
+    "RG-07",
+    "RG-08",
+    "RG-09",
+    "RG-10",
+    "RG-11",
+    "RG-12",
+    "RG-13",
+    "RG-14",
+    "RG-15",
+    "RG-16",
+    "RG-17",
+    "RG-18",
+    "RG-19",
+    "RG-20",
+    "RG-21",
+    "RG-22",
+    "RG-23"
+   ],
+   "author": "AI（検証担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-G3",
+    "AI-G4",
+    "AI-G5",
+    "AI-G6"
+   ],
+   "critical": true,
+   "controlChange": true,
+   "controlApprovedBy": ""
+  }
+ ],
+ "aiRuns": [
+  {
+   "id": "AI-G1",
+   "changeId": "CHG-G1",
+   "company": "自社",
+   "user": "AI（実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 20,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false
+  },
+  {
+   "id": "AI-G2",
+   "changeId": "CHG-G2",
+   "company": "自社",
+   "user": "AI（実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 40,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false
+  },
+  {
+   "id": "AI-G3",
+   "changeId": "CHG-G3",
+   "company": "自社",
+   "user": "AI（検証担当1）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "試験実行",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 19,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false
+  },
+  {
+   "id": "AI-G4",
+   "changeId": "CHG-G3",
+   "company": "自社",
+   "user": "AI（検証担当2）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "試験実行",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 7,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false
+  },
+  {
+   "id": "AI-G5",
+   "changeId": "CHG-G3",
+   "company": "自社",
+   "user": "AI（検証担当3）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "試験実行",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 4,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false
+  },
+  {
+   "id": "AI-G6",
+   "changeId": "CHG-G3",
+   "company": "自社",
+   "user": "AI（審査担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "試験実行",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 4.3,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false
+  }
+ ],
+ "defects": [
+  {
+   "id": "DEF-01",
+   "title": "状態「未解決」「未完了」の不具合を、完了として取り込む",
+   "severity": "Critical",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-02",
+   "title": "重大度を読めない未解決の不具合があっても、関門を通す",
+   "severity": "Critical",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-03",
+   "title": "対象版も結果の版も空欄だと、一致とみなして受入可にする",
+   "severity": "Critical",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-04",
+   "title": "一覧に空の行がある案件データを取り込むと、次から画面が開かない",
+   "severity": "Critical",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-05",
+   "title": "Excelの百分率で書いた発生確率を、100分の1で取り込む",
+   "severity": "Critical",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-06",
+   "title": "時間単価が片方だけ空欄だと、費用が減ったと表示する",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-07",
+   "title": "配布物の識別値が空欄でも、協力会社を照合済みにする",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-08",
+   "title": "型の違う案件データを受け付け、一部の画面が表示できない",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-09",
+   "title": "対象版を変えても、前の版の決裁を現在の決裁として報告書に出す",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-10",
+   "title": "JUnitの試験名に「>」があると、結果が欠けて別の試験の合否が付く",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-11",
+   "title": "JUnitのコメント内にある試験を、合格に数える",
+   "severity": "Medium",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-12",
+   "title": "入力直後にボタンを押すと、1回目のクリックが効かない",
+   "severity": "Medium",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-13",
+   "title": "入力不足の警告が出ると、記入済みの内容が消える",
+   "severity": "Medium",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-14",
+   "title": "二つのタブで編集すると、先の編集が警告なく消える",
+   "severity": "Medium",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-15",
+   "title": "属性を単一引用符で書いたJUnitから、試験IDを読めない",
+   "severity": "Low",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-16",
+   "title": "出荷可の勧告に保留の決裁をしても、相違を示さない",
+   "severity": "Low",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-17",
+   "title": "次の欄へ移って打つと、元の値の前に文字が足される",
+   "severity": "Critical",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-18",
+   "title": "欠陥注入の計画件数を空欄にすると、重要な誤りの未検出が判定から消える",
+   "severity": "Critical",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-19",
+   "title": "残作業の費用を空欄にすると、0円とみなして「予算内」と示す",
+   "severity": "Critical",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-20",
+   "title": "要求レビューの画面で、指摘のある要求も「点検規則に該当なし」と示す",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-21",
+   "title": "診断の1問が「不明」でも、着手可と示す",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-22",
+   "title": "区切りの違う入力をすると、欄の内容が通知なく消える",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-23",
+   "title": "日付をキーボードで続けて打つと、違う日付を保存する",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-24",
+   "title": "投入と滞留が空欄でも、検証能力の危険を「低」と示す",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-25",
+   "title": "1件の決定を記録すると、ほかの決定の選択と記入が消える",
+   "severity": "Medium",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-26",
+   "title": "必要な時間が空欄の役割を、0時間で足りていると扱う",
+   "severity": "Medium",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-27",
+   "title": "強制の方法を変えると、キーボードの操作位置が外れる",
+   "severity": "Medium",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-28",
+   "title": "変更の作成者が空欄でも、独立レビューありとみなす",
+   "severity": "Critical",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-29",
+   "title": "AIの操作・送信先の記録や統制の記録がなくても、不一致なしとみなす",
+   "severity": "Critical",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-30",
+   "title": "契約・顧客承認が不成立でも、要求が未承認でも、出荷可と勧告する",
+   "severity": "Critical",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-31",
+   "title": "JUnitで実行していないと書かれた試験を、合格に数える",
+   "severity": "Critical",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-32",
+   "title": "画面で追加した必須試験は、期待値の根拠が未記入でも受入可になる",
+   "severity": "Critical",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-33",
+   "title": "会社名を入れただけの協力会社を、照合済みと示す",
+   "severity": "Critical",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-34",
+   "title": "全項目を対象外にすると、理由なしで着手可・利用可になる",
+   "severity": "Critical",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-35",
+   "title": "不明の領域があっても、破綻の兆候なし・役割は充足と示す",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-36",
+   "title": "試験IDか版が空欄の不合格を無視し、再実行の合格だけで受入可にする",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-37",
+   "title": "許可の一覧や遮断試験の記録が欠けていても、AI利用を確認済みとする",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-38",
+   "title": "残留リスクの受容期限が切れていても、受容済みとする",
+   "severity": "Medium",
+   "status": "closed"
+  }
+ ],
+ "gates": {},
+ "release": {
+  "reviewedHash": "",
+  "residualRisks": [
+   {
+    "id": "RR-1",
+    "title": "Chromium以外のブラウザ（Safari・Firefox・スマートフォン実機）では確認していない",
+    "acceptedBy": "",
+    "due": ""
+   },
+   {
+    "id": "RR-2",
+    "title": "実案件のExcel・Wordでは確認していない。架空の資料だけで確認した",
+    "acceptedBy": "",
+    "due": ""
+   }
+  ],
+  "testedHash": "1dceb1520537",
+  "deliverHash": "1dceb1520537"
+ },
+ "testResults": [
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG01",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG02",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG03",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG04",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG05",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG06",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG07",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG08",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG09",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG10",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG11",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG12",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG13",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG14",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG15",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG16",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 2
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG17",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG18",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG19",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG20",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG21",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 9
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG22",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 6
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG23",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG24",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 2
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG25",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG26",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG27",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 4
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG28",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG29",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 33
+  },
+  {
+   "runId": "RUN-20261227-1dceb1520537",
+   "testId": "TG30",
+   "version": "1dceb1520537",
+   "condition": "Chromium・通信遮断",
+   "status": "pass",
+   "at": "2026-12-27",
+   "checks": 14
+  }
+ ],
+ "mutation": {
+  "planned": 82,
+  "buildFail": 0,
+  "equivalent": 1,
+  "detected": 81,
+  "survived": 0,
+  "undetermined": 0,
+  "threshold": 80,
+  "criticalSurvived": [],
+  "survivors": []
+ }
+}

@@ -497,6 +497,8 @@ def tidy(raw: Dict) -> Dict:
             out[k] = [_tidy_row(x, who, texts) for x in p[k]]
     if isinstance(out.get("people"), list):
         out["people"] = [_tidy_levels(x) for x in out["people"]]
+    if isinstance(out.get("requirements"), list):
+        out["requirements"] = [_noted(x, "text") for x in out["requirements"]]
     if isinstance(out.get("requiredTests"), list):
         out["requiredTests"] = [_noted(x, "basisRef") for x in out["requiredTests"]]
     for k in ("requiredBaseline", "aiPolicy"):
@@ -505,11 +507,12 @@ def tidy(raw: Dict) -> Dict:
         out["gates"] = {k: _noted(x, "note") for k, x in p["gates"].items()}
     release = p.get("release")
     if isinstance(release, dict) and isinstance(release.get("residualRisks"), list):
-        out["release"] = {**release, "residualRisks": [_tidy_row(x, ("acceptedBy",), ("title",)) for x in release["residualRisks"]]}
+        out["release"] = {**release, "residualRisks": [_tidy_row(_noted(x, "title"), ("acceptedBy",), ("title",))
+                                                      for x in release["residualRisks"]]}
     if isinstance(p.get("vendors"), list):
         out["vendors"] = [_tidy_vendor(v) for v in p["vendors"]]
     if isinstance(p.get("aiRuns"), list):
-        out["aiRuns"] = [_tidy_row(_yes_no(x, ("blocked",)), ("user",)) for x in p["aiRuns"]]
+        out["aiRuns"] = [_tidy_row(_noted(_yes_no(x, ("blocked",)), "model"), ("user",)) for x in p["aiRuns"]]
     # 「不明」と書かれた未検出は0件にしないよう、直す前の値で読む
     left = get(raw.get("mutation"), "criticalSurvived")
     if has(left):
@@ -578,24 +581,44 @@ def _count(rows: Iterable[Dict], key: str, value: str) -> int:
 # 要求の文にある拒否の条件と、数値の境界。式はブラウザ版と同じ
 # 「〜しなければならない」は義務なので、語尾だけを除いて前の語を残す
 _OBLIGE = re.compile(r"(?:し|せ)?(?:なければ|なくては|なくちゃ|ないと|ねば)(?:なら|いけ|なり)(?:ない|ません|ず)|(?:し|せ)?なければだめ")
-_DENY_WORDS = re.compile(r"拒否|拒絶|禁止|不可(?![欠逆視侵分避])|エラー|超える|超えた|お断り(?!の?(?:連絡|メール|通知|文|返信|返事|手紙|理由|電話))|(?<![判決横中縦])断(?:る|ります)|"
-                         r"[てで]は(?:なら|いけ)(?:ない|ません|ず)|[てで]はなりません|(?:でき|させ|認め|認められ|許可し|許可され|許さ|許され|受理し|受け?付け|受け?付けられ)(?:ない|ません|なく|"
-                         r"ず(?!つ))|(?:申し?込め|取り?消せ|使え|読め|書け|選べ|押せ|戻せ|消せ|返せ|出せ|渡せ|貸せ|直せ|移せ|送れ|行え|開け|開けられ|受け?取れ|書き?換えられ|見せ|変えられ|借りられ|"
-                         r"受けられ|得られ|加えられ|見られ|入れられ|進め(?:られ)?|使えなくな)(?:ない|ません|なく|ず(?!つ))")
+_NOUN = "[一-龠々ァ-ヶーA-Za-z0-9]"
+
+
+def _deny_words(neg: str) -> str:
+    """拒否の条件に当たる語の式。neg は打消しの形。"""
+    return (r"拒否|拒絶|禁止|不可(?![欠逆視侵分避])|エラー|超える|超えた|(?<![判決横中縦])断(?:る|ります)|"
+            r"[てで]は(?:なら|いけ)(?:ない|ません|ず)|[てで]はなりません|"
+            rf"お断り(?!の?(?!致|頂|申し上げ){_NOUN})|"
+            r"(?:でき|させ|認め|認められ|許可し|許可され|許さ|許され|受理し|受け?付け|受け?付けられ)"
+            rf"{neg}|"
+            r"(?:申し?込め|取り?消せ|使え|読め|書け|選べ|押せ|戻せ|消せ|返せ|出せ|渡せ|貸せ|直せ|移せ|送れ|"
+            r"行え|開け(?!ずに)|開けられ|受け?取れ|書き?換えられ|見せ|変えられ|"
+            r"借りられ|受けられ|得られ|加えられ|見られ|入れられ|進め(?:られ)?|使えなくな)"
+            rf"{neg}")
+
+
+# 言い切りは「できない」「できず、」まで。「できずに終える」「お断りの返信を送る」は、拒否の条件かどうかを文から決められない。
+# 「できなくても」は拒否ではない
+_DENY_WORDS = re.compile(_deny_words(r"(?:ない|ません|なく(?!ても|とも)|ず(?=[、。]|\Z))"))
+_DENY_LOOSE = re.compile(_deny_words(r"(?:ない|ません|なく(?!ても|とも)|ず(?!つ|とも))")
+                         + r"|(?<![判決横中縦])断り(?!(?:も|が)?な[くし])")
+_DENY_EVEN = re.compile(_deny_words(r"(?:なくても|なくとも|ずとも)"))
 # 語はあっても拒否の条件ではない言い方。探す前に除く
 _NOT_DENY = re.compile(r"エラー(?:表示|画面|メッセージ)?[がをもはにと]?(?:な[くし]|無[くし]|ない|ありません|出(?:ない|ず|ません)|出さ(?:ない|ず)|発生し(?:ない|ません|なく|ず)|"
                        r"発生させ(?:ない|ず)|起き(?:ない|ず|ません)|起こ(?:らない|らず|りません|さない|さず)|なら(?:ない|ず)|なりません|し(?:ない|ません|ず)|せず|返さ(?:ない|ず)|"
                        r"表示し(?:ない|ません)|表示せず)|(?:拒否|拒絶|禁止)[をは]?(?:(?:し|され)(?:ない|ません|なく)|せず|されず)")
 # 「来館できない利用者は電話で申し込める」のように、できない人や場合を指すだけのことがある。
 # 「できない方式とする」「承認できない担当者として登録する」は拒否の条件として読む
-_DENY_WHOM = re.compile(r"(?:(?:でき|させ|[めえけせれべし])(?:ない|なくなった)|断る)(?:利用者|会員|職員|担当者?|人|方(?![式針法向面策])|者|場合|とき|時(?:間帯|間(?!帯)|刻|期|点|"
-                        r"(?![間刻期点])))(?![一-龠々ァ-ヶーA-Za-z0-9])(?!として|と(?:する|します|し、)|に(?:する|します|し、|なる|なり|設定|指定|登録|分類|区分|含め|入れ|当た|"
-                        r"回す)|で(?:ある|す)|。|\Z)")
+_AS_RULE = (r"(?!として|と(?:する|します|し、|され|みな|見な|な[らりるっ]|判定|判断|扱|定め)|"
+            r"に(?:する|します|し、|な[らりるっ]|(?:設定|指定|登録|分類|区分|変更|移行|該当)[すしさ]|含め|入れ|当た|回す|変わ|切り?替|移す|移る)|"
+            r"で(?:ある|す)|。|\Z)")
+_CANNOT = r"(?:(?:でき|させ|[めえけせれべし])(?:ない|なくなった)|断る)"
+_DENY_WHOM = re.compile(rf"{_CANNOT}(?:利用者|会員|職員|担当者?|人|方(?![式針法向面策])|者|場合|とき|"
+                        rf"時(?:間帯|間(?!帯)|刻|期|点|(?![間刻期点])))(?!{_NOUN}){_AS_RULE}")
 # 「使えない端末は台帳から外す」と「閲覧できない所見を医師だけに示す」は形が同じで、物を指すだけか拒否の条件かを語から決められない。
 # 人が確かめるまで確認待ちにする
-_DENY_WHAT = re.compile(r"(?:(?:でき|させ|[めえけせれべし])(?:ない|なくなった)|断る)(?!方(?:式|針|法|向|策)|仕(?:様|組|掛)|設計|設定|構(?:成|造)|状態|制(?:御|限|約)|取?り?扱|"
-                        r"決ま|規(?:則|定|約)|運用|作り|形|旨|事|様|為)[一-龠々ァ-ヶーA-Za-z0-9]+(?![一-龠々ァ-ヶーA-Za-z0-9])(?!として|と(?:する|します|し、)|に(?:する|"
-                        r"します|し、|なる|なり|設定|指定|登録|分類|区分|含め|入れ|当た|回す)|で(?:ある|す)|。|\Z)")
+_DENY_WHAT = re.compile(rf"{_CANNOT}(?!方(?:式|針|法|向|策)|仕(?:様|組|掛)|設計|設定|構(?:成|造)|状態|制(?:御|限|約)|取?り?扱|"
+                        rf"決ま|規(?:則|定|約)|運用|作り|形|旨|事|様|為){_NOUN}+(?!{_NOUN}){_AS_RULE}")
 # ほかの打消し。拒否の条件かどうかを決められないので、確かめる対象として示すだけにする
 _NOT_NEG = re.compile(r"欠かせない|やむを得ない|差し支えない|問題(?:が|は)?ない|限らない|かもしれない|(?:かか|関)わらず|問わ(?:ない|ず)|だけでなく|のみならず|少な[いく]|間もなく|まもなく|必ず|"
                       r"[ま先]ず[、は]|はず|いずれ|ないし")
@@ -603,17 +626,25 @@ _NEG_ANY = re.compile(rf"[^{WS}、。]{{0,5}}(?:ない|ません|[かがさた�
 _EDGE_WORDS = re.compile(rf"[0-9][0-9,.]*[{WS}]*[^{WS}0-9、。,.]{{0,8}}?[{WS}]*(?:以下|以上|未満|以内|まで|を超え|超)")
 
 
-def _deny_in(body: str) -> tuple[str, str] | None:
-    """要求の文から、拒否の条件に当たる語を返す。2つ目は sure(言い切っている)・doubt(決められない)・maybe(かもしれない)。"""
+def _deny_of(body: str) -> tuple[str, str] | None:
     whole = _NOT_DENY.sub("", _OBLIGE.sub("", body.replace("出来", "でき")))
     everyone_else = "以外" in whole
     rest = whole if everyone_else else _DENY_WHOM.sub("", whole)
     if sure := _DENY_WORDS.search(rest if everyone_else else _DENY_WHAT.sub("", rest)):
         return _chars(sure[0]), "sure"
-    if doubt := _DENY_WORDS.search(rest):
+    if doubt := _DENY_LOOSE.search(rest):
         return _chars(doubt[0]), "doubt"
-    said = _DENY_WORDS.search(whole) or _NEG_ANY.search(_NOT_NEG.sub("", whole))
+    said = _DENY_LOOSE.search(whole) or _DENY_EVEN.search(whole) or _NEG_ANY.search(_NOT_NEG.sub("", whole))
     return (_chars(said[0]), "maybe") if said else None
+
+
+def _deny_in(body: str) -> tuple[str, str] | None:
+    """要求の文から、拒否の条件に当たる語を返す。2つ目は sure(言い切っている)・doubt(決められない)・maybe(かもしれない)。
+
+    語の途中の改行や空白は、詰めた文でも確かめる。
+    """
+    both = [_deny_of(re.sub(rf"[{WS}]+(?=[ぁ-ん])", "", body)), _deny_of(re.sub(rf"[{WS}]+", "", body))]
+    return next((x for rank in ("sure", "doubt", "maybe") for x in both if x and x[1] == rank), None)
 
 
 def _canon(v: Any) -> str:

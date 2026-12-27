@@ -9,17 +9,19 @@ const V = 'APP-17';
 const IDS = ['T01', 'T02', 'T03'];
 const run = (testId, o = {}) => ({ runId: 'RUN-1', testId, version: V, condition: 'C', status: 'pass', ...o });
 
-/** 4条件がすべてそろった案件。試験ごとに作り直す。 */
+/** 4条件がすべてそろった案件。試験ごとに作り直す。着手・要求の関門と統制の記録もそろえ、4条件の変化だけを見る。 */
 const good = () => ({
   project: { id: 'P', name: '判定表', candidateVersion: V, asOf: '2026-04-06' },
   requirements: [{ id: 'R1', text: '本人だけが予約を閲覧できる。他人の照会は拒否する。', version: 'v1', approvedBy: '業務責任者', critical: true }],
   designs: [{ id: 'D1', reqIds: ['R1'] }],
-  changes: [{ id: 'C1', reqIds: ['R1'], author: 'dev', reviewer: 'rev', reviewedVersion: V, critical: true }],
+  changes: [{ id: 'C1', reqIds: ['R1'], author: 'dev', reviewer: 'rev', reviewedVersion: V, critical: true, controlChange: false, aiUsed: false }],
   requiredTests: IDS.map((testId, i) => ({ testId, condition: 'C', reqId: 'R1', title: testId, polarity: i ? 'deny' : 'allow', basis: 'spec', critical: true })),
   testResults: IDS.map((id) => run(id)),
   defects: [],
   aiPolicy: { allowedTools: ['A'], maxRuns: 3, maxMinutes: 20, maxCost: 1000 },
-  gates: Object.fromEntries(['G2-6', 'G3-2', 'G3-4'].map((id) => [id, { state: 'ok', note: '記録' }])),
+  controls: cat.controlAreas.map((a) => ({ area: a.id, enforced: 'technical', testedAt: '2026-04-01' })),
+  controlTests: [{ id: 'CT1', kind: 'deny', outcome: 'denied', logged: true }, { id: 'CT2', kind: 'allow', outcome: 'done', logged: true }],
+  gates: Object.fromEntries(['G0-1', 'G0-2', 'G0-5', 'G1-3', 'G1-4', 'G2-6', 'G3-2', 'G3-4'].map((id) => [id, { state: 'ok', note: '記録' }])),
   release: { testedHash: 'h1', reviewedHash: 'h1', deliverHash: 'h1', residualRisks: [], rollbackTested: true },
 });
 

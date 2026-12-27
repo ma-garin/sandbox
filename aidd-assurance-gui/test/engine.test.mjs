@@ -92,7 +92,7 @@ test('ガードレール: 承認範囲外の操作は違反。上限ちょうど
   assert.ok(!rules(E.checkGuardrails({ aiPolicy: pol, aiRuns: [{ id: 'A1', changeId: 'C', op: '参照' }] }, cat)).has('GR-09'));
 });
 
-const release = (conditions, o = {}, guard = { available: true, findings: [] }, vendors = { findings: [] }) => E.releaseDecision(o, {
+const release = (conditions, o = {}, guard = { available: true, findings: [], areas: [], controlTest: { denyPlanned: 1 } }, vendors = { findings: [] }) => E.releaseDecision(o, {
   audit: { available: true }, trace: { available: true, rows: [], findings: [] }, guard, vendors,
   gates: { gates: [{ conditions: ['G2-1', 'G2-2', 'G2-3', 'G2-4', 'G2-5', 'G2-6', 'G3-2', 'G3-3', 'G3-4', 'G3-5', 'G3-6', 'G3-7'].map((id) => ({ id, state: conditions[id] || 'ok', evidence: id })) }] },
 });
@@ -171,4 +171,44 @@ test('投入と滞留が空欄なら、検証能力を低とせず不明にす�
 test('体制: 必要な時間が空欄なら充足とせず時間未確認にする', () => {
   const two = ['a', 'b'].map((id) => ({ id, levels: { R11: 3 }, hours: { R11: 9 } })); const state = (hours) => E.assessSkills({ people: two, roleNeeds: [{ role: 'R11', requiredLevel: 2, hours }] }, cat).roles[0].state;
   assert.equal(state(6), '充足'); assert.equal(state(null), '時間未確認');
+});
+
+// ---- 独立審査で見つかった、記録がないことを良い側に読む不具合 ----
+const patch = (o) => (p) => ({ ...p, changes: p.changes.map((c) => ({ ...c, ...o })) });
+const BLANK = {
+  '変更の作成者が空欄': patch({ author: '' }),
+  '制御の変更の有無が空欄': patch({ controlChange: null }),
+  '変更に書かれた実行IDが実行記録にない': (p) => ({ ...p, aiRuns: [] }),
+  '実行記録の操作・送信先・情報区分が空欄': (p) => ({ ...p, aiRuns: p.aiRuns.map((r, i) => (i ? r : { ...r, op: '', dest: '', dataClass: '' })) }),
+  '統制の記録がない': (p) => ({ ...p, controls: [] }),
+  '遮断試験の記録がない': (p) => ({ ...p, controlTests: [] }),
+  '契約と顧客承認が不成立': (p) => ({ ...p, gates: { ...p.gates, 'G0-1': { state: 'ng', note: '未承認' } } }),
+  '要求の版と承認者が空欄': (p) => ({ ...p, requirements: p.requirements.map((r) => ({ ...r, version: '', approvedBy: '' })) }),
+  '期待値の根拠がない重要な必須試験': (p) => ({ ...p, requiredTests: p.requiredTests.map((t, i) => { const { basis, ...rest } = t; return i ? t : rest; }) }),
+  '協力会社の申告が空': (p) => ({ ...p, vendors: p.vendors.map((v) => ({ ...v, declared: {} })) }),
+  '協力会社の納入物が0件': (p) => ({ ...p, vendors: p.vendors.map((v) => ({ ...v, deliverables: [] })) }),
+  '許可する送信先の一覧が未登録': (p) => ({ ...p, aiPolicy: { ...p.aiPolicy, allowedDest: null } }),
+  '実行記録の会社が空欄': (p) => ({ ...p, aiRuns: p.aiRuns.map((r) => ({ ...r, company: '' })) }),
+  '上限があるのに実行時間の記録がない': (p) => ({ ...p, aiRuns: p.aiRuns.map((r) => ({ ...r, minutes: null })) }),
+  '遮断試験の区分が空欄': (p) => ({ ...p, controlTests: p.controlTests.map((t, i) => (i ? t : { ...t, kind: '' })) }),
+  '遮断の記録の有無が空欄': (p) => ({ ...p, controlTests: p.controlTests.map((t) => ({ ...t, logged: null })) }),
+  '残留リスクの受容が期限切れ': (p) => ({ ...p, release: { ...p.release, residualRisks: [{ id: 'RR', title: 'x', acceptedBy: 'PM', due: '2020-01-01' }] } }),
+};
+test('基準: 記録がそろった標本は出荷可', () => assert.equal(E.analyze(lib2, cat).release.recommendation, '出荷可の勧告'));
+for (const [name, make] of Object.entries(BLANK)) test(`${name}なら、出荷可にしない`, () => assert.match(E.analyze(make(lib2), cat).release.recommendation, /^出荷保留の勧告/));
+test('会社名だけの協力会社は照合済みにしない', () => {
+  assert.equal(E.checkVendors({ vendors: [{ id: 'V', name: 'Z社', contract: {}, declared: {}, subs: [], deliverables: [] }] }).vendors[0].verdict, '未確認');
+});
+test('全項目を対象外にしても、着手可・利用可にしない', () => {
+  const answers = Object.fromEntries(cat.diagnosis.questions.map((q) => [q.id, 'na'])); const harness = Object.fromEntries(cat.harnessItems.map((h) => [h.id, { have: 'na' }]));
+  for (const mode of ['core', 'full']) assert.equal(E.diagnose({ diagnosis: { mode, answers } }, cat).fit, '着手保留');
+  assert.equal(E.diagnoseHarness({ harness }, cat).verdict, 'AI実行の開始を保留');
+});
+test('作成者が自分の制御変更を承認したら、承認ありとしない', () => {
+  const p = patch({ controlChange: true, controlApprovedBy: lib2.changes[0].author })(lib2); assert.ok(E.analyze(p, cat).active.some((f) => f.ruleId === 'TR-09'));
+});
+test('不合格の試験ID・版・合否を空欄にしても、合格した再実行だけで受入可にしない', () => {
+  const twice = (bad) => audit({ testResults: [res('T01'), res('T02'), res('T02', { status: 'fail', ...bad })] }).verdict;
+  for (const bad of [{}, { testId: '' }, { version: '' }, { status: '' }]) assert.equal(twice(bad), HOLD, JSON.stringify(bad));
+  assert.equal(twice({ version: 'V0' }), '受入可の勧告'); // 前の版と分かる不合格は、対象版の判定に使わない
 });

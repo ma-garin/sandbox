@@ -104,3 +104,13 @@ test('Excelの百分率と、0〜1で書いた発生確率を、同じ30%とし�
   assert.equal(load([head, ['接続先の停止', '30', '8', '40'], ['要員の欠員', '1', '5', '20']]).items.map((x) => x.probability).join(), '30,1');
   assert.equal(load([head, ['接続先の停止', '30%', '8', '40']]).items[0].probability, 30);
 });
+
+test('JUnit: 実行していない試験と、知らない状態の試験を合格に数えない', () => {
+  const st = (x) => IO.parseJunit(`<testsuite>${x}</testsuite>`).map((r) => r.status);
+  for (const x of ['status="notrun" result="suppressed"', 'status="notrun"', 'status="disabled"', 'result="skipped"']) assert.deepEqual(st(`<testcase name="T01" ${x}/>`), ['skipped'], x);
+  assert.deepEqual(st('<testcase name="T01" status="failed"/>'), ['fail']); assert.deepEqual(st('<testcase name="T01" status="謎"/>'), ['unknown']);
+  for (const x of ['', 'status="run" result="completed"', 'status="passed"']) assert.deepEqual(st(`<testcase name="T01" ${x}/>`), ['pass'], x);
+});
+test('JUnit: 再実行で合格した試験は、不合格の記録も残す', () => {
+  assert.deepEqual(IO.parseJunit('<testsuite><testcase name="T01"><flakyFailure>x</flakyFailure></testcase></testsuite>').map((r) => r.status), ['fail', 'pass']);
+});

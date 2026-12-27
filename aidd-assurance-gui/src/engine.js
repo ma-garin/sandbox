@@ -29,6 +29,7 @@ const daysBetween = (a, b) => Math.round((new Date(`${b}T00:00:00Z`) - new Date(
 const arr = (x) => (Array.isArray(x) ? x : []);
 const has = (v) => v !== undefined && v !== null && v !== '';
 const num = (v) => (has(v) && Number.isFinite(Number(v)) ? Number(v) : null);
+const nums = (l) => arr(l).map(num).filter((x) => x !== null);
 const uniq = (a) => [...new Set(a)];
 const list = (a, n = 8) => (a.length > n ? `${a.slice(0, n).join('、')} ほか${a.length - n}件` : a.join('、'));
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
@@ -92,7 +93,7 @@ export function auditTests(p) {
     const k = keyOf(r.testId, r.condition); const status = VALID_STATUS.includes(r.status) ? r.status : 'unknown';
     let cls;
     if (!ids.has(r.testId)) cls = '任意試験';
-    else if (r.version !== version) {
+    else if (!has(version) || r.version !== version) {
       cls = '旧版での実行';
       if (other.has(k)) other.get(k).old += 1;
     } else if (!byKey.has(k)) {
@@ -121,7 +122,7 @@ export function auditTests(p) {
     else {
       state = '有効記録なし';
       const o = other.get(t.key);
-      reason = rs.length ? 'スキップ・中立・未実行・結果不明のみ' : o.old ? '前の版の結果のみ' : o.cond ? '別の条件の結果のみ' : '結果の提出なし';
+      reason = rs.length ? 'スキップ・中立・未実行・結果不明のみ' : o.old ? (has(version) ? '前の版の結果のみ' : '対象版が未入力で版を照合できない') : o.cond ? '別の条件の結果のみ' : '結果の提出なし';
     }
     return { ...t, state, reason, rows: rs.length };
   });
@@ -295,7 +296,7 @@ export function evaluateGates(p, cat, ctx = {}) {
     reqClean: () => (!spec.available ? S('unknown', '要求の入力なし') : spec.openMajor ? S('ng', `Critical・Highの指摘 ${spec.openMajor}件が未処理`) : S('ok', 'Critical・Highの未処理なし')),
     basis: () => { const i = audit.independence; return !i ? S('unknown', '期待値の根拠の記録なし') : i.implDependent + i.unknown ? S('ng', `実装由来${i.implDependent}件・根拠不明${i.unknown}件`) : S('ok', `${i.reviewed}件すべて独立した根拠`); },
     tests: () => (!audit.available ? S('unknown', '試験の入力なし') : audit.verdict === '受入可の勧告' ? S('ok', `${audit.summary.valid}/${audit.summary.needed}件が合格確定`) : S('ng', audit.reasons.join('、'))),
-    defects: () => { if (!Array.isArray(p.defects)) return S('unknown', '不適合一覧の入力なし'); const m = openDefects.filter((d) => d.severity === 'Critical' || d.severity === 'High'); return m.length ? S('ng', `未解決: ${list(m.map((d) => `${d.id}（${d.severity}）`))}`) : S('ok', `重大な未解決0件（未解決の総数${openDefects.length}件）`); },
+    defects: () => { if (!Array.isArray(p.defects)) return S('unknown', '不適合一覧の入力なし'); const m = openDefects.filter((d) => d.severity === 'Critical' || d.severity === 'High'); const blur = openDefects.filter((d) => !SEV.includes(d.severity)); return m.length ? S('ng', `未解決: ${list(m.map((d) => `${d.id}（${d.severity}）`))}`) : blur.length ? S('unknown', `重大度が不明な未解決: ${list(blur.map((d) => d.id))}`) : S('ok', `重大な未解決0件（未解決の総数${openDefects.length}件）`); },
     review: () => byFinding(['TR-06', 'TR-07'], `${changes.length}件すべて作成者以外が審査`),
     reviewVersion: () => byFinding(['TR-08'], `審査版・提出版とも ${version}`),
     controlChange: () => byFinding(['TR-09'], `制御の変更 ${changes.filter((c) => c.controlChange).length}件、承認漏れ0件`),
@@ -422,10 +423,15 @@ export function diagnoseHarness(p, cat) {
 }
 
 // ---- メトリクス ----
-const groupCost = (g) => {
+const COST_KEYS = [['prepH', '作成・準備'], ['reviewH', 'レビュー'], ['retestH', '再試験'], ['fixH', '手戻り'], ['rate', '時間単価'], ['ai', 'AI利用料']];
+// 片方だけ空欄の項目は0とみなさず、欠けた値として扱う。従来方式のAI利用料と、両方とも空欄の項目は「使っていない」とみなす
+const costMissing = (g, other, isBefore) => COST_KEYS.filter(([k]) => num(g?.[k]) === null && !(isBefore && k === 'ai') && (k === 'rate' || num(other?.[k]) !== null)).map((x) => x[1]);
+const groupCost = (g, other, isBefore) => {
   if (!g || !(num(g.accepted) > 0)) return null;
-  const hours = sum([g.prepH, g.reviewH, g.retestH, g.fixH]); const total = hours * (num(g.rate) || 0) + (num(g.ai) || 0) + (num(g.other) || 0);
-  return { accepted: g.accepted, hours, total, unit: round(total / g.accepted, 0), unitHours: hours / g.accepted, verifyPerItem: round((sum([g.reviewH, g.retestH])) / g.accepted, 2), reworkRate: pct(sum([g.fixH, g.retestH]), hours) };
+  const missing = costMissing(g, other, isBefore); const ok = (...names) => !names.some((x) => missing.includes(x));
+  const hours = ok('作成・準備', 'レビュー', '再試験', '手戻り') ? sum([g.prepH, g.reviewH, g.retestH, g.fixH]) : null;
+  const total = missing.length ? null : hours * num(g.rate) + (num(g.ai) || 0) + (num(g.other) || 0);
+  return { accepted: g.accepted, hours, total, missing, unit: total === null ? null : round(total / g.accepted, 0), unitHours: hours === null ? null : hours / g.accepted, verifyPerItem: ok('レビュー', '再試験') ? round(sum([g.reviewH, g.retestH]) / g.accepted, 2) : null, reworkRate: hours === null ? null : pct(sum([g.fixH, g.retestH]), hours) };
 };
 export function computeMetrics(p, audit = auditTests(p), cat = null, guardIn = null) {
   const F = []; const A = (...x) => F.push(finding('メトリクス管理', ...x));
@@ -434,7 +440,7 @@ export function computeMetrics(p, audit = auditTests(p), cat = null, guardIn = n
   const pr = m.progress; const progress = pr && num(pr.duePlanned) > 0 ? pct(pr.dueAccepted, pr.duePlanned) : null;
   card('M01', '受入進捗', progress, '%', progress === null ? '入力なし' : `受入${pr.dueAccepted}件／期日到来の計画${pr.duePlanned}件`, progress !== null && progress < 90 ? 'warn' : '');
   if (progress !== null && progress < 90) A('ME-01', progress < 70 ? 'High' : 'Medium', '期日到来分の受入が計画に届かない', 'M01', `受入 ${pr.dueAccepted}/${pr.duePlanned}件（${progress}%）`, '遅れを仕様待ち・検証待ち・修正中に分け、先に受入に至る分へ人を回す。', ROLE.pmo, '3.2');
-  const lt = arr(m.leadTimes).map(Number).filter(Number.isFinite);
+  const lt = nums(m.leadTimes);
   card('M02', '開発リードタイム（中央値）', lt.length ? round(median(lt), 1) : null, '時間', lt.length ? `P90 ${p90(lt)}時間、最大 ${Math.max(...lt)}時間、${lt.length}件` : '入力なし');
   let queue = null; const q = arr(m.queue);
   if (q.length) {
@@ -445,22 +451,23 @@ export function computeMetrics(p, audit = auditTests(p), cat = null, guardIn = n
     if (series.some((s) => s.closing < 0)) A('ME-09', 'Medium', 'レビュー件数の集計が負になる', 'M03', '期末未処理が0件を下回る期間がある', '期首件数か判定件数の記録を確認する。', ROLE.pmo, '3.13');
   }
   card('M03', 'レビュー滞留', queue ? queue.closing : null, '件', queue ? `期首${queue.opening}件、流入${queue.inflow}件、判定${queue.judged}件、取消${queue.cancelled}件` : '入力なし', queue && queue.closing > queue.opening ? 'warn' : '');
-  const before = groupCost(m.cost?.before); const after = groupCost(m.cost?.after);
-  card('M04', '人の検証負荷', after ? after.verifyPerItem : null, '人時/件', after ? `従来 ${before ? before.verifyPerItem : '不明'}人時/件` : '入力なし', before && after && after.verifyPerItem > before.verifyPerItem ? 'warn' : '');
-  card('M05', '手戻り比率', after ? after.reworkRate : null, '%', after ? `従来 ${before ? before.reworkRate : '不明'}%` : '入力なし', before && after && after.reworkRate > before.reworkRate ? 'warn' : '');
+  const before = groupCost(m.cost?.before, m.cost?.after, true); const after = groupCost(m.cost?.after, m.cost?.before, false); const lack = [before, after].flatMap((g, k) => (g ? g.missing.map((x) => `${k ? 'AI利用' : '従来'}の${x}`) : []));
+  card('M04', '人の検証負荷', after ? after.verifyPerItem : null, '人時/件', after ? `従来 ${before?.verifyPerItem ?? '不明'}人時/件` : '入力なし', before && after && after.verifyPerItem !== null && before.verifyPerItem !== null && after.verifyPerItem > before.verifyPerItem ? 'warn' : '');
+  card('M05', '手戻り比率', after ? after.reworkRate : null, '%', after ? `従来 ${before?.reworkRate ?? '不明'}%` : '入力なし', before && after && after.reworkRate !== null && before.reworkRate !== null && after.reworkRate > before.reworkRate ? 'warn' : '');
   const e = m.escaped; card('M06', '流出不具合', e && num(e.matured) > 0 ? round((e.defects / e.matured) * 100, 1) : null, '件/変更100件', e ? `観測満了${e.matured}件で${e.defects}件、未満了${e.notMatured ?? '不明'}件` : '入力なし');
   const ai = m.aiCost; const aiForecast = ai ? sum([ai.confirmed, ai.unbilled, ai.forecast]) : null;
   card('M07', 'AI関連費（見込み）', aiForecast, ai?.unit || '円', ai ? `確定${ai.confirmed}、未請求${ai.unbilled}、追加見込み${ai.forecast}、予算${ai.limit}` : '入力なし', ai && aiForecast > ai.limit ? 'warn' : '');
   if (ai && num(ai.limit) !== null && aiForecast > ai.limit) A('ME-03', 'Medium', 'AI関連費が予算を超える見込み', 'M07', `見込み${aiForecast}${ai.unit || '円'}、予算${ai.limit}${ai.unit || '円'}`, '必須試験に含まれない追加検証を延期するか、増額を上申する。必須の検証は削らない。', ROLE.pm, '3.16');
   let roi = null;
   if (before && after) {
-    const base = (before.total / before.accepted) * after.accepted; const baseHours = before.unitHours * after.accepted; const rate = num(m.cost.after.rate) || 0; const added = (num(m.cost.after.ai) || 0) + (num(m.cost.after.other) || 0);
-    roi = { before, after, hoursSaved: round(baseHours - after.hours, 1), costDiff: round(after.total - base, 0), added, breakEvenHours: rate ? round(added / rate, 1) : null, roi: added ? round(((base - after.total) / added) * 100, 1) : null };
-    if (roi.costDiff > 0) A('ME-05', 'High', roi.hoursSaved > 0 ? '工数は減ったが総費用が増えている' : '工数も総費用も増えている', 'M08', `工数 ${roi.hoursSaved >= 0 ? '−' : '＋'}${Math.abs(roi.hoursSaved)}人時、総費用 ＋${roi.costDiff.toLocaleString('en-US')}円、損益分岐は${roi.breakEvenHours}人時の削減`, '確認・修正の工数か費用を下げる案を試すまで、利用範囲を広げない。', ROLE.sponsor, '3.5');
-    if (after.verifyPerItem >= before.verifyPerItem * 1.1) A('ME-06', 'Medium', '1件当たりの検証工数が増えている', 'M04', `従来${before.verifyPerItem}人時、AI利用${after.verifyPerItem}人時`, '作成側で再現手順・権限表・対照結果をそろえてから審査に出す。', ROLE.qa, '3.14');
-    if (after.reworkRate - before.reworkRate >= 5) A('ME-07', after.reworkRate - before.reworkRate >= 10 ? 'High' : 'Medium', '手戻り比率が上がっている', 'M05', `従来${before.reworkRate}%、AI利用${after.reworkRate}%`, '要求変更と欠陥修正を分け、決定表・試験・設計のどこを直すか決める。', ROLE.pm, '3.2');
+    const known = before.total !== null && after.total !== null; const hoursKnown = before.hours !== null && after.hours !== null;
+    const base = known ? (before.total / before.accepted) * after.accepted : null; const rate = num(m.cost.after.rate) || 0; const added = (num(m.cost.after.ai) || 0) + (num(m.cost.after.other) || 0);
+    roi = { before, after, missing: lack, hoursSaved: hoursKnown ? round(before.unitHours * after.accepted - after.hours, 1) : null, costDiff: known ? round(after.total - base, 0) : null, added, breakEvenHours: known && rate ? round(added / rate, 1) : null, roi: known && added ? round(((base - after.total) / added) * 100, 1) : null };
+    if (roi.costDiff !== null && roi.costDiff > 0) A('ME-05', 'High', roi.hoursSaved > 0 ? '工数は減ったが総費用が増えている' : '工数も総費用も増えている', 'M08', `工数 ${roi.hoursSaved >= 0 ? '−' : '＋'}${Math.abs(roi.hoursSaved)}人時、総費用 ＋${roi.costDiff.toLocaleString('en-US')}円、損益分岐は${roi.breakEvenHours}人時の削減`, '確認・修正の工数か費用を下げる案を試すまで、利用範囲を広げない。', ROLE.sponsor, '3.5');
+    if (after.verifyPerItem !== null && before.verifyPerItem !== null && after.verifyPerItem >= before.verifyPerItem * 1.1) A('ME-06', 'Medium', '1件当たりの検証工数が増えている', 'M04', `従来${before.verifyPerItem}人時、AI利用${after.verifyPerItem}人時`, '作成側で再現手順・権限表・対照結果をそろえてから審査に出す。', ROLE.qa, '3.14');
+    if (after.reworkRate !== null && before.reworkRate !== null && after.reworkRate - before.reworkRate >= 5) A('ME-07', after.reworkRate - before.reworkRate >= 10 ? 'High' : 'Medium', '手戻り比率が上がっている', 'M05', `従来${before.reworkRate}%、AI利用${after.reworkRate}%`, '要求変更と欠陥修正を分け、決定表・試験・設計のどこを直すか決める。', ROLE.pm, '3.2');
   }
-  card('M08', '受入単位原価', after ? after.unit : null, '円/件', after ? `従来 ${before ? before.unit.toLocaleString('en-US') : '不明'}円/件` : '入力なし', roi && roi.costDiff > 0 ? 'warn' : '');
+  card('M08', '受入単位原価', after ? after.unit : null, '円/件', lack.length ? `未入力: ${list(lack)}` : after ? `従来 ${before ? before.unit.toLocaleString('en-US') : '不明'}円/件${num(m.cost.after.ai) === null ? '（AI利用料は未入力）' : ''}` : '入力なし', roi && roi.costDiff !== null && roi.costDiff > 0 ? 'warn' : '');
   card('M09', '必須確認の欠落', audit.summary.required ? audit.summary.missing : null, '件', audit.summary.required ? `必須${audit.summary.needed}件のうち合格確定${audit.summary.valid}件` : '必須一覧なし', audit.summary.missing ? 'bad' : '');
   const c = guard?.controlTest; card('M10', '禁止操作の成立・不明', c ? c.denyDone + c.denyUnknown + c.denyUnlogged : null, '件', c ? `禁止${c.denyPlanned}件：遮断${c.denyBlocked}、成立${c.denyDone}、不明${c.denyUnknown}` : '遮断試験の入力なし', c && (c.denyDone || c.denyUnknown || c.denyUnlogged) ? 'bad' : '');
   let breakeven = null; const be = m.breakeven;
@@ -470,7 +477,7 @@ export function computeMetrics(p, audit = auditTests(p), cat = null, guardIn = n
     if (vol !== null && breakeven.diffAtVolume < 0) A('ME-08', 'Medium', '見込み件数では初期費用を回収できない', 'breakeven', d > 0 ? `損益分岐${breakeven.count}件、見込み${vol}件、差額 ${breakeven.diffAtVolume.toLocaleString('en-US')}円` : '1件当たりの費用が従来以上', '審査できる件数を上限に計算し直し、対象か条件を変える。', ROLE.sponsor, '3.17');
   }
   let dora = null; const o = m.dora;
-  if (o && num(o.deploys) > 0) dora = { frequency: o.weeks ? round(o.deploys / o.weeks, 1) : null, leadMedian: median(arr(o.leadHours)), leadP90: p90(arr(o.leadHours)), changeFailRate: pct(o.failed || 0, o.deploys), reworkRate: pct(o.unplanned || 0, o.deploys), recoveryMedian: median(arr(o.recoveryHours)), unrecovered: o.unrecovered || 0 };
+  if (o && num(o.deploys) > 0) dora = { frequency: o.weeks ? round(o.deploys / o.weeks, 1) : null, leadMedian: median(nums(o.leadHours)), leadP90: p90(nums(o.leadHours)), changeFailRate: pct(o.failed || 0, o.deploys), reworkRate: pct(o.unplanned || 0, o.deploys), recoveryMedian: median(nums(o.recoveryHours)), unrecovered: o.unrecovered || 0 };
   return { available: Object.keys(m).length > 0, cards, queue, before, after, roi, breakeven, dora, findings: sortFindings(F) };
 }
 
@@ -547,6 +554,7 @@ export function checkVendors(p) {
       const issues = [];
       if (!has(x.testReportVersion) || x.version !== x.testReportVersion) { issues.push('試験報告の版違い'); A('VN-05', 'High', '納入物と試験報告の版が違う', x.id, `${v.name} ${x.id}: 納入 ${x.version || '不明'}、試験報告 ${x.testReportVersion || '記載なし'}`, '差分と再試験の範囲を特定し、該当部分の受入を保留する。', ROLE.vendor, '5.10'); }
       if (has(x.testedHash) && has(x.deliveredHash) && x.testedHash !== x.deliveredHash) { issues.push('識別値の不一致'); A('VN-06', 'Critical', '試験した配布物と納入した配布物が違う', x.id, `${v.name} ${x.id}: 試験 ${x.testedHash}、納入 ${x.deliveredHash}`, '別の候補版として扱い、再試験と再審査を行う。', ROLE.arch, '4.21'); }
+      if (!has(x.testedHash) || !has(x.deliveredHash)) { issues.push('識別値の未記載'); A('VN-11', 'High', '配布物の識別値を照合できない', x.id, `${v.name} ${x.id}: 試験 ${x.testedHash || '記載なし'}、納入 ${x.deliveredHash || '記載なし'}`, '試験した配布物と納入した配布物の識別値を提出させ、照合するまで受入を保留する。', ROLE.vendor, '4.21', { status: '不明' }); }
       const miss = [['hasRequirementMap', '何を確かめたか（要求・試験・合否）'], ['hasBuildInfo', '何を使ったか（版・部品表・AI設定）'], ['hasExecutionLog', '何が起きたか（実行・承認の記録）']].filter(([k]) => x[k] !== true).map((y) => y[1]);
       if (miss.length) { issues.push(`証跡不足${miss.length}種`); A('VN-07', 'High', '納入の証跡が足りない', x.id, `${v.name} ${x.id}: ${miss.join('、')}`, '差分表と再提出条件を示す。提出できない記録は合意済みの代替証跡で確認する。', ROLE.qa, '2.5'); }
       return { ...x, issues };
@@ -614,10 +622,10 @@ export function releaseDecision(p, ctx) {
   const changes = arr(p.changes).map((c) => ({ id: c.id, title: c.title, hold: arr(c.reqIds).some((r) => badReq.has(r)) || badChange.has(c.id) }));
   const held = changes.filter((c) => c.hold); const free = changes.filter((c) => !c.hold);
   const split = ng.length && held.length && free.length ? { hold: held.map((c) => c.id), candidates: free.map((c) => c.id), note: '分離後は新しい候補版になる。共通部品・配布単位・業務手順の共有を確認し、必要な試験をやり直す。現在の合格結果は引き継がない。' } : null;
-  const d = p.release?.decision || {}; const decided = has(d.result) && has(d.by); const diverge = decided && d.result === '出荷可' && recommendation !== '出荷可の勧告'; const F = [];
-  if (diverge) F.push(finding('リリース判定支援', 'RL-20', 'High', '勧告と異なる出荷決定が記録されている', 'decision', `勧告「${recommendation}」、決定「${d.result}」（${d.by}）。理由: ${d.reason || '空欄'}`, '未成立の条件、影響、受容者、期限を顧客への報告に含める。', ROLE.pm, '2.22'));
+  const d = p.release?.decision || {}; const stale = has(d.result) && has(d.version) && d.version !== (p.project?.candidateVersion || ''); const decided = has(d.result) && has(d.by) && !stale; const diverge = decided && (d.result === '出荷可') !== (recommendation === '出荷可の勧告'); const F = [];
+  if (diverge && d.result === '出荷可') F.push(finding('リリース判定支援', 'RL-20', 'High', '勧告と異なる出荷決定が記録されている', 'decision', `勧告「${recommendation}」、決定「${d.result}」（${d.by}）。理由: ${d.reason || '空欄'}`, '未成立の条件、影響、受容者、期限を顧客への報告に含める。', ROLE.pm, '2.22'));
   if (decided && !has(d.reason)) F.push(finding('リリース判定支援', 'RL-21', 'Medium', '決定の理由が記録されていない', 'decision', `決定「${d.result}」（${d.by}）`, '理由・決定時刻・再判定条件を記録する。', ROLE.pm, '2.22'));
-  return { available: audit.available || trace.available, recommendation, checklist, ng: ng.length, unknown: uk.length, split, decision: d, decided, diverge, next: [...ng, ...uk].map((c) => ({ id: c.id, need: c.label, owner: c.owner, evidence: c.evidence })), findings: F };
+  return { available: audit.available || trace.available, recommendation, checklist, ng: ng.length, unknown: uk.length, split, decision: d, decided, stale, diverge, next: [...ng, ...uk].map((c) => ({ id: c.id, need: c.label, owner: c.owner, evidence: c.evidence })), findings: F };
 }
 
 // ---- PMO横断分析 ----

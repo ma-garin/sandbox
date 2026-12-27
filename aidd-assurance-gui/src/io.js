@@ -68,6 +68,9 @@ export async function parseXlsx(bytes) {
   const z = await unzip(bytes); const wb = z.get('xl/workbook.xml');
   if (!wb) throw new ImportError('Excelのブック情報が見つからない。xlsx形式で保存し直す。');
   const shared = [...plain(z.get('xl/sharedStrings.xml') || '').matchAll(/<si\b[^>]*?(?:\/>|>([\s\S]*?)<\/si>)/g)].map((m) => texts(m[1] || ''));
+  // 表示形式が百分率のセルは、画面に見える値（0.3 → 30%）で読む
+  const st = plain(z.get('xl/styles.xml') || ''); const custom = new Map([...st.matchAll(/<numFmt\b[^>]*>/g)].map(([t]) => [t.match(/\bnumFmtId="(\d+)"/)?.[1], unesc(t.match(/\bformatCode="([^"]*)"/)?.[1] || '')]));
+  const percent = [...(st.match(/<cellXfs\b[\s\S]*?<\/cellXfs>/)?.[0] || '').matchAll(/<xf\b[^>]*>/g)].map(([t]) => { const id = t.match(/\bnumFmtId="(\d+)"/)?.[1]; return id === '9' || id === '10' || /%/.test((custom.get(id) || '').replace(/"[^"]*"/g, '')); });
   const rels = Object.fromEntries([...plain(z.get('xl/_rels/workbook.xml.rels') || '').matchAll(/<Relationship\b[^>]*>/g)].map(([t]) => [t.match(/\bId="([^"]+)"/)?.[1], t.match(/\bTarget="([^"]+)"/)?.[1]]));
   return [...wb.matchAll(/<(?:\w+:)?sheet\b[^>]*>/g)].map(([t]) => {
     const name = unesc(t.match(/\bname="([^"]*)"/)?.[1] || ''); const target = rels[t.match(/\br:id="([^"]+)"/)?.[1] || t.match(/\b\w+:id="([^"]+)"/)?.[1]] || '';
@@ -76,7 +79,8 @@ export async function parseXlsx(bytes) {
       const row = []; let next = 0;
       for (const c of (r[1] || '').matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
         const ref = c[1].match(/\br="([A-Z]+)\d+"/)?.[1]; const i = ref ? colNo(ref) : next; next = i + 1; const type = c[1].match(/\bt="(\w+)"/)?.[1]; const val = c[2]?.match(/<v\b[^>]*>([\s\S]*?)<\/v>/)?.[1];
-        row[i] = type === 's' ? shared[Number(val)] ?? '' : type === 'inlineStr' ? texts(c[2] || '') : type === 'b' ? (val === '1' ? 'TRUE' : 'FALSE') : unesc(val || '');
+        row[i] = type === 's' ? shared[Number(val)] ?? '' : type === 'inlineStr' ? texts(c[2] || '') : type === 'b' ? (val === '1' ? 'TRUE' : 'FALSE') 
+          : has(val) && percent[Number(c[1].match(/\bs="(\d+)"/)?.[1])] && Number.isFinite(Number(val)) && type !== 'str' ? `${Number((Number(val) * 100).toFixed(6))}%` : unesc(val || '');
       }
       rows.push(Array.from(row, (x) => x ?? ''));
     }
@@ -84,10 +88,12 @@ export async function parseXlsx(bytes) {
   }).filter((s) => s.rows.length);
 }
 export async function parseDocx(bytes) {
-  const xml = (await unzip(bytes)).get('word/document.xml'); if (!xml) throw new ImportError('Wordの本文が見つからない。docx形式で保存し直す。');
+  const z = await unzip(bytes); const xml = z.get('word/document.xml'); if (!xml) throw new ImportError('Wordの本文が見つからない。docx形式で保存し直す。');
   const para = (x) => [...x.matchAll(/<w:t\b[^>]*?(?:\/>|>([\s\S]*?)<\/w:t>)|<w:(tab|br|cr)\b[^>]*\/>/g)].map((m) => (m[2] ? (m[2] === 'tab' ? '\t' : '\n') : unesc(m[1] || ''))).join('').trim();
   const tables = []; const body = xml.replace(/<w:tbl>[\s\S]*?<\/w:tbl>/g, (t) => { tables.push([...t.matchAll(/<w:tr\b[\s\S]*?<\/w:tr>/g)].map(([r]) => [...r.matchAll(/<w:tc>[\s\S]*?<\/w:tc>|<w:tc\b[\s\S]*?<\/w:tc>/g)].map(([c]) => [...c.matchAll(/<w:p\b[\s\S]*?<\/w:p>/g)].map(([q]) => para(q)).filter(Boolean).join('\n')))); return ''; });
-  return { lines: [...body.matchAll(/<w:p\b[^>]*?>[\s\S]*?<\/w:p>/g)].map(([q]) => para(q)).filter(Boolean), tables };
+  // 見出しの段落は要求の候補にしない。書式のIDは言語で変わるため、名前で見分ける
+  const heads = new Set([...(z.get('word/styles.xml') || '').matchAll(/<w:style\b[^>]*\bw:styleId="([^"]+)"[^>]*>[\s\S]*?<w:name\b[^>]*\bw:val="([^"]+)"/g)].filter((m) => /^(heading|title|subtitle|見出し|表題)/i.test(m[2])).map((m) => m[1]));
+  return { lines: [...body.matchAll(/<w:p\b[^>]*?>[\s\S]*?<\/w:p>/g)].map(([q]) => ({ text: para(q), heading: heads.has(q.match(/<w:pStyle\b[^>]*\bw:val="([^"]+)"/)?.[1]) })).filter((l) => l.text), tables };
 }
 export function parseMarkdown(text) {
   const lines = []; const tables = []; let t = null; let code = false;
@@ -103,12 +109,15 @@ export function parseMarkdown(text) {
 const STATUS = [['pass', /^(pass(ed)?|ok|success(ful)?|合格|成功|正常|○|〇|◯|✓|✔|✅)$/i], ['fail', /^(fail(ed|ure)?|ng|不合格|失敗|×|✕|✗|❌)$/i], ['error', /^(error(ed)?|broken|実行エラー|エラー|異常終了|timeout|timed ?out|時間切れ)$/i], ['skipped', /^(skip(ped)?|disabled|ignored|スキップ|省略|除外|対象外)$/i], ['neutral', /^(neutral|中立)$/i], ['notrun', /^(not ?run|no ?run|untested|pending|blocked|未実行|未実施|未着手|未|保留|-|－|ー)$/i]];
 export const normalizeStatus = (v) => { const s = String(v ?? '').normalize('NFKC').trim(); return STATUS.find(([, re]) => re.test(s) || re.test(String(v ?? '').trim()))?.[0] || 'unknown'; };
 export const testIdOf = (s) => String(s).match(/(?<![A-Za-z0-9])[A-Z]{1,6}[-_]?\d{2,}(?![0-9])/)?.[0] || '';
-export function parseJunit(xml, base = {}) {
+export function parseJunit(source, base = {}) {
+  // コメントと本文中の引用を除いてから、引用符の中の「>」を区切りとみなさずに読む
+  const xml = String(source).replace(/<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>/g, ''); const inner = `(?:[^>"'/]|/(?!>)|"[^"]*"|'[^']*')*`;
   if (!/<testcase\b/.test(xml)) throw new ImportError('JUnit形式の試験結果（testcase）が見つからない。');
-  const attr = (t, n) => unesc(t.match(new RegExp(`\\s${n}="([^"]*)"`))?.[1] || ''); const open = /<testsuites?\b[^>]*>/.exec(xml)?.[0] || '';
-  return [...xml.matchAll(/<testcase\b([^>]*?)(?:\/>|>([\s\S]*?)<\/testcase>)/g)].map((m) => {
-    const name = attr(` ${m[1]}`, 'name'); const cls = attr(` ${m[1]}`, 'classname'); const b = m[2] || '';
-    return { runId: base.runId || attr(open, 'name') || 'JUnit', testId: testIdOf(name.toUpperCase()) || testIdOf(cls) || name, version: base.version || '', condition: base.condition || '', status: /<failure\b/.test(b) ? 'fail' : /<error\b/.test(b) ? 'error' : /<skipped\b/.test(b) ? 'skipped' : 'pass', at: (attr(open, 'timestamp') || '').slice(0, 10), name };
+  const attrs = (t) => Object.fromEntries([...(t || '').matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((m) => [m[1], unesc(m[2] ?? m[3] ?? '')]));
+  const open = attrs(new RegExp(`<testsuites?\\b(${inner})/?>`).exec(xml)?.[1]);
+  return [...xml.matchAll(new RegExp(`<testcase\\b(${inner})(?:/>|>([\\s\\S]*?)</testcase\\s*>)`, 'g'))].map((m) => {
+    const { name = '', classname: cls = '' } = attrs(m[1]); const b = m[2] || '';
+    return { runId: base.runId || open.name || 'JUnit', testId: testIdOf(name.toUpperCase()) || testIdOf(cls) || name, version: base.version || '', condition: base.condition || '', status: /<failure\b/.test(b) ? 'fail' : /<error\b/.test(b) ? 'error' : /<skipped\b/.test(b) ? 'skipped' : 'pass', at: (open.timestamp || '').slice(0, 10), name };
   });
 }
 
@@ -137,20 +146,24 @@ export function guessTable(rows) {
   return best;
 }
 const SEVERITY = [['Critical', /critical|致命|重大|blocker|^s$|最高|highest/i], ['High', /high|高|major|^a$/i], ['Medium', /medium|中|normal|^b$/i], ['Low', /low|低|軽微|minor|trivial|^c$/i]];
+// 「未解決」「修正済み（確認待ち）」などを完了と読まないよう、語全体が一致したときだけ完了とする
+const CLOSED = /^((対応|解決|確認|処置)?(完了|済み?)|解決|解消(済み?)?|クローズ(済み?)?|終了|却下|対応不要|closed?|done|resolved|completed?|verified|rejected|won'?t ?(fix|do)|duplicate)$/;
+const closedOf = (v) => (CLOSED.test(String(v ?? '').normalize('NFKC').trim().toLowerCase()) ? 'closed' : 'open');
 const TRUE = /^(true|yes|1|○|〇|◯|はい|必須|重要|重大|有|あり|critical|y)$/i;
 const excelDate = (v) => (/^\d{5}(\.\d+)?$/.test(v) ? new Date(Math.round((Number(v) - 25569) * 86400000)).toISOString().slice(0, 10) : String(v).trim().replace(/[/.年月]/g, '-').replace(/日.*$/, '').replace(/^(\d{4})-(\d{1,2})-(\d{1,2}).*$/, (_, y, m, d) => `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`));
 export function mapRows(rows, target, mapping, base = {}) {
-  const out = []; let skipped = 0;
+  const out = []; let skipped = 0; const pc = mapping.probability; const probs = target === 'risks' && pc !== undefined && pc !== '' ? rows.map((r) => String(r[pc] ?? '').normalize('NFKC').trim()).filter(has) : [];
+  const ratio = probs.length > 0 && probs.every((v) => Number(v) >= 0 && Number(v) <= 1) && probs.some((v) => Number(v) > 0 && Number(v) < 1);
   rows.forEach((r, n) => {
     const o = {}; for (const [k, i] of Object.entries(mapping)) if (i !== undefined && i !== '' && i >= 0) o[k] = String(r[i] ?? '').trim();
     if (IMPORTS[target].key.some((k) => k !== 'status' && !has(o[k]))) { skipped += 1; return; }
     if (target === 'testResults') out.push({ runId: o.runId || base.runId || '取込み', testId: o.testId, version: o.version || base.version || '', condition: o.condition ?? base.condition ?? '', status: normalizeStatus(o.status), raw: o.status || '', at: excelDate(o.at || '') });
     else if (target === 'requiredTests') out.push({ testId: o.testId, reqId: o.reqId || '', title: o.title || '', condition: o.condition ?? base.condition ?? '', polarity: /deny|拒否|異常|禁止/.test(o.polarity || '') ? 'deny' : has(o.polarity) ? 'allow' : '', basis: { 仕様: 'spec', 業務例: 'example', 手計算: 'calc', 不変条件: 'invariant', 実装: 'impl', 模擬応答: 'mock' }[o.basis] || (/^(spec|example|calc|invariant|impl|mock)$/.test(o.basis || '') ? o.basis : ''), critical: TRUE.test(o.critical || '') });
     else if (target === 'requirements') out.push({ id: o.id || `REQ-N${n + 1}`, text: o.text, source: o.source || base.source || '', version: o.version || '', approvedBy: o.approvedBy || '', critical: TRUE.test(o.critical || '') });
-    else if (target === 'defects') out.push({ id: o.id || `BUG-N${n + 1}`, title: o.title, severity: SEVERITY.find(([, re]) => re.test(o.severity || ''))?.[0] || '', status: /完了|解決|解消|クローズ|closed|done|resolved|却下/i.test(o.status || '') ? 'closed' : 'open' });
-    else { const num = (v) => { const x = Number(String(v ?? '').normalize('NFKC').replace(/[,円万%]/g, '')); return has(v) && Number.isFinite(x) ? x : null; }; for (const k of ['minutes', 'cost', 'probability', 'avoidable', 'mitigation']) if (k in o) o[k] = num(o[k]); for (const k of ['due', 'deadline']) if (k in o) o[k] = excelDate(o[k]); if (target === 'issues') o.status = /完了|解決|closed|done/i.test(o.status || '') ? 'closed' : 'open'; if (target === 'aiRuns') { o.result = normalizeStatus(o.result); o.blocked = false; } out.push({ id: `${target === 'issues' ? 'IS' : target === 'risks' ? 'RK' : 'AI'}-N${n + 1}`, ...Object.fromEntries(Object.entries(o).filter(([k, v]) => k !== 'id' || has(v))) }); }
+    else if (target === 'defects') out.push({ id: o.id || `BUG-N${n + 1}`, title: o.title, severity: SEVERITY.find(([, re]) => re.test(String(o.severity || '').normalize('NFKC').trim()))?.[0] || '', raw: o.severity || '', status: closedOf(o.status) });
+    else { const num = (v) => { const x = Number(String(v ?? '').normalize('NFKC').replace(/[,円万%]/g, '')); return has(v) && Number.isFinite(x) ? x : null; }; for (const k of ['minutes', 'cost', 'probability', 'avoidable', 'mitigation']) if (k in o) o[k] = num(o[k]); if (ratio && o.probability !== null) o.probability = Number((o.probability * 100).toFixed(6)); for (const k of ['due', 'deadline']) if (k in o) o[k] = excelDate(o[k]); if (target === 'issues') o.status = closedOf(o.status); if (target === 'aiRuns') { o.result = normalizeStatus(o.result); o.blocked = false; } out.push({ id: `${target === 'issues' ? 'IS' : target === 'risks' ? 'RK' : 'AI'}-N${n + 1}`, ...Object.fromEntries(Object.entries(o).filter(([k, v]) => k !== 'id' || has(v))) }); }
   });
-  return { items: out, skipped, unknown: target === 'testResults' ? out.filter((x) => x.status === 'unknown').length : 0 };
+  return { items: out, skipped, ratio, unknown: target === 'testResults' ? out.filter((x) => x.status === 'unknown').length : 0 };
 }
 // 文章から要求の候補を取り出す。見出しと短い行は候補にしない
 export function extractRequirements(lines, source, from = 1) {
@@ -184,11 +197,23 @@ export function readText(name, text, ext = '') {
   throw new ImportError(`${ext || name}形式には対応していない。`);
 }
 const LISTS = ['requirements', 'designs', 'changes', 'requiredTests', 'testResults', 'exemptions', 'repeats', 'defects', 'aiRuns', 'controls', 'controlTests', 'risks', 'issues', 'vendors', 'people', 'roleNeeds', 'sourceFindings', 'aiFindings'];
-export function checkProject(j) {
+const ROW_LISTS = new Set([...LISTS, 'metrics.queue', 'vendors.*.deliverables', 'release.residualRisks', 'release.decisions', 'decisionLog', 'aiBrief.decisions']);
+const VALUE_LISTS = new Set(['designs.*.reqIds', 'changes.*.reqIds', 'changes.*.aiRunIds', 'mutation.criticalSurvived', 'repeats.*.results', 'aiPolicy.allowedTools', 'aiPolicy.allowedModels', 'aiPolicy.allowedOps', 'aiPolicy.allowedDest', 'aiPolicy.allowedData', 'metrics.leadTimes', 'metrics.dora.leadHours', 'metrics.dora.recoveryHours', 'vendors.*.contract.tools', 'vendors.*.contract.approvedSubs', 'vendors.*.declared.tools', 'vendors.*.subs', 'people.*.assigned', 'aiBrief.unknowns', 'aiFindings.*.refs']);
+const MAPS = new Set(['project', 'diagnosis', 'diagnosis.answers', 'gates', 'gates.*', 'harness', 'harness.*', 'metrics', 'metrics.progress', 'metrics.escaped', 'metrics.cost', 'metrics.cost.before', 'metrics.cost.after', 'metrics.aiCost', 'metrics.breakeven', 'metrics.dora', 'release', 'release.decision', 'findingStatus', 'findingStatus.*', 'mutation', 'aiPolicy', 'trend', 'trend.before', 'trend.after', 'capacity', 'schedule', 'budget', 'aiBrief', 'vendors.*.contract', 'vendors.*.declared', 'people.*.levels', 'people.*.hours']);
+const NUMERIC = /^(mutation\.(planned|buildFail|equivalent|detected|survived|undetermined|threshold)|metrics\.(queueOpening|queue\.\*\.(newReq|rereq|judged|cancelled)|(progress|escaped|cost\.(before|after)|breakeven|dora|aiCost)\.(?!unit$|leadHours$|recoveryHours$)\w+)|(trend\.(before|after)|capacity|schedule|budget)\.(?!unit$)\w+|aiPolicy\.max\w+|risks\.\*\.(probability|avoidable|mitigation)|aiRuns\.\*\.(minutes|cost)|roleNeeds\.\*\.(requiredLevel|hours)|people\.\*\.(levels|hours)\.\w+)$/;
+const FREE = new Set(['gates', 'harness', 'findingStatus']); const isObj = (v) => v !== null && typeof v === 'object';
+const checkShape = (v, key, label) => {
+  const bad = (why) => { throw new ImportError(`案件データの ${label} ${why}`); };
+  if (v === undefined || v === null) return;
+  if (ROW_LISTS.has(key)) { if (!Array.isArray(v)) bad('が一覧の形式になっていない。'); v.forEach((x, i) => { if (!isObj(x) || Array.isArray(x)) bad(`の ${i + 1}行目が空か、形式が違う。`); for (const k of Object.keys(x)) checkShape(x[k], `${key}.*.${k}`, `${label} ${i + 1}行目の ${k}`); }); } else if (VALUE_LISTS.has(key)) { if (!Array.isArray(v) || v.some(isObj)) bad('が値の一覧になっていない。'); } else if (MAPS.has(key)) { if (!isObj(v) || Array.isArray(v)) bad('の形式が違う。'); for (const k of Object.keys(v)) checkShape(v[k], FREE.has(key) ? `${key}.*` : `${key}.${k}`, `${label}.${k}`); } else if (isObj(v)) bad('は1つの値で書く。'); else if (NUMERIC.test(key) && v !== '' && !Number.isFinite(Number(v))) bad(`が数値ではない（${String(v).slice(0, 20)}）。`);
+};
+const ROW_ID = { requiredTests: 'testId', testResults: 'testId', requirements: 'id', designs: 'id', changes: 'id', defects: 'id', aiRuns: 'id', vendors: 'id', people: 'id', risks: 'id', issues: 'id' };
+/** 案件データの形式を調べる。strict は取込み時に使い、行を特定するIDの欠落も断る。 */
+export function checkProject(j, strict = false) {
   if (!j || typeof j !== 'object' || Array.isArray(j)) throw new ImportError('案件データの形式ではない。');
-  if (!j.project || typeof j.project !== 'object' || !has(j.project.name)) throw new ImportError('案件データに案件名（project.name）がない。');
-  for (const k of LISTS) if (j[k] !== undefined && (!Array.isArray(j[k]) || j[k].some((x) => !x || typeof x !== 'object'))) throw new ImportError(`案件データの ${k} が一覧の形式になっていない。`);
-  for (const k of ['diagnosis', 'gates', 'harness', 'metrics', 'release', 'findingStatus']) if (j[k] !== undefined && j[k] !== null && (typeof j[k] !== 'object' || Array.isArray(j[k]))) throw new ImportError(`案件データの ${k} の形式が違う。`);
+  if (!isObj(j.project) || !has(j.project.name)) throw new ImportError('案件データに案件名（project.name）がない。');
+  for (const k of Object.keys(j)) if (ROW_LISTS.has(k) || MAPS.has(k)) checkShape(j[k], k, k);
+  if (strict) for (const [k, id] of Object.entries(ROW_ID)) (j[k] || []).forEach((x, i) => { if (!has(x[id])) throw new ImportError(`案件データの ${k} ${i + 1}行目に ${id} がない。`); });
   return j;
 }
 function readJson(name, text) {
@@ -197,8 +222,8 @@ function readJson(name, text) {
     if (!Array.isArray(j.findings) || j.findings.some((f) => !f || typeof f !== 'object' || !has(f.title) || !['Critical', 'High', 'Medium', 'Low'].includes(f.severity))) throw new ImportError('AI所見データに件名か重大度のない所見がある。');
     return { kind: 'findings', name, data: j };
   }
-  if (j?.schema === 'aidd-assurance/1') return { kind: 'project', name, projects: [checkProject(j)] };
-  if (Array.isArray(j) && j.length && j.every((x) => x?.schema === 'aidd-assurance/1')) return { kind: 'project', name, projects: j.map(checkProject) };
+  if (j?.schema === 'aidd-assurance/1') return { kind: 'project', name, projects: [checkProject(j, true)] };
+  if (Array.isArray(j) && j.length && j.every((x) => x?.schema === 'aidd-assurance/1')) return { kind: 'project', name, projects: j.map((x) => checkProject(x, true)) };
   if (Array.isArray(j) && j.length && j.every((x) => x && typeof x === 'object' && !Array.isArray(x))) { const keys = [...new Set(j.flatMap(Object.keys))]; const rows = [keys, ...j.map((x) => keys.map((k) => (typeof x[k] === 'object' && x[k] !== null ? JSON.stringify(x[k]) : String(x[k] ?? ''))))]; const guess = guessTable(rows); if (guess) return { kind: 'table', name, tables: [{ label: name, rows, guess }] }; }
   throw new ImportError('このJSONの形式には対応していない。案件データ、AI所見データ、試験結果の一覧のいずれかを使う。');
 }

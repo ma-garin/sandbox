@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from .jscompat import has, number
+from .jscompat import has, number, text
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 SCHEMA = "aidd-assurance/1"
@@ -155,9 +155,15 @@ def load_project(path: str | Path) -> dict[str, Any]:
     project = data.get("project")
     if not isinstance(project, dict):
         raise ValueError("必須キー project がありません。")  # noqa: TRY004
+    # 番号だけの案件IDは、数値で書かれることがある
+    project = {k: text(v) if k in ("id", "name") and isinstance(v, (int, float)) and not isinstance(v, bool) else v
+               for k, v in project.items()}
+    data = {**data, "project": project}
     for key in ("id", "name"):
-        if not isinstance(project.get(key), str) or not project[key].strip():
+        if not has(project.get(key)):
             raise ValueError(f"必須キー project.{key} がありません。")
+        if not isinstance(project[key], str):
+            raise ValueError(f"project.{key} は文字列で書いてください。")  # noqa: TRY004
     for keys, kind, label in ((_LIST_KEYS, list, "配列"), (_DICT_KEYS, dict, "オブジェクト")):
         for key in keys:
             if data.get(key) is not None and not isinstance(data[key], kind):

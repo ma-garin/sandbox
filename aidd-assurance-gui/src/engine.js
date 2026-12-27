@@ -114,7 +114,7 @@ const DATE_LIKE = /^(?:\d{4}\s*[-/.年]\s*\d{1,2}|(?:令和|平成)\s*(?:\d{1,2}
 const written = (v, person) => { if (typeof v !== 'string') return v; const x = v.normalize('NFKC').trim(); return STAND_IN.test(x) || (person && DATE_LIKE.test(x)) ? '' : v; };
 const isRow = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 const tidyRow = (x, people, texts = []) => (isRow(x) ? { ...x, ...Object.fromEntries([...people.map((k) => [k, true]), ...texts.map((k) => [k, false])].filter(([k]) => k in x).map(([k, person]) => [k, written(x[k], person)])) } : x);
-const PEOPLE = { requirements: [['approvedBy']], requiredTests: [['expectedBy']], designs: [['approvedBy']], changes: [['author', 'reviewer', 'controlApprovedBy']], exemptions: [['approvedBy'], ['reason']], people: [['evaluator']], risks: [['owner', 'verifiedBy']], issues: [['owner']], defects: [['closedBy'], ['closeReason']] };
+const PEOPLE = { requirements: [['approvedBy']], requiredTests: [['expectedBy']], designs: [['approvedBy'], ['version', 'reqVersion']], changes: [['author', 'reviewer', 'controlApprovedBy']], exemptions: [['approvedBy'], ['reason']], people: [['evaluator']], risks: [['owner', 'verifiedBy']], issues: [['owner']], defects: [['closedBy'], ['closeReason']] };
 // はい・いいえの欄に別の値（「要確認」など）があると、比べられないまま「違いなし」になる。読めない値は空欄として確かめる対象にする
 const yesNoRow = (x, keys) => (isRow(x) ? { ...x, ...Object.fromEntries(keys.filter((k) => k in x && typeof x[k] !== 'boolean').map((k) => [k, null])) } : x);
 const tidyVendor = (v) => (isRow(v) ? { ...v, ...(isRow(v.contract) ? { contract: yesNoRow(v.contract, ['aiAllowed', 'training', 'logs', 'deletion']) } : {}), ...(isRow(v.actual) ? { actual: yesNoRow(v.actual, ['training', 'logs', 'deletion']) } : {}), ...(isRow(v.declared) ? { declared: yesNoRow(v.declared, ['aiUsed']) } : {}),
@@ -133,13 +133,15 @@ export function tidy(p) {
 }
 
 // ---- 指摘の処理 ----
-const reqBasis = (l, target) => target.split('・').map((id) => { const r = arr(l).find((x) => x.id === id); return r ? `${r.version ?? ''}|${r.text ?? ''}` : ''; }).join('\n');
+const reqBasis = (l, target) => (arr(l).some((x) => isRow(x) && x.id === target) ? [target] : target.split('・')).map((id) => { const r = arr(l).find((x) => isRow(x) && x.id === id); return r ? `${r.version ?? ''}|${r.text ?? ''}` : ''; }).join('\n');
+// 同じ番号の設計が2件以上あると、どちらへの判断か分からない
+const twinDesign = (p, f) => f.feature === '設計レビュー' && arr(p.designs).filter((d) => isRow(d) && d.id === f.target).length > 1;
 /** 要求の指摘は、却下・解消したときの版と文を残し、変わったら未処理に戻す。 */
-export const statusBasis = (p, f) => (f.ruleId.startsWith('RQ-') ? reqBasis(f.feature === '設計レビュー' ? p.designs : p.requirements, f.target) : '');
+export const statusBasis = (p, f) => (f.ruleId.startsWith('RQ-') || f.ruleId === 'TA-30' ? reqBasis(f.feature === '設計レビュー' ? p.designs : p.requirements, f.target) : '');
 /** 却下・解消で外せるのは、理由と判断者がある指摘候補だけ。確定した所見は入力が直ったときに消える。 */
 export function settled(p, f) {
   const s = (p.findingStatus || {})[findingKey(f)] || {};
-  return ['却下', '解消'].includes(s.status) && f.status.startsWith('候補') && has(s.note) && has(s.by) && (s.basis ?? '') === statusBasis(p, f);
+  return ['却下', '解消'].includes(s.status) && f.status.startsWith('候補') && has(s.note) && has(s.by) && !twinDesign(p, f) && (s.basis ?? '') === statusBasis(p, f);
 }
 
 // ---- テスト監査 ----
@@ -149,8 +151,17 @@ export const ROW_CLASSES = ['有効な必須試験', '重複実行', '旧版で�
 export const TEST_STATES = ['合格確定', '不合格', '結果不安定', '実行不能', '有効記録なし'];
 
 // 要求の文にある拒否の条件と、数値の境界
-const DENY_WORDS = /拒否|できない|させない|不可(?![欠逆視侵分])|禁止|認めない|許可しない|エラー|超える|超えた/;
-const EDGE_WORDS = /[0-9][0-9,.]*\s*[^\s0-9、。,.]{0,4}?(?:以下|以上|未満|以内|まで|を超え|超)/;
+const DENY_WORDS = /拒否|できない|できません|させない|させません|[^かごま、。\s]せない|[^かごま、。\s]せません|不可(?![欠逆視侵分])|禁止|認めない|認めません|許可しない|許可しません|受け?付けない|受け?付けません|エラー|超える|超えた/;
+// 語はあっても拒否の条件ではない言い方。探す前に除く
+const NOT_DENY = /エラー(?:なく|なし|が出ない|が出ず|が発生しない|が起きない|にならない|にしない)|拒否し(?:ない|ません|なく)|禁止し(?:ない|ません|なく)/g;
+// 「来館できない利用者は電話で申し込める」のように、できない人や場合を指すだけのことがある
+const DENY_WHOM = /(?:できない|させない|せない|認めない|許可しない|付けない)(?:利用者|会員|人|方|者|職員|場合|とき|時)/;
+const EDGE_WORDS = /[0-9][0-9,.]*\s*[^\s0-9、。,.]{0,8}?\s*(?:以下|以上|未満|以内|まで|を超え|超)/;
+/** 要求の文から、拒否の条件に当たる語を返す。sure は、拒否すると言い切っているか。 */
+const denyIn = (text) => {
+  const t = text.replace(NOT_DENY, ''); const said = t.match(DENY_WORDS)?.[0]; if (!said) return null;
+  return { said, sure: DENY_WORDS.test(t.replace(new RegExp(DENY_WHOM.source, 'g'), '')) };
+};
 export function auditTests(p) {
   const F = []; const A = (...x) => F.push(finding('テスト監査', ...x));
   const version = p.project?.candidateVersion || '';
@@ -300,10 +311,12 @@ export function auditTests(p) {
   // 重要でない要求でも、文に拒否の条件か数値の境界があるのに試験がなければ示す
   for (const r of arr(p.requirements)) {
     const own = byReq.get(r.id) || []; const text = String(r.text || '').normalize('NFKC'); if (!own.length) continue;
-    const said = text.match(DENY_WORDS)?.[0]; const waived = has(r.pairReason) && has(r.approvedBy);
+    const deny = denyIn(text); const said = deny?.said; const waived = has(r.pairReason) && has(r.approvedBy);
     if (!r.critical && said && !waived) {
       const both = [r.id, ...arr(r.pairReqIds)].flatMap((id) => byReq.get(id) || []); const blank = both.filter((i) => !['allow', 'deny'].includes(i.polarity)).length;
-      if (!both.some((i) => i.polarity === 'deny')) {
+      if (!both.some((i) => i.polarity === 'deny') && !deny.sure) {
+        A('TA-30', 'Medium', '拒否の条件かもしれない文があり、拒否される例の試験がない', r.id, `${r.id}: 要求の文に「${said}」、試験${both.length}件`, '拒否する条件なら拒否される例の試験を足す。そうでなければ、許可だけでよい理由と承認者を要求に記録する。', ROLE.qa, '1.4', { status: '候補' });
+      } else if (!both.some((i) => i.polarity === 'deny')) {
         (blank ? pairBlank : pairBad).push(r.id);
         A('TA-30', blank ? 'Medium' : 'High', blank ? '拒否の条件がある要求で、許可・拒否の区分が未記入の試験がある' : '要求に拒否の条件があるのに、拒否される例の試験がない', r.id, `${r.id}: 要求の文に「${said}」、${blank ? `区分が空欄の試験 ${blank}件` : `試験${both.length}件すべて許可`}`, blank ? '試験ごとに許可・拒否を記入する。' : '拒否される例の試験を足すか、許可だけでよい理由と承認者を要求に記録する。', ROLE.qa, '1.4', blank ? { status: '不明' } : {});
       }
@@ -442,11 +455,23 @@ export function reviewRequirements(p, cat) {
 }
 
 // ---- 追跡（要求→設計→変更→試験→結果） ----
-// 設計が根拠にした要求の版。「v1」なら対応する要求すべて、「R1:v2、R2:v1」なら要求ごと
-const basisOf = (d, reqId) => {
-  const v = String(d.reqVersion ?? '').normalize('NFKC').trim(); if (!v.includes(':')) return v;
-  const hit = v.split(/[、,;\n]+/).map((x) => x.split(':')).find(([id]) => same(id, String(reqId ?? '').normalize('NFKC'))); return hit ? hit.slice(1).join(':').trim() : '';
+const flat = (v) => String(v ?? '').normalize('NFKC').trim(); const flatId = (v) => flat(v).toLowerCase();
+/** 設計が根拠にした要求の版。「v1」なら対応する要求すべて、「R1:v2、R2:v1」「R1・R2:v1」なら要求ごと。
+ * 返すのは要求番号から版の一覧への対応と、対応する要求に割り当てられない書き方（lost）。 */
+const basisOf = (d, based) => {
+  const v = flat(d.reqVersion); const of = new Map(based.map((r) => [r.id, []])); const lost = [];
+  if (!v.includes(':')) { if (v) for (const l of of.values()) l.push(v); return { of, lost }; }
+  let ids = [];
+  for (const part of v.split(/[、,;\n]+/)) {
+    const at = part.indexOf(':'); const left = (at < 0 ? part : part.slice(0, at)).trim(); if (left) ids.push(left); if (at < 0) continue;
+    const ver = part.slice(at + 1).trim(); const to = ids.map((x) => [x, based.filter((r) => flatId(r.id) === flatId(x) || x.split(/[・/&+]/).some((y) => flatId(y) === flatId(r.id)))]); ids = [];
+    for (const [x, l] of to) { if (!l.length) lost.push(x); if (ver) for (const r of l) of.get(r.id).push(ver); }
+  }
+  return { of, lost: [...lost, ...ids] };
 };
+const baseReqs = (d, reqs) => reqs.filter((r) => arr(d.reqIds).some((id) => same(id, r.id)));
+// 現在と違う版が1つでもあれば、前の版を根拠にしている。全角と半角の違いは同じ版とみなす
+const oldBasis = (l, r) => (has(r.version) ? arr(l).filter((x) => x !== flat(r.version)) : []);
 export function checkTrace(p, audit = auditTests(p)) {
   const F = []; const A = (...x) => F.push(finding('品質ゲート', ...x));
   const reqs = arr(p.requirements); const changes = arr(p.changes); const designs = arr(p.designs);
@@ -462,18 +487,21 @@ export function checkTrace(p, audit = auditTests(p)) {
     if (!ts.length) gaps.push('必須試験なし'); else if (!need.length) gaps.push('試験がすべて対象外'); else if (ok < need.length) gaps.push(`合格未確認${need.length - ok}件`);
     const stale = need.filter((t) => has(t.reqVersion) && has(r.version) && t.reqVersion !== r.version); const unsure = need.filter((t) => t.critical && !has(t.reqVersion));
     if (stale.length) gaps.push(`前の版の要求が根拠${stale.length}件`);
-    const past1 = ds.filter((d) => has(basisOf(d, r.id)) && has(r.version) && !same(basisOf(d, r.id), r.version)); if (past1.length) gaps.push(`前の版の要求が設計の根拠${past1.length}件`);
+    const bases = ds.map((d) => basisOf(d, baseReqs(d, reqs))); const past1 = bases.filter((b) => oldBasis(b.of.get(r.id), r).length); const unread = bases.filter((b) => b.lost.length && !arr(b.of.get(r.id)).length); if (past1.length) gaps.push(`前の版の要求が設計の根拠${past1.length}件`);
     for (const t of stale) A('TR-16', r.critical || t.critical ? 'Critical' : 'High', '前の版の要求を根拠にした試験がある', t.key, `${t.key}: 根拠 ${r.id} ${t.reqVersion}、現在 ${r.version}`, '要求の変更点と期待値を見直し、根拠の版を更新してから再実行する。', ROLE.qa, '1.4');
     noVersion.push(...unsure.map((t) => t.key));
-    return { unsure: unsure.length, stale: stale.length, reqId: r.id, text: r.text, critical: !!r.critical, designs: ds.map((d) => d.id), changes: cs.map((c) => c.id), tests: ts.map((t) => t.key), passed: ok, needed: need.length, gaps };
+    return { unsure: unsure.length + unread.length, stale: stale.length, reqId: r.id, text: r.text, critical: !!r.critical, designs: ds.map((d) => d.id), changes: cs.map((c) => c.id), tests: ts.map((t) => t.key), passed: ok, needed: need.length, gaps };
   });
   if (noVersion.length) { const all = audit.items.filter((t) => t.critical && reqIds.has(t.reqId) && !t.state.startsWith('対象外')).length; for (const k of all === noVersion.length && all > 1 ? ['required'] : noVersion) A('TR-16', 'Medium', '根拠にした要求の版の記録がない', k, k === 'required' ? `重要な必須試験${all}件すべてで、根拠にした要求の版が空欄` : `${k}: 根拠にした要求の版 空欄`, '試験ごとに、根拠にした要求の版を記録する。', ROLE.qa, '1.4', { status: '不明' }); }
+  const twins = uniq(designs.filter(isRow).map((d) => d.id).filter((id, i, l) => has(id) && l.indexOf(id) !== i));
+  for (const id of twins) A('TR-26', 'Medium', '設計の番号が重複している', id, `${id}: ${designs.filter((d) => isRow(d) && d.id === id).length}件`, '番号を振り直す。重複している間は、内容の指摘を却下や解消にできない。', ROLE.arch, '2.15');
   // 設計の内容・版・承認者・根拠にした要求の版
   for (const d of designs.filter(isRow)) {
     if (!['text', 'version', 'approvedBy', 'reqVersion'].some((k) => has(d[k]))) { A('TR-24', 'Low', '設計の内容と版の記録がなく、点検できない', d.id, `${d.id}: 内容・版・承認者・根拠にした要求の版が空欄`, '設計の要点と版、承認者、根拠にした要求の版を記録する。', ROLE.arch, '2.15'); continue; }
-    const based = reqs.filter((r) => arr(d.reqIds).some((id) => same(id, r.id))); const old = based.filter((r) => has(basisOf(d, r.id)) && has(r.version) && !same(basisOf(d, r.id), r.version));
-    if (old.length) A('TR-22', old.some((r) => r.critical) ? 'Critical' : 'High', '前の版の要求を根拠にした設計がある', d.id, `${d.id}: ${list(old.map((r) => `${r.id} 根拠 ${basisOf(d, r.id)}・現在 ${r.version}`))}`, '要求の変更点を設計に反映し、根拠の版を更新して承認を受け直す。', ROLE.arch, '1.4');
-    const lack = [[!has(d.version), '設計の版'], [!has(d.approvedBy), '承認者'], [!has(d.reqVersion) || based.some((r) => !has(basisOf(d, r.id))), '根拠にした要求の版']].filter((x) => x[0]).map((x) => x[1]);
+    const based = baseReqs(d, reqs); const { of, lost } = basisOf(d, based); const old = based.filter((r) => oldBasis(of.get(r.id), r).length); const none = based.filter((r) => !of.get(r.id).length); const unread = lost.length > 0 && none.length > 0;
+    if (old.length) A('TR-22', old.some((r) => r.critical) ? 'Critical' : 'High', '前の版の要求を根拠にした設計がある', d.id, `${d.id}: ${list(old.map((r) => `${r.id} 根拠 ${uniq(of.get(r.id)).join('と')}・現在 ${r.version}`))}`, '要求の変更点を設計に反映し、根拠の版を更新して承認を受け直す。', ROLE.arch, '1.4');
+    const lack = [[!has(d.version), '設計の版'], [!has(d.approvedBy), '承認者'], [!has(d.reqVersion) || (none.length > 0 && !unread), '根拠にした要求の版']].filter((x) => x[0]).map((x) => x[1]);
+    if (unread) A('TR-25', 'Medium', '根拠にした要求の版を読めず、古いかどうか分からない', d.id, `${d.id}: 「${flat(d.reqVersion)}」。版の分からない要求 ${list(none.map((r) => r.id))}`, '「R1:v2、R2:v1」のように、要求の番号ごとに版を書く。', ROLE.arch, '1.4', { status: '不明' });
     if (lack.length) A('TR-23', 'Medium', '設計の版か承認の記録がない', d.id, `${d.id}: 空欄 ${lack.join('・')}`, '版と承認者を記録し、根拠にした要求の版を要求ごとに書く。', ROLE.arch, '2.15');
   }
   for (const r of rows) {
@@ -521,7 +549,7 @@ export function checkTrace(p, audit = auditTests(p)) {
   const unmarked = uniq([...reqs.filter((r) => typeof r.critical !== 'boolean').map((r) => r.id), ...audit.items.filter((i) => typeof i.critical !== 'boolean').map((i) => i.key)]);
   const baseless = arr(p.changes).filter((c) => !arr(c.reqIds).length).map((c) => c.id);
   const soft = reqs.filter((r) => r.critical === true).filter((r) => { const l = audit.items.filter((i) => same(i.reqId, r.id)); return l.length > 0 && !l.some((i) => i.critical === true); }).map((r) => r.id);
-  return { available: reqs.length > 0, rows, lost, unmarked, baseless, soft, unsure: noVersion, coverage: pct(full, rows.length), complete: full, findings: sortFindings(F) };
+  return { available: reqs.length > 0, rows, lost, unmarked, baseless, soft, unsure: noVersion, unread: uniq(F.filter((f) => f.ruleId === 'TR-25').map((f) => f.target)), coverage: pct(full, rows.length), complete: full, findings: sortFindings(F) };
 }
 
 // ---- 品質ゲート G0〜G5 ----
@@ -590,7 +618,7 @@ export function evaluateGates(p, cat, ctx = {}) {
     },
     rollback: () => (rel.rollbackTested === true ? (rel.rollbackVersion === version ? S('ok', '切戻しを実証済み') : S('unknown', has(rel.rollbackVersion) ? `前の版（${rel.rollbackVersion}）での実証` : '切戻しを確かめた版の記録なし')) : rel.rollbackTested === false ? S('ng', '切戻しが未実証') : S('unknown', '切戻しの実証の入力なし')),
     trace: () => { if (!trace.available) return S('unknown', '要求の入力なし'); const ng = trace.rows.filter((r) => r.gaps.length);
-      const q = [[trace.unsure, '根拠にした要求の版が空欄'], [trace.lost, '要求の台帳にない番号への参照'], [trace.unmarked, '重要かどうかが未記入'], [trace.baseless, '要求IDのない変更'], [trace.soft, '重要な要求なのに、試験がどれも重要でない']].filter(([l]) => l.length).map(([l, t]) => `${t}: ${list(l)}`);
+      const q = [[trace.unsure, '根拠にした要求の版が空欄'], [trace.unread, '設計が根拠にした要求の版を読めない'], [trace.lost, '要求の台帳にない番号への参照'], [trace.unmarked, '重要かどうかが未記入'], [trace.baseless, '要求IDのない変更'], [trace.soft, '重要な要求なのに、試験がどれも重要でない']].filter(([l]) => l.length).map(([l, t]) => `${t}: ${list(l)}`);
       return ng.length ? S('ng', `追跡が切れている要求: ${list(ng.map((r) => r.reqId))}`) : q.length ? S('unknown', q.join('。')) : S('ok', `${trace.rows.length}件すべて追跡可能${arr(p.designs).length ? '' : '（設計の登録なし）'}`); },
   };
   // 条件によって申告欄を使うもの
@@ -754,7 +782,7 @@ export function diagnoseHarness(p, cat) {
 }
 
 // ---- メトリクス ----
-const COST_KEYS = [['prepH', '作成・準備'], ['reviewH', 'レビュー'], ['retestH', '再試験'], ['fixH', '手戻り'], ['rate', '時間単価'], ['ai', 'AI利用料']];
+const COST_KEYS = [['prepH', '作成・準備'], ['reviewH', 'レビュー'], ['retestH', '再試験'], ['fixH', '手戻り'], ['rate', '時間単価'], ['ai', 'AI利用料'], ['other', 'その他の費用']];
 // 片方だけ空欄の項目は0とみなさず、欠けた値として扱う。従来方式のAI利用料と、両方とも空欄の項目は「使っていない」とみなす
 const costMissing = (g, other, isBefore) => COST_KEYS.filter(([k]) => num(g?.[k]) === null && !(isBefore && k === 'ai') && (k === 'rate' || num(other?.[k]) !== null)).map((x) => x[1]);
 const groupCost = (g, other, isBefore) => {
@@ -1028,11 +1056,13 @@ export function diagnoseLevel(a) {
   const got = ASPECTS.map(([k, label]) => ({ label, v: ASPECT_LEVELS[String(a?.[k] ?? '').trim()] ?? null }));
   const failed = got.filter((x) => x.v === 0).map((x) => x.label); const blank = got.filter((x) => x.v === null).map((x) => x.label);
   const level = failed.length ? 0 : blank.length ? null : Math.min(...got.map((x) => x.v));
-  return { level, blank, failed, lowest: level > 0 ? got.filter((x) => x.v === level).map((x) => x.label) : failed };
+  // 未評価の観点があって段階を決められなくても、評価した観点の最低より上にはならない
+  const known = got.map((x) => x.v).filter((v) => v !== null); const cap = known.length ? Math.min(...known) : null;
+  return { level, cap, blank, failed, lowest: cap > 0 ? got.filter((x) => x.v === cap).map((x) => x.label) : failed };
 }
 /** 判定に使う段階。観点別の結果が登録した段階より低い役割は、低い方を使う。 */
 export function levelsOf(x) {
-  const low = Object.entries(isRow(x.assess) ? x.assess : {}).filter(([, a]) => isRow(a)).map(([k, a]) => [k, diagnoseLevel(a).level]).filter(([k, v]) => v !== null && num(x.levels?.[k]) !== null && v < num(x.levels[k]));
+  const low = Object.entries(isRow(x.assess) ? x.assess : {}).filter(([, a]) => isRow(a)).map(([k, a]) => [k, diagnoseLevel(a).cap]).filter(([k, v]) => v !== null && num(x.levels?.[k]) !== null && v < num(x.levels[k]));
   return low.length ? { ...x.levels, ...Object.fromEntries(low) } : x.levels;
 }
 export function assessSkills(p, cat) {
@@ -1041,12 +1071,15 @@ export function assessSkills(p, cat) {
   const people = arr(p.people).map((x) => (isRow(x) ? { ...x, levels: levelsOf(x) } : x));
   const name = (id) => cat.roles.find((r) => r.id === id)?.name || id; const asOf = p.project?.asOf || '';
   const evaluated = (x) => (!has(x.assessedAt) || !has(x.evaluator) ? '実演の評価日か評価者が空欄' : !validDate(x.assessedAt) ? `評価日「${x.assessedAt}」を読めない` : past(asOf, x.assessedAt) ? `評価日 ${x.assessedAt} が基準日より後` : !has(x.reassessDue) && !same(x.evaluator, x.id) ? '再評価の期限が空欄' : same(x.evaluator, x.id) ? '評価者が本人' : past(x.reassessDue, asOf) ? `再評価の期限 ${x.reassessDue} を過ぎている` : has(x.reassessDue) && past(x.reassessDue, asOf) === null ? `再評価の${noCompare(x.reassessDue, asOf)}` : '');
+  // 5観点がそろった役割は、その役割の評価者と評価日で見る。別の役割の評価を流用しない
+  const proof = (x, role) => { const a = x.assess?.[role]; return isRow(a) && diagnoseLevel(a).level !== null ? { ...x, evaluator: written(a.evaluator, true), assessedAt: a.assessedAt } : x; };
+  const held = (x) => needs.filter((n) => num(x.levels?.[n.role]) >= (n.requiredLevel || 2)).map((n) => n.role);
   const total = (x) => sum(Object.values(x.hours || {})); const overtime = (x) => num(x.weeklyHours) !== null && total(x) > num(x.weeklyHours);
   const roles = needs.map((n) => {
     const lvl = n.requiredLevel || 2; const cand = people.filter((x) => num(x.levels?.[n.role]) > 0);
     const q = cand.filter((x) => x.levels[n.role] >= lvl && !x.trainee && !(x.deputyFor === n.role && past(x.deputyUntil, asOf) !== false));
     // 審査する役割は、変更ごとに作成者を除いて数え、最も少ない人数で見る
-    const each = ['R08', 'R11'].includes(n.role) ? arr(p.changes).map((c) => q.filter((x) => !same(x.id, c.author)).length) : []; const heads = Math.min(q.length, ...each); const rated = q.filter((x) => evaluated(x) === ''); const main = q.filter((x) => x.deputyFor !== n.role); const hours = sum(q.map((x) => num(x.hours?.[n.role]) || 0)); const need = num(n.hours);
+    const each = ['R08', 'R11'].includes(n.role) ? arr(p.changes).map((c) => q.filter((x) => !same(x.id, c.author)).length) : []; const heads = Math.min(q.length, ...each); const rated = q.filter((x) => evaluated(proof(x, n.role)) === ''); const main = q.filter((x) => x.deputyFor !== n.role); const hours = sum(q.map((x) => num(x.hours?.[n.role]) || 0)); const need = num(n.hours);
     const unsure = q.length ? [] : cand.filter((x) => x.levels[n.role] >= lvl && !x.trainee && x.deputyFor === n.role && past(x.deputyUntil, asOf) === null);
     let state = '充足';
     if (!q.length) { state = cand.length ? '段階不足' : '不在'; A('SK-01', n.critical ? 'High' : 'Medium', cand.length ? '必要な段階に達した担当がいない' : '担当がいない', n.role, `${name(n.role)}: 必要 第${lvl}段階、該当0人${cand.length ? `（最高 第${Math.max(...cand.map((x) => x.levels[n.role]))}段階）` : ''}`, '外部か別チームの有資格者を確保し、できるまで対象範囲を縮小または保留する。', ROLE.pm, '5.3'); }
@@ -1063,12 +1096,12 @@ export function assessSkills(p, cat) {
   const aiUsed = arr(p.aiRuns).length > 0 || arr(p.changes).some((c) => c.aiUsed); const must = ['R03', 'R08', 'R11', ...(p.project?.impact === '大' ? ['R12'] : []), ...(aiUsed ? ['R05'] : [])];
   const unlisted = needs.length ? must.filter((r) => !needs.some((n) => n.role === r)).sort(cmp) : [];
   for (const r of unlisted) A('SK-06', 'High', 'この案件に必要な役割が登録されていない', r, `${name(r)}: 影響度「${p.project?.impact || '未入力'}」、AI利用${aiUsed ? 'あり' : 'なし'}`, '必要な段階と時間を決めて登録する。', ROLE.pm, '5.2');
-  const holders = people.filter((x) => needs.some((n) => num(x.levels?.[n.role]) >= (n.requiredLevel || 2))); const unrated = holders.filter((x) => evaluated(x) !== '');
-  if (holders.length > 1 && holders.every((x) => !has(x.assessedAt) && !has(x.evaluator))) A('SK-08', 'Medium', '力量の実演の記録がない', 'people', `有資格とした${holders.length}人すべてで、評価日と評価者が空欄`, '本人以外の評価者が実演を確かめ、評価日と再評価日を記録する。', ROLE.pm, '5.25', { status: '不明' });
-  else for (const x of unrated) A('SK-08', 'Medium', '力量の実演を確かめられない', x.id, `${x.id}: ${evaluated(x)}`, '本人以外の評価者が実演を確かめ、評価日と再評価日を記録する。', ROLE.pm, '5.25', { status: '不明' });
+  const holders = people.filter((x) => held(x).length); const doubt = (x) => { const l = held(x).map((k) => [k, evaluated(proof(x, k)), proof(x, k) !== x]).filter((e) => e[1]); return l.some((e) => e[2]) || (l.length && l.length < held(x).length) ? l.map(([k, w]) => `${name(k)} ${w}`).join('、') : l[0]?.[1] || ''; }; const unrated = holders.filter((x) => doubt(x) !== '');
+  if (holders.length > 1 && holders.every((x) => held(x).every((k) => !has(proof(x, k).assessedAt) && !has(proof(x, k).evaluator)))) A('SK-08', 'Medium', '力量の実演の記録がない', 'people', `有資格とした${holders.length}人すべてで、評価日と評価者が空欄`, '本人以外の評価者が実演を確かめ、評価日と再評価日を記録する。', ROLE.pm, '5.25', { status: '不明' });
+  else for (const x of unrated) A('SK-08', 'Medium', '力量の実演を確かめられない', x.id, `${x.id}: ${doubt(x)}`, '本人以外の評価者が実演を確かめ、評価日と再評価日を記録する。', ROLE.pm, '5.25', { status: '不明' });
   for (const x of arr(p.people)) for (const [k, a] of Object.entries(isRow(x.assess) ? x.assess : {}).filter((e) => isRow(e[1]) && Object.values(e[1]).some(has))) {
     const d = diagnoseLevel(a); const now = num(x.levels?.[k]);
-    if (d.level !== null && now > d.level) A('SK-10', 'High', '登録した段階が、観点別の結果より高い', x.id, `${x.id} ${name(k)}: 登録 第${now}段階、観点別の結果 ${d.level ? `第${d.level}段階` : '支援付きにも達しない'}（${d.lowest.join('・')}）`, '登録した段階を直すか、足りない観点を実演で確かめ直す。', ROLE.pm, '5.25');
+    if (d.cap !== null && now > d.cap) A('SK-10', 'High', '登録した段階が、観点別の結果より高い', x.id, `${x.id} ${name(k)}: 登録 第${now}段階、観点別の結果 ${d.cap ? `第${d.cap}段階${d.level === null ? 'まで' : ''}` : '支援付きにも達しない'}（${d.lowest.join('・')}）`, '登録した段階を直すか、足りない観点を実演で確かめ直す。', ROLE.pm, '5.25');
     if (d.level === null) A('SK-11', 'Medium', '評価していない観点がある', x.id, `${x.id} ${name(k)}: 未評価 ${d.blank.join('・')}`, '残りの観点を実演で確かめる。機会がなければ未評価のままにする。', ROLE.pm, '5.25', { status: '不明' });
   }
   for (const x of people.filter(overtime)) A('SK-09', 'High', '1人の担当時間の合計が稼働できる時間を超えている', x.id, `${x.id}: 担当の合計 ${round(total(x))}時間、稼働できる時間 ${x.weeklyHours}時間（${round(total(x) - x.weeklyHours)}時間超過）`, '担当を減らすか、別の有資格者へ移す。', ROLE.pm, '5.21');

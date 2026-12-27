@@ -422,13 +422,14 @@ export function checkCases(j) {
 }
 export const exportCases = (cases) => ({ schema: CASES, cases: cases.map(plainCase) });
 /** 読み込んだ事例を足す。同じ番号で同じ内容の行は飛ばし、内容が違えば新しい番号を付ける。reserved は同梱の事例の番号。 */
-export function mergeCases(own, incoming, reserved = []) {
+/** avoid は、台帳が参照している番号。付け直すときに使わない。 */
+export function mergeCases(own, incoming, reserved = [], avoid = []) {
   const key = (k) => JSON.stringify({ ...plainCase(k), id: '' }); const next = (used) => { let i = 1; const id = () => `KB-U${String(i).padStart(2, '0')}`; while (used.has(id())) i += 1; return id(); };
   return incoming.reduce((o, k) => {
     // 前に番号を付け直して足した行も、同じ内容なら飛ばす
     if (o.cases.some((x) => key(x) === key(k))) return { ...o, skipped: o.skipped + 1 };
     const used = new Set([...reserved, ...o.cases.map((x) => x.id)]); const moved = !has(k.id) || used.has(k.id);
-    return { cases: [...o.cases, { ...k, id: moved ? next(used) : k.id }], added: o.added + 1, skipped: o.skipped, moved: o.moved + (moved && has(k.id) ? 1 : 0) };
+    return { cases: [...o.cases, { ...k, id: moved ? next(new Set([...used, ...avoid])) : k.id }], added: o.added + 1, skipped: o.skipped, moved: o.moved + (moved && has(k.id) ? 1 : 0) };
   }, { cases: own, added: 0, skipped: 0, moved: 0 });
 }
 function readJson(name, text) {

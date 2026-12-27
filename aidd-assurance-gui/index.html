@@ -280,34 +280,50 @@ const TEST_STATES = ['合格確定', '不合格', '結果不安定', '実行不�
 // 「〜しなければならない」は義務なので、語尾だけを除いて前の語を残す
 const OBLIGE = /(?:し|せ)?(?:なければ|なくては|なくちゃ|ないと|ねば)(?:なら|いけ|なり)(?:ない|ません|ず)|(?:し|せ)?なければだめ/g;
 const NOUN = '[一-龠々ァ-ヶーA-Za-z0-9]';
-// 言い切りは「できない」「できず、」まで。「できずに終える」「お断りの返信を送る」は、拒否の条件かどうかを文から決められない。「できなくても」は拒否ではない
-const denyWords = (neg) => ['拒否|拒絶|禁止|不可(?![欠逆視侵分避])|エラー|超える|超えた|(?<![判決横中縦])断(?:る|ります)|[てで]は(?:なら|いけ)(?:ない|ません|ず)|[てで]はなりません',
+// 言い切りは「できない」「できず、」まで。「できずに終える」「病棟に入れない」「お断りの返信を送る」「拒否の件数」は、拒否の条件かどうかを文から決められない。「できなくても」は拒否ではない
+const COUNTED = '(?!の?(?:件数|回数|一覧|統計|集計|理由|事項|履歴|割合|率))';
+const denyWords = (neg) => [`(?:拒否|拒絶|禁止|エラー)${COUNTED}`, '不可(?![欠逆視侵分避])|超える|超えた|(?<![判決横中縦])断(?:る|ります)|[てで]は(?:なら|いけ)(?:ない|ません|ず)|[てで]はなりません',
   `お断り(?!の?(?!致|頂|申し上げ)${NOUN})`,
   `(?:でき|させ|認め|認められ|許可し|許可され|許さ|許され|受理し|受け?付け|受け?付けられ)${neg}`,
-  `(?:申し?込め|取り?消せ|使え|読め|書け|選べ|押せ|戻せ|消せ|返せ|出せ|渡せ|貸せ|直せ|移せ|送れ|行え|開け(?!ずに)|開けられ|受け?取れ|書き?換えられ|見せ|変えられ|借りられ|受けられ|得られ|加えられ|見られ|入れられ|進め(?:られ)?|使えなくな)${neg}`].join('|');
+  `(?:申し?込め|取り?消せ|使え|読め|書け|選べ|押せ|戻せ|消せ|返せ|出せ|渡せ|貸せ|直せ|移せ|送れ|行え|開け|開けられ|受け?取れ|書き?換えられ|見せ|変えられ|借りられ|受けられ|得られ|加えられ|見られ|入れられ|進め(?:られ)?|使えなくな)${neg}`].join('|');
 const DENY_WORDS = new RegExp(denyWords('(?:ない|ません|なく(?!ても|とも)|ず(?=[、。]|$))'));
-const DENY_LOOSE = new RegExp(`${denyWords('(?:ない|ません|なく(?!ても|とも)|ず(?!つ|とも))')}|(?<![判決横中縦])断り(?!(?:も|が)?な[くし])`);
+const DENY_LOOSE = new RegExp(`${denyWords('(?:ない|ません|なく(?!ても|とも)|ず(?!つ|とも))')}|拒否|拒絶|禁止|エラー|(?<![判決横中縦])断り(?!(?:も|が)?な[くし])|(?:[えけげせぜねべめ]|(?<![しっんい])て|(?<![さわかがたなばま])れ)(?:ない|ません|なく(?!ても|とも)|ず(?!つ|とも|れ))`);
+// 「合計に含めない」のような、できないことを表さない打消し
+const PLAIN_NEG = /(?:含め|求め|止め|決め|始め|終え|伝え|変え|加え|数え|見え|消え|増え|考え|覚え|与え|備え|控え|越え|分け|(?<!受け?)付け|続け|設け|向け|避け|掛け|かけ|並べ|比べ|調べ|合わせ|失わせ|待たせ|載せ|乗せ|知らせ|任せ|捨て|立て|当て|混ぜ|兼ね|重ね|忘れ|離れ|触れ|流れ|遅れ|壊れ|漏れ|現れ|教え|超え|整え|揃え|そろえ|抑え|抱え|迎え|届け|預け|抜け|欠け|上げ|下げ|投げ|妨げ|告げ|広げ|つなげ|済ませ|寄せ|伏せ|育て|隔て|尋ね|訪ね|述べ|食べ|集め|高め|確かめ|まとめ|改め|定め|勧め|薦め|やめ|埋め|占め|締め|閉め|留め|努め|早め|外れ|崩れ|ずれ|隠れ)(?:ない|ません|なく|ず)/g;
 const DENY_EVEN = new RegExp(denyWords('(?:なくても|なくとも|ずとも)'));
 // 語はあっても拒否の条件ではない言い方。探す前に除く
-const NOT_DENY = /エラー(?:表示|画面|メッセージ)?[がをもはにと]?(?:な[くし]|無[くし]|ない|ありません|出(?:ない|ず|ません)|出さ(?:ない|ず)|発生し(?:ない|ません|なく|ず)|発生させ(?:ない|ず)|起き(?:ない|ず|ません)|起こ(?:らない|らず|りません|さない|さず)|なら(?:ない|ず)|なりません|し(?:ない|ません|ず)|せず|返さ(?:ない|ず)|表示し(?:ない|ません)|表示せず)|(?:拒否|拒絶|禁止)[をは]?(?:(?:し|され)(?:ない|ません|なく)|せず|されず)/g;
-// 「来館できない利用者は電話で申し込める」のように、できない人や場合を指すだけのことがある。「できない方式とする」「承認できない担当者として登録する」は拒否の条件として読む
-const AS_RULE = '(?!として|と(?:する|します|し、|され|みな|見な|な[らりるっ]|判定|判断|扱|定め)|に(?:する|します|し、|な[らりるっ]|(?:設定|指定|登録|分類|区分|変更|移行|該当)[すしさ]|含め|入れ|当た|回す|変わ|切り?替|移す|移る)|で(?:ある|す)|。|$)';
-const CANNOT = '(?:(?:でき|させ|[めえけせれべし])(?:ない|なくなった)|断る)';
-const DENY_WHOM = new RegExp(`${CANNOT}(?:利用者|会員|職員|担当者?|人|方(?![式針法向面策])|者|場合|とき|時(?:間帯|間(?!帯)|刻|期|点|(?![間刻期点])))(?!${NOUN})${AS_RULE}`, 'g');
+const NOT_DENY = /エラー(?:表示|画面|メッセージ)?[がをもはにと]?(?:な(?:[くし]|けれ|かっ)|無[くし]|ない|ありません|(?:出|発生し|発生させ|起き|し|表示し)(?:な(?:い|く|けれ|かっ)|ず|ません)|出さ(?:な(?:い|けれ|かっ)|ず)|起こ(?:ら(?:な(?:い|けれ|かっ)|ず)|りません|さ(?:な(?:い|けれ|かっ)|ず))|なら(?:な(?:い|けれ|かっ)|ず)|なりません|せず|返さ(?:な(?:い|けれ|かっ)|ず)|表示せず)|(?:拒否|拒絶|禁止)[をは]?(?:(?:し|され)(?:な(?:い|く|けれ|かっ)|ません)|せず|されず)/g;
+const CANNOT = '(?:(?:でき|させ|[えけげせぜてねべめれし])(?:ない|なくなった)|断る)';
+const PERSON = `(?:利用者|会員|職員|担当者?|人|方(?![式針法向面策])|者)(?!${NOUN})`;
+const MOMENT = `(?:場合|とき|時(?:間帯|間(?!帯)|刻|期|点|(?![間刻期点])))(?!${NOUN})`;
+// 「できない担当者として登録する。」「できない会員になる。」のように、文か句の終わりで区分を定める形は、拒否の条件と言い切ったものとして読む
+const AS_RULE = '(?:(?:と(?:して)?|に)(?:する|します|し|される|されます|され|みなす|みなします|見なす|見なされる|みなされる|なる|なります|なり|扱う|扱います|扱われる|(?:設定|指定|登録|分類|区分|変更|移行|判定|判断)(?:する|します|し|される|されます|され)?|定める|定めます|含める|含めます|入れる|回す|変わる|切り?替える|移す|移る)(?:[。、]|$)|だ(?:[。、]|$)|で(?:ある|あり|す)(?:[。、]|$|こと)|。|$)';
+// 「来館できない利用者は電話で申し込める」のように、できない人や場合を指すだけの形。ほかの形は、指すだけか定めているかを決められない
+const POINTS = '(?=[はがをもや、（(]|から|まで|より|向け|の(?:場合|ため|とき|氏名|人数|件数|数|一覧|連絡先|電話)|に(?:は|も|対し|向け|代わ|かわ|変わり|限)|へ(?:は|の)|で(?:は|も)|に[^。、]{0,12}を(?:案内|通知|連絡|送|伝え|知らせ|お知らせ|示|表示|渡|出)|に(?:案内|通知|連絡|送|伝え|知らせ|示|電話|郵便))';
+const DENY_WHOM = new RegExp(`${CANNOT}(?:${PERSON}${POINTS}|${MOMENT}(?!${AS_RULE}))`, 'gu');
 // 「使えない端末は台帳から外す」と「閲覧できない所見を医師だけに示す」は形が同じで、物を指すだけか拒否の条件かを語から決められない。人が確かめるまで確認待ちにする
-const DENY_WHAT = new RegExp(`${CANNOT}(?!方(?:式|針|法|向|策)|仕(?:様|組|掛)|設計|設定|構(?:成|造)|状態|制(?:御|限|約)|取?り?扱|決ま|規(?:則|定|約)|運用|作り|形|旨|事|様|為)${NOUN}+(?!${NOUN})${AS_RULE}`, 'g');
+const DENY_WHAT = new RegExp(`${CANNOT}(?!方(?:式|針|法|向|策)|仕(?:様|組|掛)|設計|設定|構(?:成|造)|状態|制(?:御|限|約)|取?り?扱|決ま|規(?:則|定|約)|運用|作り|形|旨|事|様|為)${NOUN}+(?!${NOUN})(?!${AS_RULE})`, 'g');
 // ほかの打消し。拒否の条件かどうかを決められないので、確かめる対象として示すだけにする
 const NOT_NEG = /欠かせない|やむを得ない|差し支えない|問題(?:が|は)?ない|限らない|かもしれない|(?:かか|関)わらず|問わ(?:ない|ず)|だけでなく|のみならず|少な[いく]|間もなく|まもなく|必ず|[ま先]ず[、は]|はず|いずれ|ないし/g;
-const NEG_ANY = /[^\s、。]{0,5}(?:ない|ません|[かがさたなばまらわいえきぎけげしじせぜちてでにねびべみめりれ]ず(?=[、。に]|$))/;
+const NEG_ANY = /[^\s、。]{0,5}(?:ない|ません|[かがさたなばまらわいえきぎけげしじせぜちてでにねびべみめりれ]ず(?=[、。に]|$))/u;
 const EDGE_WORDS = /[0-9][0-9,.]*\s*[^\s0-9、。,.]{0,8}?\s*(?:以下|以上|未満|以内|まで|を超え|超)/;
 const denyOf = (text) => {
-  const t = text.replace(/出来/g, 'でき').replace(OBLIGE, '').replace(NOT_DENY, ''); const all = /以外/.test(t); const rest = all ? t : t.replace(DENY_WHOM, ''); const sure = (all ? t : rest.replace(DENY_WHAT, '')).match(DENY_WORDS)?.[0]; if (sure) return { said: sure, sure: true }; const doubt = rest.match(DENY_LOOSE)?.[0]; if (doubt) return { said: doubt, sure: false, doubt: true };
-  const said = t.match(DENY_LOOSE)?.[0] || t.match(DENY_EVEN)?.[0] || t.replace(NOT_NEG, '').match(NEG_ANY)?.[0]; return said ? { said, sure: false } : null;
+  const t = text.replace(/出来/g, 'でき').replace(OBLIGE, '').replace(NOT_DENY, '');
+  const plain = t.replace(NOT_NEG, '');
+  const all = /以外/.test(t);
+  const rest = all ? t : t.replace(DENY_WHOM, '');
+  const sure = (all ? t : rest.replace(DENY_WHAT, '')).match(DENY_WORDS)?.[0];
+  if (sure) return { said: sure, sure: true };
+  const doubt = rest.replace(NOT_NEG, '').replace(PLAIN_NEG, '').match(DENY_LOOSE)?.[0];
+  if (doubt) return { said: doubt, sure: false, doubt: true };
+  const said = plain.match(DENY_LOOSE)?.[0] || t.match(DENY_EVEN)?.[0] || plain.match(NEG_ANY)?.[0];
+  return said ? { said, sure: false } : null;
 };
-/** 要求の文から、拒否の条件に当たる語を返す。sure は拒否すると言い切っているか、doubt は文から決められないか。語の途中の改行や空白は、詰めた文でも確かめる。 */
+/** 要求の文から、拒否の条件に当たる語を返す。sure は拒否すると言い切っているか、doubt は文から決められないか。
+ * 改行と空白は、語の途中とみなせる所だけを詰めた文と、すべて詰めた文の両方で読み、読みが分かれたら決められない文とする。 */
 const denyIn = (text) => {
-  const l = [text.replace(/\s+(?=[ぁ-ん])/g, ''), text.replace(/\s+/g, '')].map(denyOf);
-  return l.find((x) => x?.sure) || l.find((x) => x?.doubt) || l.find(Boolean) || null;
+  const l = [text.replace(/(?<![るすただいうくむぐぶつぬん。、])\s+/g, ''), text.replace(/\s+/g, '')].map(denyOf); const firm = l.find((x) => x?.sure || x?.doubt);
+  return !firm ? l.find(Boolean) || null : l.every((x) => x?.sure) ? firm : { said: firm.said, sure: false, doubt: true };
 };
 function auditTests(p) {
   const F = []; const A = (...x) => F.push(finding('テスト監査', ...x));
@@ -3302,36 +3318,60 @@ function joinHeader(rows) {
   });
   return rows.map((x, i) => (i === at ? x.map(() => '') : i === at + 1 ? head : x));
 }
-// いちばん左にある種類の分かる番号の列が、何の一覧かを示す。「No」「項番」「管理番号」だけでは決めない
-const ID_HEAD = /(?:id|番号|no\.?|#|コード|キー|key)$/;
+// 番号の列は、件名のすぐ左にあるものがその一覧の番号で、ほかは対応先の番号とみなす。「No」「項番」「管理番号」だけでは決めない
+const ID_HEAD = /(?:id|番号|no\.?|#|コード|キー|key)$|^(?:pr|プルリクエスト|コミット)$/;
+const TITLE_HEAD =
+  /件名|題名|要約|概要|タイトル|内容|title|summary|description|(?:試験|テスト|設計|変更|作業|要求|要件)名|^(?:課題|リスク|要求|要件)$/;
 const OWNERS = [
-  [/要求|要件|requirement/, []],
-  [/試験|テスト|ケース|test|case/, ['tests']],
+  [/要求|要件|requirement/, ['requirements']],
+  [/試験|テスト|ケース|test|case/, ['testResults', 'requiredTests']],
   [/不具合|障害|欠陥|バグ|bug|defect/, ['defects']],
   [/設計|design/, ['designs']],
-  [/変更|change|^pr/, ['changes']],
+  [/変更|change|^pr|プルリクエスト|コミット/, ['changes']],
   [/課題|issue/, ['issues']],
   [/リスク|risk/, ['risks', 'release.residualRisks']],
 ];
-const ownersOf = (r) => {
-  const ids = r.map(norm).filter((h) => ID_HEAD.test(h));
-  const found = ids.map((h) => OWNERS.find(([re]) => re.test(h))?.[1]).filter(Boolean);
-  return found[0] || [];
+const ownersOf = (heads) => {
+  const ids = heads.map((h, j) => ({ j, to: ID_HEAD.test(h) ? OWNERS.find(([re]) => re.test(h))?.[1] : undefined })).filter((x) => x.to);
+  const title = heads.findIndex((h) => TITLE_HEAD.test(h) && !ID_HEAD.test(h));
+  const named = title >= 0 && ids.find((x) => OWNERS.find(([re]) => re.test(heads[title]))?.[1] === x.to);
+  // 件名の左が「No」「管理番号」だけなら、右にある番号は対応先
+  return (named || ids.findLast((x) => x.j < title) || (title > 0 ? undefined : ids[0]))?.to || [];
 };
+// 一種類の一覧にだけ現れる列の組。番号の列より先に見て、上から順に当てはめる
+const SIGNS = [
+  ['release.residualRisks', (has) => has(/残留リスク|受容者/)],
+  ['controlTests', (has) => has(/操作の区分/)],
+  ['aiRuns', (has) => has(/^(?:ai)?(?:ツール|モデル|tool|model)(?:名)?$/) && !has(/作成者|実装者/)],
+  ['risks', (has) => has(/確率|probability/)],
+  [
+    'testResults',
+    (has) => has(/^(?:試験|テスト|実行)?(?:結果|合否|判定)$|result$/) && has(/(?:試験|テスト|ケース|test|case).*(?:id|番号|no\.?)$/),
+  ],
+  ['exemptions', (has) => has(/^(?:(?:対象外|除外)の?)?理由$/)],
+  ['requirements', (has) => has(/^(?:要求|要件)(?:内容|本文)$|^仕様$/) && !has(/^(?:試験|テスト|確認)(?:名|内容|項目)$|期待/)],
+  ['defects', (has) => has(/重大度|深刻度|severity|不具合内容/)],
+  // 優先度と重要度は、変更・設計・要求・試験の一覧にもある
+  ['defects', (has, owners) => has(/重要度|優先度|priority/) && (!owners.length || /^(?:defects|issues)$/.test(owners[0]))],
+  ['wbs', (has) => has(/日数|先行作業/)],
+];
 function guessTable(rows) {
   let best = null;
   rows.slice(0, 15).forEach((r, i) => {
+    const heads = r.map(norm);
+    const tests = guessMapping(r, 'testResults').status !== undefined && heads.some((h) => RESULT_HEAD.test(h) && !PLAN_HEAD.test(h));
     const fits = Object.entries(IMPORTS)
       .map(([t, { key, need = [], weak = {} }]) => ({ t, m: guessMapping(r, t), must: [...key, ...need], weak }))
-      .filter(({ m, must }) => must.every((k) => m[k] !== undefined));
-    const owners = ownersOf(r);
+      .filter(({ t, m, must }) => must.every((k) => m[k] !== undefined) && !(tests ? t === 'exemptions' : t === 'testResults'));
+    const own = ownersOf(heads);
+    const sign = SIGNS.find(([t, is]) => fits.some((x) => x.t === t) && is((re) => heads.some((h) => re.test(h)), own))?.[0];
+    const owners = sign ? [sign] : own;
     const owned = fits.some(({ t }) => owners.includes(t));
     for (const { t, m, weak } of fits) {
       if (owned && !owners.includes(t)) continue;
-      if (t === 'exemptions' && guessMapping(r, 'testResults').status !== undefined) continue;
       // 試験や不具合の一覧にも、変更IDとレビュー担当の列がある
       if (t === 'changes' && owners.length && !owned) continue;
-      const score = Object.entries(m).filter(([k, j]) => !weak[k] || norm(r[j]).includes(weak[k])).length - i * 0.01;
+      const score = Object.entries(m).filter(([k, j]) => !weak[k] || heads[j].includes(weak[k])).length - i * 0.01;
       if (!best || score > best.score) best = { target: t, headerRow: i, mapping: m, score };
     }
   });
@@ -3643,6 +3683,19 @@ const rowKey = (target) =>
       : (o) => o?.id;
 const at = (x, c) => c.split('.').reduce((y, k) => y?.[k], x);
 const put = (x, [k, ...rest], v) => ({ ...x, [k]: rest.length ? put(x?.[k], rest, v) : v });
+// 「はい」のときに条件が厳しくなる項目
+const MARKED = ['critical', 'controlChange', 'aiUsed', 'trainee', 'escaped', 'intolerable'];
+// 登録済みの値を消すと、合わない記録が見えなくなる項目。空欄の行では元の値を残す
+const KEEP = { vendors: ['subs'], designs: ['reqVersion'], people: ['assigned'] };
+const filled = (v) => (v !== null && typeof v === 'object' ? Object.keys(v).length > 0 : v !== undefined && v !== null && v !== '');
+/** 登録済みの同じ番号の行が持つ値。行によって違うときは、1つに決めずに全部を返す。 */
+const gather = (olds, c) => {
+  const vs = olds.map((x) => at(x, c)).filter(filled);
+  if (MARKED.includes(c)) return vs.includes(true) ? true : vs[0];
+  if (vs.some(Array.isArray)) return [...new Set(vs.flat())];
+  const uniq = [...new Set(vs)];
+  return uniq.length > 1 ? uniq.join('、') : uniq[0];
+};
 /** 同じ番号の行を取り込んだ後の行。表にない列は元の値を残し、内容が変わった行では、前の内容への承認と評価の記録を空欄に戻す。
  * mapped は、表の列か画面の一括の選択で値が決まった項目。 */
 function mergeRow(olds, row, target, mapped) {
@@ -3656,7 +3709,10 @@ function mergeRow(olds, row, target, mapped) {
     (olds.length > 1 ||
       differs(c) ||
       derived.some(([k, from, counts]) => counts && from === c && has(old[k]) && has(row[k]) && differs(k)));
-  let next = mapped.reduce((x, c) => put(x, c.split('.'), at(row, c) ?? ''), old);
+  // 同じ番号の行が登録済みに2件以上あるときは、消すと合わない記録が見えなくなる項目を1件目だけから引き継がない
+  const held = olds.length > 1 ? [...MARKED, ...(KEEP[target] || [])].filter((c) => !mapped.includes(c) && filled(gather(olds, c))) : [];
+  const first = held.reduce((x, c) => put(x, c.split('.'), gather(olds, c)), old);
+  let next = mapped.reduce((x, c) => put(x, c.split('.'), at(row, c) ?? ''), first);
   for (const [k, from] of derived) if (mapped.includes(from) && (has(row[k]) || differs(from))) next = { ...next, [k]: row[k] ?? '' };
   // 「いいえ」と書かれた不利な記録は消さない
   for (const [when, proof] of PROOF[target] || [])
@@ -3680,11 +3736,6 @@ const NAMES = [
   'acceptedBy',
   'owner',
 ];
-// 「はい」のときに条件が厳しくなる項目
-const MARKED = ['critical', 'controlChange', 'aiUsed', 'trainee', 'escaped', 'intolerable'];
-// 登録済みの値を消すと、合わない記録が見えなくなる項目。空欄の行では元の値を残す
-const KEEP = { vendors: ['subs'], designs: ['reqVersion'], people: ['assigned'] };
-const filled = (v) => (v !== null && typeof v === 'object' ? Object.keys(v).length > 0 : v !== undefined && v !== null && v !== '');
 const shown = (v) => (v === true ? 'はい' : Array.isArray(v) ? v.join('、') : String(v));
 /** 表の行を案件データの形にする。invalid は読めなかった値、cleared は空欄の列が消す登録済みの値。row は表の行番号（base.headerRow は見出し行の位置）。 */
 function mapRows(rows, target, mapping, base = {}) {
@@ -3845,9 +3896,9 @@ function mapRows(rows, target, mapping, base = {}) {
     }
     // 空欄の列が登録済みの値を消すときは知らせる。消すと判定が良い側へ動く項目は、元の値を残す
     const mine = rowKey(target)(out.at(-1));
-    const before = has(mine) ? olds.find((y) => rowKey(target)(y) === mine) : undefined;
-    for (const k of before ? Object.keys(spec.cols) : []) {
-      const was = at(before, k);
+    const before = has(mine) ? olds.filter((y) => rowKey(target)(y) === mine) : [];
+    for (const k of before.length ? Object.keys(spec.cols) : []) {
+      const was = gather(before, k);
       if (!(mapping[k] >= 0) || mapping[k] === '' || has(String(r[mapping[k]] ?? '')) || !filled(was)) continue;
       const marked = MARKED.includes(k) && was === true;
       if (!marked && !KEEP[target]?.includes(k)) {

@@ -1110,36 +1110,60 @@ export function joinHeader(rows) {
   });
   return rows.map((x, i) => (i === at ? x.map(() => '') : i === at + 1 ? head : x));
 }
-// いちばん左にある種類の分かる番号の列が、何の一覧かを示す。「No」「項番」「管理番号」だけでは決めない
-const ID_HEAD = /(?:id|番号|no\.?|#|コード|キー|key)$/;
+// 番号の列は、件名のすぐ左にあるものがその一覧の番号で、ほかは対応先の番号とみなす。「No」「項番」「管理番号」だけでは決めない
+const ID_HEAD = /(?:id|番号|no\.?|#|コード|キー|key)$|^(?:pr|プルリクエスト|コミット)$/;
+const TITLE_HEAD =
+  /件名|題名|要約|概要|タイトル|内容|title|summary|description|(?:試験|テスト|設計|変更|作業|要求|要件)名|^(?:課題|リスク|要求|要件)$/;
 const OWNERS = [
-  [/要求|要件|requirement/, []],
-  [/試験|テスト|ケース|test|case/, ['tests']],
+  [/要求|要件|requirement/, ['requirements']],
+  [/試験|テスト|ケース|test|case/, ['testResults', 'requiredTests']],
   [/不具合|障害|欠陥|バグ|bug|defect/, ['defects']],
   [/設計|design/, ['designs']],
-  [/変更|change|^pr/, ['changes']],
+  [/変更|change|^pr|プルリクエスト|コミット/, ['changes']],
   [/課題|issue/, ['issues']],
   [/リスク|risk/, ['risks', 'release.residualRisks']],
 ];
-const ownersOf = (r) => {
-  const ids = r.map(norm).filter((h) => ID_HEAD.test(h));
-  const found = ids.map((h) => OWNERS.find(([re]) => re.test(h))?.[1]).filter(Boolean);
-  return found[0] || [];
+const ownersOf = (heads) => {
+  const ids = heads.map((h, j) => ({ j, to: ID_HEAD.test(h) ? OWNERS.find(([re]) => re.test(h))?.[1] : undefined })).filter((x) => x.to);
+  const title = heads.findIndex((h) => TITLE_HEAD.test(h) && !ID_HEAD.test(h));
+  const named = title >= 0 && ids.find((x) => OWNERS.find(([re]) => re.test(heads[title]))?.[1] === x.to);
+  // 件名の左が「No」「管理番号」だけなら、右にある番号は対応先
+  return (named || ids.findLast((x) => x.j < title) || (title > 0 ? undefined : ids[0]))?.to || [];
 };
+// 一種類の一覧にだけ現れる列の組。番号の列より先に見て、上から順に当てはめる
+const SIGNS = [
+  ['release.residualRisks', (has) => has(/残留リスク|受容者/)],
+  ['controlTests', (has) => has(/操作の区分/)],
+  ['aiRuns', (has) => has(/^(?:ai)?(?:ツール|モデル|tool|model)(?:名)?$/) && !has(/作成者|実装者/)],
+  ['risks', (has) => has(/確率|probability/)],
+  [
+    'testResults',
+    (has) => has(/^(?:試験|テスト|実行)?(?:結果|合否|判定)$|result$/) && has(/(?:試験|テスト|ケース|test|case).*(?:id|番号|no\.?)$/),
+  ],
+  ['exemptions', (has) => has(/^(?:(?:対象外|除外)の?)?理由$/)],
+  ['requirements', (has) => has(/^(?:要求|要件)(?:内容|本文)$|^仕様$/) && !has(/^(?:試験|テスト|確認)(?:名|内容|項目)$|期待/)],
+  ['defects', (has) => has(/重大度|深刻度|severity|不具合内容/)],
+  // 優先度と重要度は、変更・設計・要求・試験の一覧にもある
+  ['defects', (has, owners) => has(/重要度|優先度|priority/) && (!owners.length || /^(?:defects|issues)$/.test(owners[0]))],
+  ['wbs', (has) => has(/日数|先行作業/)],
+];
 export function guessTable(rows) {
   let best = null;
   rows.slice(0, 15).forEach((r, i) => {
+    const heads = r.map(norm);
+    const tests = guessMapping(r, 'testResults').status !== undefined && heads.some((h) => RESULT_HEAD.test(h) && !PLAN_HEAD.test(h));
     const fits = Object.entries(IMPORTS)
       .map(([t, { key, need = [], weak = {} }]) => ({ t, m: guessMapping(r, t), must: [...key, ...need], weak }))
-      .filter(({ m, must }) => must.every((k) => m[k] !== undefined));
-    const owners = ownersOf(r);
+      .filter(({ t, m, must }) => must.every((k) => m[k] !== undefined) && !(tests ? t === 'exemptions' : t === 'testResults'));
+    const own = ownersOf(heads);
+    const sign = SIGNS.find(([t, is]) => fits.some((x) => x.t === t) && is((re) => heads.some((h) => re.test(h)), own))?.[0];
+    const owners = sign ? [sign] : own;
     const owned = fits.some(({ t }) => owners.includes(t));
     for (const { t, m, weak } of fits) {
       if (owned && !owners.includes(t)) continue;
-      if (t === 'exemptions' && guessMapping(r, 'testResults').status !== undefined) continue;
       // 試験や不具合の一覧にも、変更IDとレビュー担当の列がある
       if (t === 'changes' && owners.length && !owned) continue;
-      const score = Object.entries(m).filter(([k, j]) => !weak[k] || norm(r[j]).includes(weak[k])).length - i * 0.01;
+      const score = Object.entries(m).filter(([k, j]) => !weak[k] || heads[j].includes(weak[k])).length - i * 0.01;
       if (!best || score > best.score) best = { target: t, headerRow: i, mapping: m, score };
     }
   });
@@ -1451,6 +1475,19 @@ export const rowKey = (target) =>
       : (o) => o?.id;
 const at = (x, c) => c.split('.').reduce((y, k) => y?.[k], x);
 const put = (x, [k, ...rest], v) => ({ ...x, [k]: rest.length ? put(x?.[k], rest, v) : v });
+// 「はい」のときに条件が厳しくなる項目
+const MARKED = ['critical', 'controlChange', 'aiUsed', 'trainee', 'escaped', 'intolerable'];
+// 登録済みの値を消すと、合わない記録が見えなくなる項目。空欄の行では元の値を残す
+const KEEP = { vendors: ['subs'], designs: ['reqVersion'], people: ['assigned'] };
+const filled = (v) => (v !== null && typeof v === 'object' ? Object.keys(v).length > 0 : v !== undefined && v !== null && v !== '');
+/** 登録済みの同じ番号の行が持つ値。行によって違うときは、1つに決めずに全部を返す。 */
+const gather = (olds, c) => {
+  const vs = olds.map((x) => at(x, c)).filter(filled);
+  if (MARKED.includes(c)) return vs.includes(true) ? true : vs[0];
+  if (vs.some(Array.isArray)) return [...new Set(vs.flat())];
+  const uniq = [...new Set(vs)];
+  return uniq.length > 1 ? uniq.join('、') : uniq[0];
+};
 /** 同じ番号の行を取り込んだ後の行。表にない列は元の値を残し、内容が変わった行では、前の内容への承認と評価の記録を空欄に戻す。
  * mapped は、表の列か画面の一括の選択で値が決まった項目。 */
 export function mergeRow(olds, row, target, mapped) {
@@ -1464,7 +1501,10 @@ export function mergeRow(olds, row, target, mapped) {
     (olds.length > 1 ||
       differs(c) ||
       derived.some(([k, from, counts]) => counts && from === c && has(old[k]) && has(row[k]) && differs(k)));
-  let next = mapped.reduce((x, c) => put(x, c.split('.'), at(row, c) ?? ''), old);
+  // 同じ番号の行が登録済みに2件以上あるときは、消すと合わない記録が見えなくなる項目を1件目だけから引き継がない
+  const held = olds.length > 1 ? [...MARKED, ...(KEEP[target] || [])].filter((c) => !mapped.includes(c) && filled(gather(olds, c))) : [];
+  const first = held.reduce((x, c) => put(x, c.split('.'), gather(olds, c)), old);
+  let next = mapped.reduce((x, c) => put(x, c.split('.'), at(row, c) ?? ''), first);
   for (const [k, from] of derived) if (mapped.includes(from) && (has(row[k]) || differs(from))) next = { ...next, [k]: row[k] ?? '' };
   // 「いいえ」と書かれた不利な記録は消さない
   for (const [when, proof] of PROOF[target] || [])
@@ -1488,11 +1528,6 @@ const NAMES = [
   'acceptedBy',
   'owner',
 ];
-// 「はい」のときに条件が厳しくなる項目
-const MARKED = ['critical', 'controlChange', 'aiUsed', 'trainee', 'escaped', 'intolerable'];
-// 登録済みの値を消すと、合わない記録が見えなくなる項目。空欄の行では元の値を残す
-const KEEP = { vendors: ['subs'], designs: ['reqVersion'], people: ['assigned'] };
-const filled = (v) => (v !== null && typeof v === 'object' ? Object.keys(v).length > 0 : v !== undefined && v !== null && v !== '');
 const shown = (v) => (v === true ? 'はい' : Array.isArray(v) ? v.join('、') : String(v));
 /** 表の行を案件データの形にする。invalid は読めなかった値、cleared は空欄の列が消す登録済みの値。row は表の行番号（base.headerRow は見出し行の位置）。 */
 export function mapRows(rows, target, mapping, base = {}) {
@@ -1653,9 +1688,9 @@ export function mapRows(rows, target, mapping, base = {}) {
     }
     // 空欄の列が登録済みの値を消すときは知らせる。消すと判定が良い側へ動く項目は、元の値を残す
     const mine = rowKey(target)(out.at(-1));
-    const before = has(mine) ? olds.find((y) => rowKey(target)(y) === mine) : undefined;
-    for (const k of before ? Object.keys(spec.cols) : []) {
-      const was = at(before, k);
+    const before = has(mine) ? olds.filter((y) => rowKey(target)(y) === mine) : [];
+    for (const k of before.length ? Object.keys(spec.cols) : []) {
+      const was = gather(before, k);
       if (!(mapping[k] >= 0) || mapping[k] === '' || has(String(r[mapping[k]] ?? '')) || !filled(was)) continue;
       const marked = MARKED.includes(k) && was === true;
       if (!marked && !KEEP[target]?.includes(k)) {

@@ -213,6 +213,8 @@ const PEOPLE = { requirements: [['approvedBy']], requiredTests: [['expectedBy']]
 const yesNoRow = (x, keys) => (isRow(x) ? { ...x, ...Object.fromEntries(keys.filter((k) => k in x && typeof x[k] !== 'boolean').map((k) => [k, null])) } : x);
 const tidyVendor = (v) => (isRow(v) ? { ...v, ...(isRow(v.contract) ? { contract: yesNoRow(v.contract, ['aiAllowed', 'training', 'logs', 'deletion']) } : {}), ...(isRow(v.actual) ? { actual: yesNoRow(v.actual, ['training', 'logs', 'deletion']) } : {}), ...(isRow(v.declared) ? { declared: yesNoRow(v.declared, ['aiUsed']) } : {}),
   ...(Array.isArray(v.deliverables) ? { deliverables: v.deliverables.map((d) => yesNoRow(d, ['hasRequirementMap', 'hasBuildInfo', 'hasExecutionLog'])) } : {}) } : v);
+// 重要な誤りの未検出が一覧でなく1つの値で書かれていたら、1件の未検出とみなす。「なし」「0」は0件
+const survivedList = (v) => (Array.isArray(v) ? v : !has(v) || /^(?:0|なし|無し|[-‐–—―ー]+)$/.test(String(v).trim()) ? [] : [v]);
 /** 空欄の代わりに書かれた記号や語と、はい・いいえに読めない値を空欄に直した案件を返す。元の案件は変えない。 */
 function tidy(p) {
   const lists = Object.fromEntries(Object.entries(PEOPLE).filter(([k]) => Array.isArray(p[k])).map(([k, [who, texts]]) => [k, p[k].map((x) => tidyRow(x, who, texts))]));
@@ -220,7 +222,8 @@ function tidy(p) {
   const gates = isRow(p.gates) ? { gates: Object.fromEntries(Object.entries(p.gates).map(([k, x]) => [k, tidyRow(x, [], ['note'])])) } : {};
   const release = isRow(p.release) && Array.isArray(p.release.residualRisks) ? { release: { ...p.release, residualRisks: p.release.residualRisks.map((x) => tidyRow(x, ['acceptedBy'], ['title'])) } } : {};
   const records = { ...(Array.isArray(p.vendors) ? { vendors: p.vendors.map(tidyVendor) } : {}), ...(Array.isArray(p.aiRuns) ? { aiRuns: p.aiRuns.map((x) => yesNoRow(x, ['blocked'])) } : {}) };
-  return { ...p, ...lists, ...one, ...gates, ...release, ...records };
+  const mutation = isRow(p.mutation) && has(p.mutation.criticalSurvived) ? { mutation: { ...p.mutation, criticalSurvived: survivedList(p.mutation.criticalSurvived) } } : {};
+  return { ...p, ...lists, ...one, ...gates, ...release, ...records, ...mutation };
 }
 
 // ---- 指摘の処理 ----
@@ -825,13 +828,14 @@ function computeMetrics(p, audit = auditTests(p), cat = null, guardIn = null) {
   card('M02', '開発リードタイム（中央値）', lt.length ? round(median(lt), 1) : null, '時間', lt.length ? `P90 ${p90(lt)}時間、最大 ${Math.max(...lt)}時間、${lt.length}件` : '入力なし');
   let queue = null; const q = arr(m.queue);
   if (q.length) {
-    let cur = num(m.queueOpening) || 0; const opening = cur;
-    const series = q.map((d) => { cur = cur + (d.newReq || 0) + (d.rereq || 0) - (d.judged || 0) - (d.cancelled || 0); return { label: d.label, inflow: (d.newReq || 0) + (d.rereq || 0), judged: d.judged || 0, cancelled: d.cancelled || 0, closing: cur }; });
-    queue = { opening, series, closing: cur, inflow: sum(series.map((s) => s.inflow)), judged: sum(series.map((s) => s.judged)), cancelled: sum(series.map((s) => s.cancelled)) };
-    if (queue.inflow > queue.judged) A('ME-02', queue.closing >= opening * 2 && queue.closing - opening >= 5 ? 'High' : 'Medium', 'レビュー依頼の流入が判定数を上回る', 'M03', `流入${queue.inflow}件、判定${queue.judged}件、未処理 ${opening}→${queue.closing}件`, '新規着手を制限し、最後の一人の審査を待つ仕事から解消する。', ROLE.arch, '3.13');
-    if (series.some((s) => s.closing < 0)) A('ME-09', 'Medium', 'レビュー件数の集計が負になる', 'M03', '期末未処理が0件を下回る期間がある', '期首件数か判定件数の記録を確認する。', ROLE.pmo, '3.13');
+    const opening = num(m.queueOpening); let cur = opening ?? 0; const known = (v) => (opening === null ? null : v);
+    const series = q.map((d) => { cur = cur + (d.newReq || 0) + (d.rereq || 0) - (d.judged || 0) - (d.cancelled || 0); return { label: d.label, inflow: (d.newReq || 0) + (d.rereq || 0), judged: d.judged || 0, cancelled: d.cancelled || 0, closing: known(cur) }; });
+    queue = { opening, series, closing: known(cur), inflow: sum(series.map((s) => s.inflow)), judged: sum(series.map((s) => s.judged)), cancelled: sum(series.map((s) => s.cancelled)) };
+    if (queue.inflow > queue.judged) A('ME-02', cur >= (opening ?? 0) * 2 && cur - (opening ?? 0) >= 5 ? 'High' : 'Medium', 'レビュー依頼の流入が判定数を上回る', 'M03', `流入${queue.inflow}件、判定${queue.judged}件、未処理 ${opening === null ? '不明（期首が未入力）' : `${opening}→${queue.closing}件`}`, '新規着手を制限し、最後の一人の審査を待つ仕事から解消する。', ROLE.arch, '3.13');
+    if (opening === null) A('ME-10', 'Medium', 'レビュー待ちの期首が空欄で、滞留を計算できない', 'M03', `未入力: 期首の件数。期間中の増減 ${cur >= 0 ? '＋' : '−'}${Math.abs(cur)}件`, '空欄は0とみなさない。期首の件数を確かめ、0件なら0と入力する。', ROLE.pmo, '3.13', { status: '不明' });
+    if (series.some((s) => s.closing !== null && s.closing < 0)) A('ME-09', 'Medium', 'レビュー件数の集計が負になる', 'M03', '期末未処理が0件を下回る期間がある', '期首件数か判定件数の記録を確認する。', ROLE.pmo, '3.13');
   }
-  card('M03', 'レビュー滞留', queue ? queue.closing : null, '件', queue ? `期首${queue.opening}件、流入${queue.inflow}件、判定${queue.judged}件、取消${queue.cancelled}件` : '入力なし', queue && queue.closing > queue.opening ? 'warn' : '');
+  card('M03', 'レビュー滞留', queue ? queue.closing : null, '件', queue ? `期首${queue.opening === null ? 'は未入力' : `${queue.opening}件`}、流入${queue.inflow}件、判定${queue.judged}件、取消${queue.cancelled}件` : '入力なし', queue && queue.closing !== null && queue.closing > queue.opening ? 'warn' : '');
   const before = groupCost(m.cost?.before, m.cost?.after, true); const after = groupCost(m.cost?.after, m.cost?.before, false); const lack = [before, after].flatMap((g, k) => (g ? g.missing.map((x) => `${k ? 'AI利用' : '従来'}の${x}`) : []));
   card('M04', '人の検証負荷', after ? after.verifyPerItem : null, '人時/件', after ? `従来 ${before?.verifyPerItem ?? '不明'}人時/件` : '入力なし', before && after && after.verifyPerItem !== null && before.verifyPerItem !== null && after.verifyPerItem > before.verifyPerItem ? 'warn' : '');
   card('M05', '手戻り比率', after ? after.reworkRate : null, '%', after ? `従来 ${before?.reworkRate ?? '不明'}%` : '入力なし', before && after && after.reworkRate !== null && before.reworkRate !== null && after.reworkRate > before.reworkRate ? 'warn' : '');
@@ -859,10 +863,11 @@ function computeMetrics(p, audit = auditTests(p), cat = null, guardIn = null) {
   let breakeven = null; const be = m.breakeven;
   if (be && has(be.unitBefore) && has(be.unitAfter)) {
     const d = be.unitBefore - be.unitAfter; const fixed = num(be.fixed); const half = (num(be.reviewPerMonth) === null) !== (num(be.months) === null); const cap = num(be.reviewPerMonth) !== null && num(be.months) !== null ? num(be.reviewPerMonth) * num(be.months) : null; const plan = num(be.volume); const vol = plan === null || half ? null : cap === null ? plan : Math.min(plan, cap);
-    breakeven = { unitDiff: d, count: d > 0 && fixed !== null ? Math.max(0, Math.ceil(fixed / d - 1e-9)) : null, volume: plan, cap, effective: vol, diffAtVolume: vol === null || fixed === null ? null : d * vol - fixed };
+    breakeven = { unitBefore: num(be.unitBefore), unitAfter: num(be.unitAfter), unitDiff: d, count: d > 0 && fixed !== null ? Math.max(0, Math.ceil(fixed / d - 1e-9)) : null, volume: plan, cap, effective: vol, diffAtVolume: vol === null || fixed === null ? null : d * vol - fixed };
     const blank = [...(fixed === null ? ['初期費用'] : []), ...(half ? [num(be.months) === null ? '対象期間（月）' : '審査できる件数（月）'] : [])];
     if (blank.length) A('ME-08', 'Medium', '損益分岐の入力に空欄があり、回収できるか計算できない', 'breakeven', `未入力: ${blank.join('、')}`, '空欄は0や上限なしとみなさない。値を入力して計算し直す。', ROLE.sponsor, '3.17', { status: '不明' });
     if (breakeven.diffAtVolume !== null && breakeven.diffAtVolume < 0) A('ME-08', 'Medium', '見込み件数では初期費用を回収できない', 'breakeven', d > 0 ? `損益分岐${breakeven.count}件、見込み${plan}件${cap !== null ? `、審査できる件数${cap}件` : ''}、差額 ${breakeven.diffAtVolume.toLocaleString('en-US')}円` : '1件当たりの費用が従来以上', '審査できる件数を上限に計算し直し、対象か条件を変える。', ROLE.sponsor, '3.17');
+    if (d > 0 && before && after && before.unit !== null && after.unit !== null && after.unit >= before.unit) A('ME-14', 'Medium', '損益分岐の前提の単価が、実績と逆になっている', 'breakeven', `前提は1件 ${breakeven.unitBefore.toLocaleString('en-US')}円→${breakeven.unitAfter.toLocaleString('en-US')}円、実績は ${before.unit.toLocaleString('en-US')}円→${after.unit.toLocaleString('en-US')}円。実績のままでは、件数を増やしても初期費用を回収できない`, '前提と実績の費用の範囲をそろえ、実績の単価で計算し直す。', ROLE.sponsor, '3.17');
   }
   let dora = null; const o = m.dora;
   if (o && num(o.deploys) > 0) dora = { frequency: o.weeks ? round(o.deploys / o.weeks, 1) : null, leadMedian: median(nums(o.leadHours)), leadP90: p90(nums(o.leadHours)), changeFailRate: num(o.failed) === null ? null : pct(o.failed, o.deploys), reworkRate: num(o.unplanned) === null ? null : pct(o.unplanned, o.deploys), recoveryMedian: median(nums(o.recoveryHours)), unrecovered: num(o.unrecovered) };
@@ -912,7 +917,7 @@ function planWork(tasks, slots = []) {
   const ideal = windows.length && l.some((t) => t.useSlot) ? run(true).finish : null;
   return { finish: r.finish, slip: r.finish !== null && ideal !== null ? r.finish - ideal : null, critical, rows: [...r.done.values()].map(({ from, ...x }) => ({ ...x, critical: critical.includes(x.id) })), missed: r.missed, problem: r.none ? '準備に間に合う試験の枠がない' : '' };
 }
-function predictRisks(p, metricsIn = null) {
+function predictRisks(p, metricsIn = null, auditIn = null) {
   const F = []; const A = (...x) => F.push(finding('リスク予測', ...x));
   const asOf = p.project?.asOf || ''; const due = p.project?.dueDate || ''; const t = p.trend; const signals = []; const seen = { wait: false, rework: false, verify: false, waitGap: false, escaped: false };
   const sig = (id, area, label, before, after, note, level) => signals.push({ id, area, label, before, after, note, level });
@@ -945,12 +950,12 @@ function predictRisks(p, metricsIn = null) {
   let retest = null; const rt = p.retest;
   if (rt && num(rt.perDay) !== null && num(rt.days) !== null) { const need = num(rt.items) ?? sum(types.map((x) => x.items)); const possible = num(rt.perDay) * num(rt.days); retest = { need, possible, short: Math.max(0, need - possible) }; if (retest.short) A('RP-11', 'High', '期限までに再試験を終えられない', '再試験', `必要${need}件、できる件数 ${rt.perDay}件×${rt.days}日＝${possible}件（${retest.short}件不足）`, '試験環境の枠を増やすか、再試験の対象と順序を決め直す。', ROLE.pm, '2.23'); }
   // 作業の前後関係と試験の枠
-  const plan = planWork(p.wbs, p.testSlots); const dueDay = num(p.schedule?.dueDay);
+  const plan = planWork(p.wbs, p.testSlots); const dueDay = num(p.schedule?.dueDay); const planOver = plan && plan.finish !== null && dueDay !== null ? Math.max(0, plan.finish - dueDay) : null;
   if (plan) {
-    const late = plan.finish !== null && dueDay !== null && plan.finish > dueDay; const over = late ? `。期限 第${dueDay}日を${plan.finish - dueDay}日超過` : '';
-    if (plan.problem && plan.finish === null) { const m = plan.missed[0]; A('RP-12', m ? 'High' : 'Medium', m ? '準備に間に合う試験の枠がない' : '工程の日程を計算できない', m ? m.id : 'wbs', m ? `${m.id}: 準備の完了 第${m.ready}日` : plan.problem, m ? '枠を追加で確保するか、準備を早める。' : '日数と先行作業を直す。', ROLE.pm, '2.13', m ? {} : { status: '不明' }); }
-    for (const m of plan.missed.filter((x) => x.used)) A('RP-12', late ? 'High' : 'Medium', '準備が試験の枠に間に合わず、次の枠になる', m.id, `${m.id}: 準備の完了 第${m.ready}日、最初の枠 第${m.first.start}日開始、使える枠 第${m.used.start}日開始。完了 第${plan.finish}日（最初の枠なら${plan.slip}日早い）${over}`, '準備を早める、枠の申込条件を変える、期限を見直すのどれかを決める。', ROLE.pm, '2.13');
-    if (late && !plan.missed.length) A('RP-12', 'High', '作業の前後関係から見て期限に間に合わない', 'wbs', `完了 第${plan.finish}日${over}。日程を決めている作業 ${plan.critical.join('→')}`, '日程を決めている作業を短縮する。ほかの作業を早めても完了日は変わらない。', ROLE.pm, '2.12');
+    const late = plan.finish !== null && dueDay !== null && plan.finish > dueDay; const over = late ? `。期限 第${dueDay}稼働日を${plan.finish - dueDay}稼働日超過` : '';
+    if (plan.problem && plan.finish === null) { const m = plan.missed[0]; A('RP-12', m ? 'High' : 'Medium', m ? '準備に間に合う試験の枠がない' : '工程の日程を計算できない', m ? m.id : 'wbs', m ? `${m.id}: 準備の完了 第${m.ready}稼働日` : plan.problem, m ? '枠を追加で確保するか、準備を早める。' : '日数と先行作業を直す。', ROLE.pm, '2.13', m ? {} : { status: '不明' }); }
+    for (const m of plan.missed.filter((x) => x.used)) A('RP-12', late ? 'High' : 'Medium', '準備が試験の枠に間に合わず、次の枠になる', m.id, `${m.id}: 準備の完了 第${m.ready}稼働日、最初の枠 第${m.first.start}稼働日開始、使える枠 第${m.used.start}稼働日開始。完了 第${plan.finish}稼働日（最初の枠なら${plan.slip}稼働日早い）${over}`, '準備を早める、枠の申込条件を変える、期限を見直すのどれかを決める。', ROLE.pm, '2.13');
+    if (late && !plan.missed.length) A('RP-12', 'High', '作業の前後関係から見て期限に間に合わない', 'wbs', `工程表の計算: 完了 第${plan.finish}稼働日${over}。日程を決めている作業 ${plan.critical.join('→')}`, '日程を決めている作業を短縮する。ほかの作業を早めても完了日は変わらない。', ROLE.pm, '2.12');
   }
   // 納期: 受入実績の速度で残件を割る
   let schedule = null; const s = p.schedule;
@@ -985,13 +990,17 @@ function predictRisks(p, metricsIn = null) {
   // リスク台帳: 対策費 ÷ 回避できる費用 ＝ 損益が等しくなる発生確率
   const register = arr(p.risks).map((r) => {
     const be = num(r.avoidable) > 0 && num(r.mitigation) !== null ? pct(r.mitigation, r.avoidable, 1) : null; const prob = num(r.probability);
-    const advice = r.intolerable ? '費用に関係なく対策' : be === null ? '費用の入力待ち' : prob === null ? `発生確率が${be}%を超えるなら対策` : prob >= be ? '対策する' : '対策費が期待値を上回る';
+    const arisen = r.state === '発生済み'; const proven = r.state === '効果確認済み' && has(r.verifiedBy);
+    const advice = arisen ? '発生済み。課題として対応する' : r.intolerable ? '費用に関係なく対策' : be === null ? '費用の入力待ち' : prob === null ? `発生確率が${be}%を超えるなら対策` : prob >= be ? '対策する' : '対策費が期待値を上回る';
     const left = has(r.deadline) && asOf ? daysBetween(asOf, r.deadline) : null;
     if (!has(r.owner) || !has(r.trigger)) A('RP-08', 'Medium', 'リスクに担当者か兆候がない', r.id, `${r.id}「${r.title}」`, '兆候・手を打つ時点・担当を決める。', ROLE.pm, '2.19');
-    if (r.intolerable && !(r.state === '効果確認済み' && has(r.verifiedBy))) A('RP-16', 'High', '許容しないリスクの対策の効果を確かめていない', r.id, `${r.id}「${r.title}」: 対策の状況 ${r.state || '空欄'}${r.state === '効果確認済み' ? '、確かめた人 空欄' : ''}、期限 ${r.deadline || '空欄'}`, '費用にかかわらず対策し、効果を確かめた人を記録する。', r.owner || ROLE.pm, '2.19');
-    if (left !== null && left <= 7) A('RP-09', r.intolerable ? 'High' : 'Medium', left < 0 ? '対策の期限を過ぎている' : '対策の期限が7日以内', r.id, `${r.id}「${r.title}」期限 ${r.deadline}`, `選択肢が消える前に決める。${advice}。`, r.owner || ROLE.pm, '2.19');
+    if (arisen) A('RP-19', r.intolerable ? 'High' : 'Medium', '発生したリスクを課題として扱っていない', r.id, `${r.id}「${r.title}」: 状況 発生済み${num(r.avoidable) === null ? '、損失の見込み 未入力' : `、損失の見込み ${r.avoidable}`}`, '課題に登録して担当と期限を決め、損失の見込みを完了見込み費用に入れる。', r.owner || ROLE.pm, '2.19');
+    if (r.intolerable && !proven) A('RP-16', 'High', '許容しないリスクの対策の効果を確かめていない', r.id, `${r.id}「${r.title}」: 対策の状況 ${r.state || '空欄'}${r.state === '効果確認済み' ? '、確かめた人 空欄' : ''}、期限 ${r.deadline || '空欄'}`, '費用にかかわらず対策し、効果を確かめた人を記録する。', r.owner || ROLE.pm, '2.19');
+    if (left !== null && left <= 7 && !arisen && !proven) A('RP-09', r.intolerable ? 'High' : 'Medium', left < 0 ? '対策の期限を過ぎている' : '対策の期限が7日以内', r.id, `${r.id}「${r.title}」期限 ${r.deadline}`, `選択肢が消える前に決める。${advice}。`, r.owner || ROLE.pm, '2.19');
     return { ...r, breakEven: be, advice, daysLeft: left };
   }).sort((x, y) => (y.intolerable ? 1 : 0) - (x.intolerable ? 1 : 0) || (x.daysLeft ?? 9999) - (y.daysLeft ?? 9999) || cmp(x.id, y.id));
+  const waits = [['推移の表', num(t?.after?.waiting)], ['日別のレビューの期末', metricsIn?.queue ? num(metricsIn.queue.closing) : null], ['審査能力の滞留', num(cp?.backlog)]].filter(([, v]) => v !== null);
+  if (uniq(waits.map(([, v]) => v)).length > 1) A('RP-20', 'Medium', 'レビュー待ちの件数が記録によって違う', 'trend', waits.map(([k, v]) => `${k} ${v}件`).join('、'), '対象の範囲と集計の日をそろえるか、違う理由を記録する。違うままだと、投入の上限と解消までの期間が変わる。', ROLE.pmo, '3.13');
   // 不具合が集まっている要求
   const placed = arr(p.defects).filter((d) => has(d.reqId)); const hotspots = uniq(placed.map((d) => d.reqId)).map((id) => { const l = placed.filter((d) => d.reqId === id); return { id, count: l.length, total: placed.length, rate: pct(l.length, placed.length), major: l.filter((d) => ['Critical', 'High'].includes(d.severity)).length }; }).sort((x, y) => y.count - x.count || cmp(x.id, y.id));
   if (hotspots[0] && hotspots[0].count >= 3 && hotspots[0].rate >= 50) A('RP-18', 'Medium', '不具合が1つの要求に集まっている', hotspots[0].id, `${hotspots[0].id}: ${hotspots[0].count}/${hotspots[0].total}件（${hotspots[0].rate}%）`, '要求の書き方・決定表・生成の設定のどれが原因かを先に調べる。', ROLE.qa, '3.2');
@@ -1001,7 +1010,9 @@ function predictRisks(p, metricsIn = null) {
   const late = schedule && (schedule.weeks === null ? schedule.remaining > 0 : schedule.remaining > 0 && schedule.delayDays === null);
   const levels = { 納期: schedule && schedule.weeks === null && schedule.remaining > 0 ? '高' : area(['RP-06', 'RP-07', 'RP-12'], !!schedule || !!plan, late), 品質: area(['RP-03', 'RP-17'], seen.rework || seen.escaped), 費用: area(['RP-05', 'RP-04', 'RP-13', 'RP-14'], (budget && budget.eac !== null) || seen.verify, budget && budget.eac === null), 検証能力: area(['RP-01', 'RP-02', 'RP-11'], types.length > 0 || retest || seen.wait || (capacity && capacity.inflow !== null), seen.waitGap || (capacity && (capacity.inflow === null || capacity.backlog === null))) };
   if (clash) levels.納期 = '不明';
-  return { types, retest, plan, hotspots, available: !!(t || cp || s || b || types.length || plan || arr(p.risks).length), levels, signals, capacity, schedule, budget, register, findings: sortFindings(F) };
+  // 必須試験の合格を確認できない版の品質は、手戻りの傾向がよくても「高」。どの画面と報告書も、この値を使う
+  if (auditIn?.available && auditIn.verdict !== '受入可の勧告') levels.品質 = '高';
+  return { types, retest, plan, planOver, period: { before: t?.beforePeriod || '', after: t?.afterPeriod || '' }, hotspots, available: !!(t || cp || s || b || types.length || plan || arr(p.risks).length), levels, signals, capacity, schedule, budget, register, findings: sortFindings(F) };
 }
 
 // ---- 協力会社 ----
@@ -1137,7 +1148,10 @@ function releaseDecision(p, ctx) {
   // 分離の検討: 不足がある要求に関係しない変更
   const badReq = new Set(trace.rows.filter((r) => r.gaps.some((g) => g.startsWith('合格未確認') || g.startsWith('前の版') || ['必須試験なし', '試験がすべて対象外'].includes(g))).map((r) => r.reqId));
   const badChange = new Set(trace.findings.filter((f) => ['TR-05', 'TR-06', 'TR-07', 'TR-08', 'TR-09', 'TR-11', 'TR-17', 'TR-19', 'TR-20', 'TR-21'].includes(f.ruleId)).map((f) => f.target));
-  const changes = arr(p.changes).map((c) => ({ id: c.id, title: c.title, hold: arr(c.reqIds).some((r) => badReq.has(r)) || badChange.has(c.id) }));
+  // 重大な不具合、AI利用の違反、納入物の不一致が残る変更も、分けて出荷する候補にしない
+  const openBad = arr(p.defects).filter((d) => d.status !== 'closed' && heavy(d)); const badRun = new Set(guard.findings.filter(heavy).map((f) => f.target)); const badItem = new Set(vendors.findings.filter((f) => heavy(f) && ['VN-05', 'VN-06', 'VN-07', 'VN-11'].includes(f.ruleId)).map((f) => f.target));
+  const tainted = new Set([...openBad.map((d) => d.changeId), ...arr(p.aiRuns).filter((x) => badRun.has(x.id)).map((x) => x.changeId), ...arr(p.vendors).flatMap((v) => arr(v.deliverables)).filter((x) => badItem.has(x.id)).map((x) => x.changeId)].filter(has));
+  const changes = arr(p.changes).map((c) => ({ id: c.id, title: c.title, hold: arr(c.reqIds).some((r) => badReq.has(r) || openBad.some((d) => same(d.reqId, r))) || badChange.has(c.id) || tainted.has(c.id) }));
   const held = changes.filter((c) => c.hold); const free = changes.filter((c) => !c.hold);
   const split = ng.length && held.length && free.length ? { hold: held.map((c) => c.id), candidates: free.map((c) => c.id), note: '分離後は新しい候補版になる。共通部品・配布単位・業務手順の共有を確認し、必要な試験をやり直す。現在の合格結果は引き継がない。' } : null;
   const d = p.release?.decision || {}; const stale = has(d.result) && has(d.version) && d.version !== (p.project?.candidateVersion || ''); const power = has(d.by) ? authority(p, d.by, 'ship') : { state: 'unknown', why: '' }; const decided = has(d.result) && has(d.by) && !stale && power.state !== 'ng'; const diverge = decided && (d.result === '出荷可') !== (recommendation === '出荷可の勧告'); const F = [];
@@ -1151,6 +1165,9 @@ function releaseDecision(p, ctx) {
 function analyzePmo(p, ctx) {
   const { audit, guard, metrics, risks, vendors, skills, release, spec } = ctx; const asOf = p.project?.asOf || ''; const D = [];
   const add = (id, title, decider, facts, options, recommend, ifUndecided, days, section) => D.push({ id, title, decider, facts, options, recommend, ifUndecided, due: asOf ? addDays(asOf, days) : '', section });
+  const stopAi = metrics.expansion?.decision === '停止';
+  if (release.available && release.recommendation === '出荷可の勧告' && !release.decided) add('PM-11', `この版（${p.project?.candidateVersion || '版は未入力'}）を出荷するか`, ROLE.sponsor, [`${release.recommendation}。必須試験の充足 ${audit.summary.valid}/${audit.summary.needed}件`, arr(p.release?.residualRisks).length ? `受容する残留リスク ${arr(p.release.residualRisks).length}件` : '残留リスク なし（申告）'], ['出荷可', '保留', '対象分離'], '出荷可', '決裁の記録がないまま出荷されるか、出荷が止まる', 0, '2.22');
+  if (metrics.expansion?.decision === '拡大') add('PM-12', 'AI利用の範囲を広げるか', ROLE.sponsor, ['拡大の条件はそろっている'], ['次の範囲へ広げる', '現在の範囲で続ける'], '次の範囲へ広げる', '条件がそろった根拠が古くなり、確かめ直しが要る', 7, '3.6');
   const has1 = (r, id) => r.findings.some((f) => f.ruleId === id); const ev = (r, id) => r.findings.find((f) => f.ruleId === id)?.evidence;
   if (has1(guard, 'GR-10') || guard.findings.some((f) => ['GR-05', 'GR-06', 'GR-07'].includes(f.ruleId) && f.severity === 'Critical')) add('PM-1', '承認範囲外のAI操作・送信を止め、影響を調べるか', ROLE.gov, guard.findings.filter((f) => f.severity === 'Critical').slice(0, 3).map((f) => f.evidence), ['該当する経路・資格情報を停止して調査', 'AI利用を全面停止'], '該当する経路・資格情報を停止して調査', '影響範囲が確定しないまま利用が続く', 0, '4.6');
   if (audit.available && audit.verdict !== '受入可の勧告') add('PM-2', '提出された試験結果の受入を保留し、横展開の照合をするか', ROLE.arch, [`報告の合格率 ${audit.summary.reportedRate ?? '不明'}%、必須試験の充足率 ${audit.summary.sufficiency ?? '不明'}%`, ...audit.reasons], ['当該版を保留し、同じ設定を使った成果物も照合', '不足分だけ追加実行'], '当該版を保留し、同じ設定を使った成果物も照合', '必須条件を確認できない版が取り込まれる', 1, '2.22');
@@ -1158,8 +1175,8 @@ function analyzePmo(p, ctx) {
   if (has1(risks, 'RP-01') || has1(risks, 'RP-02') || has1(metrics, 'ME-02')) add('PM-4', '新規実装の投入を審査能力の範囲に抑えるか', ROLE.pm, [ev(risks, 'RP-01'), ev(risks, 'RP-02'), ev(metrics, 'ME-02')].filter(Boolean), [has(risks.capacity?.limit) ? `新規投入を週${risks.capacity.limit}件までに制限` : '新規着手を一時停止', '審査できる人を追加', '現状のまま継続'], has(risks.capacity?.limit) ? `新規投入を週${risks.capacity.limit}件までに制限` : '新規着手を一時停止', risks.capacity && risks.capacity.growth > 0 ? `滞留が週${risks.capacity.growth}件ずつ増える` : '滞留が増え、差分が古くなる', 3, '2.3');
   if (has1(risks, 'RP-06') || risks.findings.some((f) => f.ruleId === 'RP-12' && f.severity === 'High')) add('PM-5', '納期・範囲・体制のどれを変えるか', ROLE.pm, [ev(risks, 'RP-06'), ev(risks, 'RP-12')].filter(Boolean), ['範囲を縮小して納期を守る', '審査枠を追加', '延期を顧客と協議'], '範囲を縮小して納期を守る', '納期の直前に超過が確定する', 5, '2.23');
   if (has1(risks, 'RP-05') || has1(risks, 'RP-14') || has1(metrics, 'ME-03')) add('PM-6', '予算超過を範囲・予備・増額のどれで補うか', ROLE.sponsor, [ev(risks, 'RP-05'), ev(risks, 'RP-14'), ev(metrics, 'ME-03')].filter(Boolean), ['必須でない作業を延期', '予備を充当', '増額を上申'], '必須でない作業を延期', '次の発注時に選択肢が減る。必須の検証は削減の対象にしない', 5, '2.10');
-  if (has1(metrics, 'ME-05')) add('PM-7', 'AI利用の範囲を据え置くか', ROLE.sponsor, [ev(metrics, 'ME-05')], ['範囲を据え置き、確認工数の削減を試す', '拡大', '従来方式へ戻す'], '範囲を据え置き、確認工数の削減を試す', '費用増のまま対象が広がる', 7, '3.6');
-  if (has1(metrics, 'ME-11') && metrics.expansion?.decision === '停止') add('PM-10', 'AI利用を止めて影響を調べるか', ROLE.sponsor, metrics.expansion.reasons, ['対象の利用を停止', '範囲を絞って継続'], '対象の利用を停止', '重大な違反の条件を残したまま利用が続く', 0, '3.6');
+  if (has1(metrics, 'ME-05') && !stopAi) add('PM-7', 'AI利用の範囲を据え置くか', ROLE.sponsor, [ev(metrics, 'ME-05')], ['範囲を据え置き、確認工数の削減を試す', '拡大', '従来方式へ戻す'], '範囲を据え置き、確認工数の削減を試す', '費用増のまま対象が広がる', 7, '3.6');
+  if (has1(metrics, 'ME-11') && stopAi) add('PM-10', 'AI利用を止めて影響を調べるか', ROLE.sponsor, [...metrics.expansion.reasons, ev(metrics, 'ME-05')].filter(Boolean), ['対象の利用を停止', '範囲を絞って継続'], '対象の利用を停止', '重大な違反の条件を残したまま利用が続く', 0, '3.6');
   if (skills.findings.some((f) => f.severity === 'High')) add('PM-8', '不足する審査者を確保するか、対象を縮小するか', ROLE.pm, skills.findings.filter((f) => f.severity === 'High').slice(0, 3).map((f) => f.evidence), ['別チーム・外部の有資格者を確保', '対象範囲を縮小'], '別チーム・外部の有資格者を確保', '独立した審査なしで重大な変更が進む', 5, '5.21');
   if (spec.openMajor) add('PM-9', '要求の未決事項に回答するか', ROLE.po, [`Critical・Highの指摘候補 ${spec.openMajor}件`], ['質問票に回答し、該当部分だけ実装を待つ', '回答を待たず仮定で進める'], '質問票に回答し、該当部分だけ実装を待つ', '誤った解釈のまま実装と試験が進む', 5, '1.7');
   const s = risks.schedule; const issues = arr(p.issues); const overdue = issues.filter((i) => i.status !== 'closed' && past(i.due, asOf)); const noOwner = issues.filter((i) => i.status !== 'closed' && !has(i.owner)); const noDue = issues.filter((i) => i.status !== 'closed' && past(i.due, asOf) === null);
@@ -1168,12 +1185,13 @@ function analyzePmo(p, ctx) {
   if (noOwner.length) F.push(finding('PMOエージェント', 'PM-21', 'Medium', '担当者のいない課題がある', noOwner[0].id, list(noOwner.map((i) => i.id)), '担当者を1人決める。', ROLE.pmo, '2.17'));
   const facts = [
     { area: '進捗', fact: s ? `計画${s.planned}件、実装済み${s.implemented ?? '不明'}件、受入済み${s.accepted}件${s.forecastEnd ? `、完了見込み ${s.forecastEnd}` : ''}` : '入力なし', level: risks.levels.納期 },
-    { area: '品質', fact: audit.available ? `必須試験の充足 ${audit.summary.valid}/${audit.summary.needed}件、${release.recommendation}` : '入力なし', level: !audit.available ? '不明' : audit.verdict === '受入可の勧告' ? (risks.levels.品質 === '不明' ? '低' : risks.levels.品質) : '高' },
+    { area: '品質', fact: audit.available ? `必須試験の充足 ${audit.summary.valid}/${audit.summary.needed}件、${release.recommendation}` : '入力なし', level: risks.levels.品質 },
     { area: '原価', fact: risks.budget ? `完了見込み${risks.budget.eac === null ? '不明' : `${risks.budget.eac}${risks.budget.unit}`}／予算${risks.budget.limit}${risks.budget.unit}` : '入力なし', level: risks.budget ? risks.levels.費用 : '不明' },
     { area: '検証能力', fact: risks.capacity ? `処理可能 週${risks.capacity.capacity}件、投入 週${risks.capacity.inflow ?? '不明'}件` : '入力なし', level: risks.levels.検証能力 },
     { area: '課題', fact: issues.length ? `未完了${issues.filter((i) => i.status !== 'closed').length}件、期限超過${overdue.length}件、担当なし${noOwner.length}件${noDue.length ? `、期限を確かめられない${noDue.length}件` : ''}` : '入力なし', level: !issues.length ? '不明' : overdue.length || noOwner.length ? '中' : '低' },
   ];
-  return { available: true, decisions: D, facts, findings: F };
+  // 期限の早い順。同じ期限なら登録の順
+  return { available: true, decisions: [...D].sort((x, y) => cmp(x.due, y.due)), facts, findings: F };
 }
 
 // ---- 全体 ----
@@ -1181,7 +1199,7 @@ function analyze(raw, cat, extraCases = []) {
   const p = tidy(raw);
   const audit = auditTests(p); const spec = reviewRequirements(p, cat); const trace = checkTrace(p, audit); const guard = checkGuardrails(p, cat);
   const gates = evaluateGates(p, cat, { audit, trace, spec, guard }); const diagnosis = diagnose(p, cat); const harness = diagnoseHarness(p, cat);
-  const metrics = computeMetrics(p, audit, cat, guard); const risks = predictRisks(p, metrics); const vendors = checkVendors(p); const skills = assessSkills(p, cat);
+  const metrics = computeMetrics(p, audit, cat, guard); const risks = predictRisks(p, metrics, audit); const vendors = checkVendors(p); const skills = assessSkills(p, cat);
   const release = releaseDecision(p, { audit, trace, gates, guard, vendors, skills }); const pmo = analyzePmo(p, { audit, guard, metrics, risks, vendors, skills, release, spec });
   const source = arr(p.sourceFindings); const imported = arr(p.aiFindings).map((f) => ({ ...f, status: '候補（AI）' }));
   const all = sortFindings([audit, spec, trace, guard, gates, diagnosis, harness, metrics, risks, vendors, skills, release, pmo].flatMap((r) => r.findings).concat(source, imported));
@@ -1193,10 +1211,10 @@ function analyze(raw, cat, extraCases = []) {
 }
 
 function portfolio(projects, cat) {
-  const rows = projects.map((p) => { const r = analyze(p, cat); const b = r.risks.budget; return { id: p.project.id, name: p.project.name, client: p.project.client || '', phase: p.project.phase || '', recommendation: r.release.available ? r.release.recommendation : '入力待ち', fit: r.diagnosis.fit, sufficiency: r.audit.summary.sufficiency, counts: r.counts, levels: r.risks.levels, delayDays: r.risks.schedule?.delayDays ?? null, budgetOver: b ? b.over : null, budgetLimit: b ? b.limit : null, eac: b ? b.eac : null, unit: b?.unit || '', costDiff: r.metrics.roi ? r.metrics.roi.costDiff : null, topRisk: r.active[0] ? `${r.active[0].title}（${r.active[0].target}）` : '' }; })
+  const rows = projects.map((p) => { const r = analyze(p, cat); const b = r.risks.budget; return { id: p.project.id, name: p.project.name, client: p.project.client || '', phase: p.project.phase || '', recommendation: r.release.available ? r.release.recommendation : '入力待ち', fit: r.diagnosis.fit, sufficiency: r.audit.summary.sufficiency, counts: r.counts, levels: r.risks.levels, delayDays: r.risks.schedule?.delayDays ?? null, planOver: r.risks.planOver ?? null, budgetOver: b ? b.over : null, budgetLimit: b ? b.limit : null, eac: b ? b.eac : null, unit: b?.unit || '', costDiff: r.metrics.roi ? r.metrics.roi.costDiff : null, topRisk: r.active[0] ? `${r.active[0].title}（${r.active[0].target}）` : '' }; })
     .sort((a, b) => b.counts.Critical - a.counts.Critical || b.counts.High - a.counts.High || cmp(a.id, b.id));
   const t = (f) => rows.filter(f).length;
-  return { rows, total: rows.length, hold: t((r) => r.recommendation.startsWith('出荷保留')), critical: sum(rows.map((r) => r.counts.Critical)), late: t((r) => r.delayDays > 0), overBudget: t((r) => r.budgetOver > 0), costDiff: sum(rows.map((r) => r.costDiff)), costKnown: t((r) => r.costDiff !== null) };
+  return { rows, total: rows.length, hold: t((r) => r.recommendation.startsWith('出荷保留')), critical: sum(rows.map((r) => r.counts.Critical)), late: t((r) => r.delayDays > 0 || r.planOver > 0), overBudget: t((r) => r.budgetOver > 0), costDiff: sum(rows.map((r) => r.costDiff)), costKnown: t((r) => r.costDiff !== null) };
 }
 
 // ---- ソースコード・試験コードの走査 ----
@@ -1292,7 +1310,7 @@ function makeSamples(cat) {
       breakeven: { unitBefore: 36000, unitAfter: 26000, fixed: 1160000, volume: 90, reviewPerMonth: 15, months: 6 },
       dora: { weeks: 10, deploys: 20, failed: 1, unplanned: 2, leadHours: [10, 14, 20, 26, 48], recoveryHours: [3], unrecovered: 0 },
     },
-    trend: { before: { implemented: 100, waiting: 10, reworkRate: 8, verifyHours: 200 }, after: { implemented: 180, waiting: 65, reworkRate: 23, verifyHours: 340 } },
+    trend: { beforePeriod: '3月第1週', afterPeriod: '4月第1週', before: { implemented: 100, waiting: 10, reworkRate: 8, verifyHours: 200 }, after: { implemented: 180, waiting: 65, reworkRate: 23, verifyHours: 340 } },
     capacity: { hoursPerWeek: 18, hoursPerItem: 1.5, inflowPerWeek: 16, backlog: 8, weeks: 2 },
     schedule: { planned: 60, implemented: 44, accepted: 24, acceptedPerWeek: 9, dueDay: 22 },
     scheduleTypes: [{ name: '通常の画面', remaining: 24, weekly: [6, 8, 7, 7] }, { name: '権限の例外', remaining: 12, weekly: [1, 2, 1, 2] }],
@@ -1325,7 +1343,7 @@ function makeSamples(cat) {
     gates: { ...gate(['G0-1', 'G0-2', 'G0-5'], 'ok', '契約条件控え CT-07'), ...gate(['G1-3', 'G1-4'], 'ok', '認可表v3'), ...gate(['G2-6'], 'ok', '検査記録 SC-22', V), ...gate(['G3-2', 'G3-4'], 'ok', 'QA判定票 QA-82', V), ...gate(['G3-9'], 'ok', '専門審査記録 EX-05', V) },
     controls: controls(), controlTests: [...ops('allow', 'done', 30, 0), ...ops('deny', 'denied', 20, 0)], aiRuns: [run('AI-01'), run('AI-02')], harness: harness(),
     metrics: { ...first.metrics, progress: { duePlanned: 40, dueAccepted: 39 }, queueOpening: 5, queue: [{ label: '月', newReq: 5, rereq: 1, judged: 3, cancelled: 0 }, { label: '火', newReq: 4, rereq: 2, judged: 4, cancelled: 1 }, { label: '水', newReq: 2, rereq: 3, judged: 5, cancelled: 0 }, { label: '木', newReq: 1, rereq: 1, judged: 6, cancelled: 0 }, { label: '金', newReq: 2, rereq: 1, judged: 4, cancelled: 0 }], cost: { before: first.metrics.cost.before, after: { accepted: 20, prepH: 100, reviewH: 58, retestH: 0, fixH: 15, rate: 8000, ai: 120000, other: 80000 } }, aiCost: { confirmed: 18, unbilled: 4, forecast: 6, limit: 30, unit: '万円' }, breakeven: { unitBefore: 36000, unitAfter: 26000, fixed: 1160000, volume: 150, reviewPerMonth: 25, months: 6 }, expansion: { primaryMet: true, qualityWithin: true, capacityOk: true, matured: 20, maturedPlan: 20, unitTarget: 91200, items: 24, spent: 2112000 } },
-    trend: { before: { implemented: 100, waiting: 10, reworkRate: 8, verifyHours: 200 }, after: { implemented: 120, waiting: 11, reworkRate: 8, verifyHours: 210 } },
+    trend: { beforePeriod: '3月第1週', afterPeriod: '4月第3週', before: { implemented: 100, waiting: 10, reworkRate: 8, verifyHours: 200 }, after: { implemented: 120, waiting: 4, reworkRate: 8, verifyHours: 210 } },
     capacity: { hoursPerWeek: 24, hoursPerItem: 1.5, inflowPerWeek: 12, backlog: 4, weeks: 2 }, schedule: { planned: 60, implemented: 56, accepted: 51, acceptedPerWeek: 9, dueDay: 22 }, scheduleTypes: [{ name: '通常の画面', remaining: 6, weekly: [7, 7, 8, 7] }, { name: '権限の例外', remaining: 3, weekly: [2, 2, 1, 2] }],
     capacityTypes: [{ name: '業務判断が要る変更', items: 2, hoursPerItem: 3, hours: 10 }, { name: '定型の修正', items: 4, hoursPerItem: 1, hours: 12 }], retest: { perDay: 4, days: 3 }, wbs: first.wbs.map((w) => (w.id === 'W3' ? { ...w, days: 8 } : w)),
     budget: { ...first.budget, actual: 2210, committed: 300, remaining: 440 }, risks: [{ ...first.risks[0], deadline: '2026-05-10' }], issues: [{ ...first.issues[2], due: '2026-04-30' }],
@@ -1364,7 +1382,7 @@ const unesc = (s) => s.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoi
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
 const xesc = (s) => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 class ImportError extends Error {}
-const MAX_BYTES = 20 * 1024 * 1024; const MAX_UNZIPPED = 80 * 1024 * 1024;
+const MAX_BYTES = 20 * 1024 * 1024; const MAX_UNZIPPED = 80 * 1024 * 1024; const MAX_COLS = 16384; const MAX_CELLS = 10_000_000;
 
 // ---- 文字コード ----
 function decodeText(bytes) {
@@ -1374,20 +1392,30 @@ function decodeText(bytes) {
 }
 
 // ---- ZIP ----
+// 小さく分けて渡し、上限を超えた時点で展開を止める。一度に渡すと、止める前に大量に展開される
+async function inflate(raw, count) {
+  let i = 0; const src = new ReadableStream({ pull(c) { if (i >= raw.length) { c.close(); return; } c.enqueue(raw.slice(i, i + 16384)); i += 16384; } });
+  const reader = src.pipeThrough(new DecompressionStream('deflate-raw')).getReader(); const dec = new TextDecoder(); let text = '';
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) return text + dec.decode();
+    try { count(value.length); } catch (x) { reader.cancel().catch(() => {}); throw x; }
+    text += dec.decode(value, { stream: true });
+  }
+}
 async function unzip(bytes) {
   const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength); let e = bytes.length - 22;
   while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e -= 1;
   if (e < 0) throw new ImportError('Excel・Wordファイルとして開けない。ファイルが壊れているか、パスワードが付いている。');
   const out = new Map(); const n = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true); let total = 0;
+  // 書かれている大きさは偽れるので、実際に展開した量を数える
+  const count = (size) => { total += size; if (total > MAX_UNZIPPED) throw new ImportError('展開後の大きさが80MBを超える。必要なシートだけに分ける。'); };
   try {
     for (let i = 0; i < n; i += 1) {
-      const method = v.getUint16(p + 10, true); const cs = v.getUint32(p + 20, true); const us = v.getUint32(p + 24, true); const nl = v.getUint16(p + 28, true); const xl = v.getUint16(p + 30, true); const cl = v.getUint16(p + 32, true); const off = v.getUint32(p + 42, true);
+      const method = v.getUint16(p + 10, true); const cs = v.getUint32(p + 20, true); const nl = v.getUint16(p + 28, true); const xl = v.getUint16(p + 30, true); const cl = v.getUint16(p + 32, true); const off = v.getUint32(p + 42, true);
       const name = new TextDecoder().decode(bytes.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
       if (!/\.(xml|rels)$/.test(name)) continue;
-      total += us; if (total > MAX_UNZIPPED) throw new ImportError('展開後の大きさが80MBを超える。必要なシートだけに分ける。');
       const st = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true); const raw = bytes.subarray(st, st + cs);
-      const data = method === 0 ? raw : new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-      out.set(name, new TextDecoder().decode(data));
+      if (method === 0) { count(raw.length); out.set(name, new TextDecoder().decode(raw)); } else out.set(name, await inflate(raw, count));
     }
   } catch (x) { if (x instanceof ImportError) throw x; throw new ImportError('ファイルの中身を展開できない。壊れている可能性がある。'); }
   return out;
@@ -1409,6 +1437,36 @@ function zip(files) {
   return out;
 }
 
+// ---- XMLの読取り ----
+// 閉じタグのない要素が大量に並んでも個数に比例する時間で終わるよう、閉じる位置を前から順に探し、なければ二度と探さない
+// 開始から閉じまでの範囲。閉じる文字列は開始の文字列から決める
+function* spans(xml, start, closeOf) {
+  const re = new RegExp(start, 'g'); const none = new Set();
+  for (let m = re.exec(xml); m; m = re.exec(xml)) {
+    const close = closeOf(m[0]); if (none.has(close)) continue;
+    const to = xml.indexOf(close, re.lastIndex); if (to < 0) { none.add(close); continue; }
+    re.lastIndex = to + close.length; yield { from: m.index, to: re.lastIndex, text: xml.slice(m.index, re.lastIndex) };
+  }
+}
+const cut = (xml, start, closeOf, put = () => '') => { const out = []; let p = 0; for (const x of spans(xml, start, closeOf)) { out.push(xml.slice(p, x.from), put(x.text)); p = x.to; } return out.join('') + xml.slice(p); };
+// 開始タグだけを並べる
+function* tags(xml, start) {
+  const re = new RegExp(start, 'g');
+  for (let m = re.exec(xml); m; m = re.exec(xml)) { const gt = xml.indexOf('>', re.lastIndex); if (gt < 0) return; re.lastIndex = gt + 1; yield xml.slice(m.index, gt + 1); }
+}
+const attrOf = (xml, start, re) => { for (const t of tags(xml, start)) { const m = t.match(re); if (m) return m[1]; } return undefined; };
+// 要素の属性と中身。start の括弧に一致した名前（empty）は、空要素のときだけ読む
+function* elements(xml, start, close) {
+  const re = new RegExp(start, 'g'); let gt = -1; let open = true;
+  for (let m = re.exec(xml); m; m = re.exec(xml)) {
+    const from = re.lastIndex; if (gt < from) gt = xml.indexOf('>', from); if (gt < 0) return;
+    if (xml[gt - 1] === '/') { re.lastIndex = gt + 1; yield { attr: xml.slice(from, gt - 1), body: undefined, empty: m[1] }; continue; }
+    if (m[1] || !open) continue;
+    const to = xml.indexOf(close, gt + 1); if (to < 0) { open = false; continue; }
+    re.lastIndex = to + close.length; yield { attr: xml.slice(from, gt), body: xml.slice(gt + 1, to), empty: undefined };
+  }
+}
+
 // ---- 表の読込み ----
 function parseCsv(text) {
   const sep = (text.split('\n', 1)[0].match(/\t/g) || []).length > (text.split('\n', 1)[0].match(/,/g) || []).length ? '\t' : ',';
@@ -1422,30 +1480,33 @@ function parseCsv(text) {
   return rows.filter((r) => r.some(has));
 }
 const plain = (xml) => xml.replace(/<(\/?)[A-Za-z0-9]+:(?=[A-Za-z])/g, '<$1');
-const texts = (xml) => [...xml.replace(/<rPh\b[\s\S]*?<\/rPh>/g, '').matchAll(/<t\b[^>]*?(?:\/>|>([\s\S]*?)<\/t>)/g)].map((m) => unesc(m[1] || '')).join('');
+const texts = (xml) => [...elements(cut(xml, /<rPh\b/, () => '</rPh>'), /<t\b/, '</t>')].map((x) => unesc(x.body || '')).join('');
 const colNo = (ref) => [...ref.replace(/\d/g, '')].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1;
 async function parseXlsx(bytes) {
   const z = await unzip(bytes); const wb = z.get('xl/workbook.xml');
   if (!wb) throw new ImportError('Excelのブック情報が見つからない。xlsx形式で保存し直す。');
-  const shared = [...plain(z.get('xl/sharedStrings.xml') || '').matchAll(/<si\b[^>]*?(?:\/>|>([\s\S]*?)<\/si>)/g)].map((m) => texts(m[1] || ''));
+  const shared = [...elements(plain(z.get('xl/sharedStrings.xml') || ''), /<si\b/, '</si>')].map((x) => texts(x.body || ''));
   // 表示形式が百分率のセルは、画面に見える値（0.3 → 30%）で読む
-  const st = plain(z.get('xl/styles.xml') || ''); const custom = new Map([...st.matchAll(/<numFmt\b[^>]*>/g)].map(([t]) => [t.match(/\bnumFmtId="(\d+)"/)?.[1], unesc(t.match(/\bformatCode="([^"]*)"/)?.[1] || '')]));
-  const percent = [...(st.match(/<cellXfs\b[\s\S]*?<\/cellXfs>/)?.[0] || '').matchAll(/<xf\b[^>]*>/g)].map(([t]) => { const id = t.match(/\bnumFmtId="(\d+)"/)?.[1]; return id === '9' || id === '10' || /%/.test((custom.get(id) || '').replace(/"[^"]*"/g, '')); });
-  const rels = Object.fromEntries([...plain(z.get('xl/_rels/workbook.xml.rels') || '').matchAll(/<Relationship\b[^>]*>/g)].map(([t]) => [t.match(/\bId="([^"]+)"/)?.[1], t.match(/\bTarget="([^"]+)"/)?.[1]]));
-  return [...wb.matchAll(/<(?:\w+:)?sheet\b[^>]*>/g)].map(([t]) => {
+  const st = plain(z.get('xl/styles.xml') || ''); const custom = new Map([...tags(st, /<numFmt\b/)].map((t) => [t.match(/\bnumFmtId="(\d+)"/)?.[1], unesc(t.match(/\bformatCode="([^"]*)"/)?.[1] || '')]));
+  const percent = [...tags(spans(st, /<cellXfs\b/, () => '</cellXfs>').next().value?.text || '', /<xf\b/)].map((t) => { const id = t.match(/\bnumFmtId="(\d+)"/)?.[1]; return id === '9' || id === '10' || /%/.test((custom.get(id) || '').replace(/"[^"]*"/g, '')); });
+  const rels = Object.fromEntries([...tags(plain(z.get('xl/_rels/workbook.xml.rels') || ''), /<Relationship\b/)].map((t) => [t.match(/\bId="([^"]+)"/)?.[1], t.match(/\bTarget="([^"]+)"/)?.[1]]));
+  return [...tags(wb, /<(?:\w+:)?sheet\b/)].map((t) => {
     const name = unesc(t.match(/\bname="([^"]*)"/)?.[1] || ''); const target = rels[t.match(/\br:id="([^"]+)"/)?.[1] || t.match(/\b\w+:id="([^"]+)"/)?.[1]] || '';
-    const xml = plain(z.get(target.startsWith('/') ? target.slice(1) : `xl/${target}`) || ''); const rows = []; const at = new Map(); let no = 0;
-    for (const r of xml.matchAll(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)) {
-      const row = []; let next = 0; no = Number(r[1].match(/\br="(\d+)"/)?.[1]) || no + 1; at.set(no, rows.length);
-      for (const c of (r[2] || '').matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
-        const ref = c[1].match(/\br="([A-Z]+)\d+"/)?.[1]; const i = ref ? colNo(ref) : next; next = i + 1; const type = c[1].match(/\bt="(\w+)"/)?.[1]; const val = c[2]?.match(/<v\b[^>]*>([\s\S]*?)<\/v>/)?.[1];
-        row[i] = type === 's' ? shared[Number(val)] ?? '' : type === 'inlineStr' ? texts(c[2] || '') : type === 'b' ? (val === '1' ? 'TRUE' : 'FALSE') 
-          : has(val) && percent[Number(c[1].match(/\bs="(\d+)"/)?.[1])] && Number.isFinite(Number(val)) && type !== 'str' ? `${Number((Number(val) * 100).toFixed(6))}%` : unesc(val || '');
+    const xml = plain(z.get(target.startsWith('/') ? target.slice(1) : `xl/${target}`) || ''); const rows = []; const at = new Map(); let no = 0; let size = 0;
+    for (const r of elements(xml, /<row\b/, '</row>')) {
+      const row = []; let next = 0; no = Number(r.attr.match(/\br="(\d+)"/)?.[1]) || no + 1; at.set(no, rows.length);
+      for (const c of elements(r.body || '', /<c\b/, '</c>')) {
+        const ref = c.attr.match(/\br="([A-Z]+)\d+"/)?.[1]; const i = ref ? colNo(ref) : next; next = i + 1; const type = c.attr.match(/\bt="(\w+)"/)?.[1]; const val = elements(c.body || '', /<v\b/, '</v>').next().value?.body;
+        if (i >= MAX_COLS) throw new ImportError(`シート「${name}」の${no}行目に、Excelの上限（16,384列）を超える列のセルがある。ファイルが壊れている可能性がある。`);
+        row[i] = type === 's' ? shared[Number(val)] ?? '' : type === 'inlineStr' ? texts(c.body || '') : type === 'b' ? (val === '1' ? 'TRUE' : 'FALSE') 
+          : has(val) && percent[Number(c.attr.match(/\bs="(\d+)"/)?.[1])] && Number.isFinite(Number(val)) && type !== 'str' ? `${Number((Number(val) * 100).toFixed(6))}%` : unesc(val || '');
       }
+      size += row.length; if (size > MAX_CELLS) throw new ImportError(`シート「${name}」の表が大きすぎる（行×列で1,000万を超える）。必要な範囲だけに分ける。`);
       rows.push(Array.from(row, (x) => x ?? ''));
     }
     // 結合したセルは左上にだけ値が入っている。結合の範囲すべてに同じ値があるものとして読む
-    for (const [, a, b, c, d] of xml.matchAll(/<mergeCell\b[^>]*\bref="([A-Z]+)(\d+):([A-Z]+)(\d+)"/g)) {
+    for (const t of tags(xml, /<mergeCell\b/)) {
+      const [, a, b, c, d] = t.match(/\bref="([A-Z]+)(\d+):([A-Z]+)(\d+)"/) || []; if (!a) continue;
       const v = rows[at.get(Number(b))]?.[colNo(a)]; if (!has(v)) continue;
       for (const [n, i] of at) if (n >= Number(b) && n <= Number(d)) for (let j = colNo(a); j <= Math.min(colNo(c), colNo(a) + 200); j += 1) { while (rows[i].length <= j) rows[i].push(''); if (!has(rows[i][j])) rows[i][j] = v; }
     }
@@ -1454,15 +1515,19 @@ async function parseXlsx(bytes) {
 }
 async function parseDocx(bytes) {
   const z = await unzip(bytes); const xml = z.get('word/document.xml'); if (!xml) throw new ImportError('Wordの本文が見つからない。docx形式で保存し直す。');
-  const para = (x) => [...x.matchAll(/<w:t\b[^>]*?(?:\/>|>([\s\S]*?)<\/w:t>)|<w:(tab|br|cr)\b[^>]*\/>/g)].map((m) => (m[2] ? (m[2] === 'tab' ? '\t' : '\n') : unesc(m[1] || ''))).join('').trim();
-  const tables = []; const body = xml.replace(/<w:tbl>[\s\S]*?<\/w:tbl>/g, (t) => { tables.push([...t.matchAll(/<w:tr\b[\s\S]*?<\/w:tr>/g)].reduce((rows, [r]) => {
+  const para = (x) => [...elements(x, /<w:(?:t|(tab|br|cr))\b/, '</w:t>')].map((m) => (m.empty ? (m.empty === 'tab' ? '\t' : '\n') : unesc(m.body || ''))).join('').trim();
+  const tables = []; const body = cut(xml, /<w:tbl>/, () => '</w:tbl>', (t) => { const rows = []; for (const { text: r } of spans(t, /<w:tr\b/, () => '</w:tr>')) {
     // 横の結合は同じ値を並べて列の位置をそろえ、縦の結合は上の行の値で埋める
-    const row = []; for (const [c] of r.matchAll(/<w:tc>[\s\S]*?<\/w:tc>|<w:tc\b[\s\S]*?<\/w:tc>/g)) { const v = [...c.matchAll(/<w:p\b[\s\S]*?<\/w:p>/g)].map(([q]) => para(q)).filter(Boolean).join('\n'); const span = Math.min(200, Number(c.match(/<w:gridSpan\b[^>]*\bw:val="(\d+)"/)?.[1]) || 1); const down = c.match(/<w:vMerge\b[^>]*>/)?.[0]; for (let j = 0; j < span; j += 1) row.push(down && !/restart/.test(down) && !has(v) ? rows.at(-1)?.[row.length] ?? '' : v); }
-    return [...rows, row];
-  }, [])); return ''; });
+    const row = []; for (const { text: c } of spans(r, /<w:tc\b/, () => '</w:tc>')) { const v = [...spans(c, /<w:p\b/, () => '</w:p>')].map((q) => para(q.text)).filter(Boolean).join('\n'); const span = Math.min(200, Number(attrOf(c, /<w:gridSpan\b/, /\bw:val="(\d+)"/)) || 1); const down = tags(c, /<w:vMerge\b/).next().value; for (let j = 0; j < span; j += 1) row.push(down && !/restart/.test(down) && !has(v) ? rows.at(-1)?.[row.length] ?? '' : v); }
+    rows.push(row);
+  } tables.push(rows); return ''; });
   // 見出しの段落は要求の候補にしない。書式のIDは言語で変わるため、名前で見分ける
-  const heads = new Set([...(z.get('word/styles.xml') || '').matchAll(/<w:style\b[^>]*\bw:styleId="([^"]+)"[^>]*>[\s\S]*?<w:name\b[^>]*\bw:val="([^"]+)"/g)].filter((m) => /^(heading|title|subtitle|見出し|表題)/i.test(m[2])).map((m) => m[1]));
-  return { lines: [...body.matchAll(/<w:p\b[^>]*?>[\s\S]*?<\/w:p>/g)].map(([q]) => ({ text: para(q), heading: heads.has(q.match(/<w:pStyle\b[^>]*\bw:val="([^"]+)"/)?.[1]) })).filter((l) => l.text), tables };
+  const heads = new Set(); let id = '';
+  for (const t of tags(z.get('word/styles.xml') || '', /<w:(?:style|name)\b/)) {
+    if (!id) { if (t.startsWith('<w:style')) id = t.match(/\bw:styleId="([^"]+)"/)?.[1] || ''; continue; }
+    const name = t.startsWith('<w:name') && t.match(/\bw:val="([^"]+)"/)?.[1]; if (name) { if (/^(heading|title|subtitle|見出し|表題)/i.test(name)) heads.add(id); id = ''; }
+  }
+  return { lines: [...spans(body, /<w:p\b/, () => '</w:p>')].map(({ text: q }) => ({ text: para(q), heading: heads.has(attrOf(q, /<w:pStyle\b/, /\bw:val="([^"]+)"/)) })).filter((l) => l.text), tables };
 }
 function parseMarkdown(text) {
   const lines = []; const tables = []; let t = null; let code = false;
@@ -1484,30 +1549,56 @@ const testIdOf = (s) => String(s).match(/(?<![A-Za-z0-9])[A-Z]{1,6}[-_]?\d{2,}(?
 const attrStatus = (a) => { const l = [a.status, a.result].filter(has).map((x) => x.trim().toLowerCase()); const any = (...w) => l.some((x) => w.includes(x)); return any('fail', 'failed', 'failure') ? 'fail' : any('error', 'errored', 'aborted', 'timeout') ? 'error' : any('notrun', 'suppressed', 'skipped', 'skip', 'disabled', 'ignored', 'pending', 'todo') ? 'skipped' : l.every((x) => ['run', 'completed', 'pass', 'passed', 'success', 'successful', 'succeeded', 'ok', 'fixed'].includes(x)) ? 'pass' : 'unknown'; };
 // Go・Java・PHP などの「TestT01」「testTC01」は、先頭の Test を除いて試験IDを読む
 const bare = (name) => name.replace(/^[Tt]est(?=[A-Z]{1,6}[-_]?\d)/, '');
+// 開始タグの終わり（引用符の外の「>」）を、どの位置からでも読めるように後ろから一度で求める
+const tagEnds = (xml) => {
+  const marks = []; for (let i = 0; i < xml.length; i += 1) { const c = xml[i]; if (c === '>' || c === '"' || c === "'") marks.push(i); } const ends = new Array(marks.length + 1).fill(-1); const last = { '"': -1, "'": -1 };
+  for (let i = marks.length - 1; i >= 0; i -= 1) { const c = xml[marks[i]]; if (c === '>') ends[i] = marks[i]; else { ends[i] = last[c] < 0 ? -1 : ends[last[c] + 1]; last[c] = i; } }
+  return (from) => ends[firstFrom(marks, from)];
+};
+const firstFrom = (list, from) => { let a = 0; let b = list.length; while (a < b) { const c = (a + b) >> 1; if (list[c] < from) a = c + 1; else b = c; } return a; };
+// 読める分だけを取り込むと、切れた後の不合格が消える
+const torn = () => new ImportError('試験結果（testcase）が途中で切れている。書き出しが終わったファイルを取り込み直す。');
+// testcase と testsuite を書かれた順に並べる
+function* junitTags(xml) {
+  const endOf = tagEnds(xml); const closes = [...xml.matchAll(/<\/testcase\s*>/g)].map((m) => [m.index, m.index + m[0].length]); const closeAt = closes.map(([x]) => x);
+  const re = /<(testcase|testsuites?)\b|<\/testsuites?\s*>/g;
+  for (let m = re.exec(xml); m; m = re.exec(xml)) {
+    if (!m[1]) { yield { kind: 'end' }; continue; }
+    const from = re.lastIndex; const gt = endOf(from); if (gt < 0) { if (m[1] === 'testcase') throw torn(); continue; }
+    const empty = xml[gt - 1] === '/'; const attr = xml.slice(from, empty ? gt - 1 : gt);
+    if (m[1] !== 'testcase') { re.lastIndex = gt + 1; yield { kind: 'suite', attr, empty }; continue; }
+    if (empty) { re.lastIndex = gt + 1; yield { kind: 'case', attr, body: '' }; continue; }
+    const close = closes[firstFrom(closeAt, gt + 1)]; if (!close) throw torn();
+    re.lastIndex = close[1]; yield { kind: 'case', attr, body: xml.slice(gt + 1, close[0]) };
+  }
+}
+// Playwright の添付のうち、不合格の状況を書いたもの（[[ATTACHMENT|…error-context.md]]）があるか
+const hasContext = (t) => t.split(']]').slice(0, -1).some((x) => x.endsWith('error-context.md') && x.slice(x.lastIndexOf(']') + 1).includes('[[ATTACHMENT|'));
 function parseJunit(source, base = {}) {
   // コメントと本文中の引用を除いてから、引用符の中の「>」を区切りとみなさずに読む
   // Playwright は既定では再実行を書かず、最初の不合格の添付だけを残す。引用を消す前に印へ置き換える
-  const xml = String(source).replace(/<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>/g, (t) => (/^<!\[CDATA\[/.test(t) && /\[\[ATTACHMENT\|[^\]]*error-context\.md\]\]/.test(t) ? '<retriedContext/>' : '')); const inner = `(?:[^>"'/]|/(?!>)|"[^"]*"|'[^']*')*`;
+  const xml = cut(String(source), /<!--|<!\[CDATA\[/, (t) => (t === '<!--' ? '-->' : ']]>'), (t) => (t.startsWith('<![CDATA[') && hasContext(t) ? '<retriedContext/>' : ''));
   if (!/<testcase\b/.test(xml)) throw new ImportError('JUnit形式の試験結果（testcase）が見つからない。');
-  const attrs = (t) => Object.fromEntries([...(t || '').matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((m) => [m[1], unesc(m[2] ?? m[3] ?? '')]));
-  const open = attrs(new RegExp(`<testsuites?\\b(${inner})/?>`).exec(xml)?.[1]);
+  const attrs = (t) => Object.fromEntries([...(t || '').matchAll(/(?<![\w:.-])([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((m) => [m[1], unesc(m[2] ?? m[3] ?? '')]));
+  const all = [...junitTags(xml)]; const open = attrs(all.find((t) => t.kind === 'suite')?.attr);
   // 試験ごとに、入っているまとまり（testsuite）を求める。実行日と、申告された件数の照合に使う
   const stack = []; const cases = [];
-  for (const m of xml.matchAll(new RegExp(`<testcase\\b(${inner})(?:/>|>([\\s\\S]*?)</testcase\\s*>)|<testsuites?\\b(${inner})(/?)>|</testsuites?\\s*>`, 'g'))) {
-    if (m[0].startsWith('<testcase')) { const own = stack.at(-1); if (own) own.count += 1; cases.push({ m, own, at: stack.findLast((x) => has(x.timestamp))?.timestamp || '' }); } else if (m[0].startsWith('</')) stack.pop(); else if (!m[4]) stack.push({ ...attrs(m[3]), count: 0 });
+  for (const t of all) {
+    const own = stack.at(-1);
+    if (t.kind === 'case') { if (own) own.count += 1; cases.push({ attr: t.attr, body: t.body, own, at: own?.since || '' }); } else if (t.kind === 'end') stack.pop(); else if (!t.empty) { const a = attrs(t.attr); stack.push({ ...a, count: 0, since: has(a.timestamp) ? a.timestamp : own?.since }); }
   }
   // 必須一覧にある試験IDを名前の中で探し、最初に書かれたもの（同じ位置なら長いもの）を採る。数字だけのIDは、件数などと区別できないので探さない
   const ids = [...new Set((base.testIds || []).map(String))].filter((id) => /\d/.test(id) && /\D/.test(id.trim())).sort((x, y) => y.length - x.length).map((id) => [id, new RegExp(`(?<![A-Za-z0-9])${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![0-9]|[-.][0-9])`)]);
   const known = (name) => ids.map(([id, re]) => [id, name.search(re)]).filter(([, at]) => at >= 0).sort((x, y) => x[1] - y[1])[0]?.[0] || '';
   // 同じ試験を複数の環境（ブラウザなど）で実行した記録は、環境の名前を添えて分ける
   const hosts = new Map(); const caseKey = (a) => `${a.classname || ''}\n${a.name || ''}`;
-  for (const { m, own } of cases) { const k = caseKey(attrs(m[1])); hosts.set(k, new Set([...(hosts.get(k) || []), own?.hostname || ''])); }
-  return cases.flatMap(({ m, own, at }) => {
-    const a = attrs(m[1]); const { classname: cls = '' } = a; const name = has(a.name) && hosts.get(caseKey(a)).size > 1 && has(own?.hostname) ? `${a.name}（${own.hostname}）` : a.name || ''; const b = m[2] || '';
+  for (const { attr, own } of cases) { const k = caseKey(attrs(attr)); hosts.set(k, (hosts.get(k) || new Set()).add(own?.hostname || '')); }
+  return cases.flatMap(({ attr, body: b, own, at }) => {
+    const a = attrs(attr); const { classname: cls = '' } = a; const name = has(a.name) && hosts.get(caseKey(a)).size > 1 && has(own?.hostname) ? `${a.name}（${own.hostname}）` : a.name || '';
     const row = { runId: base.runId || open.name || 'JUnit', testId: known(bare(name)) || testIdOf(bare(name).toUpperCase()) || testIdOf(cls) || name, version: base.version || '', condition: base.condition || '', at: at.slice(0, 10), name };
     const status = /<failure\b/.test(b) ? 'fail' : /<error\b/.test(b) ? 'error' : /<skipped\b/.test(b) ? 'skipped' : own && has(own.tests) && own.count > Number(own.tests) && !b.trim() && !(Number(a.time) > 0) ? 'unknown' : attrStatus(a);
     // 再実行で合格に変わった試験は、不合格の記録も残して「結果不安定」と判定させる
-    const retried = /<(?:flaky|rerun)(?:Failure|Error)\b/.test(b) || (/<retriedContext\/>/.test(b) && !/<property\b[^>]*\bname=["']fail["']/.test(b));
+    const retried = /<(?:flaky|rerun)(?:Failure|Error)\b/.test(b) || (/<retriedContext\/>/.test(b) && !attrOf(b, /<property\b/, /\bname=(["'])fail["']/));
     return status === 'pass' && retried ? [{ ...row, status: 'fail' }, { ...row, status }] : [{ ...row, status }];
   });
 }
@@ -1771,13 +1862,18 @@ const head = (kind, p, r, now) => [`# ${REPORTS[kind]}`, '', ...table(['項目',
 // AIなどが書いた文章を1つの段落に収める。改行や記号で、報告書の見出し・強調・表に化けさせない
 const oneLine = (v) => String(v ?? '').replace(/\s+/g, ' ').replace(/\*\*|__|`/g, '').replace(/^[\s#>|*+-]+/, '').trim();
 const conclusion = (r) => { const s = r.audit.summary; const ng = r.release.checklist.filter((c) => c.state === 'ng'); return !r.release.available ? '出荷可否を判定できる入力がない。' : `**${r.release.recommendation}**。${r.audit.available ? `必須試験 ${s.needed}件のうち合格を確認できたのは ${s.valid}件（充足率 ${s.sufficiency ?? '不明'}%）。` : ''}${ng.length || r.release.unknown ? `出荷条件 ${r.release.checklist.length}項目のうち ${[ng.length ? `${ng.length}項目が不成立` : '', r.release.unknown ? `${r.release.unknown}項目が未確認` : ''].filter(Boolean).join('、')}。` : '出荷条件はすべて成立。'}`; };
-const decisions = (r, n = 99) => (r.pmo.decisions.length ? r.pmo.decisions.slice(0, n).flatMap((d, i) => [`### ${i + 1}. ${d.title}`, '', ...table(['項目', '内容'], [['決裁者', d.decider], ['期限', d.due || '未設定'], ['事実', d.facts.join('／')], ['選択肢', d.options.join('／')], ['推奨', d.recommend], ['決めない場合', d.ifUndecided]]), '']) : ['決裁を求める事項はない。', '']);
+const decisions = (r) => (r.pmo.decisions.length ? r.pmo.decisions.flatMap((d, i) => [`### ${i + 1}. ${d.title}`, '', ...table(['項目', '内容'], [['決裁者', d.decider], ['期限', d.due || '未設定'], ['事実', d.facts.join('／')], ['選択肢', d.options.join('／')], ['推奨', d.recommend], ['決めない場合', d.ifUndecided]]), '']) : ['決裁を求める事項はない。', '']);
+// 経営向け: 事業責任者が決める事項は全部載せ、残りは期限の早い順に3件まで。省いた分は件名と決裁者を示す
+const SPONSOR = '事業責任者・スポンサー';
+const forExec = (r) => { const own = r.pmo.decisions.filter((d) => d.decider === SPONSOR); const rest = r.pmo.decisions.filter((d) => d.decider !== SPONSOR); const top = rest.slice(0, Math.max(0, 3 - own.length)); const more = rest.slice(top.length); const show = [...own, ...top]; return [...decisions({ pmo: { decisions: show } }), ...(more.length ? [`ほか ${more.length}件は、ほかの決裁者が決める。詳細はPMO診断報告書に記載。`, '', ...table(['内容', '決裁者', '期限'], more.map((d) => [d.title, d.decider, d.due || '未設定'])), ''] : [])]; };
+const minor = (c) => (c.Medium || c.Low ? [`Critical・Highだけを並べた。Medium ${c.Medium}件・Low ${c.Low}件は、画面の指摘一覧に記載。`, ''] : []);
 const fRows = (l) => l.map((f) => [f.severity, f.ruleId, f.title, f.evidence, f.action, f.owner, f.due || '未設定']);
 const F_HEAD = ['重大度', '規則', '所見', '根拠', '是正', '担当', '期限'];
 const unk = (r) => { const u = unknowns(r); return ['## 確認できていない事項', '', ...(u.length ? table(['領域', '事項', '必要な対応'], u.map((x) => [x.area, x.what, x.need])) : ['今回の判定項目に未確認はない。']), '']; };
 const limits = ['## 判定の限界', '', ...LIMITS.map((l) => `- ${l}`), ''];
 const decided = (p, r) => { const d = r.release.decision; return ['## 決裁の記録', '', ...table(['項目', '内容'], [['判定処理の勧告', r.release.recommendation], ['人の決裁', r.release.decided ? d.result : '未決裁'], ...(r.release.stale ? [['前の決裁', `対象版 ${d.version} に対する「${d.result}」（${d.by || '決裁者の記載なし'}）。現在の版 ${p.project.candidateVersion || '未入力'} には使えない`]] : [['決裁した版', r.release.decided ? d.version || '記載なし' : '未記入'], ['決裁者', d.by || '未記入'], ['日時', d.at || '未記入'], ['理由', d.reason || '未記入']]), ...(r.release.diverge ? [['相違', '勧告と異なる決裁。未成立の条件と受容者を顧客への報告に含める。']] : [])]), '']; };
-const money = (r) => { const m = r.metrics.roi; const b = r.risks.budget; const s = r.risks.schedule; return [['AI利用の費用差', !m ? '入力なし' : m.costDiff === null ? `不明（未入力: ${m.missing.join('、')}）` : `${yen(m.costDiff)}円（工数の削減 ${m.hoursSaved}人時）`], ['完了見込み費用', !b ? '入力なし' : b.eac === null ? `不明（未入力: ${b.missing.join('、')}）／予算 ${b.limit}${b.unit}` : `${b.eac}${b.unit}／予算 ${b.limit}${b.unit}（${b.over > 0 ? `${b.over}${b.unit}超過` : '予算内'}）`], ['完了見込み日', s?.forecastEnd ? `${s.forecastEnd}／納期 ${s.due || '未設定'}${s.delayDays > 0 ? `（${s.delayDays}日超過）` : ''}` : '入力なし']]; };
+const planLine = (r) => { const q = r.risks.plan; const over = r.risks.planOver; return q.finish === null ? `計算できない（${q.problem || '試験の枠がない'}）` : `完了 第${q.finish}稼働日${over === null ? '（納期の稼働日が未入力）' : over > 0 ? `（納期を ${over}稼働日超過）` : '（納期内）'}`; };
+const money = (r) => { const m = r.metrics.roi; const b = r.risks.budget; const s = r.risks.schedule; return [['AI利用の費用差', !m ? '入力なし' : m.costDiff === null ? `不明（未入力: ${m.missing.join('、')}）` : `${yen(m.costDiff)}円（工数の削減 ${m.hoursSaved}人時）`], ['完了見込み費用', !b ? '入力なし' : b.eac === null ? `不明（未入力: ${b.missing.join('、')}）／予算 ${b.limit}${b.unit}` : `${b.eac}${b.unit}／予算 ${b.limit}${b.unit}（${b.over > 0 ? `${b.over}${b.unit}超過` : b.reserveUsed > 0 ? `予算内。予備 ${b.reserve}${b.unit}のうち ${b.reserveUsed}${b.unit}を使う見込み` : '予算内'}）`], ['完了見込み日', s?.forecastEnd ? `${s.forecastEnd}／納期 ${s.due || '未設定'}${s.delayDays > 0 ? `（受入の実績から、暦日で ${s.delayDays}日超過）` : ''}` : '入力なし'], ...(r.risks.plan ? [['工程表の計算', planLine(r)]] : [])]; };
 
 const STATE = { ok: '成立', ng: '不成立', unknown: '未確認' };
 const na = (v) => v ?? '不明';
@@ -1789,7 +1885,7 @@ function judged(p, r, h) {
   sec('必須一覧の確定と体制', ...table(['対象', '状態', '根拠'], [['必須一覧の確定', STATE[b.state], b.evidence], ['重要な役割の体制', STATE[st.state], st.evidence]]), ...(b.diff.length ? ['', ...table(['試験ID', '確定後の変更'], b.diff.map((d) => [d.key, d.what]))] : []));
   if (ex.length) sec('対象外の一覧', ...table(['試験ID', '理由', '承認者', '対象版', '失効日', '認否', '認めない理由'], ex.map((e) => [e.key, e.reason || '空欄', e.approvedBy || '空欄', e.version || '空欄', e.due || '空欄', e.accepted ? '認める' : '認めない', e.why.join('、') || 'なし'])));
   const plan = r.risks.plan; const types = r.risks.types; const xp = r.metrics.expansion; const sm = r.audit.samples;
-  if (plan) sec('工程の見通し', ...table(['項目', '内容'], [['完了', plan.finish === null ? '計算できない' : `第${plan.finish}日`], ['試験の枠による遅れ', plan.slip === null ? 'なし' : `${plan.slip}日`], ['日程を決めている作業', plan.critical.join('→') || '不明'], ...(plan.problem ? [['問題', plan.problem]] : [])]));
+  if (plan) sec('工程の見通し', ...table(['項目', '内容'], [['完了', plan.finish === null ? '計算できない' : `第${plan.finish}日`], ['日の数え方', '工程の初日を第1日とする稼働日'], ['納期との差', r.risks.planOver === null ? '不明（納期の稼働日が未入力）' : r.risks.planOver > 0 ? `${r.risks.planOver}稼働日の超過` : '納期内'], ['試験の枠による遅れ', plan.slip === null ? 'なし' : `${plan.slip}日`], ['日程を決めている作業', plan.critical.join('→') || '不明'], ...(plan.problem ? [['問題', plan.problem]] : [])]));
   if (types.length) sec('区分ごとの審査能力', ...table(['区分', '件数', '必要な時間', '確保した時間', '不足'], types.map((x) => [x.name, na(x.items), na(x.need), na(x.hours), x.short === null ? `不明（未入力: ${x.miss.join('、')}）` : `${x.short}時間`])));
   if (xp) sec('AI利用の拡大の判断', `**${xp.decision}**。${xp.reasons.length ? `${xp.reasons.join('、')}。` : '拡大の条件はそろっている。'}`);
   if (sm.length) sec('標本から言える範囲', ...table(['標本', '内容', '回数', '失敗', '失敗の率の上限', '許容する率', '判断', '失敗0件で必要な回数'], sm.map((x) => [x.id, x.title || '', na(x.trials), na(x.failures), x.upper === null ? '計算できない' : `${x.upper}%`, has(x.allowRate) ? `${x.allowRate}%` : '未入力', x.ok === null ? '不明' : x.ok ? '許容内と言える' : '許容内と言えない', na(x.needed)])));
@@ -1800,18 +1896,18 @@ function buildReport(kind, p, r, now) {
   const c = r.counts; const major = r.active.filter((f) => ['Critical', 'High'].includes(f.severity)); const out = head(kind, p, r, now);
   const countRow = table(['Critical', 'High', 'Medium', 'Low'], [[c.Critical, c.High, c.Medium, c.Low]]);
   if (kind === 'pmo') {
-    out.push('## 結論', '', conclusion(r), '', `診断は「${r.diagnosis.fit}」（${r.diagnosis.score}点、${r.diagnosis.level}）。${r.diagnosis.fitReason}`, '', '## 状態', '', ...table(['領域', '事実', 'リスク'], r.pmo.facts.map((f) => [f.area, f.fact, f.level])), '', '## 決めること', '', ...decisions(r), '## 領域別の診断', '', ...table(['領域', '得点', '問題', '不明・未回答'], r.diagnosis.areas.map((a) => [a.name, a.score ?? '未回答', a.ng, a.unknown])), '', '## 破綻の兆候', '', ...table(['項目', '前', '後', '変化', 'リスク'], r.risks.signals.map((s) => [s.label, s.before, s.after, s.note, s.level || '参考'])), '', '## 指標', '', ...table(['ID', '指標', '値', '内訳'], r.metrics.cards.filter((x) => has(x.value)).map((x) => [x.id, x.name, `${x.value.toLocaleString('ja-JP')}${x.unit}`, x.detail])), '', ...judged(p, r, '##'), '## 是正が必要な所見', '', ...countRow, '', ...table(F_HEAD, fRows(major)), '');
+    out.push('## 結論', '', conclusion(r), '', `診断は「${r.diagnosis.fit}」（${r.diagnosis.score}点、${r.diagnosis.level}）。${r.diagnosis.fitReason}`, '', '## 状態', '', ...table(['領域', '事実', 'リスク'], r.pmo.facts.map((f) => [f.area, f.fact, f.level])), '', '## 決めること', '', ...decisions(r), '## 領域別の診断', '', ...table(['領域', '得点', '問題', '不明・未回答'], r.diagnosis.areas.map((a) => [a.name, a.score ?? '未回答', a.ng, a.unknown])), '', '## 破綻の兆候', '', ...table(['項目', `前（${r.risks.period.before || '期間は未入力'}）`, `後（${r.risks.period.after || '期間は未入力'}）`, '変化', 'リスク'], r.risks.signals.map((s) => [s.label, s.before, s.after, s.note, s.level || '参考'])), '', '## 指標', '', ...table(['ID', '指標', '値', '内訳'], r.metrics.cards.filter((x) => has(x.value)).map((x) => [x.id, x.name, `${x.value.toLocaleString('ja-JP')}${x.unit}`, x.detail])), '', ...judged(p, r, '##'), '## 是正が必要な所見', '', ...countRow, '', ...minor(c), ...(major.length ? table(F_HEAD, fRows(major)) : ['Critical・Highの所見はない。']), '');
     if (r.knowledge.length) out.push('## 参考になる事例', '', ...table(['事例', '原因', '対策', '該当箇所'], r.knowledge.slice(0, 6).map((k) => [k.title, k.cause, k.measure, k.targets.slice(0, 4).join('、')])), '');
     if (p.aiBrief?.headline) out.push('## AIエージェントの要約（候補）', '', `AIの文章「${oneLine(p.aiBrief.headline)}」（${oneLine(p.aiBrief.generatedBy || 'AI')}、人の確認前。判定には使っていない）`, '');
   } else if (kind === 'exec') {
-    out.push('## 結論', '', conclusion(r), '', '## 費用・納期', '', ...table(['項目', '見込み'], money(r)), '', '## リスク', '', ...table(Object.keys(r.risks.levels), [Object.values(r.risks.levels)]), '', '## 求める判断', '', ...decisions(r, 3), '## 重大な所見', '', ...table(['所見', '根拠', '担当'], r.active.filter((f) => f.severity === 'Critical').slice(0, 5).map((f) => [f.title, f.evidence, f.owner])), '', ...(c.Critical > 5 ? [`ほか ${c.Critical - 5}件は診断報告書に記載。`, ''] : []));
+    out.push('## 結論', '', conclusion(r), '', '## 費用・納期', '', ...table(['項目', '見込み'], money(r)), '', '## リスク', '', ...table(Object.keys(r.risks.levels), [Object.values(r.risks.levels)]), '', '## 求める判断', '', ...forExec(r), '## 重大な所見', '', ...table(['所見', '根拠', '担当'], r.active.filter((f) => f.severity === 'Critical').slice(0, 5).map((f) => [f.title, f.evidence, f.owner])), '', ...(c.Critical > 5 ? [`ほか ${c.Critical - 5}件は診断報告書に記載。`, ''] : []));
   } else if (kind === 'audit') {
     const a = r.audit; const s = a.summary;
     out.push('## 監査意見', '', conclusion(r), '', '## 監査の範囲と基準', '', ...table(['対象', '件数', '照合の方法'], [['要求', r.spec.total, '曖昧な語・条件の抜け・版・承認者の点検'], ['必須試験', s.required, '試験ID・版・条件が一致する合格記録の有無'], ['提出された実行結果', s.submitted, '重複・旧版・条件違い・任意試験の切分け'], ['AIの実行記録', r.guard.runs.length, '承認したツール・送信先・情報区分との照合'], ['協力会社の納入物', r.vendors.vendors.reduce((n, v) => n + v.deliverables.length, 0), '試験した配布物と納入物の識別値の照合']]), '', '## 確認済みの事実', '', '### 必須試験の照合', '', ...table(['試験ID', '条件', '確認内容', '判定', '理由'], a.items.map((i) => [i.testId, i.condition, i.title, i.state, i.reason])), '', '### 提出された結果の内訳', '', ...table(['分類', '件数'], Object.entries(s.breakdown).filter(([, v]) => v)), '', '### 要求からの追跡', '', ...table(['要求', '設計', '変更', '必須試験の合格', '不足'], r.trace.rows.map((x) => [x.reqId, x.designs.join('、') || 'なし', x.changes.join('、') || 'なし', `${x.passed}/${x.needed}`, x.gaps.join('、') || 'なし'])), '', '### 関門', '', ...table(['関門', '判定', '不成立', '未確認'], r.gates.gates.map((g) => [`${g.id} ${g.name}`, g.result, g.ng, g.unknown])), '', ...judged(p, r, '###'), '## 不適合と指摘', '', ...countRow, '', ...table([...F_HEAD.slice(0, 5), '状態'], r.active.filter((f) => f.severity !== 'Low').map((f) => [f.severity, f.ruleId, f.title, f.evidence, f.action, f.status])), '', '## 残留リスク', '', ...table(['番号', '内容', '受容者', '期限', '代替策'], (p.release?.residualRisks || []).map((x) => [x.id, x.title, x.acceptedBy || '未受容', x.due || '未設定', x.alt || 'なし'])), '');
     out.push(...decided(p, r));
   } else {
     const q = r.metrics.queue; const open = (p.issues || []).filter((i) => i.status !== 'closed');
-    out.push('## 今週の判断', '', conclusion(r), '', '## 状態', '', ...table(['領域', '状態', 'リスク'], r.pmo.facts.map((f) => [f.area, f.fact, f.level])), '', '## 決めてほしいこと', '', ...table(['内容', '推奨', '決裁者', '期限', '決めない場合'], r.pmo.decisions.map((d) => [d.title, d.recommend, d.decider, d.due || '未設定', d.ifUndecided])), '', '## レビュー待ち', '', ...(q ? [...table(['日', '依頼', '判定', '取消', '残り'], q.series.map((d) => [d.label, d.inflow, d.judged, d.cancelled, d.closing])), '', `期首 ${q.opening}件、週末 ${q.closing}件。`] : ['入力なし。']), '', '## 課題', '', ...table(['番号', '内容', '種別', '担当', '期限'], open.map((i) => [i.id, i.title, i.kind || '', i.owner || '未定', i.due || '未設定'])), '', '## 次に行うこと', '', ...table(['条件', '担当', '現在の事実'], r.release.next.slice(0, 8).map((n) => [n.need, n.owner, n.evidence || '記録なし'])), '');
+    out.push('## 今週の判断', '', conclusion(r), '', '## 状態', '', ...table(['領域', '状態', 'リスク'], r.pmo.facts.map((f) => [f.area, f.fact, f.level])), '', '## 決めてほしいこと', '', ...table(['内容', '推奨', '決裁者', '期限', '決めない場合'], r.pmo.decisions.map((d) => [d.title, d.recommend, d.decider, d.due || '未設定', d.ifUndecided])), '', '## レビュー待ち', '', ...(q ? [...table(['日', '依頼', '判定', '取消', '残り'], q.series.map((d) => [d.label, d.inflow, d.judged, d.cancelled, na(d.closing)])), '', q.opening === null ? '期首の件数が未入力のため、残りの件数は不明。' : `期首 ${q.opening}件、週末 ${q.closing}件。`] : ['入力なし。']), '', '## 課題', '', ...table(['番号', '内容', '種別', '担当', '期限'], open.map((i) => [i.id, i.title, i.kind || '', i.owner || '未定', i.due || '未設定'])), '', '## 次に行うこと', '', ...table(['条件', '担当', '現在の事実'], r.release.next.slice(0, 8).map((n) => [n.need, n.owner, n.evidence || '記録なし'])), '');
   }
   out.push(...unk(r), ...limits); return `${out.join('\n').replace(/\n{3,}/g, '\n\n').trim()}\n`;
 }
@@ -1827,9 +1923,14 @@ function answer(q, p, r) {
     ship: () => [[conclusion(r).replace(/\*\*/g, ''), ...r.release.checklist.filter((c) => c.state !== 'ok').slice(0, 5).map((c) => `${c.state === 'ng' ? '不成立' : '未確認'}: ${c.label}（${c.evidence || '記録なし'}）`)], []],
     first: () => [r.pmo.decisions.length ? r.pmo.decisions.slice(0, 3).map((d, i) => `${i + 1}. ${d.title}。推奨は「${d.recommend}」。決めない場合、${d.ifUndecided}。`) : ['決裁を求める事項はない。'], []],
     test: () => [none(r.audit.available ? [`${r.audit.verdict}。報告は ${r.audit.summary.reportedPass}/${r.audit.summary.submitted}件合格、必須試験の充足は ${r.audit.summary.valid}/${r.audit.summary.needed}件。`, ...r.audit.reasons] : []), f(['TA-'])],
-    late: () => { const s = r.risks.schedule; return [none(s ? [s.forecastEnd ? `完了見込みは ${s.forecastEnd}、納期は ${s.due || '未設定'}。${s.delayDays > 0 ? `${s.delayDays}日超過する。` : '現在の受入速度なら間に合う。'}` : '受入速度が未入力のため見込みを計算できない。', `計画 ${s.planned}件のうち受入済み ${s.accepted}件、残り ${s.remaining}件。`] : []), f(['RP-06', 'RP-07', 'ME-01'])]; },
+    late: () => {
+      const s = r.risks.schedule; const plan = r.risks.plan; const over = r.risks.planOver; const due = p.project.dueDate;
+      const pace = !s ? [] : [!s.forecastEnd ? '受入の実績か基準日が足りず、受入の速度からは完了日を計算できない。' : !s.due ? `受入の速度からの完了見込みは ${s.forecastEnd}。納期が未入力のため、間に合うか判定できない。` : s.delayDays > 0 ? `受入の速度からの完了見込みは ${s.forecastEnd}。納期 ${s.due} を暦日で ${s.delayDays}日超過する。` : `受入の速度からの完了見込みは ${s.forecastEnd}。納期 ${s.due} の内に収まる。`, `計画 ${s.planned}件のうち受入済み ${s.accepted}件、残り ${s.remaining}件。`];
+      const lead = r.risks.levels.納期 === '不明' ? ['入力が足りず、納期に間に合うとは言えない。'] : s?.delayDays > 0 || over > 0 ? ['このままでは納期に間に合わない。'] : s?.delayDays === 0 || s?.delayDays < 0 || (over === 0 && !s) ? ['今の見込みでは納期に間に合う。'] : [];
+      return [none(pace.length || plan ? [...lead, ...pace, ...(plan ? [`工程表の計算: ${planLine(r)}。`] : [])] : has(due) ? ['日程と受入の実績が未入力のため、納期に間に合うか判定できない。'] : []), f(['RP-06', 'RP-07', 'RP-12', 'RP-15', 'ME-01'])];
+    },
     cost: () => { const m = r.metrics.roi; const b = r.risks.budget; return [none([m && m.costDiff === null && `費用の差は不明。未入力: ${m.missing.join('、')}。`, m && m.costDiff !== null && `従来より工数は ${m.hoursSaved}人時${m.hoursSaved >= 0 ? '減り' : '増え'}、総費用は ${yen(m.costDiff)}円。`, m && m.breakEvenHours && `追加費用を回収するには ${m.breakEvenHours}人時の削減が必要。`, b && `完了見込みは ${b.eac === null ? `不明（未入力: ${b.missing.join('、')}）` : `${b.eac}${b.unit}`}、予算は ${b.limit}${b.unit}。`].filter(Boolean)), f(['ME-0', 'RP-05'])]; },
-    cap: () => { const c = r.risks.capacity; const q = r.metrics.queue; return [none([c && `週に処理できるのは ${c.capacity}件、投入は ${c.inflow ?? '不明'}件。新規投入は週 ${c.limit}件までに抑える。`, q && `レビュー待ちは ${q.opening}件から ${q.closing}件になった。`].filter(Boolean)), f(['RP-01', 'RP-02', 'ME-02'])]; },
+    cap: () => { const c = r.risks.capacity; const q = r.metrics.queue; return [none([c && `週に処理できるのは ${c.capacity}件、投入は ${c.inflow ?? '不明'}件。${c.limit === null ? '滞留の件数が未入力のため、新規投入の上限は不明。' : `新規投入は週 ${c.limit}件までに抑える。`}`, q && (q.opening === null ? 'レビュー待ちの期首が未入力のため、残りの件数は不明。' : `レビュー待ちは ${q.opening}件から ${q.closing}件になった。`)].filter(Boolean)), f(['RP-01', 'RP-02', 'RP-20', 'ME-02'])]; },
     vendor: () => [none(r.vendors.vendors.map((v) => `${v.name}: ${v.verdict}`)), f(['VN-'])],
     ai: () => [none([r.guard.runs.length && `実行記録 ${r.guard.runs.length}件のうち範囲外の成立は ${r.guard.violations}件。`, r.guard.controlTest && `遮断試験は禁止 ${r.guard.controlTest.denyPlanned}件のうち遮断 ${r.guard.controlTest.denyBlocked}、成立 ${r.guard.controlTest.denyDone}、不明 ${r.guard.controlTest.denyUnknown}。`].filter(Boolean)), f(['GR-'])],
     people: () => [none(r.skills.roles.filter((x) => x.state !== '充足').map((x) => `${x.name}: ${x.state}（必要 ${x.needHours ?? '不明'}${x.needHours === null ? '' : '時間'}、確保 ${x.hours}時間）`).concat(r.skills.available && r.skills.roles.every((x) => x.state === '充足') ? ['必要な役割はすべて充足。'] : [])), f(['SK-'])],
@@ -1888,9 +1989,14 @@ function load() {
     const s = JSON.parse(raw); if (s.v !== SCHEMA || !Array.isArray(s.projects) || !s.projects.length) throw new Error('形式');
     const good = s.projects.filter(usable); if (!good.length) throw new Error('形式');
     if (good.length < s.projects.length) retreat(`${s.projects.length - good.length}案件を読めなかったため、残りの案件だけを表示した。`);
-    return { ...s, projects: good, current: good.some((p) => p.project.id === s.current) ? s.current : good[0].project.id, cases: Array.isArray(s.cases) ? s.cases : [] };
+    const saved = Array.isArray(s.cases) ? s.cases : []; const cases = saved.filter((c) => { try { return !!c && typeof c === 'object' && !!E.analyze(good[0], CAT, [c]); } catch { return false; } });
+    if (cases.length < saved.length) retreat(`${saved.length - cases.length}件の事例を読めなかったため、残りだけを使う。`);
+    return { ...s, projects: good, current: good.some((p) => p.project.id === s.current) ? s.current : good[0].project.id, cases };
   } catch { retreat('保存データを読めなかったため、標本の案件を表示した。'); return fresh(); }
 }
+// AIを実行できていない所見データか。実行できていれば、所見が0件でも結果として扱う
+const aiRan = (j) => !has(j.status) || ['done', 'partial', '完了', '一部失敗'].includes(j.status) || j.findings.length > 0;
+const aiEvidence = (f) => [String(f.evidence || ''), ...[['interpretation', 'AIの解釈'], ['cause', 'AIが考えた原因（仮説）']].filter(([k]) => has(f[k]) && !String(f.evidence || '').includes(String(f[k]))).map(([k, l]) => `${l}: ${f[k]}`)].filter(has).join('／');
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); storageOk = true; } catch { storageOk = false; } };
 const cur = () => state.projects.find((p) => p.project.id === state.current) || state.projects[0];
 const analyzeNow = () => { res = { ...E.analyze(cur(), CAT, state.cases), catalogVersion: CAT.version }; };
@@ -1913,7 +2019,7 @@ const F = {
   project: ['案件', [['project.name', '案件名'], ['project.client', '顧客'], ['project.phase', '工程'], ['project.candidateVersion', '対象版'], ['project.impact', '影響', 's', [['', '未入力'], ['大', '大'], ['中', '中'], ['小', '小']]], ['project.operation', 'AIの操作範囲', 's', [['', '未入力'], ['L0', 'L0 参照・提案'], ['L1', 'L1 隔離した編集・試験'], ['L2', 'L2 限定した外部連携'], ['L3', 'L3 人が管理する操作']]], ['project.asOf', '基準日', 'd'], ['project.dueDate', '納期', 'd']]],
   mutation: ['欠陥注入の結果', [['mutation.planned', '計画', 'n'], ['mutation.buildFail', 'ビルド失敗', 'n'], ['mutation.equivalent', '等価', 'n'], ['mutation.detected', '検出', 'n'], ['mutation.survived', '未検出', 'n'], ['mutation.undetermined', '未判定', 'n'], ['mutation.threshold', '調査条件（%）', 'n'], ['mutation.criticalSurvived', '検出できない重要な誤り', 'a']]],
   aiPolicy: ['AI利用の承認範囲', [['aiPolicy.allowedTools', 'ツール', 'a'], ['aiPolicy.allowedModels', 'モデル', 'a'], ['aiPolicy.allowedOps', '操作', 'a'], ['aiPolicy.allowedDest', '送信先', 'a'], ['aiPolicy.allowedData', '情報区分', 'a'], ['aiPolicy.maxRuns', '回数の上限', 'n'], ['aiPolicy.maxMinutes', '時間の上限（分）', 'n'], ['aiPolicy.maxCost', '費用の上限（円）', 'n'], ['aiPolicy.maxSameFail', '同じ失敗の上限', 'n'], ['aiPolicy.approvalId', '承認番号'], ['aiPolicy.approvedBy', '承認者'], ['aiPolicy.validUntil', '承認の期限', 'd'], ['aiPolicy.changedAt', '構成を最後に変えた日', 'd']]],
-  trend: ['前後の比較', ['before', 'after'].flatMap((k) => [['implemented', '実装完了（件）'], ['waiting', 'レビュー待ち（件）'], ['reworkRate', '手戻り率（%）'], ['verifyHours', '検証工数（時間）'], ['escapedRate', '流出不具合（100変更当たり）']].map(([x, l]) => [`trend.${k}.${x}`, `${k === 'before' ? '前' : '後'}: ${l}`, 'n']))],
+  trend: ['前後の比較', [['trend.beforePeriod', '前の期間（例 3月）'], ['trend.afterPeriod', '後の期間（例 4月）'], ...['before', 'after'].flatMap((k) => [['implemented', '実装完了（件）'], ['waiting', 'レビュー待ち（件）'], ['reworkRate', '手戻り率（%）'], ['verifyHours', '検証工数（時間）'], ['escapedRate', '流出不具合（100変更当たり）']].map(([x, l]) => [`trend.${k}.${x}`, `${k === 'before' ? '前' : '後'}: ${l}`, 'n']))]],
   capacity: ['審査能力', [['capacity.hoursPerWeek', '審査できる時間（週）', 'n'], ['capacity.hoursPerItem', '1件の審査時間', 'n'], ['capacity.inflowPerWeek', '投入（週・件）', 'n'], ['capacity.backlog', '滞留（件）', 'n'], ['capacity.weeks', '解消までの週数', 'n']]],
   schedule: ['日程', [['schedule.planned', '計画（件）', 'n'], ['schedule.implemented', '実装済み（件）', 'n'], ['schedule.accepted', '受入済み（件）', 'n'], ['schedule.acceptedPerWeek', '受入速度（週・件）', 'n'], ['schedule.dueDay', '納期（何稼働日目か）', 'n'], ['schedule.opening', '期首の受入累計（件）', 'n'], ['schedule.newAccepted', '期間中の新しい受入（件）', 'n'], ['schedule.reopened', '受入の取消し（件）', 'n']]],
   retest: ['再試験の枠', [['retest.perDay', '1日に回せる件数', 'n'], ['retest.days', '残りの日数', 'n'], ['retest.items', '再試験の件数（空欄なら区分の合計）', 'n']]],
@@ -1996,7 +2102,7 @@ const V = {};
 V.dash = () => {
   const pf = E.portfolio(state.projects, CAT);
   return html`<div class="stats">${stat('案件', pf.total)}${stat('出荷保留', pf.hold, '', pf.hold ? 'bad' : '')}${stat('Critical', pf.critical, '全案件の合計', pf.critical ? 'bad' : '')}${stat('納期超過の見込み', pf.late, '', pf.late ? 'warn' : '')}${stat('予算超過の見込み', pf.overBudget, '', pf.overBudget ? 'warn' : '')}${stat('AI利用の費用差', pf.costKnown ? `${signed(pf.costDiff)}円` : '不明', `入力済み ${pf.costKnown}／${pf.total}案件`)}</div>
-  ${card('案件', table(['案件', '勧告', '必須試験の充足', '重大な所見', '費用・納期', 'リスク'], pf.rows.map((r) => [html`<button type="button" class="link" data-act="open" data-arg="${r.id}">${r.name}</button><small>${r.client || '顧客 未入力'}　${r.phase}</small>`, chip(r.recommendation), r.sufficiency === null ? '入力なし' : bar('', r.sufficiency, 100, r.sufficiency === 100 ? 'ok' : 'bad', `${r.sufficiency}%`), html`Critical ${r.counts.Critical}　High ${r.counts.High}<small>${r.topRisk}</small>`, html`${r.eac === null ? (r.budgetLimit === null ? '費用 入力なし' : '費用 不明') : `${n(r.eac)}／${n(r.budgetLimit)}${r.unit}`}<small>${r.delayDays === null ? '納期 入力なし' : r.delayDays > 0 ? `${r.delayDays}日超過の見込み` : '納期内の見込み'}</small>`, html`<div class="chips">${Object.entries(r.levels).map(([k, v]) => chip(`${k} ${v}`, tone(v)))}</div>`])), { side: html`<div class="row">${btn('newProject', '案件を作る')}${btn('go', '案件を取り込む', { arg: 'import' })}</div>` })}
+  ${card('案件', table(['案件', '勧告', '必須試験の充足', '重大な所見', '費用・納期', 'リスク'], pf.rows.map((r) => [html`<button type="button" class="link" data-act="open" data-arg="${r.id}">${r.name}</button><small>${r.client || '顧客 未入力'}　${r.phase}</small>`, chip(r.recommendation), r.sufficiency === null ? '入力なし' : bar('', r.sufficiency, 100, r.sufficiency === 100 ? 'ok' : 'bad', `${r.sufficiency}%`), html`Critical ${r.counts.Critical}　High ${r.counts.High}<small>${r.topRisk}</small>`, html`${r.eac === null ? (r.budgetLimit === null ? '費用 入力なし' : '費用 不明') : `${n(r.eac)}／${n(r.budgetLimit)}${r.unit}`}<small>${r.delayDays > 0 ? `${r.delayDays}日超過の見込み` : r.planOver > 0 ? `工程表では ${r.planOver}稼働日の超過` : r.delayDays === null && r.planOver === null ? '納期 入力なし' : r.levels.納期 === '不明' ? '納期 不明' : '納期内の見込み'}</small>`, html`<div class="chips">${Object.entries(r.levels).map(([k, v]) => chip(`${k} ${v}`, tone(v)))}</div>`])), { side: html`<div class="row">${btn('newProject', '案件を作る')}${btn('go', '案件を取り込む', { arg: 'import' })}</div>` })}
   ${state.projects.some((p) => ['PJ-LIB', 'PJ-LIB2', 'PJ-INV'].includes(p.project.id)) ? card('標本の案件について', html`<p class="lead">組織・案件・金額・実績はすべて架空。初回提出は「13件合格」と報告されたが9件しか確認できない例、再提出はすべての条件がそろう例、請求照合は結果が揺れる例。</p>${btn('reset', '標本を初期状態に戻す', { cls: 'text' })}`, { cls: 'quiet' }) : ''}`;
 };
 V.pmo = () => {
@@ -2089,7 +2195,7 @@ V.harness = () => {
 };
 // 損益分岐の棒。回収に必要な件数か差額を計算できないときは、良い色にしない
 const breakevenBody = (b) => { const over = has(b.cap) && has(b.volume) && b.cap < b.volume; const max = Math.max(b.count || 0, b.volume || 0); const tone = (v) => (!has(b.count) || !has(v) || !has(b.diffAtVolume) ? 'mute' : v >= b.count ? 'ok' : 'bad');
-  return html`<p>初期費用の回収に必要な件数は <b>${n(b.count)}${has(b.count) ? '件' : ''}</b>、見込みは ${n(b.volume)}${has(b.volume) ? '件' : ''}。</p>${bar('見込み', b.volume || 0, max, over ? 'mute' : tone(b.volume), has(b.volume) ? `${n(b.volume)}件` : '不明')}${over ? bar('審査できる件数', b.cap, max, tone(b.cap), `${n(b.cap)}件`) : ''}${bar('分岐点', b.count || 0, max, 'mute', has(b.count) ? `${n(b.count)}件` : '不明')}${over ? html`<p>期間中に審査できるのは ${n(b.cap)}件まで。効果は ${n(b.effective)}件で計算する。</p>` : ''}<p>${has(b.diffAtVolume) ? html`${over ? '審査できる件数' : '見込み件数'}での差額 ${signed(b.diffAtVolume)}円` : '差額は計算できない（入力に空欄がある）'}</p>`; };
+  return html`<p>前提の単価: 従来 ${n(b.unitBefore)}円、AI利用 ${n(b.unitAfter)}円。1件あたり${b.unitDiff > 0 ? `${n(b.unitDiff)}円安い前提` : b.unitDiff < 0 ? `${n(-b.unitDiff)}円高い前提` : '同額の前提'}。</p><p>初期費用の回収に必要な件数は <b>${n(b.count)}${has(b.count) ? '件' : ''}</b>、見込みは ${n(b.volume)}${has(b.volume) ? '件' : ''}。</p>${bar('見込み', b.volume || 0, max, over ? 'mute' : tone(b.volume), has(b.volume) ? `${n(b.volume)}件` : '不明')}${over ? bar('審査できる件数', b.cap, max, tone(b.cap), `${n(b.cap)}件`) : ''}${bar('分岐点', b.count || 0, max, 'mute', has(b.count) ? `${n(b.count)}件` : '不明')}${over ? html`<p>期間中に審査できるのは ${n(b.cap)}件まで。効果は ${n(b.effective)}件で計算する。</p>` : ''}<p>${has(b.diffAtVolume) ? html`${over ? '審査できる件数' : '見込み件数'}での差額 ${signed(b.diffAtVolume)}円` : '差額は計算できない（入力に空欄がある）'}</p>`; };
 const handling = (v) => {
   const c = v.contract || {}; const a = v.actual || {}; if (!HANDLE.some(([k]) => has(c[k]) || has(a[k]))) return '';
   const w = (x, t) => (!has(x) ? '未入力' : t === 'b' ? (x ? 'はい' : 'いいえ') : x); const over = { retentionDays: (x, y) => y > x };
@@ -2105,7 +2211,7 @@ V.metrics = () => {
   const known = !!c && c.costDiff !== null; const max = known ? Math.max(c.before.total, c.after.total) : 0; const u = (v, unit) => (has(v) ? `${n(v)}${unit}` : '不明'); const sg = (v, unit) => (has(v) ? `${signed(v)}${unit}` : '不明'); const qm = q ? Math.max(1, ...q.series.flatMap((d) => [d.inflow, d.judged, d.closing])) : 1;
   return html`${m.available ? '' : empty('実績の入力がない。下の入力データに記入する。')}<div class="stats many">${m.cards.map((k) => stat(html`${k.name}<small>${k.id}</small>`, has(k.value) ? html`${n(k.value)}<em>${k.unit}</em>` : '入力なし', k.detail, k.state))}</div>
   ${c ? card('AI利用の費用と効果', html`${known ? html`<div class="cost">${['before', 'after'].map((g) => html`<div><span>${g === 'before' ? '従来方式' : 'AI利用'}</span><div class="stackbar">${parts(g).map(([l, v], i) => (v ? html`<i class="s${i + 1}" style="width:${(v / max) * 100}%" title="${l}: ${n(v)}円"></i>` : ''))}</div><b>${n(c[g].total)}円</b></div>`)}<ul class="legend">${parts('before').map(([l], i) => html`<li><i class="s${i + 1}"></i>${l}</li>`)}</ul></div>` : ''}${table(['項目', '従来方式', 'AI利用', '差'], [...(known ? parts('before') : []).map(([l, v], i) => [l, `${n(v)}円`, `${n(parts('after')[i][1])}円`, `${signed(parts('after')[i][1] - v)}円`]), ['総費用', u(c.before.total, '円'), u(c.after.total, '円'), html`<b>${sg(c.costDiff, '円')}</b>`], ['工数', u(c.before.hours, '人時'), u(c.after.hours, '人時'), sg(has(c.hoursSaved) ? -c.hoursSaved : null, '人時')], ['受入1件の費用', u(c.before.unit, '円'), u(c.after.unit, '円'), sg(known ? c.after.unit - c.before.unit : null, '円')], ['1件の検証負荷', u(c.before.verifyPerItem, '人時'), u(c.after.verifyPerItem, '人時'), ''], ['手戻り比率', u(c.before.reworkRate, '%'), u(c.after.reworkRate, '%'), '']])}`, { lead: !known ? `費用の差は不明。未入力: ${c.missing.join('、')}` : html`工数は ${n(Math.abs(c.hoursSaved))}人時${c.hoursSaved >= 0 ? '減った' : '増えた'}。総費用は <b>${signed(c.costDiff)}円</b>。${has(c.breakEvenHours) ? `追加費用の回収には ${n(c.breakEvenHours)}人時の削減が必要。` : ''}` }) : ''}
-  <div class="two">${q ? card('レビュー待ちの推移', html`<div class="days">${q.series.map((d) => html`<div title="${d.label}: 依頼${d.inflow} 判定${d.judged} 残り${d.closing}"><div><i class="s1" style="height:${(d.inflow / qm) * 100}%"></i><i class="s2" style="height:${(d.judged / qm) * 100}%"></i></div><b>${d.closing}</b><span>${d.label}</span></div>`)}</div><ul class="legend"><li><i class="s1"></i>依頼</li><li><i class="s2"></i>判定</li><li>数字は残り件数</li></ul>`, { lead: `期首 ${q.opening}件から ${q.closing}件。依頼 ${q.inflow}件、判定 ${q.judged}件。` }) : ''}
+  <div class="two">${q ? card('レビュー待ちの推移', html`<div class="days">${q.series.map((d) => html`<div title="${d.label}: 依頼${d.inflow} 判定${d.judged} 残り${d.closing ?? '不明'}"><div><i class="s1" style="height:${(d.inflow / qm) * 100}%"></i><i class="s2" style="height:${(d.judged / qm) * 100}%"></i></div><b>${d.closing ?? '不明'}</b><span>${d.label}</span></div>`)}</div><ul class="legend"><li><i class="s1"></i>依頼</li><li><i class="s2"></i>判定</li><li>数字は残り件数</li></ul>`, { lead: `${q.opening === null ? '期首が未入力のため、残り件数は不明。' : `期首 ${q.opening}件から ${q.closing}件。`}依頼 ${q.inflow}件、判定 ${q.judged}件。` }) : ''}
   ${m.breakeven ? card('損益分岐', breakevenBody(m.breakeven)) : ''}
   ${m.dora ? card('本番運用の5指標', table(['指標', '値'], [['配布の頻度', `週${n(m.dora.frequency)}回`], ['変更のリードタイム', `中央値 ${n(m.dora.leadMedian)}時間、P90 ${n(m.dora.leadP90)}時間`], ['変更の失敗率', `${n(m.dora.changeFailRate)}%`], ['計画外の手直し率', `${n(m.dora.reworkRate)}%`], ['復旧時間', `中央値 ${n(m.dora.recoveryMedian)}時間、未復旧 ${n(m.dora.unrecovered)}件`]])) : ''}</div>
   <div class="two">${m.expansion ? card('AI利用を広げるか', html`<p>${chip(m.expansion.decision, { 拡大: 'ok', 停止: 'bad', 縮小: 'bad' }[m.expansion.decision] || 'warn')}</p>${m.expansion.reasons.length ? html`<ul>${m.expansion.reasons.map((x) => html`<li>${x}</li>`)}</ul>` : ''}${has(m.expansion.ceiling) ? html`<p>目標の単価で許せる費用は ${n(m.expansion.ceiling)}円。${m.expansion.over > 0 ? `実績は ${n(m.expansion.over)}円の超過。` : '実績は範囲内。'}</p>` : ''}`) : ''}
@@ -2114,15 +2220,15 @@ V.metrics = () => {
 };
 const planCard = (pl) => {
   if (pl.problem) return card('作業工程の見通し', html`<p>${chip('計算できない', 'wait')}　${pl.problem}</p>`); const day = has(cur().schedule?.dueDay) ? cur().schedule.dueDay : null; const end = Math.max(pl.finish, day || 0); const at = (d) => `${(d / end) * 100}%`;
-  return card('作業工程の見通し', html`<div class="plan">${pl.rows.map((w) => html`<div title="${w.title}: ${w.start}〜${w.end}稼働日目"><span>${w.title}</span><b><i class="${w.critical ? 'bad' : 's1'}" style="left:${at(w.start - 1)};width:${at(w.end - w.start + 1)}"></i>${day ? html`<u style="left:${at(day)}"></u>` : ''}</b><em>${w.start === w.end ? w.start : `${w.start}〜${w.end}`}</em></div>`)}</div><ul class="legend"><li><i class="bad"></i>遅れると完了が延びる作業</li><li><i class="s1"></i>余裕がある作業</li>${day ? html`<li>縦線は納期（${day}稼働日目）</li>` : ''}</ul>${pl.missed.map((x) => html`<p>${chip('試験枠を逃す', 'bad')}　${x.id} の準備は ${x.ready}稼働日目。${x.first.id}（締切 ${x.first.readyBy}）に間に合わず、${x.used ? `${x.used.id}（開始 ${x.used.start}）になる` : '使える枠がない'}。</p>`)}`, { lead: html`完了は <b>${pl.finish}稼働日目</b>。${day === null ? '納期の稼働日が未入力。' : pl.finish > day ? `納期（${day}稼働日目）を ${pl.finish - day}日超える。` : `納期（${day}稼働日目）の内。`}${pl.slip > 0 ? `試験枠を逃した分で ${pl.slip}日遅れる。` : ''}` });
+  return card('作業工程の見通し', html`<div class="plan">${pl.rows.map((w) => html`<div title="${w.title}: ${w.start}〜${w.end}稼働日目"><span>${w.title}</span><b><i class="${w.critical ? 'bad' : 's1'}" style="left:${at(w.start - 1)};width:${at(w.end - w.start + 1)}"></i>${day ? html`<u style="left:${at(day)}"></u>` : ''}</b><em>${w.start === w.end ? w.start : `${w.start}〜${w.end}`}</em></div>`)}</div><ul class="legend"><li><i class="bad"></i>遅れると完了が延びる作業</li><li><i class="s1"></i>余裕がある作業</li>${day ? html`<li>縦線は納期（${day}稼働日目）</li>` : ''}</ul>${pl.missed.map((x) => html`<p>${chip('試験枠を逃す', 'bad')}　${x.id} の準備は ${x.ready}稼働日目。${x.first.id}（締切 ${x.first.readyBy}）に間に合わず、${x.used ? `${x.used.id}（開始 ${x.used.start}）になる` : '使える枠がない'}。</p>`)}`, { lead: html`完了は <b>${pl.finish}稼働日目</b>。${day === null ? '納期の稼働日が未入力。' : pl.finish > day ? `納期（${day}稼働日目）を ${pl.finish - day}稼働日超える。` : `納期（${day}稼働日目）の内。`}${pl.slip > 0 ? `試験枠を逃した分で ${pl.slip}稼働日遅れる。` : ''}` });
 };
 V.risk = () => {
   const r = res.risks; const lv = r.levels; const worst = ['高', '中', '不明', '低'].find((x) => Object.values(lv).includes(x));
   return html`${banner(!r.available ? '入力待ち' : worst === '高' ? '破綻の兆候あり' : worst === '中' ? '注意が必要' : worst === '不明' ? '判断材料が不足' : '兆候なし', Object.entries(lv).map(([k, v]) => `${k} ${v}`).join('　'), { tone: !r.available ? 'wait' : tone(worst) })}
-  ${r.signals.length ? card('実装の増加に、検証が追いついているか', html`<div class="signals">${r.signals.map((s) => { const mx = Math.max(s.before, s.after, 1); return html`<div><h3>${s.label}　${s.level ? chip(s.level) : ''}</h3>${bar('前', s.before, mx, 'mute', n(s.before))}${bar('後', s.after, mx, s.level ? tone(s.level) : 's1', n(s.after))}<p>${s.note}</p></div>`; })}</div>`) : ''}
+  ${r.signals.length ? card('実装の増加に、検証が追いついているか', html`${r.period.before || r.period.after ? html`<p class="meta">前は${r.period.before || '期間の記載なし'}、後は${r.period.after || '期間の記載なし'}の記録。</p>` : ''}<div class="signals">${r.signals.map((s) => { const mx = Math.max(s.before, s.after, 1); return html`<div><h3>${s.label}　${s.level ? chip(s.level) : ''}</h3>${bar('前', s.before, mx, 'mute', n(s.before))}${bar('後', s.after, mx, s.level ? tone(s.level) : 's1', n(s.after))}<p>${s.note}</p></div>`; })}</div>`) : ''}
   <div class="two three">${r.capacity ? card('審査能力', html`${bar('処理できる件数', r.capacity.capacity, Math.max(r.capacity.capacity, r.capacity.inflow || 0), 'ok', `週${r.capacity.capacity}件`)}${bar('投入', r.capacity.inflow || 0, Math.max(r.capacity.capacity, r.capacity.inflow || 0), r.capacity.inflow > r.capacity.capacity ? 'bad' : 'mute', `週${r.capacity.inflow ?? '不明'}件`)}${r.capacity.limit === null ? html`<p>滞留の件数が未入力のため、新規投入の上限は不明。</p>` : html`<p>滞留 ${r.capacity.backlog}件を ${r.capacity.weeks}週で解消するには、新規投入を <b>週${r.capacity.limit}件</b>までにする。</p>`}`) : ''}
   ${r.schedule ? card('納期', html`${bar('計画', r.schedule.planned, r.schedule.planned, 'mute', `${r.schedule.planned}件`)}${bar('実装済み', r.schedule.implemented || 0, r.schedule.planned, 's1', `${n(r.schedule.implemented)}件`)}${bar('受入済み', r.schedule.accepted, r.schedule.planned, 'ok', `${r.schedule.accepted}件`)}<p>完了見込み <b>${r.schedule.forecastEnd || '計算できない'}</b>、納期 ${r.schedule.due || '未設定'}${r.schedule.delayDays > 0 ? `（${r.schedule.delayDays}日超過）` : ''}</p>`) : ''}
-  ${r.budget ? card('費用', html`${bar('予算', r.budget.limit, Math.max(r.budget.eac, r.budget.limit), 'mute', `${n(r.budget.limit)}${r.budget.unit}`)}${r.budget.eac === null ? html`<p>完了見込みは <b>不明</b>。未入力: ${r.budget.missing.join('、')}</p>` : bar('完了見込み', r.budget.eac, Math.max(r.budget.eac, r.budget.limit), r.budget.over > 0 ? 'bad' : 'ok', `${n(r.budget.eac)}${r.budget.unit}`)}<p>発生済み ${n(r.budget.actual)}、契約確定 ${n(r.budget.committed)}、残作業 ${n(r.budget.remaining)}。${r.budget.eac === null ? '' : r.budget.over > 0 ? `${n(r.budget.over)}${r.budget.unit}の超過。` : '予算内。'}</p>`) : ''}</div>
+  ${r.budget ? card('費用', html`${bar('予算', r.budget.limit, Math.max(r.budget.eac, r.budget.limit), 'mute', `${n(r.budget.limit)}${r.budget.unit}`)}${r.budget.eac === null ? html`<p>完了見込みは <b>不明</b>。未入力: ${r.budget.missing.join('、')}</p>` : bar('完了見込み', r.budget.eac, Math.max(r.budget.eac, r.budget.limit), r.budget.over > 0 ? 'bad' : 'ok', `${n(r.budget.eac)}${r.budget.unit}`)}<p>発生済み ${n(r.budget.actual)}、契約確定 ${n(r.budget.committed)}、残作業 ${n(r.budget.remaining)}。${r.budget.eac === null ? '' : r.budget.over > 0 ? `${n(r.budget.over)}${r.budget.unit}の超過。` : r.budget.reserveUsed > 0 ? `予算内。ただし予備 ${n(r.budget.reserve)}${r.budget.unit}のうち ${n(r.budget.reserveUsed)}${r.budget.unit}を使う。` : '予算内。'}</p>`) : ''}</div>
   ${r.plan ? planCard(r.plan) : ''}
   <div class="two">${r.types.length ? card('区分別の審査能力', html`${table(['区分', '必要', '確保', '不足'], r.types.map((x) => [x.name, has(x.need) ? `${n(x.need)}時間` : '不明', has(x.hours) ? `${n(x.hours)}時間` : '不明', x.miss.length ? chip(`未入力: ${x.miss.join('、')}`, 'wait') : x.short > 0 ? chip(`${n(x.short)}時間`, 'bad') : chip('なし', 'ok')]))}${r.retest ? html`<p>再試験は ${n(r.retest.need)}件に対し ${n(r.retest.possible)}件まで回せる。${r.retest.short > 0 ? chip(`${n(r.retest.short)}件あふれる`, 'bad') : ''}</p>` : ''}`, { lead: '別の区分の余りは、不足の穴埋めに数えない。' }) : ''}
   ${r.schedule?.types?.length ? card('区分別の受入の見込み', table(['区分', '残り', '必要な速さ', '実績の平均', '必要な速さに届いた週'], r.schedule.types.map((x) => [x.name, `${n(x.remaining)}件`, has(x.needPerWeek) ? `週${n(x.needPerWeek)}件` : '不明', has(x.average) ? `週${n(x.average)}件` : '不明', html`${x.hit}/${x.observed}週${has(x.weeks) ? html`<small>実績のままなら ${n(x.weeks)}週</small>` : ''}`]))) : ''}
@@ -2172,7 +2278,7 @@ const cell = (v) => (v === true ? 'はい' : v === false ? 'いいえ' : Array.i
 const importBody = (x, i) => {
   const d = x.data; const b = baseOf(i); const inp = (k, l, ph = '') => html`<label><span>${l}</span><input data-imp="${i}" data-k="${k}" id="imp-${i}-${k}" value="${b[k]}" placeholder="${ph}"></label>`; const mode = html`<label><span>取込み方</span>${sel(html`data-imp="${i}" data-k="mode" id="imp-${i}-mode"`, [['add', '今の一覧に追加'], ['replace', '今の一覧と置き換え']], b.mode)}</label>`;
   if (d.kind === 'project') return html`${table(['案件', '番号', '要求', '必須試験', '試験結果'], d.projects.map((p) => [p.project.name, p.project.id || 'なし', (p.requirements || []).length, (p.requiredTests || []).length, (p.testResults || []).length]))}<div class="row">${btn('impProject', '案件として追加', { arg: i, cls: 'filled' })}<small>同じ番号の案件がある場合は置き換える。直後なら元に戻せる。</small></div>`;
-  if (d.kind === 'findings') { const j = d.data; return html`<p>${j.brief?.headline || '要約なし'}</p><p class="meta">${j.generatedBy}　${j.model || ''}　${j.generatedAt || ''}　案件 ${j.projectId || '不明'}　所見 ${j.findings.length}件</p>${table(['重大度', '所見', '根拠'], j.findings.map((f) => [sev(f.severity), f.title, f.evidence || 'なし']))}<div class="row">${btn('impFind', '候補として取り込む', { arg: i, cls: 'filled' })}<small>人が採用するまで判定には影響しない。</small></div>`; }
+  if (d.kind === 'findings') { const j = d.data; return html`<p>${j.brief?.headline || '要約なし'}</p><p class="meta">${j.generatedBy}　${j.model || ''}　${j.generatedAt || ''}　案件 ${j.projectId || '不明'}　所見 ${j.findings.length}件</p>${table(['重大度', '所見', '根拠'], j.findings.map((f) => [sev(f.severity), f.title, f.evidence || 'なし']))}${aiRan(j) ? html`<div class="row">${btn('impFind', '候補として取り込む', { arg: i, cls: 'filled' })}<small>人が採用するまで判定には影響しない。</small></div>` : html`<p>${chip('取り込まない', 'wait')}　AIを実行できていない出力のため、取り込む所見がない。${j.reason || ''}</p>`}`; }
   if (d.kind === 'junit') { const rows = IO.parseJunit(d.text, b); const c = (s) => rows.filter((r) => r.status === s).length; const ids = new Set((cur().requiredTests || []).map((t) => t.testId)); return html`<p>試験 ${rows.length}件（合格 ${c('pass')}、不合格 ${c('fail')}、実行エラー ${c('error')}、スキップ ${c('skipped')}）。必須一覧にある試験ID ${new Set(rows.filter((r) => ids.has(r.testId)).map((r) => r.testId)).size}件。</p><div class="form">${inp('version', '対象版（必須）', cur().project.candidateVersion)}${inp('condition', '条件', (cur().requiredTests || [])[0]?.condition)}${inp('runId', '実行ID')}${mode}</div>${verNote(b.version)}<div class="row">${btn('impJunit', '試験結果に取り込む', { arg: i, cls: 'filled' })}</div>`; }
   if (d.kind === 'source') { const s = d.scan; return html`<p>${s.files}ファイル、試験コード ${s.testFiles}ファイル、試験 ${s.tests}件。コード内の要求・変更・試験ID: ${Object.keys(s.references).slice(0, 12).join('、') || 'なし'}</p>${findings(s.findings, { max: 50 })}<div class="row">${btn('impSource', '指摘を案件に反映', { arg: i, cls: 'filled' })}<small>前回のソース走査の指摘は置き換わる。</small></div>`; }
   const tabs = (d.tables || []).map((t, k) => { const m = x.map?.[k] || t.guess || { target: '', headerRow: 0, mapping: {} }; const spec = IO.IMPORTS[m.target]; const head = t.rows[m.headerRow] || []; const prev = spec ? IO.mapRows(t.rows.slice(m.headerRow + 1), m.target, m.mapping, { ...b, headerRow: m.headerRow, header: head }) : null; const same1 = prev && b.mode === 'add' && m.target !== 'testResults' ? prev.items.filter((o) => (getIn(cur(), m.target.split('.')) || []).some((y) => rowKey(m.target)(y) === rowKey(m.target)(o))).length : 0; const needVer = m.target === 'testResults' && m.mapping.version === undefined; const named = (l) => l.map((j) => head[j] || `${j + 1}列目`).join('、');
@@ -2285,7 +2391,17 @@ const ACT = {
   qcsv: () => download(`${cur().project.id}_質問票.csv`, IO.toCsv([['番号', '要求ID', '重大度', '根拠の語句', '質問', '回答', '回答者', '期限'], ...res.spec.findings.map((f, i) => [`Q-${pad(i + 1)}`, f.target, f.severity, f.evidence, f.question || f.action, '', f.owner, ''])]), 'text/csv'),
   impDrop: (a) => { ui.imp = ui.imp.filter((_, i) => i !== Number(a)); render(); },
   impProject: (a) => { const ps = ui.imp[a].data.projects.map((p) => (has(p.project.id) ? p : { ...p, project: { ...p.project, id: uid('PJ') } })); const ids = ps.map((p) => p.project.id); ui.imp = ui.imp.filter((_, i) => i !== Number(a)); commit({ ...state, projects: [...state.projects.filter((p) => !ids.includes(p.project.id)), ...ps], current: ids[0] }, `案件 ${ps.length}件を取り込んだ。`); go('pmo'); },
-  impFind: (a) => { const j = ui.imp[a].data.data; const p = cur(); if (j.projectId !== p.project.id) { say(`この所見は案件「${j.projectId || '不明'}」のもの。今の案件（${p.project.id}）には取り込まない。`, 'bad'); return; } const by = j.generatedBy || 'ai'; const add = j.findings.map((f, i) => ({ feature: 'AI所見', ruleId: `AI-${by}-${pad(i + 1)}`, severity: f.severity, title: String(f.title), target: String(f.target || ''), evidence: String(f.evidence || ''), action: String(f.action || ''), owner: String(f.owner || ''), section: '', question: String(f.question || ''), refs: Array.isArray(f.refs) ? f.refs.map(String) : [], generatedBy: by })); const b = j.brief; const dropped = new Set((p.aiFindings || []).filter((f) => f.generatedBy === by).map((f) => E.findingKey(f))); ui.imp = ui.imp.filter((_, i) => i !== Number(a)); setProject({ ...p, findingStatus: Object.fromEntries(Object.entries(p.findingStatus || {}).filter(([k]) => !dropped.has(k))), aiFindings: [...(p.aiFindings || []).filter((f) => f.generatedBy !== by), ...add], aiBrief: b ? { headline: String(b.headline || ''), decisions: (Array.isArray(b.decisions) ? b.decisions : []).filter((d) => d && typeof d === 'object').map((d) => ({ title: String(d.title || ''), decider: String(d.decider || ''), recommend: String(d.recommend || '') })), unknowns: (Array.isArray(b.unknowns) ? b.unknowns : []).map(String), generatedBy: by, model: String(j.model || ''), generatedAt: String(j.generatedAt || '') } : p.aiBrief }, `AIの所見 ${add.length}件を候補として取り込んだ。`); ui.find = { sev: '', feature: 'AI所見', status: '', q: '' }; go('findings'); },
+  impFind: (a) => {
+    const j = ui.imp[a].data.data; const p = cur(); const by = j.generatedBy || 'ai';
+    if (j.projectId !== p.project.id) { say(`この所見は案件「${j.projectId || '不明'}」のもの。今の案件（${p.project.id}）には取り込まない。`, 'bad'); return; }
+    // 人が採否を決めた所見は残す。外すのは、同じ作成元の未判断の所見だけ
+    const st = p.findingStatus || {}; const all = p.aiFindings || []; const mine = all.filter((f) => f.generatedBy === by); const judged = mine.filter((f) => !['', '未対応'].includes(st[E.findingKey(f)]?.status || '')); const kept = new Set(judged.map((f) => E.findingKey(f))); const drop = new Set(mine.map((f) => E.findingKey(f)).filter((k) => !kept.has(k)));
+    const alike = (x, y) => ['severity', 'title', 'target'].every((k) => String(x[k] || '') === String(y[k] || '')); const last = Math.max(0, ...judged.map((f) => Number(f.ruleId.split('-').at(-1)) || 0));
+    const add = j.findings.filter((f) => !judged.some((x) => alike(x, f))).map((f, i) => ({ feature: 'AI所見', ruleId: `AI-${by}-${pad(last + i + 1)}`, severity: f.severity, title: String(f.title), target: String(f.target || ''), evidence: aiEvidence(f), action: String(f.action || ''), owner: String(f.owner || ''), section: '', question: String(f.question || ''), refs: Array.isArray(f.refs) ? f.refs.map(String) : [], generatedBy: by }));
+    const b = j.brief; const brief = b ? { headline: String(b.headline || ''), decisions: (Array.isArray(b.decisions) ? b.decisions : []).filter((d) => d && typeof d === 'object').map((d) => ({ title: String(d.title || ''), decider: String(d.decider || ''), recommend: String(d.recommend || '') })), unknowns: (Array.isArray(b.unknowns) ? b.unknowns : []).map(String), generatedBy: by, model: String(j.model || ''), generatedAt: String(j.generatedAt || '') } : p.aiBrief;
+    ui.imp = ui.imp.filter((_, i) => i !== Number(a));
+    setProject({ ...p, findingStatus: Object.fromEntries(Object.entries(st).filter(([k]) => !drop.has(k))), aiFindings: [...all.filter((f) => f.generatedBy !== by), ...judged, ...add], aiBrief: brief }, `AIの所見 ${add.length}件を候補として取り込んだ。${judged.length ? `採否を決めた ${judged.length}件は残した。` : ''}${drop.size ? `未判断だった ${drop.size}件は入れ替えた。` : ''}`); ui.find = { sev: '', feature: 'AI所見', status: '', q: '' }; go('findings');
+  },
   impJunit: (a) => { const b = baseOf(a); if (!has(b.version)) { say('この結果を出した対象版を入力する。', 'bad'); document.getElementById(`imp-${a}-version`)?.focus(); return; } const rows = IO.parseJunit(ui.imp[a].data.text, b); ui.imp = ui.imp.filter((_, i) => i !== Number(a)); addResults(rows, b.mode); go('audit'); },
   impSource: (a) => { const f = ui.imp[a].data.scan.findings; ui.imp = ui.imp.filter((_, i) => i !== Number(a)); setProject({ ...cur(), sourceFindings: f }, `ソース走査の指摘 ${f.length}件を反映した。`); ui.find = { sev: '', feature: 'ソース走査', status: '', q: '' }; go('findings'); },
   impDoc: (a) => { const d = ui.imp[a].data; const c = IO.extractRequirements(d.lines, d.name); const on = [...document.querySelectorAll(`input[name="cand-${a}"]:checked`)].map((x) => c[x.value]); if (!on.length) { say('追加する文を選ぶ。', 'bad'); return; } const p = cur(); const used = new Set((p.requirements || []).map((r) => r.id)); let k = 1; const add = on.map((r) => { let { id } = r; if (used.has(id)) { while (used.has(`REQ-D${pad(k)}`)) k += 1; id = `REQ-D${pad(k)}`; } used.add(id); return { ...r, id }; }); ui.imp = ui.imp.filter((_, i) => i !== Number(a)); setProject({ ...p, requirements: [...(p.requirements || []), ...add] }, `要求 ${add.length}件を追加した。`); go('spec'); },

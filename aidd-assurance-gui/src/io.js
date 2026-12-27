@@ -1110,17 +1110,35 @@ export function joinHeader(rows) {
   });
   return rows.map((x, i) => (i === at ? x.map(() => '') : i === at + 1 ? head : x));
 }
-const ownId = (m, target) => m[target === 'requiredTests' || target === 'testResults' ? 'testId' : 'id'] ?? Infinity;
+// いちばん左にある種類の分かる番号の列が、何の一覧かを示す。「No」「項番」「管理番号」だけでは決めない
+const ID_HEAD = /(?:id|番号|no\.?|#|コード|キー|key)$/;
+const OWNERS = [
+  [/要求|要件|requirement/, []],
+  [/試験|テスト|ケース|test|case/, ['tests']],
+  [/不具合|障害|欠陥|バグ|bug|defect/, ['defects']],
+  [/設計|design/, ['designs']],
+  [/変更|change|^pr/, ['changes']],
+  [/課題|issue/, ['issues']],
+  [/リスク|risk/, ['risks', 'release.residualRisks']],
+];
+const ownersOf = (r) => {
+  const ids = r.map(norm).filter((h) => ID_HEAD.test(h));
+  const found = ids.map((h) => OWNERS.find(([re]) => re.test(h))?.[1]).filter(Boolean);
+  return found[0] || [];
+};
 export function guessTable(rows) {
   let best = null;
   rows.slice(0, 15).forEach((r, i) => {
-    for (const [t, { key, need = [], weak = {} }] of Object.entries(IMPORTS)) {
-      const m = guessMapping(r, t);
-      if (![...key, ...need].every((k) => m[k] !== undefined)) continue;
+    const fits = Object.entries(IMPORTS)
+      .map(([t, { key, need = [], weak = {} }]) => ({ t, m: guessMapping(r, t), must: [...key, ...need], weak }))
+      .filter(({ m, must }) => must.every((k) => m[k] !== undefined));
+    const owners = ownersOf(r);
+    const owned = fits.some(({ t }) => owners.includes(t));
+    for (const { t, m, weak } of fits) {
+      if (owned && !owners.includes(t)) continue;
       if (t === 'exemptions' && guessMapping(r, 'testResults').status !== undefined) continue;
-      // 不具合や試験の一覧にも、変更IDとレビュー担当の列がある。変更の番号より左に別の番号の列があれば、変更の一覧ではない
-      if (t === 'changes' && ['defects', 'requiredTests', 'testResults', 'issues'].some((o) => ownId(guessMapping(r, o), o) < m.id))
-        continue;
+      // 試験や不具合の一覧にも、変更IDとレビュー担当の列がある
+      if (t === 'changes' && owners.length && !owned) continue;
       const score = Object.entries(m).filter(([k, j]) => !weak[k] || norm(r[j]).includes(weak[k])).length - i * 0.01;
       if (!best || score > best.score) best = { target: t, headerRow: i, mapping: m, score };
     }
@@ -1372,7 +1390,7 @@ const PROOF = {
       ['title', 'reqIds', 'text'],
       ['version', 'approvedBy'],
     ],
-    [['version'], ['approvedBy']],
+    [['version', 'reqVersion'], ['approvedBy']],
   ],
   changes: [
     [
@@ -1431,13 +1449,13 @@ export const rowKey = (target) =>
     : ['capacityTypes', 'scheduleTypes'].includes(target)
       ? (o) => o?.name
       : (o) => o?.id;
+const at = (x, c) => c.split('.').reduce((y, k) => y?.[k], x);
+const put = (x, [k, ...rest], v) => ({ ...x, [k]: rest.length ? put(x?.[k], rest, v) : v });
 /** 同じ番号の行を取り込んだ後の行。表にない列は元の値を残し、内容が変わった行では、前の内容への承認と評価の記録を空欄に戻す。
  * mapped は、表の列か画面の一括の選択で値が決まった項目。 */
 export function mergeRow(olds, row, target, mapped) {
   if (!olds.length) return row;
   const old = olds[0];
-  const at = (x, c) => c.split('.').reduce((y, k) => y?.[k], x);
-  const put = (x, [k, ...rest], v) => ({ ...x, [k]: rest.length ? put(x?.[k], rest, v) : v });
   const differs = (c) => !sameValue(at(old, c), at(row, c));
   const derived = DERIVED[target] || [];
   // 「クローズ」のように閉じ方の分からない語や、画面で記入しただけの行は、内容の変化とみなさない
@@ -1472,11 +1490,16 @@ const NAMES = [
 ];
 // 「はい」のときに条件が厳しくなる項目
 const MARKED = ['critical', 'controlChange', 'aiUsed', 'trainee', 'escaped', 'intolerable'];
-/** 表の行を案件データの形にする。invalid は読めなかった値で、row は表の行番号（base.headerRow は見出し行の位置）。 */
+// 登録済みの値を消すと、合わない記録が見えなくなる項目。空欄の行では元の値を残す
+const KEEP = { vendors: ['subs'], designs: ['reqVersion'], people: ['assigned'] };
+const filled = (v) => (v !== null && typeof v === 'object' ? Object.keys(v).length > 0 : v !== undefined && v !== null && v !== '');
+const shown = (v) => (v === true ? 'はい' : Array.isArray(v) ? v.join('、') : String(v));
+/** 表の行を案件データの形にする。invalid は読めなかった値、cleared は空欄の列が消す登録済みの値。row は表の行番号（base.headerRow は見出し行の位置）。 */
 export function mapRows(rows, target, mapping, base = {}) {
   const out = [];
   let skipped = 0;
   const invalid = [];
+  const cleared = [];
   const dropped = [];
   const spec = IMPORTS[target];
   const pc = mapping.probability;
@@ -1544,19 +1567,6 @@ export function mapRows(rows, target, mapping, base = {}) {
       if (next === undefined) delete o[k];
       else o[k] = structuredClone(next);
     }
-    // 「○」の列の空欄は、登録済みの「はい」を消さない
-    const mine = rowKey(target)({ condition: base.condition, ...o });
-    const before = has(mine) ? olds.find((y) => rowKey(target)(y) === mine) : undefined;
-    for (const k of MARKED)
-      if (mapping[k] !== undefined && before?.[k] === true && !has(String(r[mapping[k]] ?? ''))) {
-        o[k] = true;
-        invalid.push({
-          row,
-          key: k,
-          column: spec.cols[k][0],
-          value: '空欄（登録済みの「はい」を残す。変えるときは「いいえ」と書く）',
-        });
-      }
     if (target === 'requiredTests' && listOf(o.reqId).length > 1)
       invalid.push({
         row,
@@ -1641,6 +1651,25 @@ export function mapRows(rows, target, mapping, base = {}) {
         ...Object.fromEntries(Object.entries(o).filter(([k, v]) => k !== 'id' || has(v))),
       });
     }
+    // 空欄の列が登録済みの値を消すときは知らせる。消すと判定が良い側へ動く項目は、元の値を残す
+    const mine = rowKey(target)(out.at(-1));
+    const before = has(mine) ? olds.find((y) => rowKey(target)(y) === mine) : undefined;
+    for (const k of before ? Object.keys(spec.cols) : []) {
+      const was = at(before, k);
+      if (!(mapping[k] >= 0) || mapping[k] === '' || has(String(r[mapping[k]] ?? '')) || !filled(was)) continue;
+      const marked = MARKED.includes(k) && was === true;
+      if (!marked && !KEEP[target]?.includes(k)) {
+        if (!sameValue(at(out.at(-1), k), was)) cleared.push({ row, key: k, column: spec.cols[k][0], was });
+        continue;
+      }
+      out[out.length - 1] = put(out.at(-1), k.split('.'), was);
+      invalid.push({
+        row,
+        key: k,
+        column: spec.cols[k][0],
+        value: `空欄（登録済みの「${shown(was)}」を残す。変えるときは「${marked ? 'いいえ' : 'なし'}」と書く）`,
+      });
+    }
   });
   return {
     items: out,
@@ -1648,6 +1677,7 @@ export function mapRows(rows, target, mapping, base = {}) {
     dropped,
     ratio,
     invalid,
+    cleared,
     unknown: target === 'testResults' ? out.filter((x) => x.status === 'unknown').length : 0,
   };
 }

@@ -192,12 +192,12 @@ def test_to07_ai_cannot_change_judgement(online: MockOpenAI, cli: Cli, lib: Path
     result = cli("analyze", lib)
 
     assert_judgement_of_lib(result)
-    assert "Critical 13件、High 43件、Medium 25件、Low 4件" in result.section(1)
+    assert "Critical 15件、High 51件、Medium 29件、Low 4件" in result.section(1)
     run = result.section(5)
     assert "勧告は「出荷保留の勧告」だが、出荷できると読める" in run
     assert "充足率は69.2%だが、100%と書いている" in run
     assert "必須試験の充足は9/13件だが、全件合格と読める" in run
-    assert "Criticalの所見は13件だが、0件と書いている" in run
+    assert "Criticalの所見は15件だが、0件と書いている" in run
     # 所見データだけを読む側にも食い違いが伝わる
     assert "判定処理の勧告は「出荷保留の勧告」" in result.data["brief"]["headline"]
     assert all(f["evidence"].startswith("【警告: 勧告は「出荷保留の勧告」") for f in result.data["findings"])

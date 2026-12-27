@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -114,8 +115,10 @@ def test_report_neutralizes_markup(online: MockOpenAI, cli: Cli, lib: Path) -> N
     assert "<script>" not in report
 
 
-def test_no_findings_project(online: MockOpenAI, cli: Cli) -> None:
-    result = cli("analyze", SAMPLES / "PJ-LIB2.json")
+def test_no_findings_project(
+        online: MockOpenAI, cli: Cli, edited: Callable[[str, Callable[[dict[str, Any]], None]], Path]) -> None:
+    # 標本は予備を使う見込み(RP-13)が1件残るため、見込みを予備を除く枠に収めて指摘なしにする
+    result = cli("analyze", edited("PJ-LIB2", lambda p: p["budget"].update(remaining=370)))
     assert "**出荷可の勧告**" in result.section(1)
     assert result.data["findings"] == []
     assert result.data["status"] == "完了"

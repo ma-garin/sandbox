@@ -615,6 +615,10 @@ test('取込み: 同じ番号で内容の違う行が登録済みに2件ある�
     const y = take(patch(base, [['set', target, [...base[target], structuredClone(twin.id === 'D1' ? design : base[target].find((v) => v.id === twin.id))]]]), csv, target);
     assert.deepEqual([y.rows.length, y.twins], [1, []], target);
   }
+  // 内容の同じ2行に、変わっていない行を取り込んでも、表にない承認の記録は消えない
+  const [r1] = base.requirements;
+  const same = take(patch(base, [['add', 'requirements', structuredClone(r1)]]), `要求ID,要求内容,版\nR1,${r1.text},${r1.version}\n`);
+  assert.deepEqual(same.rows, [r1]);
 });
 test('取込み: 値があるのに取り込まない列を返し、別の一覧の中心になる列には一覧の名前を付ける', () => {
   const rows = parseCsv('不具合ID,件名,重大度,状態,備考,空の列\nB9,二重に請求される,Critical,未解決,至急,\n');

@@ -3766,9 +3766,7 @@ function mergeRow(olds, row, target, mapped) {
   // 「クローズ」のように閉じ方の分からない語や、画面で記入しただけの行は、内容の変化とみなさない
   const changed = (c) =>
     mapped.includes(c) &&
-    (olds.length > 1 ||
-      differs(c) ||
-      derived.some(([k, from, counts]) => counts && from === c && has(old[k]) && has(row[k]) && differs(k)));
+    (differs(c) || derived.some(([k, from, counts]) => counts && from === c && has(old[k]) && has(row[k]) && differs(k)));
   let next = mapped.reduce((x, c) => put(x, c.split('.'), at(row, c) ?? ''), old);
   for (const [k, from] of derived) if (mapped.includes(from) && (has(row[k]) || differs(from))) next = { ...next, [k]: row[k] ?? '' };
   // 「いいえ」と書かれた不利な記録は消さない

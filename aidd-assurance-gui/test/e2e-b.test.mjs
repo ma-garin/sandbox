@@ -15,7 +15,7 @@ after(closeBrowser);
 const PY = process.env.PYTHON || 'python3';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const fixture = (name) => fileURLToPath(new URL(`fixtures/${name}`, import.meta.url));
-const py = (code, ...args) => execFileSync(PY, ['-I', '-c', code, ...args], { encoding: 'utf8' });
+const py = (code, ...args) => execFileSync(PY, ['-I', '-X', 'utf8', '-c', code, ...args], { encoding: 'utf8' });
 const KEY = 'aiddAssurance:state';
 
 // ---- 画面操作の共通処理 ----

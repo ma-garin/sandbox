@@ -43,7 +43,7 @@ test('保存容量が足りないと警告が出て、画面の入力は残り�
 
 test('報告書のコピーは、許可されればそのまま写し、拒否されれば選択できる欄を開く', () => withPage(async ({ page, context, go }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']); await go('report'); await page.getByRole('button', { name: 'コピー' }).click();
-  await page.locator('.toast', { hasText: 'コピーした' }).waitFor(); const copied = await page.evaluate(() => navigator.clipboard.readText()); assert.match(copied, /^# PMO診断報告書/);
+  await page.locator('.toast', { hasText: 'コピーした' }).waitFor(); const copied = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n'); // Windows のクリップボードは改行を CRLF に変える assert.match(copied, /^# PMO診断報告書/);
   await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('denied')); }); await page.getByRole('button', { name: 'コピー' }).click();
   await page.locator('#dialog textarea').waitFor(); assert.equal(await page.locator('#dialog textarea').inputValue(), copied);
 }));

@@ -59,8 +59,9 @@ def subprocess_env(**extra: str) -> dict[str, str]:
 
 
 def run_process(*args: str, **env: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run([sys.executable, "-m", "pmo_agents", *args], cwd=ROOT, env=subprocess_env(**env),
-                          capture_output=True, text=True, timeout=120, check=False)
+    return subprocess.run([sys.executable, "-m", "pmo_agents", *args], cwd=ROOT,
+                          env=subprocess_env(PYTHONIOENCODING="utf-8", **env),
+                          capture_output=True, encoding="utf-8", timeout=120, check=False)
 
 
 def test_to01_golden_has_all_cases() -> None:

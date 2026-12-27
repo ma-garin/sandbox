@@ -168,13 +168,14 @@ export function auditTests(p) {
 
   // ミューテーション
   let mutation = null; const m = p.mutation;
-  if (m && has(m.planned)) {
-    const validM = m.planned - (m.buildFail || 0) - (m.equivalent || 0);
-    const d = m.detected || 0; const s = m.survived || 0; const u = m.undetermined || 0;
+  if (m && (['planned', 'buildFail', 'equivalent', 'detected', 'survived', 'undetermined'].some((k) => has(m[k])) || arr(m.criticalSurvived).length)) {
+    const planned = num(m.planned); const validM = planned === null ? null : planned - (num(m.buildFail) || 0) - (num(m.equivalent) || 0);
+    const d = num(m.detected) || 0; const s = num(m.survived) || 0; const u = num(m.undetermined) || 0;
     mutation = { valid: validM, detected: d, survived: s, undetermined: u, score: pct(d, validM), executedScore: pct(d, d + s), low: pct(d, validM), high: pct(d + u, validM), threshold: num(m.threshold), criticalSurvived: arr(m.criticalSurvived) };
-    if (d + s + u !== validM) A('TA-15', 'Medium', '意図的な誤りの内訳が合わない', 'mutation', `有効${validM}件に対し、検出${d}＋未検出${s}＋未判定${u}＝${d + s + u}件`, '除外理由と未判定の件数を確認して集計をやり直す。', ROLE.qa, '3.21');
-    if (mutation.threshold !== null && u && mutation.low < mutation.threshold && mutation.high >= mutation.threshold) A('TA-14', 'Medium', '未判定の結果次第で調査条件の合否が変わる', 'mutation', `検出率 ${mutation.low}〜${mutation.high}%、調査条件 ${mutation.threshold}%`, `未判定${u}件を先に解消する。`, ROLE.qa, '3.21');
-    else if (mutation.threshold !== null && mutation.high < mutation.threshold) A('TA-22', 'Medium', '意図的な誤りの検出率が調査条件に届かない', 'mutation', `検出率 ${mutation.low}〜${mutation.high}%、調査条件 ${mutation.threshold}%`, '未検出の原因を、入力の不足と観測項目の不足に分けて試験を直す。', ROLE.qa, '3.21');
+    if (validM === null) A('TA-23', 'Medium', '意図的な誤りの計画件数がなく、検出率を計算できない', 'mutation', `検出${d}、未検出${s}、未判定${u}`, '計画件数と除外理由を記録する。', ROLE.qa, '3.21', { status: '不明' });
+    else if (d + s + u !== validM) A('TA-15', 'Medium', '意図的な誤りの内訳が合わない', 'mutation', `有効${validM}件に対し、検出${d}＋未検出${s}＋未判定${u}＝${d + s + u}件`, '除外理由と未判定の件数を確認して集計をやり直す。', ROLE.qa, '3.21');
+    if (mutation.threshold !== null && mutation.low !== null && u && mutation.low < mutation.threshold && mutation.high >= mutation.threshold) A('TA-14', 'Medium', '未判定の結果次第で調査条件の合否が変わる', 'mutation', `検出率 ${mutation.low}〜${mutation.high}%、調査条件 ${mutation.threshold}%`, `未判定${u}件を先に解消する。`, ROLE.qa, '3.21');
+    else if (mutation.threshold !== null && mutation.high !== null && mutation.high < mutation.threshold) A('TA-22', 'Medium', '意図的な誤りの検出率が調査条件に届かない', 'mutation', `検出率 ${mutation.low}〜${mutation.high}%、調査条件 ${mutation.threshold}%`, '未検出の原因を、入力の不足と観測項目の不足に分けて試験を直す。', ROLE.qa, '3.21');
     for (const c of mutation.criticalSurvived) A('TA-13', 'Critical', '重要な誤りを試験が検出できない', c, `未検出: ${c}`, '検出率の高低を待たず、該当条件の試験を追加する。', ROLE.qa, '3.21');
   }
 
@@ -337,6 +338,7 @@ export function diagnose(p, cat) {
   const areaRes = areas.map((a) => { const l = judged.filter((q) => q.area === a.id); return { id: a.id, name: a.name, score: score(l), total: l.length, ng: l.filter((q) => q.state === 'ng').length, unknown: l.filter((q) => ['unknown', 'blank'].includes(q.state)).length }; });
   const total = score(judged); const answered = judged.filter((q) => q.state !== 'blank').length;
   const stops = judged.filter((q) => q.stop && !['ok', 'na'].includes(q.state)); const crit = judged.filter((q) => q.state === 'ng' && q.severity === 'Critical');
+  const vague = judged.filter((q) => q.state === 'unknown').length;
   const highs = judged.filter((q) => ['ng', 'unknown'].includes(q.state) && ['Critical', 'High'].includes(q.severity));
   const level = !answered ? '未診断' : total >= 90 && !crit.length ? '4 実証済み' : total >= 70 && !crit.length ? '3 運用中' : total >= 40 ? '2 部分的' : '1 未整備';
   let fit = '未診断'; let fitReason = '回答がない';
@@ -344,6 +346,7 @@ export function diagnose(p, cat) {
     if (stops.length) { fit = '着手保留'; fitReason = `停止条件に該当: ${list(stops.map((q) => q.title), 3)}`; }
     else if (answered < judged.length) { fit = '診断中'; fitReason = `未回答 ${judged.length - answered}問`; }
     else if (highs.length) { fit = '条件付きで着手可'; fitReason = `先に解消する項目 ${highs.length}件`; }
+    else if (vague) { fit = '条件付きで着手可'; fitReason = `不明の回答 ${vague}問を先に確認する`; }
     else { fit = '着手可'; fitReason = '停止条件・重大な不足なし'; }
   }
   const op = p.project?.operation || ''; const impact = p.project?.impact || '';
@@ -484,12 +487,13 @@ export function computeMetrics(p, audit = auditTests(p), cat = null, guardIn = n
 // ---- リスク予測 ----
 export function predictRisks(p, metricsIn = null) {
   const F = []; const A = (...x) => F.push(finding('リスク予測', ...x));
-  const asOf = p.project?.asOf || ''; const due = p.project?.dueDate || ''; const t = p.trend; const signals = [];
+  const asOf = p.project?.asOf || ''; const due = p.project?.dueDate || ''; const t = p.trend; const signals = []; const seen = { wait: false, rework: false, verify: false, waitGap: false };
   const sig = (id, area, label, before, after, note, level) => signals.push({ id, area, label, before, after, note, level });
   if (t?.before && t?.after) {
     const b = t.before; const a = t.after; const ratio = (x, y) => (num(x) > 0 && num(y) !== null ? round(y / x, 2) : null);
     const imp = ratio(b.implemented, a.implemented); const wait = ratio(b.waiting, a.waiting); const ver = ratio(b.verifyHours, a.verifyHours);
     const rw = num(b.reworkRate) !== null && num(a.reworkRate) !== null ? round(a.reworkRate - b.reworkRate, 1) : null;
+    seen.wait = wait !== null; seen.rework = rw !== null; seen.verify = ver !== null; seen.waitGap = (num(b.waiting) === null) !== (num(a.waiting) === null);
     if (imp !== null) sig('S1', '検証能力', '実装完了数', b.implemented, a.implemented, `${imp}倍`, '');
     if (wait !== null) sig('S2', '検証能力', 'レビュー待ち', b.waiting, a.waiting, `${wait}倍`, wait >= 3 ? '高' : wait >= 1.5 ? '中' : '低');
     if (rw !== null) sig('S3', '品質', '手戻り率（%）', b.reworkRate, a.reworkRate, `${rw >= 0 ? '＋' : ''}${rw}ポイント`, rw >= 10 ? '高' : rw >= 5 ? '中' : '低');
@@ -500,9 +504,10 @@ export function predictRisks(p, metricsIn = null) {
   }
   let capacity = null; const cp = p.capacity;
   if (cp && num(cp.hoursPerWeek) !== null && num(cp.hoursPerItem) > 0) {
-    const l = intakeLimit(cp.hoursPerWeek, cp.hoursPerItem, num(cp.backlog) || 0, num(cp.weeks) || 2);
-    capacity = { ...l, inflow: num(cp.inflowPerWeek), backlog: num(cp.backlog) || 0, weeks: num(cp.weeks) || 2, growth: num(cp.inflowPerWeek) !== null ? cp.inflowPerWeek - l.capacity : null };
-    if (capacity.inflow !== null && capacity.inflow > l.limit) A('RP-02', capacity.growth > 0 ? 'High' : 'Medium', '審査能力を超える投入が続いている', 'capacity', `処理可能 週${l.capacity}件、投入 週${capacity.inflow}件、滞留${capacity.backlog}件`, `滞留を${capacity.weeks}週で解消するには、新規投入を週${l.limit}件までに抑える。`, ROLE.arch, '2.3');
+    const backlog = num(cp.backlog); const inflow = num(cp.inflowPerWeek); const weeks = num(cp.weeks) > 0 ? num(cp.weeks) : 2;
+    const l = intakeLimit(num(cp.hoursPerWeek), num(cp.hoursPerItem), backlog || 0, weeks); const limit = backlog === null ? null : l.limit;
+    capacity = { capacity: l.capacity, limit, inflow, backlog, weeks, growth: inflow === null ? null : inflow - l.capacity };
+    if (inflow !== null && inflow > (limit ?? l.capacity)) A('RP-02', capacity.growth > 0 ? 'High' : 'Medium', '審査能力を超える投入が続いている', 'capacity', `処理可能 週${l.capacity}件、投入 週${inflow}件、滞留${backlog ?? '不明'}件`, limit === null ? '滞留の件数を確かめ、新規投入の上限を決める。' : `滞留を${weeks}週で解消するには、新規投入を週${limit}件までに抑える。`, ROLE.arch, '2.3');
   }
   // 納期: 受入実績の速度で残件を割る
   let schedule = null; const s = p.schedule;
@@ -517,8 +522,9 @@ export function predictRisks(p, metricsIn = null) {
   // 費用: 発生済み＋契約確定＋残作業
   let budget = null; const b = p.budget;
   if (b && num(b.limit) !== null) {
-    const eac = sum([b.actual, b.committed, b.remaining]); budget = { unit: b.unit || '万円', limit: b.limit, reserve: num(b.reserve), actual: b.actual, committed: b.committed, remaining: b.remaining, eac, over: eac - b.limit, price: num(b.price), margin: num(b.price) !== null ? b.price - eac : null };
-    if (budget.over > 0) A('RP-05', budget.over > b.limit * 0.1 ? 'High' : 'Medium', '完了見込みが予算を超える', 'budget', `発生済み${b.actual}＋契約確定${b.committed}＋残作業${b.remaining}＝${eac}${budget.unit}、予算${b.limit}${budget.unit}（${budget.over}${budget.unit}超過）`, '重複計上を確認し、範囲・予備・増額のどれで補うか決裁を受ける。', ROLE.pm, '2.10');
+    const miss = [['actual', '発生済み'], ['committed', '契約確定'], ['remaining', '残作業']].filter(([k]) => num(b[k]) === null).map((x) => x[1]); const eac = miss.length ? null : sum([b.actual, b.committed, b.remaining]); budget = { missing: miss, unit: b.unit || '万円', limit: b.limit, reserve: num(b.reserve), actual: b.actual, committed: b.committed, remaining: b.remaining, eac, over: eac === null ? null : eac - b.limit, price: num(b.price), margin: num(b.price) !== null && eac !== null ? b.price - eac : null };
+    if (eac === null) A('RP-10', 'Medium', '費用の入力が欠けており、完了見込みを計算できない', 'budget', `未入力: ${miss.join('、')}`, '欠けている費用を確かめて入力する。', ROLE.pm, '2.10', { status: '不明' });
+    else if (budget.over > 0) A('RP-05', budget.over > b.limit * 0.1 ? 'High' : 'Medium', '完了見込みが予算を超える', 'budget', `発生済み${b.actual}＋契約確定${b.committed}＋残作業${b.remaining}＝${eac}${budget.unit}、予算${b.limit}${budget.unit}（${budget.over}${budget.unit}超過）`, '重複計上を確認し、範囲・予備・増額のどれで補うか決裁を受ける。', ROLE.pm, '2.10');
   }
   // リスク台帳: 対策費 ÷ 回避できる費用 ＝ 損益が等しくなる発生確率
   const register = arr(p.risks).map((r) => {
@@ -530,8 +536,10 @@ export function predictRisks(p, metricsIn = null) {
     return { ...r, breakEven: be, advice, daysLeft: left };
   }).sort((x, y) => (y.intolerable ? 1 : 0) - (x.intolerable ? 1 : 0) || (x.daysLeft ?? 9999) - (y.daysLeft ?? 9999) || cmp(x.id, y.id));
   const lv = (l) => (l.some((f) => ['Critical', 'High'].includes(f.severity)) ? '高' : l.length ? '中' : '低');
-  const area = (ids, ok) => (ok ? lv(F.filter((f) => ids.includes(f.ruleId))) : '不明');
-  const levels = { 納期: area(['RP-06', 'RP-07'], !!schedule), 品質: area(['RP-03'], !!t), 費用: area(['RP-05', 'RP-04'], !!budget || !!t), 検証能力: area(['RP-01', 'RP-02'], !!t || !!capacity) };
+  // 問題の所見がなくても、入力が欠けていれば「低」とはせず「不明」とする
+  const area = (ids, ok, gap) => { const l = lv(F.filter((f) => ids.includes(f.ruleId) && f.status !== '不明')); const open = F.some((f) => ids.includes(f.ruleId) && f.status === '不明'); return !ok ? '不明' : l !== '低' ? l : gap || open ? '不明' : '低'; };
+  const late = schedule && (schedule.weeks === null ? schedule.remaining > 0 : schedule.remaining > 0 && schedule.delayDays === null);
+  const levels = { 納期: schedule && schedule.weeks === null && schedule.remaining > 0 ? '高' : area(['RP-06', 'RP-07'], !!schedule, late), 品質: area(['RP-03'], seen.rework), 費用: area(['RP-05', 'RP-04'], (budget && budget.eac !== null) || seen.verify, budget && budget.eac === null), 検証能力: area(['RP-01', 'RP-02'], seen.wait || (capacity && capacity.inflow !== null), seen.waitGap || (capacity && (capacity.inflow === null || capacity.backlog === null))) };
   return { available: !!(t || cp || s || b || arr(p.risks).length), levels, signals, capacity, schedule, budget, register, findings: sortFindings(F) };
 }
 
@@ -573,9 +581,10 @@ export function assessSkills(p, cat) {
   const name = (id) => cat.roles.find((r) => r.id === id)?.name || id;
   const roles = needs.map((n) => {
     const lvl = n.requiredLevel || 2; const cand = people.filter((x) => num(x.levels?.[n.role]) > 0);
-    const q = cand.filter((x) => x.levels[n.role] >= lvl && !x.trainee); const main = q.filter((x) => x.deputyFor !== n.role); const hours = sum(q.map((x) => num(x.hours?.[n.role]) || 0)); const need = num(n.hours) || 0;
+    const q = cand.filter((x) => x.levels[n.role] >= lvl && !x.trainee); const main = q.filter((x) => x.deputyFor !== n.role); const hours = sum(q.map((x) => num(x.hours?.[n.role]) || 0)); const need = num(n.hours);
     let state = '充足';
     if (!q.length) { state = cand.length ? '段階不足' : '不在'; A('SK-01', n.critical ? 'High' : 'Medium', cand.length ? '必要な段階に達した担当がいない' : '担当がいない', n.role, `${name(n.role)}: 必要 第${lvl}段階、該当0人${cand.length ? `（最高 第${Math.max(...cand.map((x) => x.levels[n.role]))}段階）` : ''}`, '外部か別チームの有資格者を確保し、できるまで対象範囲を縮小または保留する。', ROLE.pm, '5.3'); }
+    else if (need === null) { state = '時間未確認'; A('SK-05', 'Medium', '必要な時間が未入力で、充足を確認できない', n.role, `${name(n.role)}: 確保${hours}時間、必要な時間 空欄`, '必要な時間を見積もり、確保時間と比べる。', ROLE.pm, '5.21', { status: '不明' }); }
     else if (hours < need) { state = '時間不足'; A('SK-02', n.critical ? 'High' : 'Medium', '有資格者の確保時間が足りない', n.role, `${name(n.role)}: 必要${need}時間、確保${hours}時間（${round(need - hours, 1)}時間不足）`, '別の有資格者への移管、変更の次週送り、育成のどれかを選ぶ。育成中の時間は算入しない。', ROLE.pm, '5.21'); }
     else if (q.length < 2) { state = '代行なし'; A('SK-03', n.critical ? 'High' : 'Low', '不在時の代行者がいない', n.role, `${name(n.role)}: 有資格者 ${main[0]?.id || q[0].id} の1人`, '作成者でない代行者を決め、対象・期間・発動条件を記録する。', ROLE.pm, '5.22'); }
     return { role: n.role, name: name(n.role), requiredLevel: lvl, critical: !!n.critical, needHours: need, hours, qualified: q.map((x) => x.id), candidates: cand.map((x) => ({ id: x.id, level: x.levels[n.role], trainee: !!x.trainee })), state };
@@ -636,7 +645,7 @@ export function analyzePmo(p, ctx) {
   if (has1(guard, 'GR-10') || guard.findings.some((f) => ['GR-05', 'GR-06', 'GR-07'].includes(f.ruleId) && f.severity === 'Critical')) add('PM-1', '承認範囲外のAI操作・送信を止め、影響を調べるか', ROLE.gov, guard.findings.filter((f) => f.severity === 'Critical').slice(0, 3).map((f) => f.evidence), ['該当する経路・資格情報を停止して調査', 'AI利用を全面停止'], '該当する経路・資格情報を停止して調査', '影響範囲が確定しないまま利用が続く', 0, '4.6');
   if (audit.available && audit.verdict !== '受入可の勧告') add('PM-2', '提出された試験結果の受入を保留し、横展開の照合をするか', ROLE.arch, [`報告の合格率 ${audit.summary.reportedRate ?? '不明'}%、必須試験の充足率 ${audit.summary.sufficiency ?? '不明'}%`, ...audit.reasons], ['当該版を保留し、同じ設定を使った成果物も照合', '不足分だけ追加実行'], '当該版を保留し、同じ設定を使った成果物も照合', '必須条件を確認できない版が取り込まれる', 1, '2.22');
   if (vendors.vendors.some((v) => v.verdict === '受入保留')) add('PM-3', '照合が済むまで協力会社の納入を保留するか', ROLE.pm, vendors.findings.filter((f) => ['Critical', 'High'].includes(f.severity)).slice(0, 3).map((f) => f.evidence), ['不一致のある納入単位だけ保留', '全納入を保留'], '不一致のある納入単位だけ保留', '契約外の利用や版違いを含む成果が受け入れられる', 2, '2.5');
-  if (has1(risks, 'RP-01') || has1(risks, 'RP-02') || has1(metrics, 'ME-02')) add('PM-4', '新規実装の投入を審査能力の範囲に抑えるか', ROLE.pm, [ev(risks, 'RP-01'), ev(risks, 'RP-02'), ev(metrics, 'ME-02')].filter(Boolean), [risks.capacity ? `新規投入を週${risks.capacity.limit}件までに制限` : '新規着手を一時停止', '審査できる人を追加', '現状のまま継続'], risks.capacity ? `新規投入を週${risks.capacity.limit}件までに制限` : '新規着手を一時停止', risks.capacity && risks.capacity.growth > 0 ? `滞留が週${risks.capacity.growth}件ずつ増える` : '滞留が増え、差分が古くなる', 3, '2.3');
+  if (has1(risks, 'RP-01') || has1(risks, 'RP-02') || has1(metrics, 'ME-02')) add('PM-4', '新規実装の投入を審査能力の範囲に抑えるか', ROLE.pm, [ev(risks, 'RP-01'), ev(risks, 'RP-02'), ev(metrics, 'ME-02')].filter(Boolean), [has(risks.capacity?.limit) ? `新規投入を週${risks.capacity.limit}件までに制限` : '新規着手を一時停止', '審査できる人を追加', '現状のまま継続'], has(risks.capacity?.limit) ? `新規投入を週${risks.capacity.limit}件までに制限` : '新規着手を一時停止', risks.capacity && risks.capacity.growth > 0 ? `滞留が週${risks.capacity.growth}件ずつ増える` : '滞留が増え、差分が古くなる', 3, '2.3');
   if (has1(risks, 'RP-06')) add('PM-5', '納期・範囲・体制のどれを変えるか', ROLE.pm, [ev(risks, 'RP-06')], ['範囲を縮小して納期を守る', '審査枠を追加', '延期を顧客と協議'], '範囲を縮小して納期を守る', '納期の直前に超過が確定する', 5, '2.23');
   if (has1(risks, 'RP-05') || has1(metrics, 'ME-03')) add('PM-6', '予算超過を範囲・予備・増額のどれで補うか', ROLE.sponsor, [ev(risks, 'RP-05'), ev(metrics, 'ME-03')].filter(Boolean), ['必須でない作業を延期', '予備を充当', '増額を上申'], '必須でない作業を延期', '次の発注時に選択肢が減る。必須の検証は削減の対象にしない', 5, '2.10');
   if (has1(metrics, 'ME-05')) add('PM-7', 'AI利用の範囲を据え置くか', ROLE.sponsor, [ev(metrics, 'ME-05')], ['範囲を据え置き、確認工数の削減を試す', '拡大', '従来方式へ戻す'], '範囲を据え置き、確認工数の削減を試す', '費用増のまま対象が広がる', 7, '3.6');
@@ -649,7 +658,7 @@ export function analyzePmo(p, ctx) {
   const facts = [
     { area: '進捗', fact: s ? `計画${s.planned}件、実装済み${s.implemented ?? '不明'}件、受入済み${s.accepted}件${s.forecastEnd ? `、完了見込み ${s.forecastEnd}` : ''}` : '入力なし', level: risks.levels.納期 },
     { area: '品質', fact: audit.available ? `必須試験の充足 ${audit.summary.valid}/${audit.summary.needed}件、${release.recommendation}` : '入力なし', level: !audit.available ? '不明' : audit.verdict === '受入可の勧告' ? (risks.levels.品質 === '不明' ? '低' : risks.levels.品質) : '高' },
-    { area: '原価', fact: risks.budget ? `完了見込み${risks.budget.eac}${risks.budget.unit}／予算${risks.budget.limit}${risks.budget.unit}` : '入力なし', level: risks.budget ? risks.levels.費用 : '不明' },
+    { area: '原価', fact: risks.budget ? `完了見込み${risks.budget.eac === null ? '不明' : `${risks.budget.eac}${risks.budget.unit}`}／予算${risks.budget.limit}${risks.budget.unit}` : '入力なし', level: risks.budget ? risks.levels.費用 : '不明' },
     { area: '検証能力', fact: risks.capacity ? `処理可能 週${risks.capacity.capacity}件、投入 週${risks.capacity.inflow ?? '不明'}件` : '入力なし', level: risks.levels.検証能力 },
     { area: '課題', fact: issues.length ? `未完了${issues.filter((i) => i.status !== 'closed').length}件、期限超過${overdue.length}件、担当なし${noOwner.length}件` : '入力なし', level: !issues.length ? '不明' : overdue.length || noOwner.length ? '中' : '低' },
   ];

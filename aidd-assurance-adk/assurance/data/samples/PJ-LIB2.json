@@ -129,14 +129,22 @@
     "REQ-02",
     "REQ-03",
     "REQ-04"
-   ]
+   ],
+   "text": "照会の入口で利用者の種別と所属を調べ、許可表にない組合せは拒否する。",
+   "version": "d2",
+   "approvedBy": "TL-1",
+   "reqVersion": "v3"
   },
   {
    "id": "DES-02",
    "title": "応答とキャッシュ",
    "reqIds": [
     "REQ-05"
-   ]
+   ],
+   "text": "キャッシュの鍵に利用者と所属を含め、所属が変わったら破棄する。",
+   "version": "d1",
+   "approvedBy": "TL-1",
+   "reqVersion": "v3"
   }
  ],
  "changes": [
@@ -591,7 +599,8 @@
    "title": "一覧の件数表示が1件ずれる",
    "severity": "Low",
    "status": "open",
-   "reqId": "REQ-05"
+   "reqId": "REQ-05",
+   "changeId": "CHG-042"
   },
   {
    "id": "BUG-12",
@@ -599,6 +608,7 @@
    "severity": "High",
    "status": "closed",
    "reqId": "REQ-03",
+   "changeId": "CHG-042",
    "testId": "T04"
   }
  ],
@@ -662,6 +672,15 @@
   "allowedData": [
    "承認済み資料",
    "合成データ"
+  ],
+  "allowedUsers": [
+   "dev-01",
+   "b-07"
+  ],
+  "allowedCompanies": [
+   "自社",
+   "A社",
+   "B社"
   ],
   "maxRuns": 3,
   "maxMinutes": 20,
@@ -1075,7 +1094,7 @@
   {
    "id": "AI-01",
    "changeId": "CHG-042",
-   "company": "自社",
+   "company": "A社",
    "user": "dev-01",
    "tool": "CodeAssist-A",
    "model": "model-2026-03",
@@ -1092,7 +1111,7 @@
   {
    "id": "AI-02",
    "changeId": "CHG-042",
-   "company": "自社",
+   "company": "A社",
    "user": "dev-01",
    "tool": "CodeAssist-A",
    "model": "model-2026-03",

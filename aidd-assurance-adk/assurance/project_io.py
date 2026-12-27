@@ -29,7 +29,8 @@ _ROW_LISTS = frozenset({
 _VALUE_LISTS = frozenset({
     "requiredBaseline.log.*.changes", "designs.*.reqIds", "changes.*.reqIds", "changes.*.aiRunIds",
     "mutation.criticalSurvived", "repeats.*.results", "aiPolicy.allowedTools", "aiPolicy.allowedModels",
-    "aiPolicy.allowedOps", "aiPolicy.allowedDest", "aiPolicy.allowedData", "metrics.leadTimes",
+    "aiPolicy.allowedOps", "aiPolicy.allowedDest", "aiPolicy.allowedData", "aiPolicy.allowedUsers",
+    "aiPolicy.allowedCompanies", "metrics.leadTimes",
     "metrics.dora.leadHours", "metrics.dora.recoveryHours", "vendors.*.contract.tools",
     "vendors.*.contract.approvedSubs", "vendors.*.declared.tools", "vendors.*.subs", "people.*.assigned",
     "aiBrief.unknowns", "aiFindings.*.refs", "requirements.*.pairReqIds", "release.residualRisks.*.refs",
@@ -41,9 +42,9 @@ _MAPS = frozenset({
     "metrics.aiCost", "metrics.breakeven", "metrics.dora", "release", "release.decision", "findingStatus",
     "findingStatus.*", "mutation", "aiPolicy", "trend", "trend.before", "trend.after", "capacity", "schedule",
     "budget", "aiBrief", "vendors.*.contract", "vendors.*.declared", "people.*.levels", "people.*.hours",
-    "requiredBaseline", "vendors.*.actual", "metrics.slo", "metrics.expansion",
+    "requiredBaseline", "vendors.*.actual", "metrics.slo", "metrics.expansion", "people.*.assess", "people.*.assess.*",
 })
-_FREE_MAPS = frozenset({"gates", "harness", "findingStatus"})
+_FREE_MAPS = frozenset({"gates", "harness", "findingStatus", "people.*.assess"})
 _NUMERIC = re.compile(
     r"mutation\.(planned|buildFail|equivalent|detected|survived|undetermined|threshold)"
     r"|metrics\.(queueOpening|queue\.\*\.(newReq|rereq|judged|cancelled)|(progress|escaped|cost\.(before|after)|breakeven|dora|aiCost)\.(?!unit$|leadHours$|recoveryHours$)\w+)"

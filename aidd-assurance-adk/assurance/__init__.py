@@ -13,12 +13,14 @@ from .engine import (
     compute_metrics,
     diagnose,
     diagnose_harness,
+    diagnose_level,
     evaluate_gates,
     finding_key,
     intake_limit,
     match_knowledge,
     portfolio,
     predict_risks,
+    prepare_cases,
     release_decision,
     remaining_budget,
     review_requirements,
@@ -30,7 +32,7 @@ from .project_io import dump_json, load_catalog, load_project, load_samples
 
 __all__ = [
     "SEV", "analyze", "analyze_pmo", "assess_skills", "audit_tests", "bound_rate", "check_guardrails", "check_trace",
-    "check_vendors", "compute_metrics", "diagnose", "diagnose_harness", "dump_json", "evaluate_gates", "finding_key",
-    "intake_limit", "load_catalog", "load_project", "load_samples", "match_knowledge", "portfolio", "predict_risks",
-    "release_decision", "remaining_budget", "review_requirements", "scan_source", "wilson", "zero_failure_runs",
+    "check_vendors", "compute_metrics", "diagnose", "diagnose_harness", "diagnose_level", "dump_json", "evaluate_gates",
+    "finding_key", "intake_limit", "load_catalog", "load_project", "load_samples", "match_knowledge", "portfolio",
+    "predict_risks", "prepare_cases", "release_decision", "remaining_budget", "review_requirements", "scan_source", "wilson", "zero_failure_runs",
 ]

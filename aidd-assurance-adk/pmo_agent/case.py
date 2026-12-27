@@ -33,7 +33,8 @@ class Area:
 AREAS = (
     Area("schedule", "計画・進捗管理", ("リスク予測", "スキルマネジメント", "PMOエージェント"), "F",
          "納期、受入の速度、審査能力、体制、課題の停滞を見る。投入量と審査能力の差が納期へどう及ぶかを読み取る。"),
-    Area("assurance", "第三者品質保証", ("テスト監査", "要求レビュー", "品質ゲート", "リリース判定支援", "ソース走査"), "BCD",
+    Area("assurance", "第三者品質保証",
+         ("テスト監査", "要求レビュー", "設計レビュー", "品質ゲート", "リリース判定支援", "ソース走査"), "BCD",
          "試験結果の充足、期待値の独立性、要求から試験までの追跡、要求本文のあいまいさを見る。"
          "提出された合格報告のうち、受入の根拠にできない部分を読み取る。", reads_requirements=True),
     Area("control", "AI利用統制", ("ガードレール管理", "ハーネス診断", "協力会社管理"), "AE",
@@ -130,6 +131,9 @@ class Case:
             "assurance": lambda: {
                 "acceptance": r["audit"]["summary"], "independence": r["audit"]["independence"],
                 "mutation": r["audit"]["mutation"], "requirementReview": _pick(r["spec"], "total", "flagged", "open"),
+                "designReview": {**_pick(r["spec"]["designs"], "total", "read"),
+                                 "findings": len(r["spec"]["designs"]["findings"])},
+                "reworkBySetting": r["risks"]["bySetting"],
                 "trace": [_pick(x, "reqId", "critical", "passed", "needed", "gaps") for x in r["trace"]["rows"]],
                 "gates": [{**_pick(g, "id", "name", "decider", "result"),
                            "open": [_pick(c, "id", "label", "state", "evidence") for c in g["conditions"]

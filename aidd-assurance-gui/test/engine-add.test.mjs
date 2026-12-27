@@ -224,3 +224,12 @@ test('RG-55 初期費用が空欄なら、0円とみなさず不明として示�
   const x = even({ fixed: null }); assert.deepEqual([x.val('metrics.breakeven.count'), x.val('metrics.breakeven.diffAtVolume')], [null, null]);
   assert.ok(x.has('ME-08', 'breakeven', { status: '不明' })); assert.equal(even({ fixed: 0 }).val('metrics.breakeven.count'), 0);
 });
+test('RG-60 上限が許容ちょうどなら満たすと言える', () => {
+  // 1回で失敗0件なら上限は 100%−5%＝95%
+  const x = sample({ trials: 1, allowRate: 95 }); assert.deepEqual([x.val('audit.samples.0.upper'), x.val('audit.samples.0.ok')], [95, true]);
+});
+test('AIの名前は、利用条件か実行記録が変わるとすぐに見分け直す', () => {
+  const runs = [{ tool: 'Tool-X', model: 'Model-Y' }]; const withA = { allowedTools: ['Tool-A'] }; const none = { allowedTools: [] }; const is = (who, aiPolicy) => E.isAiName({ aiRuns: runs, aiPolicy }, who);
+  assert.equal(is('Tool-A', withA), true); assert.equal(is('Tool-A', none), false); assert.equal(is('Model-Y', none), true);
+  assert.equal(is('Tool-Z', none), false); runs.push({ tool: 'Tool-Z' }); assert.equal(is('Tool-Z', none), true); assert.equal(is('山田', none), false);
+});

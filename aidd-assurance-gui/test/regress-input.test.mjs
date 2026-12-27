@@ -83,7 +83,7 @@ const JEST = `<?xml version="1.0" encoding="UTF-8"?>
   </testsuite>
   <testsuite name="別" errors="0" failures="0" skipped="0" timestamp="2026-12-28T01:00:00" time="0" tests="1"><testcase classname="T05" name="T05 速い" time="0"></testcase></testsuite>
 </testsuites>`;
-test('JUnit: 件数の申告より多い、中身も時間もない試験（未作成の試験）は合格に数えない', () => {
+test('TG06 JUnit: 件数の申告より多い、中身も時間もない試験（未作成の試験）は合格に数えない', () => {
   const r = Object.fromEntries(IO.parseJunit(JEST, { version: 'V' }).map((x) => [x.testId, x.status]));
   assert.deepEqual(r, { T01: 'pass', T02: 'fail', T03: 'skipped', T04: 'unknown', T05: 'pass' });
 });

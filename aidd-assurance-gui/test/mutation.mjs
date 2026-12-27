@@ -66,7 +66,7 @@ const M = [
   ['M52', true, '費用の計算から手戻り工数を外す', 'sum([g.prepH, g.reviewH, g.retestH, g.fixH])', 'sum([g.prepH, g.reviewH])'],
   ['M53', true, '費用の計算からAI利用料を外す', "(num(g.ai) || 0) + (num(g.other) || 0);", "(num(g.other) || 0);"],
   ['M54', false, '受入件数の違いを無視して総額を比べる', '(before.total / before.accepted) * after.accepted', 'before.total'],
-  ['M55', false, '損益分岐件数を切り捨てる', 'Math.ceil(be.fixed / d - 1e-9)', 'Math.floor(be.fixed / d)'],
+  ['M55', false, '損益分岐件数を切り捨てる', 'Math.ceil(fixed / d - 1e-9)', 'Math.floor(fixed / d)'],
   ['M56', false, '進捗の警告の境界をずらす', 'progress !== null && progress < 90) A(', 'progress !== null && progress <= 90) A('],
   ['M57', false, '完了見込みから契約確定分を外す', 'sum([b.actual, b.committed, b.remaining])', 'sum([b.actual, b.remaining])'],
   ['M58', false, '投入上限で滞留を引かない', 'capacity - backlog / weeks', 'capacity'],
@@ -119,7 +119,7 @@ const M = [
   ['M100', true, '対になる要求の試験を合わせて見ない', '[r.id, ...arr(r.pairReqIds)]', '[r.id]'],
   ['M101', true, '片方だけでよい理由の記録を認めない', '|| (has(r.pairReason) && has(r.approvedBy))) continue', ') continue'],
   ['M102', true, '許可・拒否の区分が空欄でも成立にする', "pairBlank.length ? { state: 'unknown'", "pairBlank.length ? { state: 'ok'"],
-  ['M103', true, '対象外にした試験を許可・拒否の対に数える', 'new Set(needed.filter((i) => [r.id', 'new Set(items.filter((i) => [r.id'],
+  ['M103', true, '対象外にした試験を許可・拒否の対に数える', 'for (const i of needed) byReq.set', 'for (const i of required) byReq.set'],
   // RG-28
   ['M104', true, '必須試験がすべて対象外の要求を追跡できているとする', "else if (!need.length) gaps.push('試験がすべて対象外')", "else if (false) gaps.push('')"],
   // RG-29
@@ -146,7 +146,7 @@ const M = [
   // RG-32
   ['M123', true, '期待値の承認日の比較を逆にする', 'slice(0, 10) > first) why', 'slice(0, 10) < first) why'],
   ['M124', true, '実行と同じ日の期待値の承認を認めない', 'slice(0, 10) > first) why', 'slice(0, 10) >= first) why'],
-  ['M125', true, '最初ではなく最後の実行と期待値の承認日を比べる', ".slice(0, 10)).sort()[0] || ''", ".slice(0, 10)).sort().pop() || ''"],
+  ['M125', true, '最初ではなく最後の実行と期待値の承認日を比べる', 'at < firstAt.get(k)', 'at > firstAt.get(k)'],
   ['M126', true, '作成者による期待値の承認を認める', 'authors.some((a) => same(a, i.expectedBy))', 'false'],
   ['M127', true, 'AIによる期待値の承認を認める', 'if (has(i.expectedBy) && isAiName(p, i.expectedBy))', 'if (false)'],
   ['M128', true, '期待値の出典・承認の空欄を成立にする', "expBlank.length ? { state: 'unknown'", "expBlank.length ? { state: 'ok'"],
@@ -165,7 +165,7 @@ const M = [
   ['M139', true, '着手の関門にも対象版を求める', "id, !['G0', 'G1'].includes(g.id))", 'id, true)'],
   // RG-35
   ['M140', true, 'AIの審査者を人として数える', "if (isAiName(p, who)) A('TR-19'", "if (false) A('TR-19'"],
-  ['M141', true, '利用中のAIツールの名前をAIと見分けない', 'return names.some((x) => same(x, w)) || AI_NAME', 'return AI_NAME'],
+  ['M141', true, '利用中のAIツールの名前をAIと見分けない', 'return AI_NAME.test(w) || aiNamesOf(p).has(w);', 'return AI_NAME.test(w);'],
   ['M142', true, '要員表にいない審査者を認める', "else if (!person) A('TR-20'", "else if (!person) ; else if (false) A('TR-20'"],
   ['M143', true, '育成中の審査者を認める', 'else if (person.trainee || !(', 'else if (!('],
   ['M144', true, '必要な段階に達していない審査者を認める', "person.trainee || !(able('R08') || able('R11'))", 'person.trainee'],
@@ -333,8 +333,8 @@ const M = [
   ['M282', true, '費用の未入力を超過なしとみなす', "over === null ? '費用の上限", "false ? '費用の上限"],
   // RG-60
   ['M283', true, '失敗0件の上限を95%でなく90%で計算する', '(1 - 0.05 ** (1 / n))', '(1 - 0.1 ** (1 / n))'],
-  ['M284', true, '失敗の率の上限でなく実績で許容と比べる', 'ok: allow === null ? null : upper <= allow', 'ok: allow === null ? null : (f / n) * 100 <= allow'],
-  ['M285', false, '上限が許容ちょうどの標本を不足にする', 'ok: allow === null ? null : upper <= allow', 'ok: allow === null ? null : upper < allow'],
+  ['M284', true, '失敗の率の上限でなく実績で許容と比べる', 'raw <= allow + 1e-9', '(f / n) * 100 <= allow'],
+  ['M285', false, '上限が許容ちょうどの標本を不足にする', 'raw <= allow + 1e-9', 'raw < allow - 1e-9'],
   ['M286', false, '許容する失敗の率が空欄の標本を示さない', 'for (const x of samples) if (x.ok !== true)', 'for (const x of samples) if (x.ok === false)'],
   // RG-61
   ['M287', true, '短い窓だけで失敗の枠の消費を通知する', 'longRate >= lim && shortRate >= lim', 'shortRate >= lim'],
@@ -363,6 +363,13 @@ const M = [
   ['M307', false, '不具合が集まっている要求を示さない', 'if (hotspots[0] && hotspots[0].count', 'if (false && hotspots[0].count'],
   ['M308', true, '流出の率を品質の水準に使わない', "area(['RP-03', 'RP-17'], seen.rework || seen.escaped)", "area(['RP-03'], seen.rework || seen.escaped)"],
   ['M309', false, '不具合の少ない要求を先頭に示す', 'sort((x, y) => y.count - x.count || cmp(x.id', 'sort((x, y) => x.count - y.count || cmp(x.id'],
+  // 第2段の実装後に見つけた誤りと、速度の修正
+  ['M310', true, '丸めた上限で許容と比べる', 'raw <= allow + 1e-9', 'upper <= allow'],
+  ['M311', true, '審査できる件数の片方が空欄でも上限なしで計算する', 'plan === null || half ? null', 'plan === null ? null'],
+  ['M312', true, '初期費用の空欄を0円とみなして件数を出す', 'count: d > 0 && fixed !== null ?', 'count: d > 0 ?'],
+  ['M313', true, '損益分岐の入力の空欄を示さない', "if (blank.length) A('ME-08'", "if (false) A('ME-08'"],
+  ['M314', true, 'AI利用条件を変えても前のAIの名前で見分ける', 'old && old.policy === policy && ', 'old && '],
+  ['M315', true, 'AIの実行記録を足しても前のAIの名前で見分ける', ' && old.count === runs.length', ''],
 ];
 
 const only = process.argv.slice(2); const run = only.length ? M.filter((x) => only.includes(x[0])) : M;

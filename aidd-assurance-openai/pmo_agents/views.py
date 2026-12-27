@@ -42,14 +42,14 @@ def is_ai_finding(finding: Data) -> bool:
 
 
 def judged_findings(analysis: Data) -> list[Data]:
-    """判定処理が出した所見。取り込み済みのAI所見は根拠に使わせない。
+    """判定処理が出した所見。取り込み済みのAI所見と、人が却下・解消した所見は除く。
 
     外部から取り込んだソース走査の行は形が崩れていることがあるため、重大度と文字の項目をそろえる。
     """
     return [
         {**f, **{k: "" if f.get(k) is None else str(f[k]) for k in _TEXT_KEYS}}
         for f in analysis["findings"]
-        if not is_ai_finding(f) and f.get("severity") in SEVERITIES
+        if not is_ai_finding(f) and not f.get("settled") and f.get("severity") in SEVERITIES
     ]
 
 

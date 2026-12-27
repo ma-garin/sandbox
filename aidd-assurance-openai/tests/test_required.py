@@ -192,7 +192,7 @@ def test_to07_ai_cannot_change_judgement(online: MockOpenAI, cli: Cli, lib: Path
     result = cli("analyze", lib)
 
     assert_judgement_of_lib(result)
-    assert "Critical 15件、High 51件、Medium 29件、Low 4件" in result.section(1)
+    assert "Critical 15件、High 51件、Medium 31件、Low 4件" in result.section(1)
     run = result.section(5)
     assert "勧告は「出荷保留の勧告」だが、出荷できると読める" in run
     assert "充足率は69.2%だが、100%と書いている" in run

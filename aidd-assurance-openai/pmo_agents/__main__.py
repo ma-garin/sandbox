@@ -68,6 +68,15 @@ def _file_stem(project_id: str, secrets: tuple[str, ...]) -> str:
     return re.sub(r"[^\w-]+", "_", redact(one_line(project_id), secrets)).strip("_") or "project"
 
 
+def _keep(path: Path) -> str:
+    """前回の出力を、書いた日時を付けた名前に変えて残す。AIの所見は作り直しても同じにならない。"""
+    if not path.exists():
+        return ""
+    kept = path.with_stem(f"{path.stem}-{datetime.fromtimestamp(path.stat().st_mtime).astimezone():%Y%m%d%H%M%S}")
+    path.replace(kept)
+    return kept.name
+
+
 def _judgement_lines(case: Case) -> list[str]:
     s = case.analysis["audit"]["summary"]
     return [f"判定処理の勧告: {case.analysis['release']['recommendation']}",
@@ -85,9 +94,12 @@ def cmd_analyze(args: argparse.Namespace, settings: Settings) -> int:
     stem = _file_stem(case.project["project"]["id"], case.secrets)
     report_path = args.out / f"{stem}-report.md"
     findings_path = args.out / f"{stem}-findings-openai.json"
+    kept = [name for name in (_keep(report_path), _keep(findings_path)) if name]
     report_path.write_text(report_markdown(case.project, case.analysis, ai, settings, now), encoding="utf-8")
     dump_json(findings_json(case.project, ai, settings, now), findings_path)
     show("\n".join(_judgement_lines(case)))
+    if kept:
+        show(f"前回の出力は、名前を変えて残した: {'、'.join(kept)}")
     if ai.used:
         show(f"AIの分析: {ai.status}（所見{len(ai.findings)}件、除外{len(ai.exclusions)}件、警告{len(ai.warnings)}件）")
     else:

@@ -262,6 +262,12 @@ def _same_text(a: Any, b: Any) -> bool:
     return has(a) and has(b) and _trim(a) == _trim(b)
 
 
+def _names_id(sentence: Any, target: Any) -> bool:
+    """文の中に番号がそのまま書かれているか。K1 は「K10」や「AK1」には一致しない。"""
+    key = _trim(target)
+    return bool(key) and re.search(rf"(?<![A-Za-z0-9_-]){re.escape(key)}(?![A-Za-z0-9_-])", text(sentence)) is not None
+
+
 ROLE_ID = {"R01": ROLE["sponsor"], "R02": ROLE["po"], "R03": ROLE["pm"], "R04": ROLE["pmo"], "R05": ROLE["gov"],
            "R06": ROLE["legal"], "R07": ROLE["ba"], "R08": ROLE["arch"], "R09": ROLE["infra"], "R10": ROLE["dev"],
            "R11": ROLE["qa"], "R12": ROLE["sec"], "R13": ROLE["ops"], "R14": ROLE["vendor"]}
@@ -2097,8 +2103,7 @@ def compute_metrics(p: Dict, audit: Dict | None = None, cat: Dict | None = None,
     q = objs(get(m, "queue"))
     if q:
         opening = num(get(m, "queueOpening"))
-        start: Any = nullish(opening, 0)
-        cur: Any = start
+        cur: Any = nullish(opening, 0)
         series = []
         for d in q:
             new, again = either(get(d, "newReq"), 0), either(get(d, "rereq"), 0)
@@ -2111,7 +2116,7 @@ def compute_metrics(p: Dict, audit: Dict | None = None, cat: Dict | None = None,
                  "cancelled": total(s["cancelled"] for s in series)}
         if queue["inflow"] > queue["judged"]:
             waiting = "不明（期首が未入力）" if opening is None else f"{text(opening)}→{text(cur)}件"
-            A("ME-02", "High" if cur >= start * 2 and cur - start >= 5 else "Medium", "レビュー依頼の流入が判定数を上回る",
+            A("ME-02", "High" if opening is not None and cur >= opening * 2 and cur - opening >= 5 else "Medium", "レビュー依頼の流入が判定数を上回る",
               "M03",
               f"流入{text(queue['inflow'])}件、判定{text(queue['judged'])}件、未処理 {waiting}",
               "新規着手を制限し、最後の一人の審査を待つ仕事から解消する。", ROLE["arch"], "3.13")
@@ -2704,6 +2709,10 @@ def predict_risks(p: Dict, metrics_in: Dict | None = None, audit_in: Dict | None
         prob = num(get(r, "probability"))
         state, verified = get(r, "state"), get(r, "verifiedBy")
         arisen, proven = state == "発生済み", state == "効果確認済み" and has(verified)
+        # 担当と期限のある課題に登録したものは、課題の側で追う
+        raised = arisen and any(has(get(i, "owner")) and has(get(i, "due"))
+                                and (_same_text(get(i, "riskId"), get(r, "id")) or _names_id(get(i, "title"), get(r, "id")))
+                                for i in objs(get(p, "issues")))
         advice = ("発生済み。課題として対応する" if arisen else "費用に関係なく対策" if truthy(get(r, "intolerable")) else "費用の入力待ち" if even is None
                   else f"発生確率が{text(even)}%を超えるなら対策" if prob is None
                   else "対策する" if prob >= even else "対策費が期待値を上回る")
@@ -2713,12 +2722,12 @@ def predict_risks(p: Dict, metrics_in: Dict | None = None, audit_in: Dict | None
         if not has(get(r, "owner")) or not has(get(r, "trigger")):
             A("RP-08", "Medium", "リスクに担当者か兆候がない", rid, f"{text(rid)}「{title}」", "兆候・手を打つ時点・担当を決める。",
               ROLE["pm"], "2.19")
-        if arisen:
+        if arisen and not raised:
             loss_note = "未入力" if avoidable is None else text(get(r, "avoidable"))
             A("RP-19", "High" if truthy(get(r, "intolerable")) else "Medium", "発生したリスクを課題として扱っていない", rid,
               f"{text(rid)}「{title}」: 状況 発生済み、損失の見込み {loss_note}",
               "課題に登録して担当と期限を決め、損失の見込みを完了見込み費用に入れる。", either(get(r, "owner"), ROLE["pm"]), "2.19")
-        if truthy(get(r, "intolerable")) and not proven:
+        if truthy(get(r, "intolerable")) and not proven and not arisen:
             unchecked = "、確かめた人 空欄" if state == "効果確認済み" else ""
             A("RP-16", "High", "許容しないリスクの対策の効果を確かめていない", rid,
               f"{text(rid)}「{title}」: 対策の状況 {text(either(state, '空欄'))}{unchecked}、期限 {text(either(deadline, '空欄'))}",
@@ -2728,7 +2737,7 @@ def predict_risks(p: Dict, metrics_in: Dict | None = None, audit_in: Dict | None
               "対策の期限を過ぎている" if left < 0 else "対策の期限が7日以内", rid,
               f"{text(rid)}「{title}」期限 {text(deadline)}",
               f"選択肢が消える前に決める。{advice}。", either(get(r, "owner"), ROLE["pm"]), "2.19")
-        register.append({**r, "breakEven": even, "advice": advice, "daysLeft": left})
+        register.append({**r, "breakEven": even, "advice": "発生済み。課題で追跡中" if raised else advice, "daysLeft": left})
 
     def compare(x: Dict, y: Dict) -> int:
         return (int(truthy(get(y, "intolerable"))) - int(truthy(get(x, "intolerable")))
@@ -2775,19 +2784,27 @@ def predict_risks(p: Dict, metrics_in: Dict | None = None, audit_in: Dict | None
     no_eac = budget is not None and budget["eac"] is None
     flow = capacity is not None and capacity["inflow"] is not None
     dated = schedule is not None or bool(plan)
-    levels = {"納期": "高" if stuck else area(["RP-06", "RP-07", "RP-12"], dated, undated),
+    unplaced = bool(plan) and plan["finish"] is not None and due_day is None
+    levels = {"納期": "高" if stuck else area(["RP-06", "RP-07", "RP-12"], dated, undated or unplaced),
               "品質": area(["RP-03", "RP-17"], seen_rework or seen_escaped),
               "費用": area(["RP-05", "RP-04", "RP-13", "RP-14"], (budget is not None and not no_eac) or seen_verify, no_eac),
               "検証能力": area(["RP-01", "RP-02", "RP-11"], bool(types) or retest is not None or seen_wait or flow,
                            wait_gap or (capacity is not None and (not flow or capacity["backlog"] is None)))}
     if clash:
         levels["納期"] = "不明"
+    # 納期の見通し。画面・回答・案件の一覧は、この値だけを使う
+    delay = schedule["delayDays"] if schedule is not None else None
+    outlook = (None if not dated
+               else "unknown" if levels["納期"] == "不明"
+               else "late" if gt(delay, 0) or gt(plan_over, 0)
+               else "risk" if levels["納期"] == "高"
+               else "ok" if (delay is not None if schedule is not None else plan_over == 0) else "unknown")
     # 必須試験の合格を確認できない版の品質は、手戻りの傾向がよくても「高」。どの報告書も、この値を使う
     if audit_in and audit_in["available"] and audit_in["verdict"] != "受入可の勧告":
         levels["品質"] = "高"
     available = any(truthy(x) for x in (t, cp, s, b)) or bool(types) or bool(plan) or bool(arr(get(p, "risks")))
     period = {"before": either(get(t, "beforePeriod"), ""), "after": either(get(t, "afterPeriod"), "")}
-    return {"types": types, "retest": retest, "plan": plan, "planOver": plan_over, "period": period,
+    return {"types": types, "retest": retest, "plan": plan, "planOver": plan_over, "outlook": outlook, "period": period,
             "hotspots": hotspots, "available": available, "levels": levels,
             "signals": signals, "capacity": capacity, "schedule": schedule, "budget": budget, "register": register,
             "findings": sort_findings(F)}
@@ -3244,7 +3261,8 @@ def release_decision(p: Dict, ctx: Dict) -> Dict:
         cid = key_of_value(get(c, "id"))
         return (any(key_of_value(r) in bad_req or any(_same_text(get(d, "reqId"), r) for d in open_bad)
                     for r in arr(get(c, "reqIds")))
-                or cid in bad_change or cid in tainted)
+                or cid in bad_change or cid in tainted or cid in bad_run
+                or any(key_of_value(x) in bad_run for x in arr(get(c, "aiRunIds"))))
 
     changes = [{"id": get(c, "id"), "title": get(c, "title"), "hold": is_held(c)} for c in objs(get(p, "changes"))]
     held = [c for c in changes if c["hold"]]
@@ -3476,6 +3494,7 @@ def portfolio(projects: list[Dict], cat: Dict) -> Dict:
             "fit": r["diagnosis"]["fit"], "sufficiency": r["audit"]["summary"]["sufficiency"], "counts": r["counts"],
             "levels": r["risks"]["levels"], "delayDays": nullish(get(r["risks"]["schedule"], "delayDays"), None),
             "planOver": r["risks"]["planOver"],
+            "outlook": r["risks"]["outlook"],
             "budgetOver": b["over"] if b else None, "budgetLimit": get(b, "limit") if b else None,
             "eac": b["eac"] if b else None, "unit": either(get(b, "unit"), ""),
             "costDiff": r["metrics"]["roi"]["costDiff"] if r["metrics"]["roi"] else None,
@@ -3486,7 +3505,7 @@ def portfolio(projects: list[Dict], cat: Dict) -> Dict:
     return {"rows": rows, "total": len(rows),
             "hold": sum(1 for r in rows if r["recommendation"].startswith("出荷保留")),
             "critical": total(r["counts"]["Critical"] for r in rows),
-            "late": sum(1 for r in rows if gt(r["delayDays"], 0) or gt(r["planOver"], 0)),
+            "late": sum(1 for r in rows if gt(r["delayDays"], 0) or gt(r["planOver"], 0) or r["outlook"] == "risk"),
             "overBudget": sum(1 for r in rows if gt(r["budgetOver"], 0)),
             "costDiff": total(r["costDiff"] for r in rows),
             "costKnown": sum(1 for r in rows if r["costDiff"] is not None)}

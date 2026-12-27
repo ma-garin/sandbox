@@ -105,7 +105,9 @@ def _previous(folder: Path, case: Case) -> str:
     """出力先に残っている前回の出力の日時。ほかの案件の出力があれば断る。"""
     old = folder / "findings.json"
     if not old.exists():
-        return ""
+        # 所見データがなく報告書だけが残っている場合は、報告書を書いた日時を使う
+        lone = folder / "report.md"
+        return f"{datetime.fromtimestamp(lone.stat().st_mtime).astimezone():%Y%m%d%H%M%S}" if lone.exists() else ""
     try:
         data = json.loads(old.read_text(encoding="utf-8"))
         owner, at = data.get("projectId"), str(data.get("generatedAt") or "")
@@ -116,12 +118,14 @@ def _previous(folder: Path, case: Case) -> str:
     return re.sub(r"\D", "", at)[:14] or "前回"
 
 
-def _keep(folder: Path, stamp: str) -> None:
+def _keep(folder: Path, stamp: str) -> list[str]:
     """前回の出力を、日時を付けた名前に変えて残す。AIの所見は作り直しても同じにならない。"""
+    kept = []
     for name in ("report.md", "findings.json"):
         old = folder / name
         if stamp and old.exists():
-            old.replace(old.with_stem(f"{old.stem}-{stamp}"))
+            kept.append(old.replace(old.with_stem(f"{old.stem}-{stamp}")).name)
+    return kept
 
 
 def _analyze(args: argparse.Namespace) -> int:
@@ -144,7 +148,7 @@ def _analyze(args: argparse.Namespace) -> int:
     now = datetime.now().astimezone()
     try:
         folder.mkdir(parents=True, exist_ok=True)
-        _keep(folder, stamp)
+        kept = _keep(folder, stamp)
         (folder / "report.md").write_text(report_markdown(case, outcome, settings.model, now), encoding="utf-8")
     except OSError as e:
         raise OSError(f"出力先に書き込めません: {folder}（{e.strerror}）") from e
@@ -155,8 +159,8 @@ def _analyze(args: argparse.Namespace) -> int:
     if outcome.agents:
         _say(f"AIの所見 {len(checked.findings)}件、除外 {len(checked.excluded)}件、警告 {len(checked.warnings)}件")
     _say(f"報告書: {folder / 'report.md'}\n所見データ: {folder / 'findings.json'}")
-    if stamp:
-        _say(f"前回の出力は findings-{stamp}.json と report-{stamp}.md に残した。")
+    if kept:
+        _say(f"前回の出力は {'、'.join(kept)} に残した。")
     return 2 if args.require_ai and outcome.status not in ("done", "partial") else 0
 
 

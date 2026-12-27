@@ -32,7 +32,7 @@ _URL_USER = re.compile(r"(?<=://)[^\s/@:]*:[^\s/@]+(?=@)")
 _NAME = (r"pass(?:word|wd|phrase|code)|(?<![A-Za-z])pwd|secret|(?:api|access|private|secret)[\s_-]?key|token|credential")
 _JP_NAME = r"パスワード|パスフレーズ|暗証番号|秘密鍵|認証キー|API\s?キー|アクセスキー|シークレット|トークン"
 # *+ は後戻りを防ぐ。後戻りすると、長い英数字で文字数の2乗の時間がかかる
-_LABEL = rf"(?:(?:{_NAME})[A-Za-z0-9_-]*+|{_JP_NAME})\\?[\"']?"
+_LABEL = rf"(?:(?:{_NAME})[A-Za-z0-9_-]{{0,400}}+|{_JP_NAME})\\?[\"']?"
 # 名前と is が続く「tokenis …」も対象にするため、直前が is の場合も認める
 _IS = r"(?:is|(?<=is))\s"
 # 引用符の中は、閉じる引用符まで伏せる

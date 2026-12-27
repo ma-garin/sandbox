@@ -16,7 +16,16 @@ pip install -r requirements.txt
 cp .env.example .env    # GOOGLE_API_KEY を書く。なくても判定処理は動く
 ```
 
-Windows では `.venv\Scripts\activate` を使う。
+Windows（PowerShell）では次のとおり。
+
+```powershell
+py -3.13 -m venv .venv
+.venv\Scripts\Activate.ps1    # 実行を断られたら、コマンドプロンプトで .venv\Scripts\activate.bat を使う
+pip install -r requirements.txt
+copy .env.example .env
+```
+
+Windows での手順は、Linux 上での再現と資料で確かめた。Windows の実機では動かしていない。
 
 ## 使い方
 
@@ -41,8 +50,10 @@ python -m pmo_agent ask 案件.json "先に決めることは何か"
 
 APIキーが要る。なければ、質問への回答の代わりに、キーが未設定であることと判定処理の勧告を返す。
 
+分析する案件は、`.env` の `AIDD_PROJECT` に案件データのパスを書いて選ぶ。
+
 ```bash
-AIDD_PROJECT=/path/to/案件.json adk web --session_service_uri memory:// .    # http://127.0.0.1:8000 で pmo_agent を選ぶ
+adk web --session_service_uri memory:// .    # http://127.0.0.1:8000 で pmo_agent を選ぶ
 adk run --in_memory pmo_agent    # 端末で対話する
 ```
 

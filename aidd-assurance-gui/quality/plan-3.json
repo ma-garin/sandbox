@@ -1,0 +1,178 @@
+{
+ "note": "第3段の追加計画。第1段の plan.json と第2段の plan-add.json は変えていない。要求・必須試験・計算例の期待値（data/golden-3.json）を、判定処理と画面を直す前に固定した。",
+ "fixedAt": "2026-12-27",
+ "requirements": [
+  {
+   "id": "RG-72",
+   "text": "拒否の試験の省略と境界の試験の不足を、重要でない要求でも示す。拒否の条件があるのに拒否の試験がなければ出荷可にしない。",
+   "source": "1.4・1.26",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-73",
+   "text": "協力会社がAI利用ありと申告しているのに実行記録がないことを示し、照合済みにしない。契約で記録の提出を求めていれば出荷可にしない。",
+   "source": "2.5・5.10",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-74",
+   "text": "利用者が追加した事例をファイルへ書き出し、別の環境で読み込める。同じ事例は増やさず、形式が違う行は断り、登録済みの事例を変えない。",
+   "source": "構想",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-75",
+   "text": "所見と結び付いていない事例を着手前に確かめる事例として示し、事例から台帳へ、解消した指摘から事例へ写せる。",
+   "source": "構想",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-76",
+   "text": "AI利用の承認範囲に利用者と会社を含め、範囲にない実行があれば出荷可にしない。一覧が未登録で照合できないことも示す。",
+   "source": "4.3・5.16",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-77",
+   "text": "力量を5つの観点に分けて診断し、最も低い観点に合わせた段階の案を出す。登録した段階が結果より高いことと、評価していない観点を示す。",
+   "source": "5.23・A9",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-78",
+   "text": "ツールとモデルの組ごとに、変更1件当たりの不具合数を手戻りとして示す。変更の件数が少ない組には印を付ける。",
+   "source": "3.3・3.15",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-79",
+   "text": "設計の内容・版・承認者・根拠にした要求の版を点検し、前の版の要求を根拠にした設計があれば出荷可にしない。",
+   "source": "1.4・2.15",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-80",
+   "text": "顧客向け監査報告書に、問題がなかった確認も含めて、制御・開発環境・人による審査・協力会社の照合の結果を表で示す。",
+   "source": "構想",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-81",
+   "text": "投資対効果を式とともに画面と経営向け報告書に示し、計算できないときは不明と理由を示す。",
+   "source": "3.5",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  }
+ ],
+ "requiredTests": [
+  {
+   "testId": "TG79",
+   "reqId": "RG-72",
+   "title": "計算例21件（TG79-1〜21）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG80",
+   "reqId": "RG-73",
+   "title": "計算例9件（TG80-1〜9）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG81",
+   "reqId": "RG-74",
+   "title": "追加した事例を書き出し、空の状態で読み込むと元の題名・原因・対策・規則番号で現れ、同じファイルをもう一度読んでも増えず、内容だけを変えた同じ番号の行は新しい番号で加わり、形式の違う行は理由が表示されて登録済みの事例は変わらない",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG82",
+   "reqId": "RG-75",
+   "title": "事例の「リスクに加える」「課題に加える」を押すと題名・対策・事例番号が台帳に1行ずつ入り、同じ事例で2回押しても増えず、解消した指摘の「事例にする」で題名・対策・規則番号の入った追加欄が開く（着手前の一覧の並びは TG82-1〜10 の例と一致する）",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG83",
+   "reqId": "RG-76",
+   "title": "計算例12件（TG83-1〜12）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG84",
+   "reqId": "RG-77",
+   "title": "計算例14件（TG84-1〜14）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG85",
+   "reqId": "RG-78",
+   "title": "計算例9件（TG85-1〜9）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG86",
+   "reqId": "RG-79",
+   "title": "計算例17件（TG86-1〜17）が期待値と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG87",
+   "reqId": "RG-80",
+   "title": "監査報告書を開くと「確認済みの事実」に、AI利用の制御・開発環境の備え・人による審査・協力会社の照合の4つの表が、指摘のない会社や変更の行も含めて入力どおりの件数で出て、入力を消した表には「入力なし」と出る",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG88",
+   "reqId": "RG-81",
+   "title": "費用と効果を入力するとメトリクス管理と経営向け報告書の両方に同じ「投資対効果（ROI）」の値と式が出て、AI利用料を空欄にするとどちらも「不明」と理由に変わる",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  }
+ ]
+}

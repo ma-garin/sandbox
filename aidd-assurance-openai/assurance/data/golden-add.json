@@ -6916,6 +6916,32 @@ true
 ]
 }
 ]
+],
+[
+"add",
+"aiRuns",
+{
+"id": "AI-2",
+"changeId": "C1",
+"company": "A社",
+"user": "a-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+],
+[
+"add",
+"changes.0.aiRunIds",
+"AI-2"
 ]
 ],
 "expect": {
@@ -6982,6 +7008,32 @@ true
 ]
 }
 ]
+],
+[
+"add",
+"aiRuns",
+{
+"id": "AI-2",
+"changeId": "C1",
+"company": "A社",
+"user": "a-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+],
+[
+"add",
+"changes.0.aiRunIds",
+"AI-2"
 ]
 ],
 "expect": {
@@ -7055,6 +7107,32 @@ true
 ]
 }
 ]
+],
+[
+"add",
+"aiRuns",
+{
+"id": "AI-2",
+"changeId": "C1",
+"company": "A社",
+"user": "a-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+],
+[
+"add",
+"changes.0.aiRunIds",
+"AI-2"
 ]
 ],
 "expect": {
@@ -7128,6 +7206,32 @@ true
 ]
 }
 ]
+],
+[
+"add",
+"aiRuns",
+{
+"id": "AI-2",
+"changeId": "C1",
+"company": "A社",
+"user": "a-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+],
+[
+"add",
+"changes.0.aiRunIds",
+"AI-2"
 ]
 ],
 "expect": {
@@ -7201,6 +7305,32 @@ true
 ]
 }
 ]
+],
+[
+"add",
+"aiRuns",
+{
+"id": "AI-2",
+"changeId": "C1",
+"company": "A社",
+"user": "a-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+],
+[
+"add",
+"changes.0.aiRunIds",
+"AI-2"
 ]
 ],
 "expect": {
@@ -7274,6 +7404,32 @@ true
 ]
 }
 ]
+],
+[
+"add",
+"aiRuns",
+{
+"id": "AI-2",
+"changeId": "C1",
+"company": "A社",
+"user": "a-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+],
+[
+"add",
+"changes.0.aiRunIds",
+"AI-2"
 ]
 ],
 "expect": {
@@ -7347,6 +7503,32 @@ true
 ]
 }
 ]
+],
+[
+"add",
+"aiRuns",
+{
+"id": "AI-2",
+"changeId": "C1",
+"company": "A社",
+"user": "a-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+],
+[
+"add",
+"changes.0.aiRunIds",
+"AI-2"
 ]
 ],
 "expect": {
@@ -7421,6 +7603,32 @@ true
 ]
 }
 ]
+],
+[
+"add",
+"aiRuns",
+{
+"id": "AI-2",
+"changeId": "C1",
+"company": "A社",
+"user": "a-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+],
+[
+"add",
+"changes.0.aiRunIds",
+"AI-2"
 ]
 ],
 "expect": {

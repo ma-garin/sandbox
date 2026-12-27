@@ -1,8 +1,8 @@
 {
-  "planned": 315,
+  "planned": 558,
   "buildFail": 0,
-  "equivalent": 1,
-  "detected": 314,
+  "equivalent": 2,
+  "detected": 556,
   "survived": 0,
   "undetermined": 0,
   "threshold": 80,

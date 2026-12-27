@@ -1,5 +1,5 @@
 // この開発自体を、このツールの判定処理で照合する。
-// 固定済みの必須試験（plan.json と、第2段の plan-add.json）、試験の実行結果、欠陥注入の結果、開発の記録（evidence.json）を合わせて判定する。
+// 固定済みの必須試験（plan.json と、第2段の plan-add.json、第3段の plan-3.json）、試験の実行結果、欠陥注入の結果、開発の記録（evidence.json）を合わせて判定する。
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -21,20 +21,20 @@ if (!existsSync(out)) { console.error(`試験を起動できない。${run.stder
 const cases = parseJunit(readFileSync(out, 'utf8'));
 
 // 2. 1つの必須試験に複数の確認がある場合、すべて合格したときだけ合格とする
-const first = json('plan.json'); const second = json('plan-add.json');
-const requirements = [...first.requirements, ...second.requirements]; const source = new Map(requirements.map((q) => [q.id, q]));
+const first = json('plan.json'); const second = json('plan-add.json'); const third = json('plan-3.json');
+const requirements = [...first.requirements, ...second.requirements, ...third.requirements]; const source = new Map(requirements.map((q) => [q.id, q]));
 // 期待値の承認者は空欄のまま残す。計画は実装前に固定したが、人が1件ずつ承認した事実はない
 const planned = (l, at) => l.map((t) => ({ ...t, basisRef: `ガイド ${source.get(t.reqId)?.source || ''}`, expectedAt: at, reqVersion: source.get(t.reqId)?.version }));
-const requiredTests = [...planned(first.requiredTests, first.fixedAt || first.project.asOf), ...planned(second.requiredTests, second.fixedAt)];
-const plan = { ...first, requirements, requiredTests, requiredBaseline: { version: '2', approvedBy: '', at: second.fixedAt, items: requiredTests.map(({ testId, condition, reqId, title, polarity, critical }) => ({ testId, condition, reqId, title, polarity, critical })) } };
+const requiredTests = [...planned(first.requiredTests, first.fixedAt || first.project.asOf), ...planned(second.requiredTests, second.fixedAt), ...planned(third.requiredTests, third.fixedAt)];
+const plan = { ...first, requirements, requiredTests, requiredBaseline: { version: '3', approvedBy: '', at: third.fixedAt, items: requiredTests.map(({ testId, condition, reqId, title, polarity, critical }) => ({ testId, condition, reqId, title, polarity, critical })) } };
 const conditionOf = new Map(requiredTests.map((t) => [t.testId, t.condition])); const runId = `RUN-${day.replace(/-/g, '')}-${version}`;
 const group = new Map(); for (const c of cases) { const id = c.name.match(/\bTG\d\d\b/)?.[0]; if (id) group.set(id, [...(group.get(id) || []), c.status]); }
-const worst = (l) => ['fail', 'error', 'skipped'].find((s) => l.includes(s)) || 'pass';
+const worst = (l) => ['fail', 'error', 'skipped'].find((s) => l.includes(s)) || l.find((s) => s !== 'pass') || 'pass'; // 不明・未実行も合格にしない
 const testResults = [...group].sort(([a], [b]) => (a < b ? -1 : 1)).map(([testId, l]) => ({ runId, testId, version, condition: conditionOf.get(testId) || '', status: worst(l), at: day, source: process.env.CI ? 'independent' : 'dev', checks: l.length }));
 
 // 3. 判定
 const ev = existsSync(here('evidence.json')) ? json('evidence.json') : {};
-const project = { ...plan, ...ev, project: { ...plan.project, ...ev.project, candidateVersion: version }, testResults, release: { ...ev.release, testedHash: version, deliverHash: version, hashVersion: version }, ...(existsSync(here('mutation.json')) ? { mutation: json('mutation.json') } : {}) };
+const project = { ...plan, ...ev, designs: [...plan.designs, ...(ev.designs || [])], project: { ...plan.project, ...ev.project, candidateVersion: version }, testResults, release: { ...ev.release, testedHash: version, deliverHash: version, hashVersion: version }, ...(existsSync(here('mutation.json')) ? { mutation: json('mutation.json') } : {}) };
 const catalog = json('../data/catalog.json'); const r = { ...analyze(project, catalog), catalogVersion: catalog.version };
 writeFileSync(here('project.json'), `${JSON.stringify(project, null, 1)}\n`);
 const other = cases.filter((c) => !/\bTG\d\d\b/.test(c.name)); const bad = cases.filter((c) => c.status !== 'pass');

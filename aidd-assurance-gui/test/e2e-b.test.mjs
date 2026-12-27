@@ -154,8 +154,8 @@ test('TG18 全条件がそろったPJ-LIB2は出荷可の勧告になる', () =>
   assert.equal(await verdict(page), '出荷可の勧告');
   assert.match(await page.getByTestId('verdict').first().innerText(), /13\/13件（100%）[\s\S]*不成立 0、未確認 0/);
   const rows = page.locator('main section').filter({ has: page.getByRole('heading', { name: '出荷条件' }) }).locator('tbody tr');
-  assert.equal(await rows.count(), 10);
-  assert.equal(await rows.filter({ hasText: /✓\s*成立/ }).count(), 10);
+  assert.equal(await rows.count(), 11);
+  assert.equal(await rows.filter({ hasText: /✓\s*成立/ }).count(), 11);
 }));
 
 // ---- TG19 ダッシュボード ----

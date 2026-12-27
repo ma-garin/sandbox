@@ -62,7 +62,7 @@ export function makeSamples(cat) {
       cost: { before: { accepted: 20, prepH: 160, reviewH: 60, retestH: 0, fixH: 20, rate: 8000, ai: 0, other: 0 }, after: { accepted: 20, prepH: 100, reviewH: 90, retestH: 0, fixH: 30, rate: 8000, ai: 120000, other: 80000 } },
       escaped: { matured: 40, defects: 2, notMatured: 16 }, aiCost: { confirmed: 18, unbilled: 4, forecast: 10, limit: 30, unit: '万円' },
       expansion: { primaryMet: true, qualityWithin: null, capacityOk: false, matured: 0, maturedPlan: 20, unitTarget: 87400, items: 24, spent: 2112000 },
-      breakeven: { unitBefore: 36000, unitAfter: 26000, fixed: 1160000, volume: 180, reviewPerMonth: 15, months: 6 },
+      breakeven: { unitBefore: 36000, unitAfter: 26000, fixed: 1160000, volume: 90, reviewPerMonth: 15, months: 6 },
       dora: { weeks: 10, deploys: 20, failed: 1, unplanned: 2, leadHours: [10, 14, 20, 26, 48], recoveryHours: [3], unrecovered: 0 },
     },
     trend: { before: { implemented: 100, waiting: 10, reworkRate: 8, verifyHours: 200 }, after: { implemented: 180, waiting: 65, reworkRate: 23, verifyHours: 340 } },

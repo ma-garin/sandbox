@@ -4,7 +4,7 @@ const unesc = (s) => s.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoi
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
 const xesc = (s) => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export class ImportError extends Error {}
-const MAX_BYTES = 20 * 1024 * 1024; const MAX_UNZIPPED = 80 * 1024 * 1024;
+const MAX_BYTES = 20 * 1024 * 1024; const MAX_UNZIPPED = 80 * 1024 * 1024; const MAX_COLS = 16384; const MAX_CELLS = 10_000_000;
 
 // ---- 文字コード ----
 export function decodeText(bytes) {
@@ -14,20 +14,30 @@ export function decodeText(bytes) {
 }
 
 // ---- ZIP ----
+// 小さく分けて渡し、上限を超えた時点で展開を止める。一度に渡すと、止める前に大量に展開される
+async function inflate(raw, count) {
+  let i = 0; const src = new ReadableStream({ pull(c) { if (i >= raw.length) { c.close(); return; } c.enqueue(raw.slice(i, i + 16384)); i += 16384; } });
+  const reader = src.pipeThrough(new DecompressionStream('deflate-raw')).getReader(); const dec = new TextDecoder(); let text = '';
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) return text + dec.decode();
+    try { count(value.length); } catch (x) { reader.cancel().catch(() => {}); throw x; }
+    text += dec.decode(value, { stream: true });
+  }
+}
 export async function unzip(bytes) {
   const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength); let e = bytes.length - 22;
   while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e -= 1;
   if (e < 0) throw new ImportError('Excel・Wordファイルとして開けない。ファイルが壊れているか、パスワードが付いている。');
   const out = new Map(); const n = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true); let total = 0;
+  // 書かれている大きさは偽れるので、実際に展開した量を数える
+  const count = (size) => { total += size; if (total > MAX_UNZIPPED) throw new ImportError('展開後の大きさが80MBを超える。必要なシートだけに分ける。'); };
   try {
     for (let i = 0; i < n; i += 1) {
-      const method = v.getUint16(p + 10, true); const cs = v.getUint32(p + 20, true); const us = v.getUint32(p + 24, true); const nl = v.getUint16(p + 28, true); const xl = v.getUint16(p + 30, true); const cl = v.getUint16(p + 32, true); const off = v.getUint32(p + 42, true);
+      const method = v.getUint16(p + 10, true); const cs = v.getUint32(p + 20, true); const nl = v.getUint16(p + 28, true); const xl = v.getUint16(p + 30, true); const cl = v.getUint16(p + 32, true); const off = v.getUint32(p + 42, true);
       const name = new TextDecoder().decode(bytes.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
       if (!/\.(xml|rels)$/.test(name)) continue;
-      total += us; if (total > MAX_UNZIPPED) throw new ImportError('展開後の大きさが80MBを超える。必要なシートだけに分ける。');
       const st = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true); const raw = bytes.subarray(st, st + cs);
-      const data = method === 0 ? raw : new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-      out.set(name, new TextDecoder().decode(data));
+      if (method === 0) { count(raw.length); out.set(name, new TextDecoder().decode(raw)); } else out.set(name, await inflate(raw, count));
     }
   } catch (x) { if (x instanceof ImportError) throw x; throw new ImportError('ファイルの中身を展開できない。壊れている可能性がある。'); }
   return out;
@@ -49,6 +59,36 @@ export function zip(files) {
   return out;
 }
 
+// ---- XMLの読取り ----
+// 閉じタグのない要素が大量に並んでも個数に比例する時間で終わるよう、閉じる位置を前から順に探し、なければ二度と探さない
+// 開始から閉じまでの範囲。閉じる文字列は開始の文字列から決める
+function* spans(xml, start, closeOf) {
+  const re = new RegExp(start, 'g'); const none = new Set();
+  for (let m = re.exec(xml); m; m = re.exec(xml)) {
+    const close = closeOf(m[0]); if (none.has(close)) continue;
+    const to = xml.indexOf(close, re.lastIndex); if (to < 0) { none.add(close); continue; }
+    re.lastIndex = to + close.length; yield { from: m.index, to: re.lastIndex, text: xml.slice(m.index, re.lastIndex) };
+  }
+}
+const cut = (xml, start, closeOf, put = () => '') => { const out = []; let p = 0; for (const x of spans(xml, start, closeOf)) { out.push(xml.slice(p, x.from), put(x.text)); p = x.to; } return out.join('') + xml.slice(p); };
+// 開始タグだけを並べる
+function* tags(xml, start) {
+  const re = new RegExp(start, 'g');
+  for (let m = re.exec(xml); m; m = re.exec(xml)) { const gt = xml.indexOf('>', re.lastIndex); if (gt < 0) return; re.lastIndex = gt + 1; yield xml.slice(m.index, gt + 1); }
+}
+const attrOf = (xml, start, re) => { for (const t of tags(xml, start)) { const m = t.match(re); if (m) return m[1]; } return undefined; };
+// 要素の属性と中身。start の括弧に一致した名前（empty）は、空要素のときだけ読む
+function* elements(xml, start, close) {
+  const re = new RegExp(start, 'g'); let gt = -1; let open = true;
+  for (let m = re.exec(xml); m; m = re.exec(xml)) {
+    const from = re.lastIndex; if (gt < from) gt = xml.indexOf('>', from); if (gt < 0) return;
+    if (xml[gt - 1] === '/') { re.lastIndex = gt + 1; yield { attr: xml.slice(from, gt - 1), body: undefined, empty: m[1] }; continue; }
+    if (m[1] || !open) continue;
+    const to = xml.indexOf(close, gt + 1); if (to < 0) { open = false; continue; }
+    re.lastIndex = to + close.length; yield { attr: xml.slice(from, gt), body: xml.slice(gt + 1, to), empty: undefined };
+  }
+}
+
 // ---- 表の読込み ----
 export function parseCsv(text) {
   const sep = (text.split('\n', 1)[0].match(/\t/g) || []).length > (text.split('\n', 1)[0].match(/,/g) || []).length ? '\t' : ',';
@@ -62,30 +102,33 @@ export function parseCsv(text) {
   return rows.filter((r) => r.some(has));
 }
 const plain = (xml) => xml.replace(/<(\/?)[A-Za-z0-9]+:(?=[A-Za-z])/g, '<$1');
-const texts = (xml) => [...xml.replace(/<rPh\b[\s\S]*?<\/rPh>/g, '').matchAll(/<t\b[^>]*?(?:\/>|>([\s\S]*?)<\/t>)/g)].map((m) => unesc(m[1] || '')).join('');
+const texts = (xml) => [...elements(cut(xml, /<rPh\b/, () => '</rPh>'), /<t\b/, '</t>')].map((x) => unesc(x.body || '')).join('');
 const colNo = (ref) => [...ref.replace(/\d/g, '')].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1;
 export async function parseXlsx(bytes) {
   const z = await unzip(bytes); const wb = z.get('xl/workbook.xml');
   if (!wb) throw new ImportError('Excelのブック情報が見つからない。xlsx形式で保存し直す。');
-  const shared = [...plain(z.get('xl/sharedStrings.xml') || '').matchAll(/<si\b[^>]*?(?:\/>|>([\s\S]*?)<\/si>)/g)].map((m) => texts(m[1] || ''));
+  const shared = [...elements(plain(z.get('xl/sharedStrings.xml') || ''), /<si\b/, '</si>')].map((x) => texts(x.body || ''));
   // 表示形式が百分率のセルは、画面に見える値（0.3 → 30%）で読む
-  const st = plain(z.get('xl/styles.xml') || ''); const custom = new Map([...st.matchAll(/<numFmt\b[^>]*>/g)].map(([t]) => [t.match(/\bnumFmtId="(\d+)"/)?.[1], unesc(t.match(/\bformatCode="([^"]*)"/)?.[1] || '')]));
-  const percent = [...(st.match(/<cellXfs\b[\s\S]*?<\/cellXfs>/)?.[0] || '').matchAll(/<xf\b[^>]*>/g)].map(([t]) => { const id = t.match(/\bnumFmtId="(\d+)"/)?.[1]; return id === '9' || id === '10' || /%/.test((custom.get(id) || '').replace(/"[^"]*"/g, '')); });
-  const rels = Object.fromEntries([...plain(z.get('xl/_rels/workbook.xml.rels') || '').matchAll(/<Relationship\b[^>]*>/g)].map(([t]) => [t.match(/\bId="([^"]+)"/)?.[1], t.match(/\bTarget="([^"]+)"/)?.[1]]));
-  return [...wb.matchAll(/<(?:\w+:)?sheet\b[^>]*>/g)].map(([t]) => {
+  const st = plain(z.get('xl/styles.xml') || ''); const custom = new Map([...tags(st, /<numFmt\b/)].map((t) => [t.match(/\bnumFmtId="(\d+)"/)?.[1], unesc(t.match(/\bformatCode="([^"]*)"/)?.[1] || '')]));
+  const percent = [...tags(spans(st, /<cellXfs\b/, () => '</cellXfs>').next().value?.text || '', /<xf\b/)].map((t) => { const id = t.match(/\bnumFmtId="(\d+)"/)?.[1]; return id === '9' || id === '10' || /%/.test((custom.get(id) || '').replace(/"[^"]*"/g, '')); });
+  const rels = Object.fromEntries([...tags(plain(z.get('xl/_rels/workbook.xml.rels') || ''), /<Relationship\b/)].map((t) => [t.match(/\bId="([^"]+)"/)?.[1], t.match(/\bTarget="([^"]+)"/)?.[1]]));
+  return [...tags(wb, /<(?:\w+:)?sheet\b/)].map((t) => {
     const name = unesc(t.match(/\bname="([^"]*)"/)?.[1] || ''); const target = rels[t.match(/\br:id="([^"]+)"/)?.[1] || t.match(/\b\w+:id="([^"]+)"/)?.[1]] || '';
-    const xml = plain(z.get(target.startsWith('/') ? target.slice(1) : `xl/${target}`) || ''); const rows = []; const at = new Map(); let no = 0;
-    for (const r of xml.matchAll(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)) {
-      const row = []; let next = 0; no = Number(r[1].match(/\br="(\d+)"/)?.[1]) || no + 1; at.set(no, rows.length);
-      for (const c of (r[2] || '').matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
-        const ref = c[1].match(/\br="([A-Z]+)\d+"/)?.[1]; const i = ref ? colNo(ref) : next; next = i + 1; const type = c[1].match(/\bt="(\w+)"/)?.[1]; const val = c[2]?.match(/<v\b[^>]*>([\s\S]*?)<\/v>/)?.[1];
-        row[i] = type === 's' ? shared[Number(val)] ?? '' : type === 'inlineStr' ? texts(c[2] || '') : type === 'b' ? (val === '1' ? 'TRUE' : 'FALSE') 
-          : has(val) && percent[Number(c[1].match(/\bs="(\d+)"/)?.[1])] && Number.isFinite(Number(val)) && type !== 'str' ? `${Number((Number(val) * 100).toFixed(6))}%` : unesc(val || '');
+    const xml = plain(z.get(target.startsWith('/') ? target.slice(1) : `xl/${target}`) || ''); const rows = []; const at = new Map(); let no = 0; let size = 0;
+    for (const r of elements(xml, /<row\b/, '</row>')) {
+      const row = []; let next = 0; no = Number(r.attr.match(/\br="(\d+)"/)?.[1]) || no + 1; at.set(no, rows.length);
+      for (const c of elements(r.body || '', /<c\b/, '</c>')) {
+        const ref = c.attr.match(/\br="([A-Z]+)\d+"/)?.[1]; const i = ref ? colNo(ref) : next; next = i + 1; const type = c.attr.match(/\bt="(\w+)"/)?.[1]; const val = elements(c.body || '', /<v\b/, '</v>').next().value?.body;
+        if (i >= MAX_COLS) throw new ImportError(`シート「${name}」の${no}行目に、Excelの上限（16,384列）を超える列のセルがある。ファイルが壊れている可能性がある。`);
+        row[i] = type === 's' ? shared[Number(val)] ?? '' : type === 'inlineStr' ? texts(c.body || '') : type === 'b' ? (val === '1' ? 'TRUE' : 'FALSE') 
+          : has(val) && percent[Number(c.attr.match(/\bs="(\d+)"/)?.[1])] && Number.isFinite(Number(val)) && type !== 'str' ? `${Number((Number(val) * 100).toFixed(6))}%` : unesc(val || '');
       }
+      size += row.length; if (size > MAX_CELLS) throw new ImportError(`シート「${name}」の表が大きすぎる（行×列で1,000万を超える）。必要な範囲だけに分ける。`);
       rows.push(Array.from(row, (x) => x ?? ''));
     }
     // 結合したセルは左上にだけ値が入っている。結合の範囲すべてに同じ値があるものとして読む
-    for (const [, a, b, c, d] of xml.matchAll(/<mergeCell\b[^>]*\bref="([A-Z]+)(\d+):([A-Z]+)(\d+)"/g)) {
+    for (const t of tags(xml, /<mergeCell\b/)) {
+      const [, a, b, c, d] = t.match(/\bref="([A-Z]+)(\d+):([A-Z]+)(\d+)"/) || []; if (!a) continue;
       const v = rows[at.get(Number(b))]?.[colNo(a)]; if (!has(v)) continue;
       for (const [n, i] of at) if (n >= Number(b) && n <= Number(d)) for (let j = colNo(a); j <= Math.min(colNo(c), colNo(a) + 200); j += 1) { while (rows[i].length <= j) rows[i].push(''); if (!has(rows[i][j])) rows[i][j] = v; }
     }
@@ -94,15 +137,19 @@ export async function parseXlsx(bytes) {
 }
 export async function parseDocx(bytes) {
   const z = await unzip(bytes); const xml = z.get('word/document.xml'); if (!xml) throw new ImportError('Wordの本文が見つからない。docx形式で保存し直す。');
-  const para = (x) => [...x.matchAll(/<w:t\b[^>]*?(?:\/>|>([\s\S]*?)<\/w:t>)|<w:(tab|br|cr)\b[^>]*\/>/g)].map((m) => (m[2] ? (m[2] === 'tab' ? '\t' : '\n') : unesc(m[1] || ''))).join('').trim();
-  const tables = []; const body = xml.replace(/<w:tbl>[\s\S]*?<\/w:tbl>/g, (t) => { tables.push([...t.matchAll(/<w:tr\b[\s\S]*?<\/w:tr>/g)].reduce((rows, [r]) => {
+  const para = (x) => [...elements(x, /<w:(?:t|(tab|br|cr))\b/, '</w:t>')].map((m) => (m.empty ? (m.empty === 'tab' ? '\t' : '\n') : unesc(m.body || ''))).join('').trim();
+  const tables = []; const body = cut(xml, /<w:tbl>/, () => '</w:tbl>', (t) => { const rows = []; for (const { text: r } of spans(t, /<w:tr\b/, () => '</w:tr>')) {
     // 横の結合は同じ値を並べて列の位置をそろえ、縦の結合は上の行の値で埋める
-    const row = []; for (const [c] of r.matchAll(/<w:tc>[\s\S]*?<\/w:tc>|<w:tc\b[\s\S]*?<\/w:tc>/g)) { const v = [...c.matchAll(/<w:p\b[\s\S]*?<\/w:p>/g)].map(([q]) => para(q)).filter(Boolean).join('\n'); const span = Math.min(200, Number(c.match(/<w:gridSpan\b[^>]*\bw:val="(\d+)"/)?.[1]) || 1); const down = c.match(/<w:vMerge\b[^>]*>/)?.[0]; for (let j = 0; j < span; j += 1) row.push(down && !/restart/.test(down) && !has(v) ? rows.at(-1)?.[row.length] ?? '' : v); }
-    return [...rows, row];
-  }, [])); return ''; });
+    const row = []; for (const { text: c } of spans(r, /<w:tc\b/, () => '</w:tc>')) { const v = [...spans(c, /<w:p\b/, () => '</w:p>')].map((q) => para(q.text)).filter(Boolean).join('\n'); const span = Math.min(200, Number(attrOf(c, /<w:gridSpan\b/, /\bw:val="(\d+)"/)) || 1); const down = tags(c, /<w:vMerge\b/).next().value; for (let j = 0; j < span; j += 1) row.push(down && !/restart/.test(down) && !has(v) ? rows.at(-1)?.[row.length] ?? '' : v); }
+    rows.push(row);
+  } tables.push(rows); return ''; });
   // 見出しの段落は要求の候補にしない。書式のIDは言語で変わるため、名前で見分ける
-  const heads = new Set([...(z.get('word/styles.xml') || '').matchAll(/<w:style\b[^>]*\bw:styleId="([^"]+)"[^>]*>[\s\S]*?<w:name\b[^>]*\bw:val="([^"]+)"/g)].filter((m) => /^(heading|title|subtitle|見出し|表題)/i.test(m[2])).map((m) => m[1]));
-  return { lines: [...body.matchAll(/<w:p\b[^>]*?>[\s\S]*?<\/w:p>/g)].map(([q]) => ({ text: para(q), heading: heads.has(q.match(/<w:pStyle\b[^>]*\bw:val="([^"]+)"/)?.[1]) })).filter((l) => l.text), tables };
+  const heads = new Set(); let id = '';
+  for (const t of tags(z.get('word/styles.xml') || '', /<w:(?:style|name)\b/)) {
+    if (!id) { if (t.startsWith('<w:style')) id = t.match(/\bw:styleId="([^"]+)"/)?.[1] || ''; continue; }
+    const name = t.startsWith('<w:name') && t.match(/\bw:val="([^"]+)"/)?.[1]; if (name) { if (/^(heading|title|subtitle|見出し|表題)/i.test(name)) heads.add(id); id = ''; }
+  }
+  return { lines: [...spans(body, /<w:p\b/, () => '</w:p>')].map(({ text: q }) => ({ text: para(q), heading: heads.has(attrOf(q, /<w:pStyle\b/, /\bw:val="([^"]+)"/)) })).filter((l) => l.text), tables };
 }
 export function parseMarkdown(text) {
   const lines = []; const tables = []; let t = null; let code = false;
@@ -124,30 +171,56 @@ export const testIdOf = (s) => String(s).match(/(?<![A-Za-z0-9])[A-Z]{1,6}[-_]?\
 const attrStatus = (a) => { const l = [a.status, a.result].filter(has).map((x) => x.trim().toLowerCase()); const any = (...w) => l.some((x) => w.includes(x)); return any('fail', 'failed', 'failure') ? 'fail' : any('error', 'errored', 'aborted', 'timeout') ? 'error' : any('notrun', 'suppressed', 'skipped', 'skip', 'disabled', 'ignored', 'pending', 'todo') ? 'skipped' : l.every((x) => ['run', 'completed', 'pass', 'passed', 'success', 'successful', 'succeeded', 'ok', 'fixed'].includes(x)) ? 'pass' : 'unknown'; };
 // Go・Java・PHP などの「TestT01」「testTC01」は、先頭の Test を除いて試験IDを読む
 const bare = (name) => name.replace(/^[Tt]est(?=[A-Z]{1,6}[-_]?\d)/, '');
+// 開始タグの終わり（引用符の外の「>」）を、どの位置からでも読めるように後ろから一度で求める
+const tagEnds = (xml) => {
+  const marks = []; for (let i = 0; i < xml.length; i += 1) { const c = xml[i]; if (c === '>' || c === '"' || c === "'") marks.push(i); } const ends = new Array(marks.length + 1).fill(-1); const last = { '"': -1, "'": -1 };
+  for (let i = marks.length - 1; i >= 0; i -= 1) { const c = xml[marks[i]]; if (c === '>') ends[i] = marks[i]; else { ends[i] = last[c] < 0 ? -1 : ends[last[c] + 1]; last[c] = i; } }
+  return (from) => ends[firstFrom(marks, from)];
+};
+const firstFrom = (list, from) => { let a = 0; let b = list.length; while (a < b) { const c = (a + b) >> 1; if (list[c] < from) a = c + 1; else b = c; } return a; };
+// 読める分だけを取り込むと、切れた後の不合格が消える
+const torn = () => new ImportError('試験結果（testcase）が途中で切れている。書き出しが終わったファイルを取り込み直す。');
+// testcase と testsuite を書かれた順に並べる
+function* junitTags(xml) {
+  const endOf = tagEnds(xml); const closes = [...xml.matchAll(/<\/testcase\s*>/g)].map((m) => [m.index, m.index + m[0].length]); const closeAt = closes.map(([x]) => x);
+  const re = /<(testcase|testsuites?)\b|<\/testsuites?\s*>/g;
+  for (let m = re.exec(xml); m; m = re.exec(xml)) {
+    if (!m[1]) { yield { kind: 'end' }; continue; }
+    const from = re.lastIndex; const gt = endOf(from); if (gt < 0) { if (m[1] === 'testcase') throw torn(); continue; }
+    const empty = xml[gt - 1] === '/'; const attr = xml.slice(from, empty ? gt - 1 : gt);
+    if (m[1] !== 'testcase') { re.lastIndex = gt + 1; yield { kind: 'suite', attr, empty }; continue; }
+    if (empty) { re.lastIndex = gt + 1; yield { kind: 'case', attr, body: '' }; continue; }
+    const close = closes[firstFrom(closeAt, gt + 1)]; if (!close) throw torn();
+    re.lastIndex = close[1]; yield { kind: 'case', attr, body: xml.slice(gt + 1, close[0]) };
+  }
+}
+// Playwright の添付のうち、不合格の状況を書いたもの（[[ATTACHMENT|…error-context.md]]）があるか
+const hasContext = (t) => t.split(']]').slice(0, -1).some((x) => x.endsWith('error-context.md') && x.slice(x.lastIndexOf(']') + 1).includes('[[ATTACHMENT|'));
 export function parseJunit(source, base = {}) {
   // コメントと本文中の引用を除いてから、引用符の中の「>」を区切りとみなさずに読む
   // Playwright は既定では再実行を書かず、最初の不合格の添付だけを残す。引用を消す前に印へ置き換える
-  const xml = String(source).replace(/<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>/g, (t) => (/^<!\[CDATA\[/.test(t) && /\[\[ATTACHMENT\|[^\]]*error-context\.md\]\]/.test(t) ? '<retriedContext/>' : '')); const inner = `(?:[^>"'/]|/(?!>)|"[^"]*"|'[^']*')*`;
+  const xml = cut(String(source), /<!--|<!\[CDATA\[/, (t) => (t === '<!--' ? '-->' : ']]>'), (t) => (t.startsWith('<![CDATA[') && hasContext(t) ? '<retriedContext/>' : ''));
   if (!/<testcase\b/.test(xml)) throw new ImportError('JUnit形式の試験結果（testcase）が見つからない。');
-  const attrs = (t) => Object.fromEntries([...(t || '').matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((m) => [m[1], unesc(m[2] ?? m[3] ?? '')]));
-  const open = attrs(new RegExp(`<testsuites?\\b(${inner})/?>`).exec(xml)?.[1]);
+  const attrs = (t) => Object.fromEntries([...(t || '').matchAll(/(?<![\w:.-])([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((m) => [m[1], unesc(m[2] ?? m[3] ?? '')]));
+  const all = [...junitTags(xml)]; const open = attrs(all.find((t) => t.kind === 'suite')?.attr);
   // 試験ごとに、入っているまとまり（testsuite）を求める。実行日と、申告された件数の照合に使う
   const stack = []; const cases = [];
-  for (const m of xml.matchAll(new RegExp(`<testcase\\b(${inner})(?:/>|>([\\s\\S]*?)</testcase\\s*>)|<testsuites?\\b(${inner})(/?)>|</testsuites?\\s*>`, 'g'))) {
-    if (m[0].startsWith('<testcase')) { const own = stack.at(-1); if (own) own.count += 1; cases.push({ m, own, at: stack.findLast((x) => has(x.timestamp))?.timestamp || '' }); } else if (m[0].startsWith('</')) stack.pop(); else if (!m[4]) stack.push({ ...attrs(m[3]), count: 0 });
+  for (const t of all) {
+    const own = stack.at(-1);
+    if (t.kind === 'case') { if (own) own.count += 1; cases.push({ attr: t.attr, body: t.body, own, at: own?.since || '' }); } else if (t.kind === 'end') stack.pop(); else if (!t.empty) { const a = attrs(t.attr); stack.push({ ...a, count: 0, since: has(a.timestamp) ? a.timestamp : own?.since }); }
   }
   // 必須一覧にある試験IDを名前の中で探し、最初に書かれたもの（同じ位置なら長いもの）を採る。数字だけのIDは、件数などと区別できないので探さない
   const ids = [...new Set((base.testIds || []).map(String))].filter((id) => /\d/.test(id) && /\D/.test(id.trim())).sort((x, y) => y.length - x.length).map((id) => [id, new RegExp(`(?<![A-Za-z0-9])${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![0-9]|[-.][0-9])`)]);
   const known = (name) => ids.map(([id, re]) => [id, name.search(re)]).filter(([, at]) => at >= 0).sort((x, y) => x[1] - y[1])[0]?.[0] || '';
   // 同じ試験を複数の環境（ブラウザなど）で実行した記録は、環境の名前を添えて分ける
   const hosts = new Map(); const caseKey = (a) => `${a.classname || ''}\n${a.name || ''}`;
-  for (const { m, own } of cases) { const k = caseKey(attrs(m[1])); hosts.set(k, new Set([...(hosts.get(k) || []), own?.hostname || ''])); }
-  return cases.flatMap(({ m, own, at }) => {
-    const a = attrs(m[1]); const { classname: cls = '' } = a; const name = has(a.name) && hosts.get(caseKey(a)).size > 1 && has(own?.hostname) ? `${a.name}（${own.hostname}）` : a.name || ''; const b = m[2] || '';
+  for (const { attr, own } of cases) { const k = caseKey(attrs(attr)); hosts.set(k, (hosts.get(k) || new Set()).add(own?.hostname || '')); }
+  return cases.flatMap(({ attr, body: b, own, at }) => {
+    const a = attrs(attr); const { classname: cls = '' } = a; const name = has(a.name) && hosts.get(caseKey(a)).size > 1 && has(own?.hostname) ? `${a.name}（${own.hostname}）` : a.name || '';
     const row = { runId: base.runId || open.name || 'JUnit', testId: known(bare(name)) || testIdOf(bare(name).toUpperCase()) || testIdOf(cls) || name, version: base.version || '', condition: base.condition || '', at: at.slice(0, 10), name };
     const status = /<failure\b/.test(b) ? 'fail' : /<error\b/.test(b) ? 'error' : /<skipped\b/.test(b) ? 'skipped' : own && has(own.tests) && own.count > Number(own.tests) && !b.trim() && !(Number(a.time) > 0) ? 'unknown' : attrStatus(a);
     // 再実行で合格に変わった試験は、不合格の記録も残して「結果不安定」と判定させる
-    const retried = /<(?:flaky|rerun)(?:Failure|Error)\b/.test(b) || (/<retriedContext\/>/.test(b) && !/<property\b[^>]*\bname=["']fail["']/.test(b));
+    const retried = /<(?:flaky|rerun)(?:Failure|Error)\b/.test(b) || (/<retriedContext\/>/.test(b) && !attrOf(b, /<property\b/, /\bname=(["'])fail["']/));
     return status === 'pass' && retried ? [{ ...row, status: 'fail' }, { ...row, status }] : [{ ...row, status }];
   });
 }

@@ -366,12 +366,14 @@ def _alike(a: Any, b: Any) -> bool:
 # 「-」「未定」などは、承認者・審査者・記録の所在の欄では空欄と同じ。人の欄に書かれた日付も、人の名前とは読まない
 _STAND_IN = re.compile(r"(?:[-‐–—―ー_.*・?]+|未|未定|未承認|未記入|未入力|未設定|未確認|未実施|不明|なし|無し|無|n/?a|tbd|none|null)", re.I)
 # 「要確認」「承認待ち」は、名前・理由・版・識別値の欄では空欄と同じ。「○」「済」「対象外」は、人の欄では名前ではない
+# (姓の Ng は名前として残す)
 _PENDING = re.compile(r"(?:要(?:確認|検討|調整|承認|記入|入力|設定)|(?:確認|検討|調整|承認|申請|作成|対応|依頼|選定|照会|問い?合わせ)(?:中|待ち)|差し?戻し|保留中?|"
                       r"別途(?:連絡|確認|記入)?|後日(?:連絡|確認|記入)?)")
-_MARK = re.compile(r"(?:[×✕✖✗✘○〇◯◎△▲●レ✓✔✅☑]|済み?|承認(?:済み?)?|不承認|却下|対象外|該当なし|非該当|ok|ng|有り?|あり|不?可|否|はい|いいえ|yes|no|true|"
-                   r"false)", re.I)
+_MARK = re.compile(r"(?:[×✕✖✗✘○〇◯◎△▲●レ✓✔✅☑]|済み?|承認(?:済み?)?|不承認|却下|対象外|該当なし|非該当|[oO][kK]|NG|ng|有り?|あり|不?可|否|はい|いいえ|"
+                   r"[yY]es|YES|[nN]o|NO|[tT]rue|TRUE|[fF]alse|FALSE)")
 _DATE_LIKE = re.compile(rf"(?:[0-9]{{4}}[{WS}]*[-/.年][{WS}]*[0-9]{{1,2}}|(?:令和|平成)[{WS}]*(?:[0-9]{{1,2}}|元)[{WS}]*[-/.年]"
                         r"|[rh][0-9]{1,2}[./][0-9])", re.I)
+_TOP_LEVEL = 3
 _PEOPLE: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "requirements": (("approvedBy",), ()), "requiredTests": (("expectedBy",), ()), "designs": (("approvedBy",), ("version", "reqVersion")),
     "changes": (("author", "reviewer", "controlApprovedBy"), ()), "exemptions": (("approvedBy",), ("reason",)),
@@ -397,6 +399,21 @@ def _tidy_row(x: Any, people: Iterable[str], texts: Iterable[str] = ()) -> Any:
     return {**x, **{k: _written(x[k], True) for k in people if k in x}, **{k: _written(x[k], False) for k in texts if k in x}}
 
 
+def _tidy_levels(x: Any) -> Any:
+    """段階は0(未評価)から3まで。範囲の外の数値は読めない段階とする。"""
+    levels = get(x, "levels")
+    if not isinstance(levels, dict):
+        return x
+    return {**x, "levels": {k: v if isinstance(v, bool) or not isinstance(v, (int, float)) or 0 <= v <= _TOP_LEVEL else None
+                            for k, v in levels.items()}}
+
+
+def _noted(x: Any, key: str) -> Any:
+    """出典と記録の所在の欄。「×」「済」「対象外」だけでは、どの記録かが分からないので空欄にする。"""
+    v = get(x, key)
+    return {**x, key: ""} if isinstance(v, str) and _MARK.fullmatch(unicodedata.normalize("NFKC", v).strip(WS_CHARS)) else x
+
+
 def _yes_no(x: Any, keys: tuple[str, ...]) -> Any:
     """はい・いいえに読めない値を空欄に直す。残すと、比べられないまま「違いなし」になる。"""
     if not isinstance(x, dict):
@@ -412,6 +429,9 @@ def _tidy_vendor(v: Any) -> Any:
                        ("actual", ("training", "logs", "deletion")), ("declared", ("aiUsed",))):
         if part in v:
             out[part] = _yes_no(v[part], keys)
+    sub = get(v.get("contract"), "subcontract")
+    if isinstance(v.get("contract"), dict) and "subcontract" in v["contract"] and not (isinstance(sub, str) and sub.strip(WS_CHARS) == "要承認"):
+        out["contract"] = {**out["contract"], "subcontract": _written(sub, False, True) if isinstance(sub, str) else ""}
     if isinstance(v.get("deliverables"), list):
         out["deliverables"] = [_yes_no(d, ("hasRequirementMap", "hasBuildInfo", "hasExecutionLog")) for d in v["deliverables"]]
     return out
@@ -434,15 +454,30 @@ _FREE_KEY = re.compile(r"(?:Hash|Ref|By|At|Reason|Version|Until|Due)\Z|\A(?:id|v
                        r"|title|due|tool|model)\Z")
 
 
-# 「はい」だと条件が厳しくなる項目。「不明」を空欄にすると「いいえ」と読まれるので、「いいえ」と読める語のほかは「はい」とする
+# 「はい」だと条件が厳しくなる項目。空欄と「-」は未記入のまま残し、「いいえ」と読める語は「いいえ」、「不明」などほかの語は「はい」とする
 _STRICT_KEY = ("trainee", "controlChange", "aiUsed", "escaped")
-_NOT_SO = re.compile(r"(?:[-‐–—―ー]+|なし|無し|無|n/?a|none|null|いいえ|false|no|×|✕|対象外|該当なし|非該当|該当しない)?", re.I)
+_NOT_SO = re.compile(r"(?:なし|無し|無|いいえ|false|no|×|✕|対象外|該当なし|非該当|該当しない)", re.I)
+_NO_ENTRY = re.compile(r"(?:[-‐–—―ー]+|n/?a|none|null)?", re.I)
+
+
+def _strict(v: str) -> bool | str:
+    x = unicodedata.normalize("NFKC", v).strip(WS_CHARS)
+    return "" if _NO_ENTRY.fullmatch(x) else _NOT_SO.fullmatch(x) is None
+
+
+def _not_text(x: Any, key: str) -> bool:
+    """名前・理由・出典などの欄にある真偽値・0・配列は、書かれた記録ではない。"""
+    if not _FREE_KEY.search(key):
+        return False
+    return isinstance(x, (bool, list, dict)) or (isinstance(x, (int, float)) and x == 0 and not _CODE_KEY.search(key))
 
 
 def _plain(x: Any, key: str = "", up: str = "") -> Any:
+    if _not_text(x, key):
+        return ""
     if isinstance(x, str):
         if key in _STRICT_KEY and up != "declared":
-            return _NOT_SO.fullmatch(unicodedata.normalize("NFKC", x).strip(WS_CHARS)) is None
+            return _strict(x)
         free = _FREE_KEY.search(key) is not None
         return x if x in ("na", "none") and not free else _written(x, False, free)
     if isinstance(x, (int, float)) and not isinstance(x, bool):
@@ -460,17 +495,21 @@ def tidy(raw: Dict) -> Dict:
     for k, (who, texts) in _PEOPLE.items():
         if isinstance(p.get(k), list):
             out[k] = [_tidy_row(x, who, texts) for x in p[k]]
+    if isinstance(out.get("people"), list):
+        out["people"] = [_tidy_levels(x) for x in out["people"]]
+    if isinstance(out.get("requiredTests"), list):
+        out["requiredTests"] = [_noted(x, "basisRef") for x in out["requiredTests"]]
     for k in ("requiredBaseline", "aiPolicy"):
         out.update({k: _tidy_row(p[k], ("approvedBy",))} if k in p else {})
     if isinstance(p.get("gates"), dict):
-        out["gates"] = {k: _tidy_row(x, (), ("note",)) for k, x in p["gates"].items()}
+        out["gates"] = {k: _noted(x, "note") for k, x in p["gates"].items()}
     release = p.get("release")
     if isinstance(release, dict) and isinstance(release.get("residualRisks"), list):
         out["release"] = {**release, "residualRisks": [_tidy_row(x, ("acceptedBy",), ("title",)) for x in release["residualRisks"]]}
     if isinstance(p.get("vendors"), list):
         out["vendors"] = [_tidy_vendor(v) for v in p["vendors"]]
     if isinstance(p.get("aiRuns"), list):
-        out["aiRuns"] = [_yes_no(x, ("blocked",)) for x in p["aiRuns"]]
+        out["aiRuns"] = [_tidy_row(_yes_no(x, ("blocked",)), ("user",)) for x in p["aiRuns"]]
     # 「不明」と書かれた未検出は0件にしないよう、直す前の値で読む
     left = get(raw.get("mutation"), "criticalSurvived")
     if has(left):
@@ -539,19 +578,24 @@ def _count(rows: Iterable[Dict], key: str, value: str) -> int:
 # 要求の文にある拒否の条件と、数値の境界。式はブラウザ版と同じ
 # 「〜しなければならない」は義務なので、語尾だけを除いて前の語を残す
 _OBLIGE = re.compile(r"(?:し|せ)?(?:なければ|なくては|なくちゃ|ないと|ねば)(?:なら|いけ|なり)(?:ない|ません|ず)|(?:し|せ)?なければだめ")
-_DENY_WORDS = re.compile(r"拒否|拒絶|禁止|不可(?![欠逆視侵分避])|エラー|超える|超えた|お断り(?:する|します|し|いた|[。、]|\Z)|(?<![判決横中縦])断(?:る|ります)|[てで]は(?:なら|"
-                         r"いけ)(?:ない|ません|ず)|[てで]はなりません|(?:でき|させ|認め|認められ|許可し|許可され|許さ|許され|受理し|受け?付け|受け?付けられ)(?:ない|ません|なく|ず(?!つ))|"
-                         r"(?:申し?込め|取り?消せ|使え|読め|書け|選べ|押せ|戻せ|消せ|返せ|出せ|渡せ|貸せ|直せ|移せ|送れ|行え|開けられ|見せ|変えられ|借りられ|受けられ|得られ|加えられ|見られ|入れられ|"
-                         r"進め(?:られ)?|使えなくな)(?:ない|ません|なく|ず(?!つ))")
+_DENY_WORDS = re.compile(r"拒否|拒絶|禁止|不可(?![欠逆視侵分避])|エラー|超える|超えた|お断り(?!の?(?:連絡|メール|通知|文|返信|返事|手紙|理由|電話))|(?<![判決横中縦])断(?:る|ります)|"
+                         r"[てで]は(?:なら|いけ)(?:ない|ません|ず)|[てで]はなりません|(?:でき|させ|認め|認められ|許可し|許可され|許さ|許され|受理し|受け?付け|受け?付けられ)(?:ない|ません|なく|"
+                         r"ず(?!つ))|(?:申し?込め|取り?消せ|使え|読め|書け|選べ|押せ|戻せ|消せ|返せ|出せ|渡せ|貸せ|直せ|移せ|送れ|行え|開け|開けられ|受け?取れ|書き?換えられ|見せ|変えられ|借りられ|"
+                         r"受けられ|得られ|加えられ|見られ|入れられ|進め(?:られ)?|使えなくな)(?:ない|ません|なく|ず(?!つ))")
 # 語はあっても拒否の条件ではない言い方。探す前に除く
 _NOT_DENY = re.compile(r"エラー(?:表示|画面|メッセージ)?[がをもはにと]?(?:な[くし]|無[くし]|ない|ありません|出(?:ない|ず|ません)|出さ(?:ない|ず)|発生し(?:ない|ません|なく|ず)|"
                        r"発生させ(?:ない|ず)|起き(?:ない|ず|ません)|起こ(?:らない|らず|りません|さない|さず)|なら(?:ない|ず)|なりません|し(?:ない|ません|ず)|せず|返さ(?:ない|ず)|"
                        r"表示し(?:ない|ません)|表示せず)|(?:拒否|拒絶|禁止)[をは]?(?:(?:し|され)(?:ない|ません|なく)|せず|されず)")
-# 「来館できない利用者は電話で申し込める」「使えない端末は台帳から外す」のように、できない人や物を指すだけのことがある。
-# 「できない方式とする」「承認できない担当者として登録する」や「本人以外は閲覧できない画面」は、拒否の条件として読む
-_DENY_WHOM = re.compile(r"(?:(?:でき|させ|[めえけせれべし])(?:ない|なくなった)|断る)(?!方(?:式|針|法|向|策)|仕(?:様|組|掛)|設計|設定|構(?:成|造)|状態|制(?:御|限|約)|作り|形|旨|"
-                        r"事|様|為)(?:とき|ひと|かた|ところ|[一-龠々ァ-ヶーA-Za-z0-9]+(?![一-龠々ァ-ヶーA-Za-z0-9]))(?!として|と(?:する|します|し、)|に(?:する|します|し、|"
-                        r"なる|なり|設定|指定|登録|分類|区分|含め|入れ|当た|回す)|で(?:ある|す)|。|\Z)")
+# 「来館できない利用者は電話で申し込める」のように、できない人や場合を指すだけのことがある。
+# 「できない方式とする」「承認できない担当者として登録する」は拒否の条件として読む
+_DENY_WHOM = re.compile(r"(?:(?:でき|させ|[めえけせれべし])(?:ない|なくなった)|断る)(?:利用者|会員|職員|担当者?|人|方(?![式針法向面策])|者|場合|とき|時(?:間帯|間(?!帯)|刻|期|点|"
+                        r"(?![間刻期点])))(?![一-龠々ァ-ヶーA-Za-z0-9])(?!として|と(?:する|します|し、)|に(?:する|します|し、|なる|なり|設定|指定|登録|分類|区分|含め|入れ|当た|"
+                        r"回す)|で(?:ある|す)|。|\Z)")
+# 「使えない端末は台帳から外す」と「閲覧できない所見を医師だけに示す」は形が同じで、物を指すだけか拒否の条件かを語から決められない。
+# 人が確かめるまで確認待ちにする
+_DENY_WHAT = re.compile(r"(?:(?:でき|させ|[めえけせれべし])(?:ない|なくなった)|断る)(?!方(?:式|針|法|向|策)|仕(?:様|組|掛)|設計|設定|構(?:成|造)|状態|制(?:御|限|約)|取?り?扱|"
+                        r"決ま|規(?:則|定|約)|運用|作り|形|旨|事|様|為)[一-龠々ァ-ヶーA-Za-z0-9]+(?![一-龠々ァ-ヶーA-Za-z0-9])(?!として|と(?:する|します|し、)|に(?:する|"
+                        r"します|し、|なる|なり|設定|指定|登録|分類|区分|含め|入れ|当た|回す)|で(?:ある|す)|。|\Z)")
 # ほかの打消し。拒否の条件かどうかを決められないので、確かめる対象として示すだけにする
 _NOT_NEG = re.compile(r"欠かせない|やむを得ない|差し支えない|問題(?:が|は)?ない|限らない|かもしれない|(?:かか|関)わらず|問わ(?:ない|ず)|だけでなく|のみならず|少な[いく]|間もなく|まもなく|必ず|"
                       r"[ま先]ず[、は]|はず|いずれ|ないし")
@@ -559,12 +603,17 @@ _NEG_ANY = re.compile(rf"[^{WS}、。]{{0,5}}(?:ない|ません|[かがさた�
 _EDGE_WORDS = re.compile(rf"[0-9][0-9,.]*[{WS}]*[^{WS}0-9、。,.]{{0,8}}?[{WS}]*(?:以下|以上|未満|以内|まで|を超え|超)")
 
 
-def _deny_in(body: str) -> tuple[str, bool] | None:
-    """要求の文から、拒否の条件に当たる語を返す。2つ目は、拒否すると言い切っているか。"""
-    rest = _NOT_DENY.sub("", _OBLIGE.sub("", body.replace("出来", "でき")))
-    sure = _DENY_WORDS.search(rest if "以外" in rest else _DENY_WHOM.sub("", rest))
-    said = sure or _DENY_WORDS.search(rest) or _NEG_ANY.search(_NOT_NEG.sub("", rest))
-    return (_chars(said[0]), sure is not None) if said else None
+def _deny_in(body: str) -> tuple[str, str] | None:
+    """要求の文から、拒否の条件に当たる語を返す。2つ目は sure(言い切っている)・doubt(決められない)・maybe(かもしれない)。"""
+    whole = _NOT_DENY.sub("", _OBLIGE.sub("", body.replace("出来", "でき")))
+    everyone_else = "以外" in whole
+    rest = whole if everyone_else else _DENY_WHOM.sub("", whole)
+    if sure := _DENY_WORDS.search(rest if everyone_else else _DENY_WHAT.sub("", rest)):
+        return _chars(sure[0]), "sure"
+    if doubt := _DENY_WORDS.search(rest):
+        return _chars(doubt[0]), "doubt"
+    said = _DENY_WORDS.search(whole) or _NEG_ANY.search(_NOT_NEG.sub("", whole))
+    return (_chars(said[0]), "maybe") if said else None
 
 
 def _canon(v: Any) -> str:
@@ -938,7 +987,13 @@ def audit_tests(p: Dict) -> Dict:
             both = [i for x in [rid, *arr(get(r, "pairReqIds"))] for i in needed if same(get(i, "reqId"), x)]
             unset = sum(1 for i in both if get(i, "polarity") not in ("allow", "deny"))
             denied = any(get(i, "polarity") == "deny" for i in both)
-            if not denied and not sure:
+            if not denied and sure == "doubt":
+                pair_blank.append(rid)
+                A("TA-30", "Medium", "拒否の条件かどうかを文から決められず、拒否される例の試験がない", rid,
+                  f"{text(rid)}: 要求の文に「{said}」、試験{len(both)}件",
+                  "拒否する条件なら拒否される例の試験を足す。そうでなければ、許可だけでよい理由と承認者を要求に記録する。",
+                  ROLE["qa"], "1.4", status="不明")
+            elif not denied and sure == "maybe":
                 A("TA-30", "Medium", "拒否の条件かもしれない文があり、拒否される例の試験がない", rid,
                   f"{text(rid)}: 要求の文に「{said}」、試験{len(both)}件",
                   "拒否する条件なら拒否される例の試験を足す。そうでなければ、許可だけでよい理由と承認者を要求に記録する。",

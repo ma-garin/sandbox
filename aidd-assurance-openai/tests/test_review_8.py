@@ -62,9 +62,9 @@ def test_unknown_flags_of_a_change_count_as_yes(key: str) -> None:
     "使えない端末がある場合は、予備の端末で受付できる。", "読めないバーコードは、番号を手で入力できる。",
     "使えなくなった端末を台帳から外す。", "漢字が読めない子ども向けに、ふりがなを表示する。",
     "電話を断る患者には郵便で通知する。", "利用できない機能は灰色で表示する。"])
-def test_describing_a_thing_is_only_a_candidate(body: str) -> None:
+def test_describing_a_thing_waits_for_a_person(body: str) -> None:
     rec, found = judge(with_requirement(body))
-    assert (rec, [(f["severity"], f["status"]) for f in found["TA-30"]]) == (OK, [("Medium", "候補")])
+    assert (rec, [(f["severity"], f["status"]) for f in found["TA-30"]]) == (WAIT, [("Medium", "不明")])
 
 
 @pytest.mark.parametrize("body", [

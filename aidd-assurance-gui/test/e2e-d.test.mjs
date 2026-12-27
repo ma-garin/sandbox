@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { open, closeBrowser } from './browser.mjs';
 
 after(closeBrowser);
@@ -70,4 +71,14 @@ test('保存の失敗: 利用者の取消しと環境の失敗を分けて示し
   await go('report'); await press('declined', 'Markdown'); await page.locator('.toast', { hasText: '保存を取り消した' }).waitFor(); assert.equal(await page.locator('#dialog').isVisible(), false);
   await press('rate_limited', 'Word'); await page.locator('.toast', { hasText: '保存できなかった' }).waitFor();
   await press('rate_limited', 'Markdown'); await page.locator('#dialog textarea').waitFor(); assert.match(await page.locator('#dialog textarea').inputValue(), /^# PMO診断報告書/);
+}));
+
+test('docs/CHECK.md の手順: 見本の試験結果と要求を取り込むと、書いてあるとおりに表示が変わる', () => withPage(async ({ page, go }) => {
+  const dir = fileURLToPath(new URL('../docs/sample/', import.meta.url)); const box = main(page); const text = () => box.innerText(); const line = async () => (await text()).replace(/\s+/g, ' ');
+  await go('audit'); assert.match(await line(), /必須試験の充足率 9\/13件 69\.2%/);
+  await go('import'); await page.locator('#files').setInputFiles(join(dir, 'results.csv')); await box.getByText('結果を読み取れない 1件は「不明」とし').waitFor(); assert.match(await text(), /不明（たぶん合格）/); assert.match(await text(), /独立した検証環境/); assert.doesNotMatch(await text(), /independent/);
+  await page.getByRole('button', { name: '試験結果に取り込む' }).click(); await page.locator('main h1', { hasText: 'AIテスト監査' }).waitFor(); assert.match(await line(), /必須試験の充足率 12\/13件 92\.3%/);
+  await go('release'); assert.match(await line(), /出荷保留の勧告/); await page.getByRole('button', { name: '元に戻す' }).first().click(); await go('audit'); assert.match(await line(), /必須試験の充足率 9\/13件 69\.2%/);
+  await go('import'); await page.locator('#files').setInputFiles(join(dir, 'requirements.csv')); await page.getByRole('button', { name: '要求に取り込む' }).click(); await page.locator('main h1', { hasText: '要求仕様レビュー' }).waitFor();
+  assert.match(await line(), /REQ-21 検索結果を適切に速く表示する.*承認者 空欄/); assert.match(await line(), /性能の要求に測定する条件が足りない/);
 }));

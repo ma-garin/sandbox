@@ -15,12 +15,16 @@ aidd-assurance-openai
 
 ## 現在のフェーズ
 
-検証中（審査の指摘5件を修正した。再審査と、人の受入は未了）
+検証中（12回目までの審査の指摘を修正した。人の審査と受入は未了）
 
 ## 直近の完了タスク
 
 - `analyze`・`ask`・`samples` の3コマンドと、必須試験 TO01〜TO18 を作成した。結果は `quality/RESULT.md`。
 - 審査の指摘5件（伏せ字2件、表示の偽装1件、食い違いの見逃し2件）を直した。再発防止の試験は `tests/test_review.py`。
+- 判定処理に第2段の規則（計算例161件）を加え、審査と全項目の点検で見つかった誤りを直した。ブラウザ版と同じ規則で、`tests/test_golden_add.py` と `tests/test_missing_records.py` が確かめる。
+- 4回目の審査の指摘6件を直した。再発防止の試験は `tests/test_round4.py` と `tests/test_rules_round4.py`。
+- 送信内容と模擬応答を、公式の型で確かめる試験を加えた（`tests/test_contract.py`）。
+- 第3段の規則（計算例92件）を加え、5〜12回目の審査とWindowsでの実行で見つかった誤りを直した。試験は `tests/test_golden_3.py`、`tests/test_stage3.py`、`tests/test_review_6.py`〜`tests/test_review_12.py`。
 
 ## 次のタスク（最優先）
 

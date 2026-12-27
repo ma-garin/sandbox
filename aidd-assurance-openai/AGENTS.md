@@ -32,7 +32,7 @@ aidd-assurance-openai/
 
 ## 対象外ファイル
 
-- `quality/plan.json`、`assurance/data/golden.json`: 先に固定した期待値。実装に合わせて書き換えない。
+- `quality/plan.json`、`assurance/data/golden.json`、`assurance/data/golden-add.json`、`assurance/data/golden-3.json`: 先に固定した期待値。実装に合わせて書き換えない。
 - `assurance/`: ブラウザ版の判定処理の移植。変えるときは3アプリをそろえる。
 
 ## 使用技術・制約

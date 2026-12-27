@@ -42,7 +42,7 @@ test('リスクの表に「許容しない」の列がなければ、未記入�
   await go('import'); await page.setInputFiles('#files', file); await page.selectOption('#imp-0-intolerable', 'false'); await page.selectOption('#imp-0-mode', 'replace'); await page.locator('[data-act=impTable]').click(); await page.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).projects[0].risks[0].intolerable === false, KEY); assert.ok(await main.innerText());
 }));
 test('同じ見出しの列が2つある表は、選択肢に列の番号を添える', () => withCases([make('PB', '案件A')], async ({ page, go }) => {
-  await go('import'); await page.setInputFiles('#files', { name: 'r.csv', mimeType: 'text/csv', buffer: Buffer.from('試験ID,備考,結果,備考\nT1,a,OK,b\n') }); const o = await page.locator('#map-0-0-testId option').allInnerTexts(); assert.ok(o.includes('備考（2列目）') && o.includes('備考（4列目）') && o.includes('試験ID'), o.join('|'));
+  await go('import'); await page.setInputFiles('#files', { name: 'r.csv', mimeType: 'text/csv', buffer: Buffer.from('試験ID,備考,結果,備考\nT1,a,OK,b\n') }); await page.locator('#map-0-0-testId').waitFor(); const o = await page.locator('#map-0-0-testId option').allInnerTexts(); assert.ok(o.includes('備考（2列目）') && o.includes('備考（4列目）') && o.includes('試験ID'), o.join('|'));
 }));
 test('読めない重要度は、重要として取り込むことを行番号つきで知らせる', () => withCases([make('PB', '案件A')], async ({ page, go, main }) => {
   await go('import'); await page.setInputFiles('#files', { name: 'q.csv', mimeType: 'text/csv', buffer: Buffer.from('要求番号,要求内容,版数,承認日,重要度\nRQ-1,本人の予約だけを表示する。,v1,2026-03-20,様子見\n') }); await main.getByText('2行目　重要: 様子見（重要として取り込む）').waitFor(); assert.equal(await page.locator('#map-0-0-approvedBy').inputValue(), '', '承認日を承認者に対応付けない');

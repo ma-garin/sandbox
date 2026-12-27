@@ -1,0 +1,33 @@
+[project]
+name = "aidd-assurance-openai"
+version = "0.1.0"
+description = "AI駆動開発の品質保証・PMO支援（OpenAI API版）"
+requires-python = ">=3.13"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --strict-markers"
+
+[tool.ruff]
+line-length = 130
+target-version = "py313"
+extend-exclude = ["out", "samples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RET", "PTH"]
+
+[tool.ruff.lint.per-file-ignores]
+"quality/collect.py" = ["E501"]  # 2つのPython版で同じ内容を保つ
+# 3アプリで同じ内容を複製しているため、ここでは書き換えない
+"assurance/*" = ["E501", "UP047"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["assurance", "pmo_agents", "tests"]
+
+[[tool.mypy.overrides]]
+# 関数の一覧を辞書で引くため、呼出し先の型を特定できない
+module = ["test_golden", "tests.test_golden"]
+disable_error_code = ["no-untyped-call", "operator"]

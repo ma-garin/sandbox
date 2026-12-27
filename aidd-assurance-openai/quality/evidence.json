@@ -1,0 +1,172 @@
+{
+ "project": {
+  "phase": "独立検証"
+ },
+ "changes": [
+  {
+   "id": "CHG-O1",
+   "title": "判定処理のPython移植",
+   "reqIds": [
+    "RO-01",
+    "RO-02",
+    "RO-03",
+    "RO-04",
+    "RO-05",
+    "RO-06",
+    "RO-07",
+    "RO-08",
+    "RO-09"
+   ],
+   "author": "AI（移植担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-O1"
+   ],
+   "critical": true,
+   "controlChange": false
+  },
+  {
+   "id": "CHG-O2",
+   "title": "OpenAI Agents SDKで動くエージェントと試験",
+   "reqIds": [
+    "RO-01",
+    "RO-02",
+    "RO-03",
+    "RO-04",
+    "RO-05",
+    "RO-06",
+    "RO-07",
+    "RO-08",
+    "RO-09"
+   ],
+   "author": "AI（実装担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-O2",
+    "AI-O3",
+    "AI-O4"
+   ],
+   "critical": true,
+   "controlChange": false
+  }
+ ],
+ "aiRuns": [
+  {
+   "id": "AI-O1",
+   "changeId": "CHG-O1",
+   "company": "自社",
+   "user": "AI（移植担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 28.5,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false
+  },
+  {
+   "id": "AI-O2",
+   "changeId": "CHG-O2",
+   "company": "自社",
+   "user": "AI（実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 16,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false
+  },
+  {
+   "id": "AI-O3",
+   "changeId": "CHG-O2",
+   "company": "自社",
+   "user": "AI（審査担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "試験実行",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 4.3,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false
+  },
+  {
+   "id": "AI-O4",
+   "changeId": "CHG-O2",
+   "company": "自社",
+   "user": "AI（修正担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": 10.7,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false
+  }
+ ],
+ "defects": [
+  {
+   "id": "DEF-O01",
+   "title": "鍵の直前が日本語だと伏せ字が効かず、鍵を外部へ送る",
+   "severity": "Critical",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-O02",
+   "title": "所見データの根拠番号に、鍵が伏せられずに残る",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-O03",
+   "title": "AIの回答が、判定処理の「出荷可」の行を装える",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-O04",
+   "title": "「出荷可（保留事項なし）」などの断定を、食い違いとして検出しない",
+   "severity": "High",
+   "status": "closed"
+  },
+  {
+   "id": "DEF-O05",
+   "title": "決裁の選択肢と確認する質問が、食い違いの検査を受けない",
+   "severity": "Medium",
+   "status": "closed"
+  }
+ ],
+ "release": {
+  "reviewedHash": "",
+  "residualRisks": [
+   {
+    "id": "RR-1",
+    "title": "実際のAPIでは一度も動かしていない。模擬サーバーだけで検証した",
+    "acceptedBy": "",
+    "due": ""
+   },
+   {
+    "id": "RR-2",
+    "title": "AIが書く所見の質、費用、所要時間を測っていない",
+    "acceptedBy": "",
+    "due": ""
+   }
+  ]
+ }
+}

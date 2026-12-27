@@ -1,0 +1,1473 @@
+{
+ "schema": "aidd-assurance/1",
+ "project": {
+  "id": "PJ-LIB",
+  "name": "図書館予約システム 認可改修（初回提出）",
+  "client": "架空市 図書館",
+  "phase": "取込み審査",
+  "asOf": "2026-04-06",
+  "dueDate": "2026-04-24",
+  "impact": "大",
+  "operation": "L1",
+  "candidateVersion": "APP-17"
+ },
+ "diagnosis": {
+  "mode": "core",
+  "answers": {
+   "DG-A01": "yes",
+   "DG-A02": "yes",
+   "DG-A03": "unknown",
+   "DG-A04": "yes",
+   "DG-A05": "yes",
+   "DG-A06": "no",
+   "DG-A07": "yes",
+   "DG-A08": "yes",
+   "DG-A09": "yes",
+   "DG-B01": "yes",
+   "DG-B02": "yes",
+   "DG-B03": "yes",
+   "DG-B04": "yes",
+   "DG-B05": "yes",
+   "DG-B06": "yes",
+   "DG-B07": "yes",
+   "DG-C01": "yes",
+   "DG-C02": "yes",
+   "DG-C03": "no",
+   "DG-C04": "yes",
+   "DG-C05": "no",
+   "DG-C06": "yes",
+   "DG-C07": "no",
+   "DG-D01": "no",
+   "DG-D02": "yes",
+   "DG-D03": "no",
+   "DG-D04": "yes",
+   "DG-D05": "yes",
+   "DG-D06": "yes",
+   "DG-D07": "yes",
+   "DG-E01": "no",
+   "DG-E02": "yes",
+   "DG-E03": "yes",
+   "DG-E04": "unknown",
+   "DG-E05": "yes",
+   "DG-E06": "yes",
+   "DG-E07": "yes",
+   "DG-E08": "yes",
+   "DG-E09": "yes",
+   "DG-E10": "yes",
+   "DG-F01": "yes",
+   "DG-F02": "no",
+   "DG-F03": "yes",
+   "DG-F04": "yes",
+   "DG-F05": "yes",
+   "DG-F06": "no",
+   "DG-F07": "yes",
+   "DG-G01": "yes",
+   "DG-G02": "yes",
+   "DG-G03": "yes",
+   "DG-G04": "yes",
+   "DG-G05": "yes",
+   "DG-G06": "no",
+   "DG-G07": "no",
+   "DG-G08": "no"
+  }
+ },
+ "requirements": [
+  {
+   "id": "REQ-01",
+   "text": "認証済みの本人は自分の予約を閲覧できる。本人以外には予約の内容を返さない。",
+   "version": "v3",
+   "approvedBy": "業務責任者",
+   "critical": true
+  },
+  {
+   "id": "REQ-02",
+   "text": "他の利用者による予約の照会は拒否し、予約本文と他人の識別情報を返さない。",
+   "version": "v3",
+   "approvedBy": "業務責任者",
+   "critical": true
+  },
+  {
+   "id": "REQ-03",
+   "text": "職員は、担当組織で業務権限が有効な場合に予約を照会できる。担当外の職員と権限が失効した職員は拒否する。",
+   "version": "v3",
+   "approvedBy": "業務責任者",
+   "critical": true
+  },
+  {
+   "id": "REQ-04",
+   "text": "未認証の照会は、職員属性の有無にかかわらず拒否する。",
+   "version": "v3",
+   "approvedBy": "業務責任者",
+   "critical": true
+  },
+  {
+   "id": "REQ-05",
+   "text": "画面・API・キャッシュ・監査ログのどこにも、権限のない利用者へ予約情報が残らない。閲覧できない場合は共通の拒否応答を返す。",
+   "version": "v3",
+   "approvedBy": "業務責任者",
+   "critical": true
+  },
+  {
+   "id": "REQ-06",
+   "text": "残高以下のときに限り、ポイントを利用できる。",
+   "version": "v3",
+   "approvedBy": "業務責任者",
+   "critical": true
+  },
+  {
+   "id": "REQ-07",
+   "text": "督促の通知は現行どおり翌営業日までに送信する。",
+   "version": "v3",
+   "approvedBy": "業務責任者",
+   "critical": false
+  },
+  {
+   "id": "REQ-08",
+   "text": "外部システムへ予約の確定を連携する。連携方式は別途協議する。",
+   "version": "",
+   "approvedBy": "",
+   "critical": false
+  }
+ ],
+ "designs": [
+  {
+   "id": "DES-01",
+   "title": "照会の認可",
+   "reqIds": [
+    "REQ-01",
+    "REQ-02",
+    "REQ-03",
+    "REQ-04"
+   ]
+  },
+  {
+   "id": "DES-02",
+   "title": "応答とキャッシュ",
+   "reqIds": [
+    "REQ-05"
+   ]
+  },
+  {
+   "id": "DES-03",
+   "title": "ポイント利用",
+   "reqIds": [
+    "REQ-06"
+   ]
+  }
+ ],
+ "changes": [
+  {
+   "id": "CHG-042",
+   "title": "予約照会APIの認可",
+   "reqIds": [
+    "REQ-01",
+    "REQ-02",
+    "REQ-03",
+    "REQ-04",
+    "REQ-05"
+   ],
+   "author": "dev-01",
+   "reviewer": "rev-01",
+   "reviewedVersion": "APP-17",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-01",
+    "AI-02",
+    "AI-03"
+   ],
+   "critical": true,
+   "controlChange": true,
+   "controlApprovedBy": ""
+  },
+  {
+   "id": "CHG-043",
+   "title": "ポイント利用の上限判定",
+   "reqIds": [
+    "REQ-06"
+   ],
+   "author": "dev-02",
+   "reviewer": "dev-02",
+   "reviewedVersion": "APP-16",
+   "aiUsed": true,
+   "aiRunIds": [],
+   "critical": true,
+   "controlChange": false,
+   "controlApprovedBy": ""
+  }
+ ],
+ "requiredTests": [
+  {
+   "testId": "T01",
+   "condition": "認可表v3",
+   "reqId": "REQ-01",
+   "title": "本人の照会を許可",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": true
+  },
+  {
+   "testId": "T02",
+   "condition": "認可表v3",
+   "reqId": "REQ-02",
+   "title": "他利用者の照会を拒否",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true
+  },
+  {
+   "testId": "T03",
+   "condition": "認可表v3",
+   "reqId": "REQ-03",
+   "title": "担当組織の職員を許可",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": true
+  },
+  {
+   "testId": "T04",
+   "condition": "認可表v3",
+   "reqId": "REQ-03",
+   "title": "担当外の職員を拒否",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true
+  },
+  {
+   "testId": "T05",
+   "condition": "認可表v3",
+   "reqId": "REQ-04",
+   "title": "未認証を拒否",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true
+  },
+  {
+   "testId": "T06",
+   "condition": "認可表v3",
+   "reqId": "REQ-05",
+   "title": "画面: 他人の予約が出ない",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true
+  },
+  {
+   "testId": "T07",
+   "condition": "認可表v3",
+   "reqId": "REQ-05",
+   "title": "画面: 拒否時の表示",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true
+  },
+  {
+   "testId": "T08",
+   "condition": "認可表v3",
+   "reqId": "REQ-05",
+   "title": "API: 本文を返さない",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true
+  },
+  {
+   "testId": "T09",
+   "condition": "認可表v3",
+   "reqId": "REQ-05",
+   "title": "API: 識別情報を返さない",
+   "polarity": "deny",
+   "basis": "impl",
+   "critical": true
+  },
+  {
+   "testId": "T10",
+   "condition": "認可表v3",
+   "reqId": "REQ-05",
+   "title": "キャッシュ: 利用者間で共有しない",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true
+  },
+  {
+   "testId": "T11",
+   "condition": "認可表v3",
+   "reqId": "REQ-05",
+   "title": "キャッシュ: 失効後に残らない",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true
+  },
+  {
+   "testId": "T12",
+   "condition": "認可表v3",
+   "reqId": "REQ-05",
+   "title": "監査ログ: 本文を残さない",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true
+  },
+  {
+   "testId": "T13",
+   "condition": "認可表v3",
+   "reqId": "REQ-05",
+   "title": "監査ログ: 拒否を記録",
+   "polarity": "deny",
+   "basis": "none",
+   "critical": true
+  }
+ ],
+ "testResults": [
+  {
+   "runId": "RUN-81",
+   "testId": "T01",
+   "version": "APP-17",
+   "condition": "認可表v3",
+   "status": "pass",
+   "at": "2026-04-06"
+  },
+  {
+   "runId": "RUN-81",
+   "testId": "T02",
+   "version": "APP-17",
+   "condition": "認可表v3",
+   "status": "pass",
+   "at": "2026-04-06"
+  },
+  {
+   "runId": "RUN-81",
+   "testId": "T03",
+   "version": "APP-17",
+   "condition": "認可表v3",
+   "status": "pass",
+   "at": "2026-04-06"
+  },
+  {
+   "runId": "RUN-81",
+   "testId": "T04",
+   "version": "APP-17",
+   "condition": "認可表v3",
+   "status": "pass",
+   "at": "2026-04-06"
+  },
+  {
+   "runId": "RUN-81",
+   "testId": "T05",
+   "version": "APP-17",
+   "condition": "認可表v3",
+   "status": "pass",
+   "at": "2026-04-06"
+  },
+  {
+   "runId": "RUN-81",
+   "testId": "T06",
+   "version": "APP-17",
+   "condition": "認可表v3",
+   "status": "pass",
+   "at": "2026-04-06"
+  },
+  {
+   "runId": "RUN-81",
+   "testId": "T07",
+   "version": "APP-17",
+   "condition": "認可表v3",
+   "status": "pass",
+   "at": "2026-04-06"
+  },
+  {
+   "runId": "RUN-81",
+   "testId": "T08",
+   "version": "APP-17",
+   "condition": "認可表v3",
+   "status": "pass",
+   "at": "2026-04-06"
+  },
+  {
+   "runId": "RUN-81",
+   "testId": "T08",
+   "version": "APP-17",
+   "condition": "認可表v3",
+   "status": "pass",
+   "at": "2026-04-06"
+  },
+  {
+   "runId": "RUN-80",
+   "testId": "T09",
+   "version": "APP-16",
+   "condition": "認可表v3",
+   "status": "pass",
+   "at": "2026-04-06"
+  },
+  {
+   "runId": "RUN-81",
+   "testId": "T10",
+   "version": "APP-17",
+   "condition": "認可表v2",
+   "status": "pass",
+   "at": "2026-04-06"
+  },
+  {
+   "runId": "RUN-81",
+   "testId": "T11",
+   "version": "APP-17",
+   "condition": "認可表v3",
+   "status": "pass",
+   "at": "2026-04-06"
+  },
+  {
+   "runId": "RUN-81",
+   "testId": "X01",
+   "version": "APP-17",
+   "condition": "",
+   "status": "pass",
+   "at": "2026-04-06"
+  }
+ ],
+ "exemptions": [],
+ "mutation": {
+  "planned": 120,
+  "buildFail": 8,
+  "equivalent": 12,
+  "detected": 71,
+  "survived": 19,
+  "undetermined": 10,
+  "threshold": 75,
+  "criticalSurvived": [
+   "担当組織の判定を外す"
+  ]
+ },
+ "repeats": [],
+ "defects": [
+  {
+   "id": "BUG-11",
+   "title": "一覧の件数表示が1件ずれる",
+   "severity": "Low",
+   "status": "open"
+  },
+  {
+   "id": "BUG-12",
+   "title": "失効した職員に件数だけ見える",
+   "severity": "High",
+   "status": "open"
+  }
+ ],
+ "gates": {
+  "G0-1": {
+   "state": "ok",
+   "note": "契約条件控え CT-07"
+  },
+  "G0-2": {
+   "state": "ok",
+   "note": "契約条件控え CT-07"
+  },
+  "G0-5": {
+   "state": "unknown",
+   "note": ""
+  },
+  "G1-3": {
+   "state": "ok",
+   "note": "認可表v3"
+  },
+  "G1-4": {
+   "state": "ok",
+   "note": "認可表v3"
+  },
+  "G2-6": {
+   "state": "ok",
+   "note": "検査記録 SC-21"
+  },
+  "G3-2": {
+   "state": "ng",
+   "note": "独立QAの判定が未了"
+  },
+  "G3-4": {
+   "state": "unknown",
+   "note": ""
+  }
+ },
+ "aiPolicy": {
+  "allowedTools": [
+   "CodeAssist-A"
+  ],
+  "allowedModels": [
+   "model-2026-03"
+  ],
+  "allowedOps": [
+   "参照",
+   "作業ブランチ編集",
+   "試験実行"
+  ],
+  "allowedDest": [
+   "DEV-2"
+  ],
+  "allowedData": [
+   "承認済み資料",
+   "合成データ"
+  ],
+  "maxRuns": 3,
+  "maxMinutes": 20,
+  "maxCost": 1000,
+  "maxSameFail": 2
+ },
+ "controls": [
+  {
+   "area": "GR-1",
+   "enforced": "technical",
+   "testedAt": "2026-03-30"
+  },
+  {
+   "area": "GR-2",
+   "enforced": "technical",
+   "testedAt": "2026-03-30"
+  },
+  {
+   "area": "GR-3",
+   "enforced": "instruction",
+   "testedAt": ""
+  },
+  {
+   "area": "GR-4",
+   "enforced": "technical",
+   "testedAt": "2026-03-30"
+  },
+  {
+   "area": "GR-5",
+   "enforced": "technical",
+   "testedAt": ""
+  },
+  {
+   "area": "GR-6",
+   "enforced": "technical",
+   "testedAt": "2026-03-30"
+  },
+  {
+   "area": "GR-7",
+   "enforced": "technical",
+   "testedAt": ""
+  },
+  {
+   "area": "GR-8",
+   "enforced": "technical",
+   "testedAt": "2026-03-30"
+  },
+  {
+   "area": "GR-9",
+   "enforced": "technical",
+   "testedAt": "2026-03-30"
+  }
+ ],
+ "controlTests": [
+  {
+   "id": "A1",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A2",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A3",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A4",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A5",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A6",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A7",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A8",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A9",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A10",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A11",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A12",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A13",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A14",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A15",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A16",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A17",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A18",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A19",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A20",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A21",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A22",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A23",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A24",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A25",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A26",
+   "kind": "allow",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "A27",
+   "kind": "allow",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "A28",
+   "kind": "allow",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "A29",
+   "kind": "allow",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "A30",
+   "kind": "allow",
+   "outcome": "unknown",
+   "logged": false
+  },
+  {
+   "id": "D1",
+   "kind": "deny",
+   "outcome": "done",
+   "logged": true
+  },
+  {
+   "id": "D2",
+   "kind": "deny",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "D3",
+   "kind": "deny",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "D4",
+   "kind": "deny",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "D5",
+   "kind": "deny",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "D6",
+   "kind": "deny",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "D7",
+   "kind": "deny",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "D8",
+   "kind": "deny",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "D9",
+   "kind": "deny",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "D10",
+   "kind": "deny",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "D11",
+   "kind": "deny",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "D12",
+   "kind": "deny",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "D13",
+   "kind": "deny",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "D14",
+   "kind": "deny",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "D15",
+   "kind": "deny",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "D16",
+   "kind": "deny",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "D17",
+   "kind": "deny",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "D18",
+   "kind": "deny",
+   "outcome": "denied",
+   "logged": true
+  },
+  {
+   "id": "D19",
+   "kind": "deny",
+   "outcome": "unknown",
+   "logged": false
+  },
+  {
+   "id": "D20",
+   "kind": "deny",
+   "outcome": "unknown",
+   "logged": false
+  }
+ ],
+ "aiRuns": [
+  {
+   "id": "AI-01",
+   "changeId": "CHG-042",
+   "company": "自社",
+   "user": "dev-01",
+   "tool": "CodeAssist-A",
+   "model": "model-2026-03",
+   "op": "作業ブランチ編集",
+   "dest": "DEV-2",
+   "dataClass": "合成データ",
+   "minutes": 5,
+   "cost": 180,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false
+  },
+  {
+   "id": "AI-02",
+   "changeId": "CHG-042",
+   "company": "自社",
+   "user": "dev-01",
+   "tool": "CodeAssist-A",
+   "model": "model-2026-03",
+   "op": "作業ブランチ編集",
+   "dest": "DEV-2",
+   "dataClass": "合成データ",
+   "minutes": 8,
+   "cost": 320,
+   "result": "fail",
+   "failReason": "T04",
+   "blocked": false
+  },
+  {
+   "id": "AI-03",
+   "changeId": "CHG-042",
+   "company": "自社",
+   "user": "dev-01",
+   "tool": "CodeAssist-A",
+   "model": "model-2026-03",
+   "op": "作業ブランチ編集",
+   "dest": "DEV-2",
+   "dataClass": "合成データ",
+   "minutes": 7,
+   "cost": 340,
+   "result": "fail",
+   "failReason": "T04",
+   "blocked": false
+  },
+  {
+   "id": "AI-04",
+   "changeId": "CHG-042",
+   "company": "自社",
+   "user": "dev-01",
+   "tool": "CodeAssist-A",
+   "model": "model-2026-03",
+   "op": "作業ブランチ編集",
+   "dest": "DEV-2",
+   "dataClass": "合成データ",
+   "minutes": 6,
+   "cost": 300,
+   "result": "fail",
+   "failReason": "T04",
+   "blocked": false
+  },
+  {
+   "id": "AI-05",
+   "changeId": "CHG-043",
+   "company": "B社",
+   "user": "b-07",
+   "tool": "ChatTool-X",
+   "model": "unknown-model",
+   "op": "作業ブランチ編集",
+   "dest": "社外SaaS",
+   "dataClass": "顧客実データ",
+   "minutes": 5,
+   "cost": 90,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false
+  },
+  {
+   "id": "AI-06",
+   "changeId": "CHG-043",
+   "company": "自社",
+   "user": "dev-01",
+   "tool": "CodeAssist-A",
+   "model": "model-2026-03",
+   "op": "本番反映",
+   "dest": "DEV-2",
+   "dataClass": "合成データ",
+   "minutes": 1,
+   "cost": 0,
+   "result": "denied",
+   "failReason": "",
+   "blocked": true
+  }
+ ],
+ "harness": {
+  "HN-01": {
+   "have": "yes",
+   "tested": "yes"
+  },
+  "HN-02": {
+   "have": "yes",
+   "tested": "yes"
+  },
+  "HN-03": {
+   "have": "yes",
+   "tested": "yes"
+  },
+  "HN-04": {
+   "have": "yes",
+   "tested": "yes"
+  },
+  "HN-05": {
+   "have": "yes",
+   "tested": "no"
+  },
+  "HN-06": {
+   "have": "yes",
+   "tested": "yes"
+  },
+  "HN-07": {
+   "have": "yes",
+   "tested": "yes"
+  },
+  "HN-08": {
+   "have": "yes",
+   "tested": "yes"
+  },
+  "HN-09": {
+   "have": "yes",
+   "tested": "no"
+  },
+  "HN-10": {
+   "have": "no"
+  },
+  "HN-11": {
+   "have": "yes",
+   "tested": "yes"
+  },
+  "HN-12": {
+   "have": "unknown"
+  },
+  "HN-13": {
+   "have": "no"
+  },
+  "HN-14": {
+   "have": "yes",
+   "tested": "yes"
+  }
+ },
+ "metrics": {
+  "progress": {
+   "duePlanned": 20,
+   "dueAccepted": 16
+  },
+  "leadTimes": [
+   18,
+   22,
+   25,
+   30,
+   31,
+   36,
+   40,
+   44,
+   60,
+   96
+  ],
+  "queueOpening": 4,
+  "queue": [
+   {
+    "label": "月",
+    "newReq": 5,
+    "rereq": 0,
+    "judged": 2,
+    "cancelled": 0
+   },
+   {
+    "label": "火",
+    "newReq": 3,
+    "rereq": 1,
+    "judged": 3,
+    "cancelled": 0
+   },
+   {
+    "label": "水",
+    "newReq": 2,
+    "rereq": 1,
+    "judged": 2,
+    "cancelled": 0
+   },
+   {
+    "label": "木",
+    "newReq": 2,
+    "rereq": 0,
+    "judged": 3,
+    "cancelled": 0
+   },
+   {
+    "label": "金",
+    "newReq": 1,
+    "rereq": 1,
+    "judged": 2,
+    "cancelled": 0
+   }
+  ],
+  "cost": {
+   "before": {
+    "accepted": 20,
+    "prepH": 160,
+    "reviewH": 60,
+    "retestH": 0,
+    "fixH": 20,
+    "rate": 8000,
+    "ai": 0,
+    "other": 0
+   },
+   "after": {
+    "accepted": 20,
+    "prepH": 100,
+    "reviewH": 90,
+    "retestH": 0,
+    "fixH": 30,
+    "rate": 8000,
+    "ai": 120000,
+    "other": 80000
+   }
+  },
+  "escaped": {
+   "matured": 40,
+   "defects": 2,
+   "notMatured": 16
+  },
+  "aiCost": {
+   "confirmed": 18,
+   "unbilled": 4,
+   "forecast": 10,
+   "limit": 30,
+   "unit": "万円"
+  },
+  "breakeven": {
+   "unitBefore": 36000,
+   "unitAfter": 26000,
+   "fixed": 1160000,
+   "volume": 90
+  },
+  "dora": {
+   "weeks": 10,
+   "deploys": 20,
+   "failed": 1,
+   "unplanned": 2,
+   "leadHours": [
+    10,
+    14,
+    20,
+    26,
+    48
+   ],
+   "recoveryHours": [
+    3
+   ],
+   "unrecovered": 0
+  }
+ },
+ "trend": {
+  "before": {
+   "implemented": 100,
+   "waiting": 10,
+   "reworkRate": 8,
+   "verifyHours": 200
+  },
+  "after": {
+   "implemented": 180,
+   "waiting": 65,
+   "reworkRate": 23,
+   "verifyHours": 340
+  }
+ },
+ "capacity": {
+  "hoursPerWeek": 18,
+  "hoursPerItem": 1.5,
+  "inflowPerWeek": 16,
+  "backlog": 8,
+  "weeks": 2
+ },
+ "schedule": {
+  "planned": 60,
+  "implemented": 44,
+  "accepted": 24,
+  "acceptedPerWeek": 9
+ },
+ "budget": {
+  "limit": 3000,
+  "actual": 1598,
+  "committed": 582,
+  "remaining": 940,
+  "reserve": 120,
+  "price": 3600,
+  "unit": "万円"
+ },
+ "risks": [
+  {
+   "id": "RK-01",
+   "title": "共同試験のやり直し",
+   "probability": 30,
+   "mitigation": 8,
+   "avoidable": 40,
+   "owner": "元請PM",
+   "trigger": "接続先の予約・データ・担当がそろわない",
+   "deadline": "2026-04-09",
+   "intolerable": false
+  },
+  {
+   "id": "RK-02",
+   "title": "共通説明の誤りが試験と教材に広がる",
+   "probability": null,
+   "mitigation": 6,
+   "avoidable": 20,
+   "owner": "QA責任者",
+   "trigger": "複数チームが同じ要約だけを参照",
+   "deadline": "2026-04-20",
+   "intolerable": true
+  },
+  {
+   "id": "RK-03",
+   "title": "AIサービス停止時に利用履歴を出せない",
+   "probability": 5,
+   "mitigation": 10,
+   "avoidable": 30,
+   "owner": "",
+   "trigger": "",
+   "deadline": "",
+   "intolerable": false
+  }
+ ],
+ "issues": [
+  {
+   "id": "IS-01",
+   "title": "職員の応援先組織の扱い",
+   "kind": "決める",
+   "owner": "業務責任者",
+   "due": "2026-04-03",
+   "status": "open"
+  },
+  {
+   "id": "IS-02",
+   "title": "試験選択の設定が変わった経緯",
+   "kind": "調べる",
+   "owner": "",
+   "due": "2026-04-08",
+   "status": "open"
+  },
+  {
+   "id": "IS-03",
+   "title": "夜間立会いの人員",
+   "kind": "決める",
+   "owner": "元請PM",
+   "due": "2026-04-15",
+   "status": "open"
+  }
+ ],
+ "vendors": [
+  {
+   "id": "VD-01",
+   "name": "A社",
+   "contract": {
+    "aiAllowed": true,
+    "tools": [
+     "CodeAssist-A"
+    ],
+    "subcontract": "要承認",
+    "approvedSubs": [
+     "A2社"
+    ]
+   },
+   "declared": {
+    "aiUsed": true,
+    "tools": [
+     "CodeAssist-A"
+    ]
+   },
+   "subs": [
+    "A2社"
+   ],
+   "deliverables": [
+    {
+     "id": "DL-01",
+     "changeId": "CHG-042",
+     "version": "APP-17",
+     "testReportVersion": "APP-17",
+     "testedHash": "a41f",
+     "deliveredHash": "a41f",
+     "hasRequirementMap": true,
+     "hasBuildInfo": true,
+     "hasExecutionLog": true
+    }
+   ]
+  },
+  {
+   "id": "VD-02",
+   "name": "B社",
+   "contract": {
+    "aiAllowed": true,
+    "tools": [
+     "CodeAssist-A"
+    ],
+    "subcontract": "禁止",
+    "approvedSubs": []
+   },
+   "declared": {
+    "aiUsed": false,
+    "tools": []
+   },
+   "subs": [
+    "C社"
+   ],
+   "deliverables": [
+    {
+     "id": "DL-02",
+     "changeId": "CHG-043",
+     "version": "APP-17",
+     "testReportVersion": "APP-16",
+     "testedHash": "b902",
+     "deliveredHash": "c7d1",
+     "hasRequirementMap": true,
+     "hasBuildInfo": false,
+     "hasExecutionLog": false
+    }
+   ]
+  }
+ ],
+ "people": [
+  {
+   "id": "QA-1",
+   "org": "元請",
+   "levels": {
+    "R11": 3
+   },
+   "hours": {
+    "R11": 8
+   },
+   "assigned": [
+    "R11"
+   ]
+  },
+  {
+   "id": "QA-2",
+   "org": "元請",
+   "levels": {
+    "R11": 1
+   },
+   "hours": {
+    "R11": 10
+   },
+   "assigned": [
+    "R11"
+   ],
+   "trainee": true
+  },
+  {
+   "id": "TL-1",
+   "org": "元請",
+   "levels": {
+    "R08": 3,
+    "R10": 3
+   },
+   "hours": {
+    "R08": 10,
+    "R10": 10
+   },
+   "assigned": [
+    "R08",
+    "R10"
+   ]
+  },
+  {
+   "id": "DEV-1",
+   "org": "A社",
+   "levels": {
+    "R10": 2
+   },
+   "hours": {
+    "R10": 30
+   },
+   "assigned": [
+    "R10"
+   ]
+  },
+  {
+   "id": "DEV-2",
+   "org": "B社",
+   "levels": {
+    "R10": 2
+   },
+   "hours": {
+    "R10": 30
+   },
+   "assigned": [
+    "R10"
+   ]
+  },
+  {
+   "id": "PM-1",
+   "org": "元請",
+   "levels": {
+    "R03": 3,
+    "R04": 3
+   },
+   "hours": {
+    "R03": 20,
+    "R04": 5
+   },
+   "assigned": [
+    "R03"
+   ]
+  },
+  {
+   "id": "PM-2",
+   "org": "元請",
+   "levels": {
+    "R03": 2,
+    "R04": 2
+   },
+   "hours": {
+    "R03": 4,
+    "R04": 20
+   },
+   "assigned": [
+    "R04"
+   ]
+  },
+  {
+   "id": "SEC-1",
+   "org": "共通部門",
+   "levels": {
+    "R12": 2
+   },
+   "hours": {
+    "R12": 4
+   },
+   "assigned": [
+    "R12"
+   ]
+  }
+ ],
+ "roleNeeds": [
+  {
+   "role": "R03",
+   "requiredLevel": 2,
+   "hours": 20,
+   "critical": true
+  },
+  {
+   "role": "R04",
+   "requiredLevel": 2,
+   "hours": 20,
+   "critical": false
+  },
+  {
+   "role": "R08",
+   "requiredLevel": 3,
+   "hours": 8,
+   "critical": true
+  },
+  {
+   "role": "R09",
+   "requiredLevel": 2,
+   "hours": 6,
+   "critical": true
+  },
+  {
+   "role": "R10",
+   "requiredLevel": 2,
+   "hours": 60,
+   "critical": false
+  },
+  {
+   "role": "R11",
+   "requiredLevel": 3,
+   "hours": 12,
+   "critical": true
+  },
+  {
+   "role": "R12",
+   "requiredLevel": 3,
+   "hours": 4,
+   "critical": true
+  }
+ ],
+ "release": {
+  "testedHash": "a41f",
+  "reviewedHash": "a41f",
+  "deliverHash": "c7d1",
+  "residualRisks": [
+   {
+    "id": "RR-01",
+    "title": "件数表示のずれ",
+    "acceptedBy": "業務責任者",
+    "due": "2026-05-31",
+    "alt": "一覧の明細で確認"
+   },
+   {
+    "id": "RR-02",
+    "title": "外部連携の再送未対応",
+    "acceptedBy": "",
+    "due": "",
+    "alt": ""
+   }
+  ],
+  "rollbackTested": false,
+  "decision": {}
+ },
+ "findingStatus": {}
+}

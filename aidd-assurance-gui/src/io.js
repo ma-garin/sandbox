@@ -1692,7 +1692,8 @@ export function mergeCases(own, incoming, reserved = [], avoid = []) {
       // 前に番号を付け直して足した行も、同じ内容なら飛ばす
       if (o.cases.some((x) => key(x) === key(k))) return { ...o, skipped: o.skipped + 1 };
       const used = new Set([...reserved, ...o.cases.map((x) => x.id)]);
-      const moved = !has(k.id) || used.has(k.id);
+      // 台帳が参照している番号は、別の事例に使わない
+      const moved = !has(k.id) || used.has(k.id) || avoid.includes(k.id);
       return {
         cases: [...o.cases, { ...k, id: moved ? next(new Set([...used, ...avoid])) : k.id }],
         added: o.added + 1,

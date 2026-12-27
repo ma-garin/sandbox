@@ -2066,12 +2066,12 @@ const importBody = (x, i) => {
                     : (optionLabel(m.target, c, o[c]) ?? cell(o[c] ?? getIn(o, c.split('.')))),
                 ),
             ),
-          )}<p class="lead">${prev.items.length}件を取り込む。${prev.skipped ? `必須の列が空の ${prev.skipped}行は取り込まない。` : ''}${prev.ratio ? '発生確率は0〜1の値なので、百分率に直した。' : ''}${prev.unknown ? `結果を読み取れない ${prev.unknown}件は「不明」とし、合格に数えない。` : ''}${same1 ? `同じ番号の ${same1}件は置き換わり、この表にない項目は空欄に戻る。` : ''}</p>${prev.invalid.length ? html`<div class="error" role="alert"><b>読めない値 ${prev.invalid.length}件。取込み後に入力する。</b><ul>${prev.invalid.slice(0, 20).map((v) => html`<li>${v.row}行目　${v.column}: ${v.value}${v.key === 'critical' ? '（重要として取り込む）' : ''}</li>`)}</ul>${prev.invalid.length > 20 ? html`<p>ほか ${prev.invalid.length - 20}件</p>` : ''}</div>` : ''}${prev.dropped.length ? html`<div class="error" role="alert"><b>必須の列が空で取り込まない行 ${prev.dropped.length}件。必要な行なら、原本の空欄を埋めて取り込み直す。</b><ul>${prev.dropped.slice(0, 20).map((v) => html`<li>${v.row}行目　${v.text}</li>`)}</ul>${prev.dropped.length > 20 ? html`<p>ほか ${prev.dropped.length - 20}件</p>` : ''}</div>` : ''}${choice}<div class="row">${btn('impTable', `${spec.label}に取り込む`, { arg: `${i}.${k}`, cls: 'filled', off: !prev.items.length || (m.choices && m.mapping.status === undefined) })}</div>`
+          )}<p class="lead">${prev.items.length}件を取り込む。${prev.skipped ? `必須の列が空の ${prev.skipped}行は取り込まない。` : ''}${prev.ratio ? '発生確率は0〜1の値なので、百分率に直した。' : ''}${prev.unknown ? `結果を読み取れない ${prev.unknown}件は「不明」とし、合格に数えない。` : ''}${same1 ? `同じ番号の ${same1}件は置き換わり、この表にない項目は元の値を残す。内容が変わる行は、表にない承認と評価の記録を空欄に戻す。` : ''}</p>${prev.invalid.length ? html`<div class="error" role="alert"><b>読めない値 ${prev.invalid.length}件。取込み後に入力する。</b><ul>${prev.invalid.slice(0, 20).map((v) => html`<li>${v.row}行目　${v.column}: ${v.value}${v.key === 'critical' ? '（重要として取り込む）' : ''}</li>`)}</ul>${prev.invalid.length > 20 ? html`<p>ほか ${prev.invalid.length - 20}件</p>` : ''}</div>` : ''}${prev.dropped.length ? html`<div class="error" role="alert"><b>必須の列が空で取り込まない行 ${prev.dropped.length}件。必要な行なら、原本の空欄を埋めて取り込み直す。</b><ul>${prev.dropped.slice(0, 20).map((v) => html`<li>${v.row}行目　${v.text}</li>`)}</ul>${prev.dropped.length > 20 ? html`<p>ほか ${prev.dropped.length - 20}件</p>` : ''}</div>` : ''}${choice}<div class="row">${btn('impTable', `${spec.label}に取り込む`, { arg: `${i}.${k}`, cls: 'filled', off: !prev.items.length || (m.choices && m.mapping.status === undefined) })}</div>`
         : ''
     }</div>`;
   });
   const cand = d.lines ? IO.extractRequirements(d.lines, d.name) : [];
-  return html`${tabs}${d.kind === 'document' ? html`<div class="sheet"><h3>要求の候補　<small>${cand.length}件</small></h3>${cand.length ? html`<div class="cands">${cand.map((c, j) => html`<label><input type="checkbox" name="cand-${i}" value="${j}" checked><b>${c.id}</b>${c.text}</label>`)}</div><div class="row">${btn('impDoc', '選んだ文を要求に追加', { arg: i, cls: 'filled' })}<small>版と承認者は空欄で入る。確認後に記入する。</small></div>` : html`<p class="empty">要求とみなせる文がない</p>`}</div>` : ''}`;
+  return html`${tabs}${d.kind === 'document' ? html`<div class="sheet"><h3>要求の候補　<small>${cand.length}件</small></h3>${cand.length ? html`<div class="cands">${cand.map((c, j) => html`<label><input type="checkbox" name="cand-${i}" value="${j}" ${x.off?.includes(j) ? '' : new Raw('checked')}><b>${c.id}</b>${c.text}</label>`)}</div><div class="row">${btn('impDoc', '選んだ文を要求に追加', { arg: i, cls: 'filled' })}<small>版と承認者は空欄で入る。確認後に記入する。</small></div>` : html`<p class="empty">要求とみなせる文がない</p>`}</div>` : ''}`;
 };
 const NAV = [
   [
@@ -2331,6 +2331,19 @@ async function takeFiles(files) {
 }
 // 描き直せない間に別のタブで更新された案件。画面の行番号は、更新前のこの案件のもの
 let shown = null;
+// 古い画面のままの操作は実行せず、先に新しい内容を見せる
+const stale = () => {
+  if (!shown) return false;
+  say('別のタブで更新されたため、表示を新しくした。内容を確かめて、もう一度操作する。', 'bad');
+  return true;
+};
+const toast = () => {
+  const t = root.querySelector('.toast');
+  if (t && notice) {
+    t.className = `toast on ${notice.t}`;
+    t.textContent = notice.text;
+  }
+};
 const relocate = (path, from, to) => {
   const out = [];
   let a = from;
@@ -2359,6 +2372,16 @@ const mergeList = (old, add, mode, key) => {
   const ks = new Set(add.map(key));
   return [...(old || []).filter((x) => !ks.has(key(x))), ...add];
 };
+// 取り込む表にない列は、元の行の値を残す。内容が変わった行は、前の内容への承認と評価を引き継がない
+const APPROVAL = ['version', 'approvedBy', 'expectedBy', 'expectedAt', 'evaluator', 'assessedAt', 'reassessDue', 'verifiedBy', 'closedBy'];
+const keepOld = (olds, row, cols, mapped) => {
+  if (!olds.length) return row;
+  const val = (x, c) => getIn(x, c.split('.'));
+  const next = mapped.reduce((x, c) => setIn(x, c.split('.'), val(row, c) ?? ''), olds[0]);
+  const text = (v) => JSON.stringify(v ?? '');
+  const changed = olds.length > 1 || mapped.some((c) => !APPROVAL.includes(c) && text(val(olds[0], c)) !== text(val(row, c)));
+  return changed ? cols.filter((c) => APPROVAL.includes(c) && !mapped.includes(c)).reduce((x, c) => setIn(x, [c], ''), next) : next;
+};
 const addResults = (items, mode) => {
   const p = cur();
   const asOf = p.project.asOf || '';
@@ -2371,13 +2394,17 @@ const addResults = (items, mode) => {
 
 // 事例の読込み。使えない行は理由を画面に残し、登録済みの事例は変えない
 // 台帳が参照している事例の番号。元の事例を消した後も、別の事例に使わない
-const usedCaseIds = () => state.projects.flatMap((p) => [...(p.risks || []), ...(p.issues || [])].map((x) => x?.caseId).filter(has));
+const usedCaseIds = (incoming = []) =>
+  state.projects
+    .flatMap((p) => [...(p.risks || []), ...(p.issues || [])])
+    .filter((x) => has(x?.caseId) && !incoming.some((k) => k.id === x.caseId && k.title === x.title))
+    .map((x) => x.caseId);
 const addCases = ({ cases, refused }) => {
   const r = IO.mergeCases(
     state.cases,
     cases,
     CAT.knowledge.map((k) => k.id),
-    usedCaseIds(),
+    usedCaseIds(cases),
   );
   ui.refused = refused;
   const l = [
@@ -2930,15 +2957,10 @@ const ACT = {
       const p = cur();
       const path = m.target.split('.');
       const old = getIn(p, path) || [];
-      const rows =
-        m.target === 'vendors'
-          ? items.map((o) => ({ ...o, deliverables: old.find((y) => y.id === o.id)?.deliverables || [] }))
-          : m.target === 'people'
-            ? items.map((o) => {
-                const a = old.find((y) => y.id === o.id)?.assess;
-                return a ? { ...o, assess: a } : o;
-              })
-            : items;
+      const cols = Object.keys(IO.IMPORTS[m.target].cols);
+      // 「許容しない」は、列がなくても画面で一括して選べる
+      const mapped = cols.filter((c) => m.mapping[c] !== undefined || (c === 'intolerable' && has(b.intolerable)));
+      const rows = items.map((o) => keepOld(old.filter((y) => rowKey(m.target)(y) === rowKey(m.target)(o)), o, cols, mapped));
       setProject(
         setIn(p, path, mergeList(old, rows, b.mode, rowKey(m.target))),
         `${IO.IMPORTS[m.target].label} ${items.length}件を取り込んだ。`,
@@ -3116,12 +3138,13 @@ root.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]');
   if (!b || b.disabled) return;
   if (b.tagName === 'A') e.preventDefault();
+  if (stale()) return;
   ACT[b.dataset.act]?.(b.dataset.arg);
 });
 root.addEventListener('submit', (e) => {
   e.preventDefault();
   const f = e.target.dataset.form;
-  if (!FORM[f]) return;
+  if (!FORM[f] || stale()) return;
   notice = null;
   FORM[f](new FormData(e.target));
   if (f !== 'ask' && notice?.t !== 'bad') clearForm(`[data-form="${f}"] [id]`);
@@ -3171,6 +3194,15 @@ root.addEventListener('change', (e) => {
     takeFiles([...t.files]);
     return;
   }
+  if (/^cand-/.test(t.name || '')) {
+    const j = Number(t.value);
+    ui.imp = ui.imp.map((x, i) => (i === Number(t.name.slice(5)) ? { ...x, off: [...(x.off || []).filter((v) => v !== j), ...(t.checked ? [] : [j])] } : x));
+    return;
+  }
+  if ((d.find || d.gate || d.harn || d.ctrl) && shown) {
+    later(stale);
+    return;
+  }
   if (d.ui === 'project') {
     state = { ...state, current: t.value };
     save();
@@ -3206,7 +3238,9 @@ root.addEventListener('change', (e) => {
         return;
       }
       if (path.length === 3 && path[0] === 'people' && path[2] === 'id' && ui.assess?.person && getIn(cur(), path) === ui.assess.person)
-        ui.assess = { ...ui.assess, person: v };
+        ui.assess = { ...ui.assess, person: has(v) ? v : '（IDを空欄にした要員）' };
+      // 選ばずに始めた診断も、途中で別の人や役割へ替わらないように固定する
+      if (path[0] === 'people' && path[2] === 'assess') ui.assess = { ...ui.assess, person: getIn(cur(), ['people', path[1], 'id']), role: path[3] };
       const q = setIn(cur(), path, v);
       setProject(mark ? setIn(q, ['release', mark], q.project.candidateVersion || '') : q);
     });
@@ -3330,16 +3364,15 @@ window.addEventListener('storage', (e) => {
   analyzeNow();
   notice = { t: 'ok', text: '別のタブで更新された内容を読み込んだ。' };
   const a = document.activeElement;
-  if (a && 'defaultValue' in a && a.value !== a.defaultValue) shown = shown || before;
-  else render();
+  if (a && 'defaultValue' in a && a.value !== a.defaultValue) {
+    shown = shown || before;
+    notice = { t: 'bad', text: '別のタブで更新された。いまの表示は更新前のもの。入力を終えると新しくなる。' };
+    toast();
+  } else render();
 });
 window.addEventListener('error', (e) => {
   notice = { t: 'bad', text: `処理に失敗した。直前の操作は反映されていない可能性がある（${e.message}）。` };
-  const t = root.querySelector('.toast');
-  if (t) {
-    t.className = 'toast on bad';
-    t.textContent = notice.text;
-  }
+  toast();
 });
 state = load();
 analyzeNow();

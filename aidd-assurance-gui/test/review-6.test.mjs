@@ -77,7 +77,7 @@ test('投資対効果: 片方だけ空欄の「その他の費用」を0円と�
   const lack = put(side(160, 40, 20, 20, 0, 0), side(100, 60, 30, 30, 150000, null)); assert.equal(lack.r.metrics.roi?.roi ?? null, null); assert.match(JSON.stringify(roiText(lack.p, lack.r)), /AI利用のその他の費用/);
   const unused = put(side(160, 40, 20, 20, 0, null), side(100, 60, 30, 30, 150000, null)); assert.match(roiText(unused.p, unused.r).value, /6\.7%/);
 });
-test('事例: 付け直す番号は、台帳が参照している番号を避ける。読み込んだ番号はそのまま使う', () => {
+test('事例: 付け直す番号は、台帳が参照している番号を避ける。参照されていない番号はそのまま使う', () => {
   const k = (id, title) => ({ id, title, cause: '因', measure: '策', section: '', tags: [], rules: [] });
-  assert.deepEqual(mergeCases([], [k('', '新しい事例')], [], ['KB-U01']).cases.map((x) => x.id), ['KB-U02']); assert.deepEqual(mergeCases([], [k('KB-U01', '元の事例')], [], ['KB-U01']).cases.map((x) => x.id), ['KB-U01']);
+  assert.deepEqual(mergeCases([], [k('', '新しい事例')], [], ['KB-U01']).cases.map((x) => x.id), ['KB-U02']); assert.deepEqual(mergeCases([], [k('KB-U01', '元の事例')], [], ['KB-U09']).cases.map((x) => x.id), ['KB-U01']);
 });

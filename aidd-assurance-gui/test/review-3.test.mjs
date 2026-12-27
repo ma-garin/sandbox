@@ -46,7 +46,7 @@ test('日付: 代行の期限が空欄か読めなければ、代行に数えな
 test('日付: 未完了の課題の期限が読めない、または過ぎていれば、終結の関門を確認待ちにする', () => {
   const due = (v, status = 'open') => on(['set', 'issues', [{ id: 'I1', title: '通知の文面', owner: 'PM-1', due: v, status }]]);
   const g5 = (x) => x.r.gates.gates.find((g) => g.id === 'G5').conditions.find((c) => c.id === 'G5-3');
-  for (const v of ['未定', '2020-01-01', '2026/12/01']) { assert.equal(g5(due(v)).state, 'unknown', v); assert.match(g5(due(v)).evidence, /I1/); } assert.equal(g5(due('2026-12-31')).state, 'ok'); assert.equal(g5(due('2020-01-01', 'closed')).state, 'ok'); assert.equal(g5(due('')).state, 'ng');
+  for (const v of ['6月末', '2020-01-01', '2026/12/01']) { assert.equal(g5(due(v)).state, 'unknown', v); assert.match(g5(due(v)).evidence, /I1/); } assert.equal(g5(due('2026-12-31')).state, 'ok'); assert.equal(g5(due('2020-01-01', 'closed')).state, 'ok'); for (const v of ['', '未定']) assert.equal(g5(due(v)).state, 'ng', v);
 });
 test('統制: 強制していても、動くことを確かめていなければ確認待ちにする', () => {
   base.controls.forEach((c, i) => { const x = on(['set', `controls.${i}.testedAt`, '']); assert.match(x.rec, /^出荷保留/, c.area); });

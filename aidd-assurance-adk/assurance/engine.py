@@ -636,6 +636,10 @@ _PLAIN_NEG = re.compile(
     r"(?:ない|ません|なく|なけれ|ず)")
 _ANY_DENY = re.compile(r"拒否|拒絶|禁止|不可(?![欠逆視侵分避])|エラー|(?<![判決横中縦])断り|(?<![判決横中縦])断(?:る|ります)|"
                        r"ない|ません|なく|なけれ|かね(?:る|ます|て)|[えけげせぜねべめれき]ず")
+# 「却下する」「〜以外には交付しない」のように、断る側とも、ほかの説明とも読める言い方。確かめる対象にする
+_MAY_DENY = re.compile(rf"(?:却下|謝絶|辞退|阻止|遮断|ブロック)(?:する|します|し|される|されます|され|とする|とします|とし){_END}|"
+                       rf"禁(?:ずる|じる|じます|じられ)|(?:はじ|弾)(?:く|きます|かれる){_END}|締め?切(?:る|ります){_END}|"
+                       rf"以外[^。、]{{0,20}}(?:ない|ません){_END}")
 # 「できなくても」のように、できないことを妨げにしない言い方
 _EVEN = re.compile(rf"[^{WS}、。]{{0,8}}?(?:なくても|なくとも|ずとも)")
 # 語はあっても拒否の条件ではない言い方。探す前に除く
@@ -654,8 +658,8 @@ def _deny_of(body: str) -> tuple[str, str] | None:
     t = _NOT_NEG.sub("", _NOT_DENY.sub("", _OBLIGE.sub("", body.replace("出来", "でき"))))
     if sure := _DENY_WORDS.search(t) or _AS_KIND.search(t):
         return _chars(sure[0]), "sure"
-    rest = _DENY_WHOM.sub(lambda m: m[0] if _DEFINES.search(m[1]) else m[1], t)
-    if doubt := _ANY_DENY.search(_PLAIN_NEG.sub("", _EVEN.sub("", rest))):
+    rest = _EVEN.sub("", _DENY_WHOM.sub(lambda m: m[0] if _DEFINES.search(m[1]) else m[1], t))
+    if doubt := _MAY_DENY.search(rest) or _ANY_DENY.search(_PLAIN_NEG.sub("", rest)):
         return _chars(doubt[0]), "doubt"
     said = _ANY_DENY.search(t)
     return (_chars(said[0]), "maybe") if said else None

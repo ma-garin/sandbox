@@ -7,28 +7,32 @@ import * as E from '../src/engine.js';
 const cat = JSON.parse(readFileSync(new URL('../data/catalog.json', import.meta.url)));
 const V = 'APP-17';
 const IDS = ['T01', 'T02', 'T03'];
-const run = (testId, o = {}) => ({ runId: 'RUN-1', testId, version: V, condition: 'C', status: 'pass', ...o });
+const run = (testId, o = {}) => ({ runId: 'RUN-1', testId, version: V, condition: 'C', status: 'pass', at: '2026-04-03', source: 'independent', ...o });
+const STAFF = [['rev', 'R08'], ['TL-2', 'R08'], ['QA-1', 'R11'], ['QA-2', 'R11'], ['PM-1', 'R03'], ['PM-2', 'R03']];
 
-/** 4条件がすべてそろった案件。試験ごとに作り直す。着手・要求の関門と統制の記録もそろえ、4条件の変化だけを見る。 */
+/** 4条件がすべてそろった案件。試験ごとに作り直す。着手・要求の関門、統制、体制、版の記録もそろえ、4条件の変化だけを見る。 */
 const good = () => ({
-  project: { id: 'P', name: '判定表', candidateVersion: V, asOf: '2026-04-06' },
+  project: { id: 'P', name: '判定表', candidateVersion: V, asOf: '2026-04-06', impact: '中' },
   requirements: [{ id: 'R1', text: '本人だけが予約を閲覧できる。他人の照会は拒否する。', version: 'v1', approvedBy: '業務責任者', critical: true }],
+  requiredBaseline: { version: '1', approvedBy: 'QA責任者', at: '2026-04-01', items: IDS.map((testId, i) => ({ testId, condition: 'C', reqId: 'R1', title: testId, polarity: i ? 'deny' : 'allow', critical: true })) },
+  people: STAFF.map(([id, role]) => ({ id, levels: { [role]: 3 }, hours: { [role]: 8 }, assigned: [role], evaluator: '教育担当', assessedAt: '2026-01-10' })),
+  roleNeeds: [...new Set(STAFF.map((x) => x[1]))].map((role) => ({ role, requiredLevel: 3, hours: 8, critical: true })),
   designs: [{ id: 'D1', reqIds: ['R1'] }],
   changes: [{ id: 'C1', reqIds: ['R1'], author: 'dev', reviewer: 'rev', reviewedVersion: V, critical: true, controlChange: false, aiUsed: false }],
-  requiredTests: IDS.map((testId, i) => ({ testId, condition: 'C', reqId: 'R1', title: testId, polarity: i ? 'deny' : 'allow', basis: 'spec', critical: true })),
+  requiredTests: IDS.map((testId, i) => ({ testId, condition: 'C', reqId: 'R1', title: testId, polarity: i ? 'deny' : 'allow', basis: 'spec', basisRef: '認可表v1', expectedBy: '業務責任者', expectedAt: '2026-04-01', reqVersion: 'v1', critical: true })),
   testResults: IDS.map((id) => run(id)),
   defects: [],
-  aiPolicy: { allowedTools: ['A'], maxRuns: 3, maxMinutes: 20, maxCost: 1000 },
+  aiPolicy: { allowedTools: ['A'], maxRuns: 3, maxMinutes: 20, maxCost: 1000, maxSameFail: 2, approvedBy: 'AI利用承認者', validUntil: '2026-12-31' },
   controls: cat.controlAreas.map((a) => ({ area: a.id, enforced: 'technical', testedAt: '2026-04-01' })),
   controlTests: [{ id: 'CT1', kind: 'deny', outcome: 'denied', logged: true }, { id: 'CT2', kind: 'allow', outcome: 'done', logged: true }],
-  gates: Object.fromEntries(['G0-1', 'G0-2', 'G0-5', 'G1-3', 'G1-4', 'G2-6', 'G3-2', 'G3-4'].map((id) => [id, { state: 'ok', note: '記録' }])),
-  release: { testedHash: 'h1', reviewedHash: 'h1', deliverHash: 'h1', residualRisks: [], rollbackTested: true },
+  gates: Object.fromEntries(['G0-1', 'G0-2', 'G0-5', 'G1-3', 'G1-4', 'G2-6', 'G3-2', 'G3-4', 'G3-9'].map((id) => [id, { state: 'ok', note: '記録', version: V }])),
+  release: { testedHash: 'h1', reviewedHash: 'h1', deliverHash: 'h1', hashVersion: V, residualRisks: [], rollbackTested: true, rollbackVersion: V },
 });
 
 function judge(p) {
   const audit = E.auditTests(p); const trace = E.checkTrace(p, audit);
   const gates = E.evaluateGates(p, cat, { audit, trace });
-  const release = E.releaseDecision(p, { audit, trace, gates, guard: E.checkGuardrails(p, cat), vendors: E.checkVendors(p) });
+  const release = E.releaseDecision(p, { audit, trace, gates, guard: E.checkGuardrails(p, cat), vendors: E.checkVendors(p), skills: E.assessSkills(p, cat) });
   const g2 = gates.gates.find((g) => g.id === 'G2');
   const state = Object.fromEntries(gates.gates.flatMap((g) => g.conditions).map((c) => [c.id, c.state]));
   return { audit, g2, state, release };
@@ -99,7 +103,7 @@ test('TG30 表4 重大な不適合が未解決なら遮断し、解消すると�
   for (const severity of ['Critical', 'High']) {
     const p = good(); p.defects = [{ id: 'B1', title: 'x', severity, status: 'open' }];
     assertBlocked(p, { 'G2-2': 'ng' });
-    const fixed = judge({ ...p, defects: [{ ...p.defects[0], status: 'closed' }] });
+    const fixed = judge({ ...p, defects: [{ ...p.defects[0], status: 'closed', testId: 'T02' }] });
     assert.equal(fixed.release.recommendation, '出荷可の勧告');
   }
 });

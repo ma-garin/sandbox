@@ -93,8 +93,8 @@ test('ガードレール: 承認範囲外の操作は違反。上限ちょうど
 });
 
 const release = (conditions, o = {}, guard = { available: true, findings: [], areas: [], controlTest: { denyPlanned: 1 } }, vendors = { findings: [] }) => E.releaseDecision(o, {
-  audit: { available: true }, trace: { available: true, rows: [], findings: [] }, guard, vendors,
-  gates: { gates: [{ conditions: ['G2-1', 'G2-2', 'G2-3', 'G2-4', 'G2-5', 'G2-6', 'G3-2', 'G3-3', 'G3-4', 'G3-5', 'G3-6', 'G3-7'].map((id) => ({ id, state: conditions[id] || 'ok', evidence: id })) }] },
+  audit: { available: true }, trace: { available: true, rows: [], findings: [] }, guard, vendors, skills: { staffing: { state: 'ok', evidence: '' } },
+  gates: { gates: [{ conditions: ['G2-1', 'G2-2', 'G2-3', 'G2-4', 'G2-5', 'G2-6', 'G3-2', 'G3-3', 'G3-4', 'G3-5', 'G3-6', 'G3-7', 'G3-8', 'G3-9'].map((id) => ({ id, state: conditions[id] || 'ok', evidence: id })) }] },
 });
 test('リリース: 全条件成立だけが出荷可。不明・AI記録なし・協力会社の重大所見は保留', () => {
   assert.equal(release({}).recommendation, '出荷可の勧告');

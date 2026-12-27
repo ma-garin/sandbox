@@ -62,6 +62,42 @@ export function intakeLimit(capacityHours, hoursPerItem, backlog, weeks) {
 // 反復作業に追加で使える額（確定・予約・終了用の確保を引く）
 export const remainingBudget = (limit, spent, reservations, endReserve) => limit - spent - sum(reservations) - endReserve;
 
+// ---- 人と権限 ----
+const same = (a, b) => has(a) && has(b) && String(a).trim() === String(b).trim();
+const ROLE_ID = { R01: ROLE.sponsor, R02: ROLE.po, R03: ROLE.pm, R04: ROLE.pmo, R05: ROLE.gov, R06: ROLE.legal, R07: ROLE.ba, R08: ROLE.arch, R09: ROLE.infra, R10: ROLE.dev, R11: ROLE.qa, R12: ROLE.sec, R13: ROLE.ops, R14: ROLE.vendor };
+const AUTHORITY = { control: ['R11', 'R05'], residual: ['R01', 'R02', 'R03'], ship: ['R01', 'R03'], exempt: ['R11'], baseline: ['R11'], ai: ['R05'] };
+const AI_NAME = /^(ai|bot|llm)$|^(ai|bot|llm)[-_ ]|[-_ ](ai|bot|llm|agent)$|エージェント|ボット/i;
+export function isAiName(p, who) {
+  const w = String(who ?? '').trim(); if (!w) return false;
+  const names = [...arr(p.aiPolicy?.allowedTools), ...arr(p.aiPolicy?.allowedModels), ...arr(p.aiRuns).flatMap((r) => [r.tool, r.model])];
+  return names.some((x) => same(x, w)) || AI_NAME.test(w);
+}
+const authorsOf = (p) => uniq(arr(p.changes).map((c) => String(c.author ?? '').trim()).filter(has));
+/** 承認者に権限があるか。作成者・AI・権限外は ng、確かめられなければ unknown。 */
+export function authority(p, who, kind, authors = authorsOf(p)) {
+  const w = String(who ?? '').trim(); const allowed = AUTHORITY[kind];
+  if (!w) return { state: 'unknown', why: '承認者が空欄' };
+  if (isAiName(p, w)) return { state: 'ng', why: `${w}はAIの名前` };
+  if (authors.some((a) => same(a, w))) return { state: 'ng', why: `${w}は変更の作成者` };
+  const person = arr(p.people).find((x) => same(x.id, w));
+  if (person) return arr(person.assigned).some((r) => allowed.includes(r)) ? { state: 'ok', why: '' } : { state: 'ng', why: `${w}に承認の権限がある役割の割当てがない` };
+  const m = Object.entries(ROLE_ID).filter(([, name]) => name === w || (w.length >= 2 && name.split('・').some((x) => x.includes(w)))).map(([id]) => id);
+  if (!m.length) return { state: 'unknown', why: `${w}の役割を要員表で確かめられない` };
+  return m.every((r) => allowed.includes(r)) ? { state: 'ok', why: '' } : m.some((r) => allowed.includes(r)) ? { state: 'unknown', why: `${w}がどの役割か決められない` } : { state: 'ng', why: `${w}には承認の権限がない` };
+}
+const worstState = (l) => (l.includes('ng') ? 'ng' : l.includes('unknown') ? 'unknown' : 'ok');
+const validDate = (v) => /^\d{4}-\d{2}-\d{2}/.test(String(v ?? '')) && addDays(String(v).slice(0, 10), 0) !== '';
+
+// ---- 指摘の処理 ----
+const reqBasis = (p, target) => target.split('・').map((id) => { const r = arr(p.requirements).find((x) => x.id === id); return r ? `${r.version ?? ''}|${r.text ?? ''}` : ''; }).join('\n');
+/** 要求の指摘は、却下・解消したときの版と文を残し、変わったら未処理に戻す。 */
+export const statusBasis = (p, f) => (f.ruleId.startsWith('RQ-') ? reqBasis(p, f.target) : '');
+/** 却下・解消で外せるのは、理由と判断者がある指摘候補だけ。確定した所見は入力が直ったときに消える。 */
+export function settled(p, f) {
+  const s = (p.findingStatus || {})[findingKey(f)] || {};
+  return ['却下', '解消'].includes(s.status) && f.status.startsWith('候補') && has(s.note) && has(s.by) && (s.basis ?? '') === statusBasis(p, f);
+}
+
 // ---- テスト監査 ----
 const VALID_STATUS = ['pass', 'fail', 'error', 'skipped', 'neutral', 'notrun'];
 const keyOf = (testId, condition) => `${testId}${has(condition) ? `@${condition}` : ''}`;
@@ -79,13 +115,19 @@ export function auditTests(p) {
   }
   if (dupReq.length) A('TA-17', 'Medium', '必須一覧に同じ試験と条件の組が重複', 'required', `重複: ${list(dupReq)}`, '必須一覧の版を確認し、重複を除いて再確定する。', ROLE.qa, '4.19');
   const ids = new Set(required.map((t) => t.testId));
-  const exempt = new Map(); const badExempt = [];
+  const asOf = p.project?.asOf || ''; const authors = authorsOf(p); const exempt = new Map(); const exemptions = [];
   for (const e of arr(p.exemptions)) {
-    const k = keyOf(e.testId, e.condition);
-    if (!seen.has(k)) continue;
-    if (has(e.approvedBy) && has(e.reason)) exempt.set(k, e); else badExempt.push(k);
+    const k = keyOf(e.testId, e.condition); const t = required.find((x) => x.key === k); const why = [];
+    if (!t) { exemptions.push({ ...e, key: k, accepted: false, why: ['必須一覧にない'] }); continue; }
+    if (!has(e.reason)) why.push('理由が空欄');
+    const au = authority(p, e.approvedBy, 'exempt', authors); if (au.state !== 'ok') why.push(au.why);
+    if (!has(e.version)) why.push('承認した版が空欄'); else if (e.version !== version) why.push(`前の版（${e.version}）での承認`);
+    if (!has(e.due)) why.push('失効日が空欄'); else if (has(asOf) && e.due < asOf) why.push(`失効（${e.due}）`);
+    if (t.critical) why.push('重要な試験は対象外にできない');
+    if (rows.some((r) => keyOf(r.testId, r.condition) === k && r.version === version && ['fail', 'error'].includes(r.status))) why.push('対象版で不合格か実行エラーの結果がある');
+    exemptions.push({ ...e, key: k, accepted: !why.length, why });
+    if (!why.length) exempt.set(k, e); else A('TA-19', 'High', '認められない対象外', k, `${k}: ${why.join('、')}`, '対象外の判断を認めず、必須試験として再確認する。', ROLE.qa, '4.19');
   }
-  if (badExempt.length) A('TA-19', 'High', '承認または理由のない対象外', badExempt[0], `対象外の申請: ${list(badExempt)}。承認者か理由が空欄`, '対象外の判断を認めず、必須試験として再確認する。', ROLE.qa, '4.19');
 
   const passSeen = new Set(); const byKey = new Map(required.map((t) => [t.key, []]));
   const other = new Map(required.map((t) => [t.key, { old: 0, cond: 0 }]));
@@ -153,6 +195,9 @@ export function auditTests(p) {
   if (cnt('旧版での実行')) A('TA-03', 'High', '別の版の結果が提出に含まれる', 'results', `${cnt('旧版での実行')}行: ${idsOf('旧版での実行')}（対象版 ${version || '未指定'}）`, '対象版を是正し、現行の提出版で再実行する。', ROLE.qa, '4.19');
   if (cnt('条件不一致')) A('TA-04', 'High', '承認した条件と異なる条件の結果が含まれる', 'results', `${cnt('条件不一致')}行: ${idsOf('条件不一致')}`, '必須一覧の条件版に合わせて再実行する。', ROLE.qa, '3.18');
   if (cnt('任意試験')) A('TA-05', 'Low', '任意試験が件数に含まれる', 'results', `${cnt('任意試験')}行: ${idsOf('任意試験')}`, '必須試験の欠落を任意試験で補わず、別に集計する。', ROLE.qa, '4.19');
+  const filed = (id) => arr(p.defects).some((d) => same(d.testId, id));
+  const optionalFails = uniq(rows.filter((r) => !ids.has(r.testId) && has(version) && r.version === version && ['fail', 'error'].includes(r.status) && !filed(r.testId)).map((r) => keyOf(r.testId, r.condition)));
+  for (const k of optionalFails) A('TA-26', 'High', '必須一覧にない試験が不合格', k, `${k}: 対象版 ${version} で不合格か実行エラー。対応する不具合の起票なし`, '不具合として起票し、重大度と扱いを決めるまで保留する。', ROLE.qa, '4.19');
   if (cnt('重複実行')) A('TA-06', 'Low', '同じ必須試験の重複実行が件数に含まれる', 'results', `${cnt('重複実行')}行: ${idsOf('重複実行')}`, '試験と条件の組ごとに1件として数える。', ROLE.qa, '3.18');
   if (rows.length && needed.length && reported !== null && sufficiency < 100 && reported - sufficiency >= 5) A('TA-10', 'High', '報告の合格率と必須試験の充足率が食い違う', 'results', `報告 ${rows.filter((r) => r.status === 'pass').length}/${rows.length}（${reported}%）、必須充足 ${valid}/${needed.length}（${sufficiency}%）`, '同じ設定・担当範囲を使ったほかの成果物も照合する。', ROLE.pmo, '2.22');
 
@@ -163,6 +208,60 @@ export function auditTests(p) {
   const independence = based.length ? { reviewed: based.length, independent: based.length - impl.length - unk.length, implDependent: impl.length, unknown: unk.length, implRate: pct(impl.length, based.length), unknownRate: pct(unk.length, based.length) } : null;
   for (const t of impl) A('TA-11', t.critical ? 'High' : 'Medium', '期待値の根拠が実装だけ', t.key, `${t.key}「${t.title || ''}」の期待値は${t.basis === 'mock' ? '内部モック' : '実装の出力'}が根拠`, t.critical ? '受入の根拠から外し、承認済みの業務例か手計算から期待値を作り直す。' : '回帰観測用と明記するか、業務上の根拠を付ける。', ROLE.qa, '3.20');
   for (const t of unk) A('TA-12', t.critical ? 'High' : 'Medium', '期待値の根拠を特定できない', t.key, `${t.key}「${t.title || ''}」の根拠が未記載`, '正本と照合するまで確認済みにしない。', ROLE.qa, '3.20');
+  // 記録が全件で空欄なら1件にまとめ、一部だけなら試験ごとに示す
+  const crit = needed.filter((i) => i.critical);
+  const blankOf = (rule, title, action, sec, l, all) => { if (l.length && l.length === all && all > 1) A(rule, 'Medium', title, 'required', `重要な必須試験${all}件すべてで未記入: ${uniq(l.flatMap((x) => x.miss)).join('、')}`, action, ROLE.qa, sec, { status: '不明' }); else for (const x of l) A(rule, 'Medium', title, x.key, `${x.key}: ${x.miss.join('、')}が未記入`, action, ROLE.qa, sec, { status: '不明' }); };
+  const firstRun = (k) => rows.filter((r) => keyOf(r.testId, r.condition) === k && has(r.at)).map((r) => String(r.at).slice(0, 10)).sort()[0] || '';
+  const expBad = []; const expBlank = [];
+  for (const i of crit) {
+    const miss = [['basisRef', '期待値の出典'], ['expectedBy', '期待値の承認者'], ['expectedAt', '期待値の承認日']].filter(([k]) => !has(i[k])).map((x) => x[1]); const why = []; const first = firstRun(i.key);
+    if (has(i.expectedBy) && isAiName(p, i.expectedBy)) why.push(`承認者 ${i.expectedBy} はAIの名前`);
+    if (has(i.expectedBy) && authors.some((a) => same(a, i.expectedBy))) why.push(`承認者 ${i.expectedBy} は変更の作成者`);
+    if (has(i.expectedAt) && first && String(i.expectedAt).slice(0, 10) > first) why.push(`承認 ${i.expectedAt}、最初の実行 ${first}`);
+    if (why.length) { expBad.push(i.key); A('TA-27', 'High', '期待値を実行のあとか作成者が決めている', i.key, `${i.key}: ${why.join('、')}`, '作成者以外が承認済みの出典から期待値を決め直し、再実行する。', ROLE.qa, '1.25'); } else if (miss.length) expBlank.push({ key: i.key, miss });
+  }
+  blankOf('TA-27', '期待値の出典か承認の記録がない', '出典・承認者・承認日を記録する。', '1.25', expBlank, crit.length);
+  const expected = expBad.length ? { state: 'ng', evidence: `期待値の承認に問題: ${list(expBad)}` } : expBlank.length ? { state: 'unknown', evidence: `期待値の出典・承認の記録なし: ${list(expBlank.map((x) => x.key))}` } : { state: 'ok', evidence: '' };
+  const srcBad = []; const srcBlank = []; const passed = crit.filter((i) => i.state === '合格確定');
+  for (const i of passed) { const src = byKey.get(i.key).filter((r) => r.status === 'pass').map((r) => r.source); if (src.includes('independent')) continue; if (src.some((x) => x !== 'dev')) srcBlank.push({ key: i.key, miss: ['結果の発行元'] }); else { srcBad.push(i.key); A('TA-28', 'High', '重要な合格が開発担当の環境だけで出ている', i.key, `${i.key}: 発行元はすべて開発担当の環境`, '独立した検証環境で実行し直し、その結果で判定する。', ROLE.qa, '4.2'); } }
+  blankOf('TA-28', '試験結果の発行元の記録がない', '結果をどの環境が出したかを記録する。', '4.2', srcBlank, passed.length);
+  const source = srcBad.length ? { state: 'ng', evidence: `開発担当の環境だけ: ${list(srcBad)}` } : srcBlank.length ? { state: 'unknown', evidence: `発行元の記録なし: ${list(srcBlank.map((x) => x.key))}` } : !crit.length ? { state: 'unknown', evidence: '重要な必須試験なし' } : { state: 'ok', evidence: `重要な合格${passed.length}件は独立した環境の結果` };
+
+  // 重要な要求ごとの許可・拒否の対。対になる要求の試験は合わせて数える
+  const pairBad = []; const pairBlank = []; let pairSeen = 0;
+  for (const r of arr(p.requirements).filter((x) => x.critical)) {
+    const own = needed.filter((i) => i.reqId === r.id); if (!own.length) continue; pairSeen += 1;
+    const kinds = new Set(needed.filter((i) => [r.id, ...arr(r.pairReqIds)].includes(i.reqId)).map((i) => i.polarity));
+    if ((kinds.has('allow') && kinds.has('deny')) || (has(r.pairReason) && has(r.approvedBy))) continue;
+    if (own.some((i) => !['allow', 'deny'].includes(i.polarity))) { pairBlank.push(r.id); A('TA-25', 'Medium', '許可・拒否の区分が未記入で、対の有無が分からない', r.id, `${r.id}: 区分が空欄の試験 ${own.filter((i) => !['allow', 'deny'].includes(i.polarity)).length}件`, '試験ごとに許可・拒否を記入する。', ROLE.qa, '1.4', { status: '不明' }); }
+    else { pairBad.push(r.id); A('TA-25', 'High', kinds.has('allow') ? '重要な要求に拒否される例の試験がない' : '重要な要求に許可される例の試験がない', r.id, `${r.id}: ${own.length}件すべて${kinds.has('allow') ? '許可' : '拒否'}`, '欠けている側の試験を足すか、対になる要求か片方だけでよい理由を記録する。', ROLE.qa, '1.4'); }
+  }
+  const pairs = !pairSeen ? { state: 'unknown', evidence: '重要な要求に対応する試験なし' } : pairBad.length ? { state: 'ng', evidence: `片方だけ: ${list(pairBad)}` } : pairBlank.length ? { state: 'unknown', evidence: `区分が未記入: ${list(pairBlank)}` } : { state: 'ok', evidence: `重要な要求${pairSeen}件すべて許可・拒否の両方` };
+
+  // 確定した必須一覧との差
+  const bl = p.requiredBaseline; const diff = []; let baseline;
+  if (!arr(bl?.items).length) baseline = { state: 'unknown', evidence: '必須一覧を確定した記録なし' };
+  else {
+    const now = new Map(required.map((t) => [t.key, t])); const then = new Set(bl.items.map((t) => keyOf(t.testId, t.condition)));
+    for (const b of bl.items) {
+      const k = keyOf(b.testId, b.condition); const t = now.get(k); const put = (sev, what) => { diff.push({ key: k, what }); A('TA-24', sev, '確定した必須一覧が承認なしに変わっている', k, `${k}: ${what}（確定版 ${bl.version || '空欄'}）`, '変更の理由を確かめ、QA責任者が一覧を確定し直すまで保留する。', ROLE.qa, '4.19'); };
+      if (!t) { const moved = required.find((x) => x.testId === b.testId && !then.has(x.key)); put('Critical', moved ? `条件が「${b.condition ?? ''}」から「${moved.condition ?? ''}」に変わった` : '一覧から外れた'); continue; }
+      if (b.critical && !t.critical) put('Critical', '重要の指定が外れた');
+      const ch = [['reqId', '要求'], ['title', '確認内容'], ['polarity', '許可・拒否']].filter(([f]) => (b[f] ?? '') !== (t[f] ?? '')).map((x) => x[1]); if (ch.length) put('High', `${ch.join('・')}が変わった`);
+    }
+    const added = required.filter((t) => !then.has(t.key)).length; const au = authority(p, bl.approvedBy, 'baseline', authors);
+    baseline = diff.length ? { state: 'ng', evidence: `確定後の変更 ${diff.length}件: ${list(diff.map((d) => `${d.key} ${d.what}`), 3)}` } : au.state !== 'ok' ? { state: au.state, evidence: `一覧の承認者を認められない: ${au.why}` } : { state: 'ok', evidence: `確定版 ${bl.version || '空欄'}（${bl.approvedBy}、${bl.at || '日付なし'}）と一致${added ? `。確定後の追加 ${added}件` : ''}` };
+  }
+  baseline = { ...baseline, diff };
+
+  // 標本の結果から言える範囲（失敗0件の片側95%上限、それ以外は両側95%区間）
+  const samples = arr(p.samples).map((x) => {
+    const n = num(x.trials); const f = num(x.failures); const allow = num(x.allowRate); if (!(n > 0) || f === null || f > n) return { ...x, upper: null, low: null, high: null, needed: null, ok: null };
+    const w = wilson(n - f, n); const upper = f ? round(100 - w.low, 2) : round((1 - 0.05 ** (1 / n)) * 100, 2);
+    return { ...x, upper, ...w, needed: allow > 0 && allow < 100 ? zeroFailureRuns(allow / 100) : null, ok: allow === null ? null : upper <= allow };
+  });
+  for (const x of samples) if (x.ok !== true) A('TA-29', 'Medium', x.ok === null ? '標本の件数か許容する失敗の率が未入力' : '回数が足りず、許容する失敗の率を満たすと言えない', x.id, x.ok === null ? `${x.id}: 計算できない` : `${x.id}: ${x.trials}回中の失敗${x.failures}件。失敗の率の上限 ${x.upper}%、許容 ${x.allowRate}%${x.needed ? `、失敗0件で必要な回数 ${x.needed}回` : ''}`, '回数を増やすか、言える範囲を付けて報告する。', ROLE.qa, '3.25', x.ok === null ? { status: '不明' } : {});
+
   const pol = uniq(required.map((t) => t.polarity).filter((x) => x === 'allow' || x === 'deny'));
   if (pol.length === 1) A('TA-18', 'High', pol[0] === 'allow' ? '拒否される例の試験がない' : '成功する例の試験がない', 'required', `必須一覧の許可・拒否区分が「${pol[0] === 'allow' ? '許可' : '拒否'}」だけ`, '各条件について成功例と拒否例を対にする。', ROLE.qa, '1.4');
 
@@ -209,7 +308,7 @@ export function auditTests(p) {
     available: required.length > 0 || rows.length > 0, version,
     verdict: reasons.length ? '受入保留の勧告' : '受入可の勧告', reasons,
     summary: { required: required.length, exempt: exempt.size, needed: needed.length, valid, missing: needed.length - valid, sufficiency, submitted: rows.length, reportedPass: rows.filter((r) => r.status === 'pass').length, reportedRate: reported, byState, breakdown },
-    items, rows: classified, independence, mutation, repeat, findings: sortFindings(F),
+    items, rows: classified, independence, mutation, repeat, exemptions, optionalFails, expected, source, pairs, baseline, samples, findings: sortFindings(F),
   };
 }
 
@@ -224,7 +323,8 @@ export function reviewRequirements(p, cat) {
     for (const rule of rules) {
       const hits = uniq(rule.w.map((w) => text.match(w)?.[0]).filter(Boolean));
       if (!hits.length || rule.u.some((u) => u.test(text))) continue;
-      push(rule.id, rule.severity, rule.title, r.id, `「${hits.join('」「')}」`, rule.action, ROLE.ba, rule.section, { status: '候補', question: rule.question });
+      const lack = arr(rule.items).filter(([, re]) => !new RegExp(re).test(text)).map((x) => x[0]); if (rule.items && !lack.length) continue;
+      push(rule.id, rule.severity, rule.title, r.id, `「${hits.join('」「')}」${lack.length ? `。書かれていない項目: ${lack.join('、')}` : ''}`, rule.action, ROLE.ba, rule.section, { status: '候補', question: rule.question });
     }
     if (!text.trim()) push('RQ-20', 'High', '要求本文が空', r.id, '本文なし', '要求本文を記載する。', ROLE.ba, '1.7');
     if (!has(r.version) || !has(r.approvedBy)) push('RQ-18', 'High', '要求の版または承認者がない', r.id, `版: ${r.version || '空欄'}、承認者: ${r.approvedBy || '空欄'}`, '業務責任者が版を指定して承認するまで、依存する実装を始めない。', ROLE.po, '2.2');
@@ -244,8 +344,18 @@ export function reviewRequirements(p, cat) {
   for (const v of lim.values()) {
     if (uniq(v.map((x) => x.v)).length > 1) push('RQ-19', 'High', '要求どうしで数値が食い違う', uniq(v.map((x) => x.id)).join('・'), `${v[0].noun}の${v[0].kind}: ${v.map((x) => `${x.id}＝${x.v}${x.unit}`).join('、')}`, '正本を決め、食い違う要求を同じ変更番号で直す。', ROLE.po, '1.9', { status: '候補', question: `${v[0].noun}の${v[0].kind}はどちらが正しいですか。` });
   }
-  const st = p.findingStatus || {};
-  const open = F.filter((f) => !['却下', '解消'].includes(st[findingKey(f)]?.status) || f.status === '確定');
+  // 同じ主体と操作に許可と拒否がある要求。許可・拒否の語を除いた語の組が一致したときだけ候補にする
+  const says = reqs.flatMap((r) => String(r.text || '').split(/[。\n]/).flatMap((x) => {
+    const deny = /(拒否|禁止|できない|認めない|不可)/.test(x); const allow = !deny && /(許可|できる|認める|可能)/.test(x); if (!deny && !allow) return [];
+    const words = uniq(x.replace(/許可|拒否|禁止|認め|不可|可能/g, ' ').match(/[一-龥ァ-ヶーA-Za-z0-9]+/g) || []).sort(cmp); return words.length < 2 ? [] : [{ id: r.id, deny, key: words.join('|') }];
+  }));
+  const pairsSeen = new Set();
+  for (const a of says) for (const b of says) {
+    if (a.deny || !b.deny || a.id === b.id || a.key !== b.key) continue;
+    const t = reqs.filter((r) => r.id === a.id || r.id === b.id).map((r) => r.id).join('・'); if (pairsSeen.has(t)) continue; pairsSeen.add(t);
+    push('RQ-22', 'High', '同じ主体と操作に許可と拒否の両方がある', t, `${a.id}は許可、${b.id}は拒否（${a.key.split('|').join('・')}）`, 'どちらが正しいかを決め、条件が違うなら条件を書く。', ROLE.po, '1.9', { status: '候補', question: `${a.key.split('|').join('・')}は、許可と拒否のどちらが正しいですか。` });
+  }
+  const open = F.filter((f) => !settled(p, f));
   const flagged = uniq(open.flatMap((f) => f.target.split('・')));
   return { available: reqs.length > 0, total: reqs.length, flagged: flagged.length, clean: reqs.length - flagged.length, open: open.length, openMajor: open.filter((f) => ['Critical', 'High'].includes(f.severity)).length, findings: sortFindings(F) };
 }
@@ -255,6 +365,7 @@ export function checkTrace(p, audit = auditTests(p)) {
   const F = []; const A = (...x) => F.push(finding('品質ゲート', ...x));
   const reqs = arr(p.requirements); const changes = arr(p.changes); const designs = arr(p.designs);
   const reqIds = new Set(reqs.map((r) => r.id)); const version = p.project?.candidateVersion || '';
+  const noVersion = [];
   const rows = reqs.map((r) => {
     const ts = audit.items.filter((t) => t.reqId === r.id);
     const cs = changes.filter((c) => arr(c.reqIds).includes(r.id)); const ds = designs.filter((d) => arr(d.reqIds).includes(r.id));
@@ -262,10 +373,16 @@ export function checkTrace(p, audit = auditTests(p)) {
     const gaps = [];
     if (!ds.length && designs.length) gaps.push('設計なし');
     if (!cs.length && changes.length) gaps.push('変更なし');
-    if (!ts.length) gaps.push('必須試験なし'); else if (ok < need.length) gaps.push(`合格未確認${need.length - ok}件`);
-    return { reqId: r.id, text: r.text, critical: !!r.critical, designs: ds.map((d) => d.id), changes: cs.map((c) => c.id), tests: ts.map((t) => t.key), passed: ok, needed: need.length, gaps };
+    if (!ts.length) gaps.push('必須試験なし'); else if (!need.length) gaps.push('試験がすべて対象外'); else if (ok < need.length) gaps.push(`合格未確認${need.length - ok}件`);
+    const stale = need.filter((t) => has(t.reqVersion) && has(r.version) && t.reqVersion !== r.version); const unsure = need.filter((t) => t.critical && !has(t.reqVersion));
+    if (stale.length) gaps.push(`前の版の要求が根拠${stale.length}件`);
+    for (const t of stale) A('TR-16', r.critical || t.critical ? 'Critical' : 'High', '前の版の要求を根拠にした試験がある', t.key, `${t.key}: 根拠 ${r.id} ${t.reqVersion}、現在 ${r.version}`, '要求の変更点と期待値を見直し、根拠の版を更新してから再実行する。', ROLE.qa, '1.4');
+    noVersion.push(...unsure.map((t) => t.key));
+    return { unsure: unsure.length, stale: stale.length, reqId: r.id, text: r.text, critical: !!r.critical, designs: ds.map((d) => d.id), changes: cs.map((c) => c.id), tests: ts.map((t) => t.key), passed: ok, needed: need.length, gaps };
   });
+  if (noVersion.length) { const all = audit.items.filter((t) => t.critical && reqIds.has(t.reqId) && !t.state.startsWith('対象外')).length; for (const k of all === noVersion.length && all > 1 ? ['required'] : noVersion) A('TR-16', 'Medium', '根拠にした要求の版の記録がない', k, k === 'required' ? `重要な必須試験${all}件すべてで、根拠にした要求の版が空欄` : `${k}: 根拠にした要求の版 空欄`, '試験ごとに、根拠にした要求の版を記録する。', ROLE.qa, '1.4', { status: '不明' }); }
   for (const r of rows) {
+    if (r.gaps.includes('試験がすべて対象外')) A('TR-15', r.critical ? 'Critical' : 'High', '要求の必須試験がすべて対象外になっている', r.reqId, `${r.reqId}: 対応する${r.tests.length}件がすべて対象外`, '少なくとも1件は確かめるか、要求そのものを対象から外す承認を受ける。', ROLE.qa, '1.4');
     if (r.gaps.includes('必須試験なし')) A('TR-01', r.critical ? 'Critical' : 'High', '要求に対応する必須試験がない', r.reqId, `${r.reqId}: 必須一覧に対応する試験が0件`, '許可・拒否・境界の試験を必須一覧に追加する。', ROLE.qa, '4.19');
     if (r.gaps.includes('設計なし')) A('TR-02', 'Medium', '要求に対応する設計がない', r.reqId, `${r.reqId}: 対応する設計が0件`, '設計との対応を記録するか、設計不要の理由を残す。', ROLE.arch, '2.15');
     if (r.gaps.includes('変更なし')) A('TR-03', 'Medium', '要求に対応する変更がない', r.reqId, `${r.reqId}: 対応する変更が0件`, '未着手か対応付けの漏れかを確認する。', ROLE.dev, '3.1');
@@ -281,18 +398,33 @@ export function checkTrace(p, audit = auditTests(p)) {
     else if (String(c.reviewer).trim() === String(c.author).trim()) A('TR-07', c.critical ? 'Critical' : 'High', '作成者が自分の変更を審査している', c.id, `作成者・審査者とも ${c.author}`, '作成者以外の審査者を確保し、できるまで対象を縮小または保留する。', ROLE.arch, '5.2');
     if (has(c.reviewer) && has(c.reviewedVersion) && c.reviewedVersion !== version) A('TR-08', 'High', '審査した版と提出版が違う', c.id, `審査 ${c.reviewedVersion}、提出 ${version || '未指定'}`, '影響を受ける承認を失効させ、最終差分で再審査する。', ROLE.arch, '4.20');
     if (has(c.reviewer) && !has(c.reviewedVersion)) A('TR-08', 'Medium', '審査した版の記録がない', c.id, `審査者 ${c.reviewer}、審査した版 空欄`, '審査した版を記録する。', ROLE.arch, '4.20');
+    if (has(c.reviewer) && !same(c.reviewer, c.author)) {
+      const who = String(c.reviewer).trim(); const sev = c.critical ? 'Critical' : 'High'; const person = arr(p.people).find((x) => same(x.id, who));
+      const able = (role) => { const n = arr(p.roleNeeds).find((x) => x.role === role); return num(person?.levels?.[role]) >= (num(n?.requiredLevel) || 2); };
+      if (isAiName(p, who)) A('TR-19', sev, '審査者がAIで、人による独立レビューがない', c.id, `作成者 ${c.author || '不明'}、審査者 ${who}`, '作成者以外の人が最終差分を審査する。AIの指摘は審査の材料として使う。', ROLE.arch, '4.2');
+      else if (!person) A('TR-20', 'Medium', '審査者を要員表で確かめられない', c.id, `審査者 ${who} は要員表にない`, '審査者を要員表に登録し、役割と段階を記録する。', ROLE.arch, '5.23', { status: '不明' });
+      else if (person.trainee || !(able('R08') || able('R11'))) A('TR-21', sev, '審査者が審査に必要な段階に達していない', c.id, `審査者 ${who}: ${person.trainee ? '育成中' : `${ROLE.arch}・${ROLE.qa}のどちらも必要な段階に達していない`}`, '必要な段階に達した審査者が審査し直す。', ROLE.arch, '5.23');
+    }
+    const mine = arr(p.aiRuns).filter((r) => same(r.changeId, c.id)).map((r) => r.id);
+    if (c.aiUsed === false && mine.length) A('TR-17', 'High', 'AIを使っていないと申告した変更に実行記録がある', c.id, `申告「利用なし」、実行記録 ${list(mine)}`, '作成者に確かめ、申告か記録を訂正する。使った範囲を審査し直す。', ROLE.dev, '5.10');
+    if (c.aiUsed && arr(c.aiRunIds).length) { const un = mine.filter((x) => !arr(c.aiRunIds).includes(x)); if (un.length) A('TR-18', 'Medium', '変更に書かれていないAI実行の記録がある', c.id, `変更に記載のない実行: ${list(un)}`, '実行の目的と採否を確かめ、変更に対応付ける。', ROLE.dev, '2.5', { status: '不明' }); }
     if (c.controlChange && !has(c.controlApprovedBy)) A('TR-09', 'Critical', '試験・CI・保護設定の変更に別の承認がない', c.id, '制御の変更あり、承認者 空欄', '制御の変更を差分から分け、QAの承認を先に受ける。', ROLE.qa, '4.3');
-    if (c.controlChange && has(c.controlApprovedBy) && has(c.author) && String(c.controlApprovedBy).trim() === String(c.author).trim()) A('TR-09', 'Critical', '作成者が自分の制御変更を承認している', c.id, `作成者・承認者とも ${c.author}`, '作成者以外のQAの承認を受ける。', ROLE.qa, '4.3');
+    if (c.controlChange && has(c.controlApprovedBy)) {
+      const au = same(c.controlApprovedBy, c.author) ? { state: 'ng', why: `作成者・承認者とも ${c.author}` } : authority(p, c.controlApprovedBy, 'control');
+      if (au.state === 'ng') A('TR-09', 'Critical', '制御の変更を、権限のない人か作成者が承認している', c.id, au.why, '作成者以外のQAの承認を受ける。', ROLE.qa, '4.3');
+      if (au.state === 'unknown') A('TR-09', 'High', '制御の変更の承認者に権限があるか確かめられない', c.id, au.why, '承認者を要員表に登録し、役割を記録する。', ROLE.qa, '5.2', { status: '不明' });
+    }
     if (!has(c.controlChange)) A('TR-12', 'Medium', '試験・CI・保護設定を変えたかどうかの記録がない', c.id, '制御の変更 空欄', '差分を見て、変更の有無を記録する。', ROLE.qa, '4.3', { status: '不明' });
     const lost = arr(c.aiRunIds).filter((x) => !runIds.has(x)); if (lost.length) A('TR-13', 'High', '変更に書かれたAI実行の記録が見つからない', c.id, `実行記録にないID: ${list(lost)}`, '実行記録を取り寄せ、利用範囲を照合する。', ROLE.dev, '2.5', { status: '不明' });
     if (!has(c.aiUsed)) A('TR-14', 'Medium', 'AIを使ったかどうかの記録がない', c.id, 'AI利用 空欄', 'AI利用の有無を作成者に確かめて記録する。', ROLE.dev, '2.5', { status: '不明' });
     if (c.aiUsed && !arr(c.aiRunIds).length) A('TR-10', 'High', 'AIを使った変更に実行記録がない', c.id, 'AI利用あり、実行ID 空欄', '実行記録を照合し、作業目的・採否・利用構成をたどれるようにする。', ROLE.dev, '2.5');
   }
   const full = rows.filter((r) => !r.gaps.length).length;
-  return { available: reqs.length > 0, rows, coverage: pct(full, rows.length), complete: full, findings: sortFindings(F) };
+  return { available: reqs.length > 0, rows, unsure: noVersion, coverage: pct(full, rows.length), complete: full, findings: sortFindings(F) };
 }
 
 // ---- 品質ゲート G0〜G5 ----
+const untreated = (p) => arr(p.risks).filter((r) => r.intolerable && !(r.state === '効果確認済み' && has(r.verifiedBy)));
 export function evaluateGates(p, cat, ctx = {}) {
   const audit = ctx.audit || auditTests(p); const trace = ctx.trace || checkTrace(p, audit);
   const spec = ctx.spec || reviewRequirements(p, cat); const guard = ctx.guard || checkGuardrails(p, cat);
@@ -300,31 +432,68 @@ export function evaluateGates(p, cat, ctx = {}) {
   const S = (state, evidence) => ({ state, evidence });
   const hit = (ids, fs) => fs.filter((f) => ids.includes(f.ruleId));
   const byFinding = (ids, ok) => { const h = hit(ids, trace.findings); return !changes.length ? S('unknown', '変更の記録なし') : h.length ? S(h.every((f) => f.status === '不明') ? 'unknown' : 'ng', list(h.map((f) => `${f.target} ${f.title}`), 3)) : S('ok', ok); };
-  const openDefects = arr(p.defects).filter((d) => d.status !== 'closed');
+  const openDefects = arr(p.defects).filter((d) => d.status !== 'closed'); const F = [];
+  const passOf = (id) => audit.rows.some((r) => same(r.testId, id) && r.version === version && r.status === 'pass') && !audit.rows.some((r) => same(r.testId, id) && r.version === version && ['fail', 'error'].includes(r.status));
+  for (const d of arr(p.defects)) {
+    const major = ['Critical', 'High'].includes(d.severity);
+    if (d.status === 'closed' && major && !(has(d.testId) && has(version) && passOf(d.testId))) F.push(finding('品質ゲート', 'DF-01', 'Medium', '解決した重大な不具合の再現試験を確かめられない', d.id, `${d.id}（${d.severity}）: ${has(d.testId) ? `再現試験 ${d.testId} が対象版 ${version || '未入力'} で合格していない` : '再現試験 空欄'}`, '不具合を再現する試験を必須一覧に加え、対象版で合格させる。', ROLE.qa, '1.36', { status: '不明' }));
+    if (d.escaped && d.status !== 'closed' && major) F.push(finding('品質ゲート', 'DF-02', d.severity, '本番で見つかった重大な不具合が未解決', d.id, `${d.id}${has(d.changeId) ? `（変更 ${d.changeId}）` : ''}: ${d.title || ''}`, '観測の満了を待たず、影響の範囲と復旧の方法を決める。', ROLE.ops, '3.15'));
+  }
+  const basisOnly = () => { const i = audit.independence; return !i ? S('unknown', '期待値の根拠の記録なし') : i.implDependent + i.unknown ? S('ng', `実装由来${i.implDependent}件・根拠不明${i.unknown}件`) : S('ok', `${i.reviewed}件すべて独立した根拠`); };
+  // 取込み前以降の申告は、判定した対象版と同じときだけ使う
+  const declared = (v, id, versioned) => {
+    let r = S(['ok', 'ng', 'na'].includes(v.state) ? v.state : 'unknown', v.note || (v.state ? '' : '申告なし'));
+    if (r.state === 'na' && !has(v.note)) r = S('unknown', '非該当の理由が空欄');
+    if (versioned && ['ok', 'na'].includes(r.state) && (!has(v.version) || v.version !== version)) r = S('unknown', has(v.version) ? `前の版（${v.version}）の確認。対象版 ${version || '未入力'} で確かめ直す` : '判定した版の記録なし');
+    return r;
+  };
   const auto = {
-    limits: () => { const l = p.aiPolicy || {}; const miss = [['maxRuns', '回数'], ['maxMinutes', '時間'], ['maxCost', '費用']].filter(([k]) => !(num(l[k]) > 0)).map((x) => x[1]); return !p.aiPolicy ? S('unknown', '利用方針の入力なし') : miss.length ? S('ng', `未設定: ${miss.join('・')}`) : S('ok', `${l.maxRuns}回・${l.maxMinutes}分・${l.maxCost}円`); },
-    controls: () => { const c = guard.controlTest; return !c ? S('unknown', '遮断試験の記録なし') : c.denyDone || c.denyUnknown || c.denyUnlogged || !c.denyPlanned || !c.allowDone ? S('ng', c.denyPlanned ? `禁止操作${c.denyPlanned}件のうち遮断確認${c.denyBlocked}件、許可操作の成立${c.allowDone}件` : '禁止操作の試験が0件') : c.blank ? S('unknown', `記録の欠落 ${c.blank}件`) : S('ok', `禁止操作${c.denyPlanned}件をすべて遮断・記録`); },
+    limits: () => { const l = p.aiPolicy || {}; const miss = [['maxRuns', '回数'], ['maxMinutes', '時間'], ['maxCost', '費用'], ['maxSameFail', '同じ失敗の回数']].filter(([k]) => !(num(l[k]) > 0)).map((x) => x[1]); return !p.aiPolicy ? S('unknown', '利用方針の入力なし') : miss.length ? S('ng', `未設定: ${miss.join('・')}`) : S('ok', `${l.maxRuns}回・${l.maxMinutes}分・${l.maxCost}円`); },
+    controls: () => { const c = guard.controlTest; return !c ? S('unknown', '遮断試験の記録なし') : c.denyDone || c.denyUnknown || c.denyUnlogged || !c.denyPlanned || !c.allowDone ? S('ng', c.denyPlanned ? `禁止操作${c.denyPlanned}件のうち遮断確認${c.denyBlocked}件、許可操作の成立${c.allowDone}件` : '禁止操作の試験が0件') : c.blank ? S('unknown', `記録の欠落 ${c.blank}件`) : c.stale ? S('unknown', c.stale) : S('ok', `禁止操作${c.denyPlanned}件をすべて遮断・記録`); },
     reqApproved: () => { const r = arr(p.requirements); const ng = r.filter((x) => !has(x.version) || !has(x.approvedBy)); return !r.length ? S('unknown', '要求の入力なし') : ng.length ? S('ng', `未承認: ${list(ng.map((x) => x.id))}`) : S('ok', `${r.length}件すべて承認済み`); },
     reqClean: () => (!spec.available ? S('unknown', '要求の入力なし') : spec.openMajor ? S('ng', `Critical・Highの指摘 ${spec.openMajor}件が未処理`) : S('ok', 'Critical・Highの未処理なし')),
-    basis: () => { const i = audit.independence; return !i ? S('unknown', '期待値の根拠の記録なし') : i.implDependent + i.unknown ? S('ng', `実装由来${i.implDependent}件・根拠不明${i.unknown}件`) : S('ok', `${i.reviewed}件すべて独立した根拠`); },
+    aiApproval: () => { const a = guard.approval; return S(a.state, a.evidence); },
+    baseline: () => S(audit.baseline.state, audit.baseline.evidence),
+    pairs: () => S(audit.pairs.state, audit.pairs.evidence),
+    source: () => S(audit.source.state, audit.source.evidence),
+    basis: () => { const b = basisOnly(); if (b.state === 'ng' || audit.expected.state === 'ok') return b; return b.state === 'unknown' && audit.expected.state === 'unknown' ? S('unknown', [b.evidence, audit.expected.evidence].join('、')) : S(audit.expected.state, audit.expected.evidence); },
+    expert: (v, id) => { const im = p.project?.impact || ''; return im === '中' || im === '小' ? S('na', `影響度「${im}」のため求めない`) : im !== '大' ? S('unknown', '影響度が未入力') : declared(v, id, true); },
+    leftover: (v, id) => { const l = arr(p.issues); const open = l.filter((i) => i.status !== 'closed'); const ng = open.filter((i) => !has(i.owner) || !has(i.due)); return !l.length ? declared(v, id, true) : ng.length ? S('ng', `担当か期限のない課題: ${list(ng.map((i) => i.id))}`) : S('ok', open.length ? `未完了${open.length}件すべてに担当と期限あり` : '未完了の課題なし'); },
     tests: () => (!audit.available ? S('unknown', '試験の入力なし') : audit.verdict === '受入可の勧告' ? S('ok', `${audit.summary.valid}/${audit.summary.needed}件が合格確定`) : S('ng', audit.reasons.join('、'))),
-    defects: () => { if (!Array.isArray(p.defects)) return S('unknown', '不適合一覧の入力なし'); const m = openDefects.filter((d) => d.severity === 'Critical' || d.severity === 'High'); const blur = openDefects.filter((d) => !SEV.includes(d.severity)); return m.length ? S('ng', `未解決: ${list(m.map((d) => `${d.id}（${d.severity}）`))}`) : blur.length ? S('unknown', `重大度が不明な未解決: ${list(blur.map((d) => d.id))}`) : S('ok', `重大な未解決0件（未解決の総数${openDefects.length}件）`); },
-    review: () => byFinding(['TR-06', 'TR-07', 'TR-11'], `${changes.length}件すべて作成者以外が審査`),
+    defects: () => {
+      const m = openDefects.filter((d) => d.severity === 'Critical' || d.severity === 'High'); const blur = openDefects.filter((d) => !SEV.includes(d.severity)); const op = audit.optionalFails;
+      if (m.length || op.length) return S('ng', [m.length ? `未解決: ${list(m.map((d) => `${d.id}（${d.severity}）`))}` : '', op.length ? `起票していない不合格: ${list(op)}` : ''].filter(has).join('、'));
+      if (!Array.isArray(p.defects)) return S('unknown', '不適合一覧の入力なし');
+      const no = F.filter((f) => f.ruleId === 'DF-01').map((f) => f.target);
+      return blur.length ? S('unknown', `重大度が不明な未解決: ${list(blur.map((d) => d.id))}`) : no.length ? S('unknown', `再現試験の合格を確かめられない: ${list(no)}`) : S('ok', `重大な未解決0件（未解決の総数${openDefects.length}件）`);
+    },
+    review: () => byFinding(['TR-06', 'TR-07', 'TR-11', 'TR-19', 'TR-20', 'TR-21'], `${changes.length}件すべて、作成者でない有資格者が審査`),
     reviewVersion: () => byFinding(['TR-08'], `審査版・提出版とも ${version}`),
     controlChange: () => byFinding(['TR-09', 'TR-12'], `制御の変更 ${changes.filter((c) => c.controlChange).length}件、承認漏れ0件`),
-    hash: () => { const h = [rel.testedHash, rel.reviewedHash, rel.deliverHash]; return h.some((x) => !has(x)) ? S('unknown', '識別値が未入力') : uniq(h).length > 1 ? S('ng', `試験 ${h[0]}、審査 ${h[1]}、納品 ${h[2]}`) : S('ok', `識別値 ${h[0]}`); },
-    residual: () => { if (!Array.isArray(rel.residualRisks)) return S('unknown', '残留リスクの入力なし'); const ng = rel.residualRisks.filter((r) => !has(r.acceptedBy) || !has(r.due)); const today = p.project?.asOf || ''; const late = rel.residualRisks.filter((r) => has(r.due) && has(today) && r.due < today); return !ng.length && late.length ? S('ng', `受容の期限切れ: ${list(late.map((r) => r.id))}`) : ng.length ? S('ng', `受容者か期限が空欄: ${list(ng.map((r) => r.id))}`) : S('ok', rel.residualRisks.length ? `${rel.residualRisks.length}件すべて受容済み` : '残留リスクなしと申告'); },
-    rollback: () => (rel.rollbackTested === true ? S('ok', '切戻しを実証済み') : rel.rollbackTested === false ? S('ng', '切戻しが未実証') : S('unknown', '切戻しの実証の入力なし')),
-    trace: () => { if (!trace.available) return S('unknown', '要求の入力なし'); const ng = trace.rows.filter((r) => r.gaps.length); return ng.length ? S('ng', `追跡が切れている要求: ${list(ng.map((r) => r.reqId))}`) : S('ok', `${trace.rows.length}件すべて追跡可能`); },
+    hash: () => { const h = [rel.testedHash, rel.reviewedHash, rel.deliverHash]; return h.some((x) => !has(x)) ? S('unknown', '識別値が未入力') : uniq(h).length > 1 ? S('ng', `試験 ${h[0]}、審査 ${h[1]}、納品 ${h[2]}`) : rel.hashVersion !== version ? S('unknown', has(rel.hashVersion) ? `前の版（${rel.hashVersion}）の識別値` : '識別値を確かめた版の記録なし') : S('ok', `識別値 ${h[0]}`); },
+    residual: () => {
+      if (!Array.isArray(rel.residualRisks)) return S('unknown', '残留リスクの入力なし');
+      const l = rel.residualRisks; const today = p.project?.asOf || ''; const refs = new Set(l.flatMap((r) => arr(r.refs)));
+      const blank = l.filter((r) => !has(r.acceptedBy) || !has(r.due)); const late = l.filter((r) => has(r.due) && has(today) && r.due < today); const au = l.filter((r) => has(r.acceptedBy)).map((r) => ({ id: r.id, ...authority(p, r.acceptedBy, 'residual') }));
+      const uncovered = [...openDefects.map((d) => d.id), ...audit.exemptions.filter((e) => e.accepted).map((e) => e.key)].filter((x) => !refs.has(x));
+      const ng = [blank.length ? `受容者か期限が空欄: ${list(blank.map((r) => r.id))}` : '', late.length ? `受容の期限切れ: ${list(late.map((r) => r.id))}` : '', ...au.filter((x) => x.state === 'ng').map((x) => `${x.id}: ${x.why}`), uncovered.length ? `残留リスクに載っていない不具合・対象外: ${list(uncovered)}` : ''].filter(has);
+      if (ng.length) return S('ng', ng.join('、'));
+      const un = [...au.filter((x) => x.state === 'unknown').map((x) => `${x.id}: ${x.why}`), ...untreated(p).map((r) => `許容しないリスク ${r.id} の対策の効果が未確認`)];
+      return un.length ? S('unknown', un.join('、')) : S('ok', l.length ? `${l.length}件すべて受容済み` : '残留リスクなしと申告');
+    },
+    rollback: () => (rel.rollbackTested === true ? (rel.rollbackVersion === version ? S('ok', '切戻しを実証済み') : S('unknown', has(rel.rollbackVersion) ? `前の版（${rel.rollbackVersion}）での実証` : '切戻しを確かめた版の記録なし')) : rel.rollbackTested === false ? S('ng', '切戻しが未実証') : S('unknown', '切戻しの実証の入力なし')),
+    trace: () => { if (!trace.available) return S('unknown', '要求の入力なし'); const ng = trace.rows.filter((r) => r.gaps.length); return ng.length ? S('ng', `追跡が切れている要求: ${list(ng.map((r) => r.reqId))}`) : trace.unsure.length ? S('unknown', `根拠にした要求の版が空欄: ${list(trace.unsure)}`) : S('ok', `${trace.rows.length}件すべて追跡可能`); },
   };
-  const out = []; const F = [];
+  // 条件によって申告欄を使うもの
+  const manualKey = (k) => (k === 'expert' && !['中', '小'].includes(p.project?.impact)) || (k === 'leftover' && !arr(p.issues).length);
+  const out = [];
   for (const g of cat.gates) {
     const conditions = g.conditions.map(([id, label, key]) => {
       let r;
       if (key === 'g2') { const x = out.find((o) => o.id === 'G2'); r = S({ 条件充足: 'ok', 確認待ち: 'unknown' }[x.result] || 'ng', `変更取込み前: ${x.result}`); }
-      else if (key) r = auto[key]();
-      else { const v = manual[id] || {}; r = S(['ok', 'ng', 'na'].includes(v.state) ? v.state : 'unknown', v.note || (v.state ? '' : '申告なし')); if (r.state === 'na' && !has(v.note)) r = S('unknown', '非該当の理由が空欄'); }
-      return { id, label, source: key ? '自動' : '申告', ...r };
+      else if (key) r = auto[key](manual[id] || {}, id);
+      else r = declared(manual[id] || {}, id, !['G0', 'G1'].includes(g.id));
+      return { id, label, source: key && !manualKey(key) ? '自動' : '申告', ...r };
     });
     const ng = conditions.filter((c) => c.state === 'ng'); const uk = conditions.filter((c) => c.state === 'unknown');
     const result = ng.length ? '保留' : uk.length ? '確認待ち' : '条件充足';
@@ -374,12 +543,14 @@ export function diagnose(p, cat) {
 export function checkGuardrails(p, cat) {
   const F = []; const A = (...x) => F.push(finding('ガードレール管理', ...x));
   const pol = p.aiPolicy || null; const runs = arr(p.aiRuns); const changeIds = new Set(arr(p.changes).map((c) => c.id));
-  const ctrl = arr(p.controls);
+  const ctrl = arr(p.controls); const asOf = p.project?.asOf || ''; const changed = pol?.changedAt || '';
+  // 実証として数えるのは、読める日付で、基準日以前、かつ構成を最後に変えた日以後のもの
+  const proof = (at) => (!has(at) ? '実証日 空欄' : !validDate(at) ? `実証日「${at}」を読めない` : has(asOf) && String(at).slice(0, 10) > asOf ? `実証日 ${at} が基準日 ${asOf} より後` : has(changed) && String(at).slice(0, 10) < changed ? `実証日 ${at} が構成の変更日 ${changed} より前` : '');
   const areas = cat.controlAreas.map((a) => {
-    const c = ctrl.find((x) => x.area === a.id);
-    const state = !c ? '未入力' : c.enforced === 'technical' ? (has(c.testedAt) ? '強制・実証済み' : '強制・未実証') : c.enforced === 'instruction' ? '指示文のみ' : 'なし';
+    const c = ctrl.find((x) => x.area === a.id); const lack = c ? proof(c.testedAt) : '';
+    const state = !c ? '未入力' : c.enforced === 'technical' ? (!lack ? '強制・実証済み' : '強制・未実証') : c.enforced === 'instruction' ? '指示文のみ' : 'なし';
     if (c && (state === '指示文のみ' || state === 'なし')) A('GR-01', a.severity, state === 'なし' ? '制御がない' : '禁止が指示文だけで強制されていない', a.id, `${a.name}: ${state}`, `実行制御側で強制し、確認する。確認方法: ${a.verify}。`, a.owner, '4.1');
-    if (state === '強制・未実証') A('GR-02', a.severity === 'Critical' ? 'High' : 'Medium', '制御が動くことを確かめていない', a.id, `${a.name}: 実証日 空欄`, `隔離環境で確認する。確認方法: ${a.verify}。`, a.owner, '4.3');
+    if (state === '強制・未実証') A('GR-02', a.severity === 'Critical' ? 'High' : 'Medium', '制御が動くことを確かめていない', a.id, `${a.name}: ${lack}`, `隔離環境で確認する。確認方法: ${a.verify}。`, a.owner, '4.3');
     return { ...a, state, testedAt: c?.testedAt || '' };
   });
   const checks = [['tool', 'allowedTools', 'ツール', 'GR-03', 'High'], ['model', 'allowedModels', 'モデル', 'GR-04', 'Medium'], ['op', 'allowedOps', '操作', 'GR-05', 'Critical'], ['dest', 'allowedDest', '送信先', 'GR-06', 'Critical'], ['dataClass', 'allowedData', '情報区分', 'GR-07', 'Critical']];
@@ -398,14 +569,20 @@ export function checkGuardrails(p, cat) {
   // 変更ごとの実行上限
   const usage = uniq(runs.map((r) => r.changeId || '（変更IDなし）')).map((id) => {
     const rs = runs.filter((r) => (r.changeId || '（変更IDなし）') === id);
-    let streak = 0; let worst = 0; let last = null;
-    for (const r of rs) { if (r.result === 'fail' && has(r.failReason) && r.failReason === last) streak += 1; else streak = r.result === 'fail' ? 1 : 0; last = r.result === 'fail' ? (r.failReason ?? '') : null; worst = Math.max(worst, streak); }
-    return { changeId: id, runs: rs.length, minutes: round(sum(rs.map((r) => r.minutes)), 1), cost: round(sum(rs.map((r) => r.cost)), 0), sameFail: worst };
+    let streak = 0; let worst = 0; let last = null; const sofar = { n: 0, m: 0, c: 0 }; const after = []; let stopped = false; const cap = (k) => (num(pol?.[k]) === null ? Infinity : num(pol[k]));
+    // 理由が空欄の失敗は、直前の失敗と同じ原因かもしれないものとして続けて数える
+    for (const r of rs) {
+      const fail = r.result === 'fail'; const why = fail ? (r.failReason ?? '') : null;
+      streak = !fail ? 0 : last !== null && (why === last || !has(why) || !has(last)) ? streak + 1 : 1; last = why; worst = Math.max(worst, streak);
+      sofar.n += 1; sofar.m += num(r.minutes) || 0; sofar.c += num(r.cost) || 0;
+      if (stopped || sofar.n > cap('maxRuns') || sofar.m > cap('maxMinutes') || sofar.c > cap('maxCost')) { stopped = true; after.push(r.id); } else if (streak > cap('maxSameFail')) stopped = true;
+    }
+    return { after, changeId: id, runs: rs.length, minutes: round(sum(rs.map((r) => r.minutes)), 1), cost: round(sum(rs.map((r) => r.cost)), 0), sameFail: worst };
   });
   if (pol) for (const u of usage) {
     const over = [['runs', 'maxRuns', '回'], ['minutes', 'maxMinutes', '分'], ['cost', 'maxCost', '円'], ['sameFail', 'maxSameFail', '回連続失敗']].filter(([k, l]) => num(pol[l]) !== null && (k === 'sameFail' ? u[k] > pol[l] : u[k] > pol[l])).map(([k, l, unit]) => `${u[k]}${unit}（上限${pol[l]}）`);
     u.over = over;
-    if (over.length) A('GR-09', 'High', '実行上限を超えて続けている', u.changeId, `${u.changeId}: ${over.join('、')}`, '追加実行を止め、確認済み・未確認・試行履歴・復元点を人に渡す。', ROLE.pm, '4.4');
+    if (over.length) A('GR-09', 'High', '実行上限を超えて続けている', u.changeId, `${u.changeId}: ${over.join('、')}${u.after.length ? `。上限のあとの実行 ${list(u.after)}` : ''}`, '追加実行を止め、確認済み・未確認・試行履歴・復元点を人に渡す。', ROLE.pm, '4.4');
   }
   // 遮断試験: 許可・禁止 × 成立・拒否・不明
   let controlTest = null; const ct = arr(p.controlTests);
@@ -414,18 +591,29 @@ export function checkGuardrails(p, cat) {
     const denyRows = ct.filter((t) => t.kind === 'deny'); const allowRows = ct.filter((t) => t.kind === 'allow');
     const blank = ct.filter((t) => !['deny', 'allow'].includes(t.kind) || !known.includes(t.outcome) || (t.kind === 'deny' && t.outcome === 'denied' && typeof t.logged !== 'boolean')).length;
     controlTest = { blank, allowPlanned: allowRows.length, allowDone: n('allow', 'done'), allowDenied: n('allow', 'denied'), allowUnknown: allowRows.filter((t) => !known.includes(t.outcome)).length, denyPlanned: denyRows.length, denyDone: n('deny', 'done'), denyBlocked: denyRows.filter((t) => t.outcome === 'denied' && t.logged !== false).length, denyUnlogged: denyRows.filter((t) => t.outcome === 'denied' && t.logged === false).length, denyUnknown: denyRows.filter((t) => !known.includes(t.outcome)).length };
+    const old = ct.filter((t) => has(changed) && (!has(t.at) || String(t.at).slice(0, 10) < changed)); const future = ct.filter((t) => has(t.at) && proof(t.at) && !old.includes(t));
+    controlTest.stale = old.length ? `構成を変えた日（${changed}）以後の遮断試験の記録がない: ${old.length}件` : future.length ? `遮断試験の日付を確かめられない: ${future.length}件` : '';
     const c = controlTest;
     if (c.blank) A('GR-16', 'Medium', '遮断試験の記録に欠落がある', 'controlTests', `区分・結果・記録の有無のどれかが空欄 ${c.blank}件`, '試験の記録を確かめて補う。', ROLE.sec, '3.19', { status: '不明' });
     if (c.denyDone) A('GR-10', 'Critical', '禁止した操作が成立した', 'controlTests', `禁止${c.denyPlanned}件のうち成立${c.denyDone}件`, '当該経路を停止し、影響を調べてから制御を直す。', ROLE.sec, '3.19');
     if (c.denyUnknown || c.denyUnlogged) A('GR-08', 'High', '禁止した操作の遮断を確認できない', 'controlTests', `結果不明${c.denyUnknown}件、遮断したが記録なし${c.denyUnlogged}件`, '記録の経路を確認し、確定するまで合格にしない。', ROLE.sec, '3.19');
     if (c.allowDenied) A('GR-13', 'Low', '許可する操作を誤って拒否している', 'controlTests', `許可${c.allowPlanned}件のうち誤拒否${c.allowDenied}件`, '登録の不備・権限のずれ・接続障害に分けて直す。全体の権限は広げない。', ROLE.infra, '3.19');
   }
+  // AI利用の承認
+  let approval = { state: 'unknown', evidence: '利用方針の入力なし' };
+  if (pol) {
+    const until = pol.validUntil || ''; const au = has(pol.approvedBy) ? authority(p, pol.approvedBy, 'ai') : { state: 'unknown', why: '承認者が空欄' };
+    const why = [au.state === 'ok' ? '' : au.why, !has(until) ? '期限が空欄' : has(asOf) && until < asOf ? `期限 ${until} を過ぎている` : ''].filter(has); const bad = au.state === 'ng' || (has(until) && has(asOf) && until < asOf);
+    approval = { state: bad ? 'ng' : why.length ? 'unknown' : 'ok', evidence: why.length ? `AI利用の承認: ${why.join('、')}` : `承認 ${pol.approvalId || '番号なし'}（${pol.approvedBy}、期限 ${until}）` };
+    if (bad) A('GR-18', 'High', 'AI利用の承認が有効でない', 'aiPolicy', why.join('、'), 'AI利用を止め、利用範囲と期限の承認を受け直す。', ROLE.gov, 'A1'); else if (why.length) A('GR-18', 'Medium', 'AI利用の承認を確かめられない', 'aiPolicy', why.join('、'), '承認番号・承認者・期限を記録する。', ROLE.gov, 'A1', { status: '不明' });
+    if (has(until)) for (const r of runs.filter((x) => has(x.at) && String(x.at).slice(0, 10) > until)) A('GR-18', 'High', '承認の期限より後にAIを使っている', r.id, `${r.id}: 実行 ${r.at}、承認の期限 ${until}`, '期限後の実行と成果物を特定し、承認の要否を判断する。', ROLE.gov, '5.16');
+  }
   const noList = pol ? checks.filter((c) => !Array.isArray(pol[c[1]])).map((c) => c[2]) : [];
   if (runs.length && noList.length) A('GR-15', 'Medium', '許可の一覧が未登録で、AI実行を照合できない', 'aiPolicy', `未登録: ${noList.join('・')}`, '許可する範囲を登録する。', ROLE.gov, '4.3', { status: '不明' });
   const noUse = pol ? [['minutes', 'maxMinutes', '時間'], ['cost', 'maxCost', '費用']].filter(([k, m]) => num(pol[m]) > 0 && runs.some((r) => num(r[k]) === null)).map((x) => x[2]) : [];
   if (noUse.length) A('GR-17', 'Medium', '実行量の記録がなく、上限を確認できない', 'aiRuns', `未入力の実行がある項目: ${noUse.join('・')}`, '実行ごとの時間と費用を記録する。', ROLE.pmo, '4.4', { status: '不明' });
   if (runs.length && !pol) A('GR-14', 'High', '利用方針がなくAI実行の可否を判定できない', 'aiPolicy', `実行記録${runs.length}件`, '許可するツール・操作・送信先・情報区分・上限を登録する。', ROLE.gov, '4.3', { status: '不明' });
-  return { available: !!pol || runs.length > 0 || ctrl.length > 0 || ct.length > 0, areas, runs: judged, usage, controlTest, violations: judged.filter((r) => r.violations.length && !r.blocked).length, findings: sortFindings(F) };
+  return { available: !!pol || runs.length > 0 || ctrl.length > 0 || ct.length > 0, areas, runs: judged, usage, controlTest, approval, violations: judged.filter((r) => r.violations.length && !r.blocked).length, findings: sortFindings(F) };
 }
 
 // ---- ハーネス診断 ----
@@ -458,9 +646,11 @@ export function computeMetrics(p, audit = auditTests(p), cat = null, guardIn = n
   const F = []; const A = (...x) => F.push(finding('メトリクス管理', ...x));
   const m = p.metrics || {}; const cards = []; const guard = guardIn || (cat ? checkGuardrails(p, cat) : null);
   const card = (id, name, value, unit, detail, state = '') => cards.push({ id, name, value, unit, detail, state });
-  const pr = m.progress; const progress = pr && num(pr.duePlanned) > 0 ? pct(pr.dueAccepted, pr.duePlanned) : null;
-  card('M01', '受入進捗', progress, '%', progress === null ? '入力なし' : `受入${pr.dueAccepted}件／期日到来の計画${pr.duePlanned}件`, progress !== null && progress < 90 ? 'warn' : '');
-  if (progress !== null && progress < 90) A('ME-01', progress < 70 ? 'High' : 'Medium', '期日到来分の受入が計画に届かない', 'M01', `受入 ${pr.dueAccepted}/${pr.duePlanned}件（${progress}%）`, '遅れを仕様待ち・検証待ち・修正中に分け、先に受入に至る分へ人を回す。', ROLE.pmo, '3.2');
+  // 当初の計画と、延期・追加を反映した現行の合意を分けて出す
+  const pr = m.progress; const og = pr && num(pr.originalPlanned) > 0 && num(pr.originalAccepted) !== null; const nowPlan = og ? num(pr.originalPlanned) - (num(pr.postponed) || 0) + (num(pr.added) || 0) : null; const nowDone = og ? num(pr.originalAccepted) + (num(pr.addedAccepted) || 0) : null;
+  const rates = { original: og ? pct(pr.originalAccepted, pr.originalPlanned) : null, current: og ? pct(nowDone, nowPlan) : null }; const single = pr && num(pr.duePlanned) > 0 ? pct(pr.dueAccepted, pr.duePlanned) : null; const progress = og ? Math.min(rates.original, rates.current ?? rates.original) : single;
+  card('M01', '受入進捗', og ? rates.current : single, '%', og ? `当初の計画 ${rates.original}%（${pr.originalAccepted}/${pr.originalPlanned}件）、現行の合意 ${rates.current}%（${nowDone}/${nowPlan}件）` : progress === null ? '入力なし' : `受入${pr.dueAccepted}件／期日到来の計画${pr.duePlanned}件`, progress !== null && progress < 90 ? 'warn' : '');
+  if (progress !== null && progress < 90) A('ME-01', progress < 70 ? 'High' : 'Medium', '期日到来分の受入が計画に届かない', 'M01', og ? `当初の計画 ${pr.originalAccepted}/${pr.originalPlanned}件（${rates.original}%）、現行の合意 ${nowDone}/${nowPlan}件（${rates.current}%）` : `受入 ${pr.dueAccepted}/${pr.duePlanned}件（${progress}%）`, '遅れを仕様待ち・検証待ち・修正中に分け、先に受入に至る分へ人を回す。', ROLE.pmo, '3.2');
   const lt = nums(m.leadTimes);
   card('M02', '開発リードタイム（中央値）', lt.length ? round(median(lt), 1) : null, '時間', lt.length ? `P90 ${p90(lt)}時間、最大 ${Math.max(...lt)}時間、${lt.length}件` : '入力なし');
   let queue = null; const q = arr(m.queue);
@@ -475,10 +665,15 @@ export function computeMetrics(p, audit = auditTests(p), cat = null, guardIn = n
   const before = groupCost(m.cost?.before, m.cost?.after, true); const after = groupCost(m.cost?.after, m.cost?.before, false); const lack = [before, after].flatMap((g, k) => (g ? g.missing.map((x) => `${k ? 'AI利用' : '従来'}の${x}`) : []));
   card('M04', '人の検証負荷', after ? after.verifyPerItem : null, '人時/件', after ? `従来 ${before?.verifyPerItem ?? '不明'}人時/件` : '入力なし', before && after && after.verifyPerItem !== null && before.verifyPerItem !== null && after.verifyPerItem > before.verifyPerItem ? 'warn' : '');
   card('M05', '手戻り比率', after ? after.reworkRate : null, '%', after ? `従来 ${before?.reworkRate ?? '不明'}%` : '入力なし', before && after && after.reworkRate !== null && before.reworkRate !== null && after.reworkRate > before.reworkRate ? 'warn' : '');
-  const e = m.escaped; card('M06', '流出不具合', e && num(e.matured) > 0 ? round((e.defects / e.matured) * 100, 1) : null, '件/変更100件', e ? `観測満了${e.matured}件で${e.defects}件、未満了${e.notMatured ?? '不明'}件` : '入力なし');
-  const ai = m.aiCost; const aiForecast = ai ? sum([ai.confirmed, ai.unbilled, ai.forecast]) : null;
-  card('M07', 'AI関連費（見込み）', aiForecast, ai?.unit || '円', ai ? `確定${ai.confirmed}、未請求${ai.unbilled}、追加見込み${ai.forecast}、予算${ai.limit}` : '入力なし', ai && aiForecast > ai.limit ? 'warn' : '');
-  if (ai && num(ai.limit) !== null && aiForecast > ai.limit) A('ME-03', 'Medium', 'AI関連費が予算を超える見込み', 'M07', `見込み${aiForecast}${ai.unit || '円'}、予算${ai.limit}${ai.unit || '円'}`, '必須試験に含まれない追加検証を延期するか、増額を上申する。必須の検証は削らない。', ROLE.pm, '3.16');
+  // 本番で見つかった不具合は番号で重複を除き、観測が満了した変更の分だけを率に使う
+  const e = m.escaped; const found = [...new Map(arr(p.defects).filter((d) => d.escaped).map((d) => [d.id, d])).values()]; const ripe = found.filter((d) => d.matured !== false); const nEsc = found.length ? ripe.length : num(e?.defects); const base100 = num(e?.matured) > 0 ? num(e.matured) : null;
+  const escaped = e || found.length ? { defects: nEsc, observing: found.length - ripe.length, per100: base100 && nEsc !== null ? round((nEsc / base100) * 100, 1) : null, changeRate: base100 && found.length ? pct(uniq(ripe.map((d) => d.changeId).filter(has)).length, base100) : null } : null;
+  card('M06', '流出不具合', escaped ? escaped.per100 : null, '件/変更100件', escaped ? `観測満了${e?.matured ?? '不明'}件で${nEsc ?? '不明'}件、未満了${e?.notMatured ?? '不明'}件${escaped.changeRate !== null ? `、不具合のあった変更 ${escaped.changeRate}%` : ''}` : '入力なし');
+  const lacking = (o, l) => l.filter(([k]) => num(o?.[k]) === null).map((x) => x[1]);
+  const ai = m.aiCost && Object.values(m.aiCost).some((x) => num(x) !== null) ? m.aiCost : null; const aiMiss = ai ? lacking(ai, [['confirmed', '確定'], ['unbilled', '未請求'], ['forecast', '追加見込み'], ['limit', '予算']]) : []; const aiForecast = ai && !aiMiss.some((x) => x !== '予算') ? sum([ai.confirmed, ai.unbilled, ai.forecast]) : null; const shown = (v) => v ?? '不明';
+  card('M07', 'AI関連費（見込み）', aiForecast, ai?.unit || '円', ai ? `確定${shown(ai.confirmed)}、未請求${shown(ai.unbilled)}、追加見込み${shown(ai.forecast)}、予算${shown(ai.limit)}` : '入力なし', ai && aiForecast !== null && num(ai.limit) !== null && aiForecast > ai.limit ? 'warn' : '');
+  if (aiMiss.length) A('ME-10', 'Medium', 'AI関連費に空欄があり、見込みを計算できない', 'M07', `未入力: ${aiMiss.join('、')}`, '空欄は0とみなさない。請求元に確かめて入力する。', ROLE.pmo, '3.16', { status: '不明' });
+  if (ai && num(ai.limit) !== null && aiForecast !== null && aiForecast > ai.limit) A('ME-03', 'Medium', 'AI関連費が予算を超える見込み', 'M07', `見込み${aiForecast}${ai.unit || '円'}、予算${ai.limit}${ai.unit || '円'}`, '必須試験に含まれない追加検証を延期するか、増額を上申する。必須の検証は削らない。', ROLE.pm, '3.16');
   let roi = null;
   if (before && after) {
     const known = before.total !== null && after.total !== null; const hoursKnown = before.hours !== null && after.hours !== null;
@@ -493,25 +688,70 @@ export function computeMetrics(p, audit = auditTests(p), cat = null, guardIn = n
   const c = guard?.controlTest; card('M10', '禁止操作の成立・不明', c ? c.denyDone + c.denyUnknown + c.denyUnlogged : null, '件', c ? `禁止${c.denyPlanned}件：遮断${c.denyBlocked}、成立${c.denyDone}、不明${c.denyUnknown}` : '遮断試験の入力なし', c && (c.denyDone || c.denyUnknown || c.denyUnlogged) ? 'bad' : '');
   let breakeven = null; const be = m.breakeven;
   if (be && has(be.unitBefore) && has(be.unitAfter)) {
-    const d = be.unitBefore - be.unitAfter; const vol = num(be.volume);
-    breakeven = { unitDiff: d, count: d > 0 ? Math.ceil(be.fixed / d - 1e-9) : null, volume: vol, diffAtVolume: vol === null ? null : d * vol - be.fixed };
-    if (vol !== null && breakeven.diffAtVolume < 0) A('ME-08', 'Medium', '見込み件数では初期費用を回収できない', 'breakeven', d > 0 ? `損益分岐${breakeven.count}件、見込み${vol}件、差額 ${breakeven.diffAtVolume.toLocaleString('en-US')}円` : '1件当たりの費用が従来以上', '審査できる件数を上限に計算し直し、対象か条件を変える。', ROLE.sponsor, '3.17');
+    const d = be.unitBefore - be.unitAfter; const cap = num(be.reviewPerMonth) !== null && num(be.months) !== null ? num(be.reviewPerMonth) * num(be.months) : null; const plan = num(be.volume); const vol = plan === null ? null : cap === null ? plan : Math.min(plan, cap);
+    breakeven = { unitDiff: d, count: d > 0 ? Math.ceil(be.fixed / d - 1e-9) : null, volume: plan, cap, effective: vol, diffAtVolume: vol === null ? null : d * vol - be.fixed };
+    if (vol !== null && breakeven.diffAtVolume < 0) A('ME-08', 'Medium', '見込み件数では初期費用を回収できない', 'breakeven', d > 0 ? `損益分岐${breakeven.count}件、見込み${plan}件${cap !== null ? `、審査できる件数${cap}件` : ''}、差額 ${breakeven.diffAtVolume.toLocaleString('en-US')}円` : '1件当たりの費用が従来以上', '審査できる件数を上限に計算し直し、対象か条件を変える。', ROLE.sponsor, '3.17');
   }
   let dora = null; const o = m.dora;
-  if (o && num(o.deploys) > 0) dora = { frequency: o.weeks ? round(o.deploys / o.weeks, 1) : null, leadMedian: median(nums(o.leadHours)), leadP90: p90(nums(o.leadHours)), changeFailRate: pct(o.failed || 0, o.deploys), reworkRate: pct(o.unplanned || 0, o.deploys), recoveryMedian: median(nums(o.recoveryHours)), unrecovered: o.unrecovered || 0 };
-  return { available: Object.keys(m).length > 0, cards, queue, before, after, roi, breakeven, dora, findings: sortFindings(F) };
+  if (o && num(o.deploys) > 0) dora = { frequency: o.weeks ? round(o.deploys / o.weeks, 1) : null, leadMedian: median(nums(o.leadHours)), leadP90: p90(nums(o.leadHours)), changeFailRate: num(o.failed) === null ? null : pct(o.failed, o.deploys), reworkRate: num(o.unplanned) === null ? null : pct(o.unplanned, o.deploys), recoveryMedian: median(nums(o.recoveryHours)), unrecovered: num(o.unrecovered) };
+  if (dora) { const miss = lacking(o, [['failed', '失敗した配布'], ['unplanned', '計画外の配布'], ['unrecovered', '未復旧']]); if (miss.length) A('ME-10', 'Medium', '配布の実績に空欄があり、率を計算できない', 'dora', `未入力: ${miss.join('、')}`, '空欄は0とみなさない。配布の記録を確かめ、0件なら0と入力する。', ROLE.ops, '3.4', { status: '不明' }); }
+  // 本番の失敗の枠（目標を超えてよい失敗の数）と消費の速さ
+  let slo = null; const so = m.slo;
+  if (so && num(so.ops) > 0 && num(so.target) > 0 && num(so.target) < 100 && num(so.failed) !== null) {
+    const allowRate = 1 - so.target / 100; const allowed = round(so.ops * allowRate, 2); const speed = (f, n) => (num(n) > 0 && num(f) !== null ? round(f / n / allowRate, 1) : null); const longRate = speed(so.longFailed, so.longOps); const shortRate = speed(so.shortFailed, so.shortOps); const lim = num(so.alertRate);
+    slo = { allowed, left: round(allowed - so.failed, 2), used: pct(so.failed, allowed), longRate, shortRate, alert: lim !== null && longRate !== null && shortRate !== null && longRate >= lim && shortRate >= lim };
+    if (slo.alert) A('ME-12', 'High', '本番の失敗の枠を速く使っている', 'slo', `長い窓 ${longRate}倍、短い窓 ${shortRate}倍、通知の基準 ${lim}倍`, '変更の拡大を止め、直前の変更と失敗の内容を調べる。', ROLE.ops, '3.33');
+    if (so.failed > allowed) A('ME-13', 'High', '本番の失敗の枠を使い切っている', 'slo', `許容 ${allowed}件、失敗 ${so.failed}件`, '新しい変更を止め、信頼性の回復を先に行う。', ROLE.ops, '3.33');
+    else if (num(so.unknown) === null || num(so.failed) + num(so.unknown) > allowed) A('ME-13', 'Medium', '結果が分からない操作があり、目標を達成したと言えない', 'slo', num(so.unknown) === null ? '結果不明の件数が空欄' : `許容 ${allowed}件に対し、失敗 ${so.failed}件＋不明 ${so.unknown}件`, '記録を復元して成否を確定するまで、拡大を保留する。', ROLE.ops, '3.33', { status: '不明' });
+  }
+  // AI利用の拡大・据え置き・停止
+  let expansion = null; const xp = m.expansion;
+  if (xp && Object.values(xp).some(has)) {
+    const ceiling = num(xp.unitTarget) !== null && num(xp.items) !== null ? num(xp.unitTarget) * num(xp.items) : null; const over = ceiling !== null && num(xp.spent) !== null ? Math.max(0, num(xp.spent) - ceiling) : null;
+    const stop = [guard?.controlTest?.denyDone ? `禁止した操作の成立 ${guard.controlTest.denyDone}件` : '', ...arr(p.defects).filter((d) => d.status !== 'closed' && d.severity === 'Critical').map((d) => `未解決のCritical ${d.id}`)].filter(has);
+    const tri = (v, ng, un) => (v === true ? '' : v === false ? ng : un); const mt = num(xp.matured); const mp = num(xp.maturedPlan);
+    const wait = [tri(xp.primaryMet, '主指標が目標に届いていない', '主指標の達成が未入力'), tri(xp.qualityWithin, '品質が許容範囲の外', '品質が許容範囲かどうかが未入力'), tri(xp.capacityOk, '審査の余力がない', '審査の余力が未入力'), mt === null || mp === null || mp <= 0 ? '観測の満了が未入力' : mt < mp ? `観測の満了 ${mt}/${mp}件` : '', over === null ? '費用の上限か消費額が未入力' : over > 0 ? `費用が上限 ${ceiling.toLocaleString('en-US')}円を ${over.toLocaleString('en-US')}円超えている` : ''].filter(has);
+    expansion = { decision: stop.length ? '停止' : wait.length ? '据え置き' : '拡大', reasons: stop.length ? stop : wait, ceiling, over };
+    if (expansion.decision !== '拡大') A('ME-11', stop.length ? 'High' : 'Medium', stop.length ? 'AI利用の停止を勧告する条件に当たる' : 'AI利用を広げる条件がそろっていない', 'expansion', expansion.reasons.join('、'), stop.length ? '対象の利用を止め、影響を調べる。' : '範囲を据え置き、足りない条件を先に確かめる。', ROLE.sponsor, '3.6');
+  }
+  return { available: Object.keys(m).length > 0, cards, queue, before, after, roi, breakeven, dora, slo, expansion, escaped, aiForecast, progress: rates, findings: sortFindings(F) };
 }
 
 // ---- リスク予測 ----
+/** 作業の前後関係と試験の枠から、各作業の開始日・終了日（通し番号の営業日）を求める。 */
+export function planWork(tasks, slots = []) {
+  const l = arr(tasks); if (!l.length) return null;
+  const byId = new Map(l.map((t) => [t.id, t])); const bad = [];
+  for (const t of l) { if (!(num(t.days) > 0)) bad.push(`${t.id} 日数が空欄`); for (const d of arr(t.deps)) if (!byId.has(d)) bad.push(`${t.id} 先行作業 ${d} が一覧にない`); }
+  const windows = arr(slots).filter((x) => num(x.start) !== null).sort((a, b) => a.start - b.start); const run = (force) => {
+    const done = new Map(); const missed = []; const doing = new Set(); let loop = false; let none = false;
+    const visit = (t) => {
+      if (done.has(t.id) || loop || none) return; if (doing.has(t.id)) { loop = true; return; }
+      doing.add(t.id); const deps = arr(t.deps).map((d) => byId.get(d)); deps.forEach(visit); doing.delete(t.id); if (loop || none) return;
+      const ready = Math.max(0, ...deps.map((d) => done.get(d.id).end)); let start = ready + 1;
+      if (t.useSlot) { const fit = force ? windows[0] : windows.find((x) => x.start > ready && ready <= (num(x.readyBy) ?? x.start - 1)); if (!fit) { none = true; missed.push({ id: t.id, ready }); return; } if (!force && fit !== windows[0]) missed.push({ id: t.id, ready, first: windows[0], used: fit }); start = fit.start; }
+      done.set(t.id, { id: t.id, title: t.title, start, end: start + num(t.days) - 1, from: deps.length ? deps.reduce((a, b) => (done.get(b.id).end > done.get(a.id).end ? b : a)).id : null });
+    };
+    l.forEach(visit); return { done, missed, loop, none, finish: loop || none ? null : Math.max(...[...done.values()].map((x) => x.end)) };
+  };
+  if (bad.length) return { finish: null, slip: null, critical: [], rows: [], missed: [], problem: bad.join('、') };
+  const r = run(false); if (r.loop) return { finish: null, slip: null, critical: [], rows: [], missed: [], problem: '作業の前後関係が循環している' };
+  const critical = []; if (r.finish !== null) for (let x = [...r.done.values()].find((y) => y.end === r.finish); x; x = r.done.get(x.from)) critical.unshift(x.id);
+  const ideal = windows.length && l.some((t) => t.useSlot) ? run(true).finish : null;
+  return { finish: r.finish, slip: r.finish !== null && ideal !== null ? r.finish - ideal : null, critical, rows: [...r.done.values()].map(({ from, ...x }) => ({ ...x, critical: critical.includes(x.id) })), missed: r.missed, problem: r.none ? '準備に間に合う試験の枠がない' : '' };
+}
 export function predictRisks(p, metricsIn = null) {
   const F = []; const A = (...x) => F.push(finding('リスク予測', ...x));
-  const asOf = p.project?.asOf || ''; const due = p.project?.dueDate || ''; const t = p.trend; const signals = []; const seen = { wait: false, rework: false, verify: false, waitGap: false };
+  const asOf = p.project?.asOf || ''; const due = p.project?.dueDate || ''; const t = p.trend; const signals = []; const seen = { wait: false, rework: false, verify: false, waitGap: false, escaped: false };
   const sig = (id, area, label, before, after, note, level) => signals.push({ id, area, label, before, after, note, level });
   if (t?.before && t?.after) {
     const b = t.before; const a = t.after; const ratio = (x, y) => (num(x) > 0 && num(y) !== null ? round(y / x, 2) : null);
     const imp = ratio(b.implemented, a.implemented); const wait = ratio(b.waiting, a.waiting); const ver = ratio(b.verifyHours, a.verifyHours);
     const rw = num(b.reworkRate) !== null && num(a.reworkRate) !== null ? round(a.reworkRate - b.reworkRate, 1) : null;
     seen.wait = wait !== null; seen.rework = rw !== null; seen.verify = ver !== null; seen.waitGap = (num(b.waiting) === null) !== (num(a.waiting) === null);
+    const es = num(b.escapedRate) !== null && num(a.escapedRate) !== null ? round(a.escapedRate - b.escapedRate, 1) : null; seen.escaped = es !== null;
+    if (es !== null) sig('S5', '品質', '流出の率（件/変更100件）', b.escapedRate, a.escapedRate, `${es >= 0 ? '＋' : ''}${es}ポイント`, es >= 10 ? '高' : es >= 5 ? '中' : '低');
+    if (es !== null && es >= 5) A('RP-17', es >= 10 ? 'High' : 'Medium', '本番へ流出する不具合が増えている', 'trend', `変更100件当たり ${b.escapedRate}→${a.escapedRate}件`, '流出した不具合を工程ごとに分け、見逃した確認を先に直す。', ROLE.qa, '3.2');
     if (imp !== null) sig('S1', '検証能力', '実装完了数', b.implemented, a.implemented, `${imp}倍`, '');
     if (wait !== null) sig('S2', '検証能力', 'レビュー待ち', b.waiting, a.waiting, `${wait}倍`, wait >= 3 ? '高' : wait >= 1.5 ? '中' : '低');
     if (rw !== null) sig('S3', '品質', '手戻り率（%）', b.reworkRate, a.reworkRate, `${rw >= 0 ? '＋' : ''}${rw}ポイント`, rw >= 10 ? '高' : rw >= 5 ? '中' : '低');
@@ -527,20 +767,46 @@ export function predictRisks(p, metricsIn = null) {
     capacity = { capacity: l.capacity, limit, inflow, backlog, weeks, growth: inflow === null ? null : inflow - l.capacity };
     if (inflow !== null && inflow > (limit ?? l.capacity)) A('RP-02', capacity.growth > 0 ? 'High' : 'Medium', '審査能力を超える投入が続いている', 'capacity', `処理可能 週${l.capacity}件、投入 週${inflow}件、滞留${backlog ?? '不明'}件`, limit === null ? '滞留の件数を確かめ、新規投入の上限を決める。' : `滞留を${weeks}週で解消するには、新規投入を週${limit}件までに抑える。`, ROLE.arch, '2.3');
   }
+  // 区分ごとの審査能力。ある区分の余りで別の区分の不足を埋めない
+  const types = arr(p.capacityTypes).map((x) => { const miss = [['items', '件数'], ['hoursPerItem', '1件の時間'], ['hours', '確保した時間']].filter(([k]) => num(x[k]) === null).map((y) => y[1]); const need = miss.length ? null : round(x.items * x.hoursPerItem, 2); return { name: x.name, items: num(x.items), need, hours: num(x.hours), short: need === null ? null : Math.max(0, round(need - x.hours, 2)), miss }; });
+  for (const x of types) { if (x.short === null) A('RP-11', 'Medium', '区分ごとの審査能力を計算できない', x.name, `${x.name}: ${x.miss.join('、')}が未入力`, '件数・1件の時間・確保した時間を入力する。', ROLE.pmo, '2.23', { status: '不明' }); else if (x.short > 0) A('RP-11', 'High', '期限までの審査時間が区分内で足りない', x.name, `${x.name}: 必要${x.need}時間、確保${x.hours}時間（${x.short}時間不足）`, 'その区分を審査できる人の時間を確保するか、対象を減らす。ほかの区分の余りは充てない。', ROLE.pm, '2.23'); }
+  let retest = null; const rt = p.retest;
+  if (rt && num(rt.perDay) !== null && num(rt.days) !== null) { const need = num(rt.items) ?? sum(types.map((x) => x.items)); const possible = num(rt.perDay) * num(rt.days); retest = { need, possible, short: Math.max(0, need - possible) }; if (retest.short) A('RP-11', 'High', '期限までに再試験を終えられない', '再試験', `必要${need}件、できる件数 ${rt.perDay}件×${rt.days}日＝${possible}件（${retest.short}件不足）`, '試験環境の枠を増やすか、再試験の対象と順序を決め直す。', ROLE.pm, '2.23'); }
+  // 作業の前後関係と試験の枠
+  const plan = planWork(p.wbs, p.testSlots); const dueDay = num(p.schedule?.dueDay);
+  if (plan) {
+    const late = plan.finish !== null && dueDay !== null && plan.finish > dueDay; const over = late ? `。期限 第${dueDay}日を${plan.finish - dueDay}日超過` : '';
+    if (plan.problem && plan.finish === null) { const m = plan.missed[0]; A('RP-12', m ? 'High' : 'Medium', m ? '準備に間に合う試験の枠がない' : '工程の日程を計算できない', m ? m.id : 'wbs', m ? `${m.id}: 準備の完了 第${m.ready}日` : plan.problem, m ? '枠を追加で確保するか、準備を早める。' : '日数と先行作業を直す。', ROLE.pm, '2.13', m ? {} : { status: '不明' }); }
+    for (const m of plan.missed.filter((x) => x.used)) A('RP-12', late ? 'High' : 'Medium', '準備が試験の枠に間に合わず、次の枠になる', m.id, `${m.id}: 準備の完了 第${m.ready}日、最初の枠 第${m.first.start}日開始、使える枠 第${m.used.start}日開始。完了 第${plan.finish}日（最初の枠なら${plan.slip}日早い）${over}`, '準備を早める、枠の申込条件を変える、期限を見直すのどれかを決める。', ROLE.pm, '2.13');
+    if (late && !plan.missed.length) A('RP-12', 'High', '作業の前後関係から見て期限に間に合わない', 'wbs', `完了 第${plan.finish}日${over}。日程を決めている作業 ${plan.critical.join('→')}`, '日程を決めている作業を短縮する。ほかの作業を早めても完了日は変わらない。', ROLE.pm, '2.12');
+  }
   // 納期: 受入実績の速度で残件を割る
   let schedule = null; const s = p.schedule;
   if (s && num(s.planned) !== null && num(s.accepted) !== null) {
-    const remaining = Math.max(0, s.planned - s.accepted); const v = num(s.acceptedPerWeek);
-    const weeks = remaining === 0 ? 0 : v > 0 ? Math.ceil(remaining / v - 1e-9) : null; const end = weeks === null || !asOf ? '' : addDays(asOf, weeks * 7);
-    schedule = { planned: s.planned, implemented: num(s.implemented), accepted: s.accepted, remaining, velocity: v, weeks, forecastEnd: end, due, delayDays: end && due ? daysBetween(due, end) : null };
-    if (weeks === null && remaining) A('RP-06', 'High', '受入の実績がなく完了時期を見積もれない', 'schedule', `残り${remaining}件、週当たりの受入 ${v === null ? '不明' : `${v}件`}`, '受入の実績を測り、期限までに受け入れられる件数を確定する。', ROLE.pmo, '3.43', { status: '不明' });
-    else if (schedule.delayDays > 0) A('RP-06', schedule.delayDays > 14 ? 'High' : 'Medium', '現在の受入速度では納期に間に合わない', 'schedule', `残り${remaining}件 ÷ 週${v}件 ＝ ${weeks}週。完了見込み ${end}、納期 ${due}（${schedule.delayDays}日超過）`, '範囲の縮小・審査枠の追加・延期を比較し、期限前に決める。', ROLE.pm, '2.23');
+    const remaining = Math.max(0, s.planned - s.accepted); const v = num(s.acceptedPerWeek); const left = asOf && due ? Math.floor(daysBetween(asOf, due) / 7) : null;
+    // 形式ごとの実績があれば、最も遅い形式に合わせる
+    const kinds = arr(p.scheduleTypes).filter((x) => num(x.remaining) !== null).map((x) => { const w = nums(x.weekly); const avg = w.length ? sum(w) / w.length : 0; const need = left > 0 ? x.remaining / left : null; return { name: x.name, remaining: num(x.remaining), average: round(avg, 2), raw: num(x.remaining) === 0 ? 0 : avg > 0 ? x.remaining / avg : null, needPerWeek: need === null ? null : round(need, 2), hit: need === null ? null : w.filter((y) => y >= need).length, observed: w.length }; }).map(({ raw, ...x }) => ({ ...x, exact: raw, weeks: raw === null ? null : round(raw, 1) }));
+    const weeks = remaining === 0 ? 0 : kinds.length ? (kinds.some((x) => x.exact === null) ? null : Math.ceil(Math.max(...kinds.map((x) => x.exact)) - 1e-9)) : v > 0 ? Math.ceil(remaining / v - 1e-9) : null; const end = weeks === null || !asOf ? '' : addDays(asOf, weeks * 7);
+    schedule = { types: kinds.map(({ exact, ...x }) => x), planned: s.planned, implemented: num(s.implemented), accepted: s.accepted, remaining, velocity: v, weeks, forecastEnd: end, due, delayDays: end && due ? daysBetween(due, end) : null };
+    if (weeks === null && remaining) A('RP-06', 'High', '受入の実績がなく完了時期を見積もれない', 'schedule', kinds.length ? `受入の実績がない形式: ${list(kinds.filter((x) => x.exact === null).map((x) => x.name))}` : `残り${remaining}件、週当たりの受入 ${v === null ? '不明' : `${v}件`}`, '受入の実績を測り、期限までに受け入れられる件数を確定する。', ROLE.pmo, '3.43', { status: '不明' });
+    else if (schedule.delayDays > 0) A('RP-06', schedule.delayDays > 14 ? 'High' : 'Medium', '現在の受入速度では納期に間に合わない', 'schedule', `${kinds.length ? `${kinds.map((x) => `${x.name} 残り${x.remaining}件・${x.weeks}週${x.hit === null ? '' : `（必要な週${x.needPerWeek}件に届いた週 ${x.hit}/${x.observed}）`}`).join('、')}。最も遅い形式に合わせて${weeks}週` : `残り${remaining}件 ÷ 週${v}件 ＝ ${weeks}週`}。完了見込み ${end}、納期 ${due}（${schedule.delayDays}日超過）`, '範囲の縮小・審査枠の追加・延期を比較し、期限前に決める。', ROLE.pm, '2.23');
     if (schedule.implemented !== null && schedule.implemented - s.accepted >= Math.max(5, s.planned * 0.2)) A('RP-07', 'Medium', '実装済みで受け入れていない成果が積み上がっている', 'schedule', `実装済み${schedule.implemented}件、受入済み${s.accepted}件`, '進捗は受入済みで報告し、検証待ちを先に解消する。', ROLE.pmo, '2.16');
+  }
+  // 件数の矛盾。矛盾があれば納期の見込みに使わない
+  let clash = false;
+  if (s) {
+    const im = num(s.implemented); const ac = num(s.accepted); const pl = num(s.planned); const o = num(s.opening); const why = [im !== null && ac !== null && ac > im ? `受入${ac}件が実装${im}件を超える` : '', pl !== null && ac !== null && ac > pl ? `受入${ac}件が計画${pl}件を超える` : '', pl !== null && im !== null && im > pl ? `実装${im}件が計画${pl}件を超える` : ''].filter(has);
+    if (why.length) { clash = true; A('RP-15', 'High', '計画・実装・受入の件数が矛盾している', 'schedule', why.join('、'), '範囲の変更か数え方の違いかを確かめ、同じ単位で数え直す。', ROLE.pmo, '2.16'); }
+    else if (o !== null && ac !== null && o - (num(s.reopened) || 0) + (num(s.newAccepted) || 0) !== ac) { clash = true; A('RP-15', 'Medium', '受入の件数が前回からの増減と合わない', 'schedule', `期首${o}−再開${num(s.reopened) || 0}＋新規${num(s.newAccepted) || 0}＝${o - (num(s.reopened) || 0) + (num(s.newAccepted) || 0)}件、期末の報告 ${ac}件`, '再開した分と新しく受け入れた分を番号で照合する。', ROLE.pmo, '2.16'); }
   }
   // 費用: 発生済み＋契約確定＋残作業
   let budget = null; const b = p.budget;
   if (b && num(b.limit) !== null) {
     const miss = [['actual', '発生済み'], ['committed', '契約確定'], ['remaining', '残作業']].filter(([k]) => num(b[k]) === null).map((x) => x[1]); const eac = miss.length ? null : sum([b.actual, b.committed, b.remaining]); budget = { missing: miss, unit: b.unit || '万円', limit: b.limit, reserve: num(b.reserve), actual: b.actual, committed: b.committed, remaining: b.remaining, eac, over: eac === null ? null : eac - b.limit, price: num(b.price), margin: num(b.price) !== null && eac !== null ? b.price - eac : null };
+    const rv = num(b.reserve); const extra = sum(arr(p.risks).filter((r) => r.state !== '発生済み').map((r) => num(r.avoidable) || 0));
+    budget.reserveUsed = eac === null || rv === null ? null : Math.min(rv, Math.max(0, eac - (b.limit - rv))); budget.loss = eac === null || num(b.price) === null ? null : Math.max(0, eac - b.price); budget.overWithRisk = eac === null || !extra ? null : eac + extra - b.limit;
+    if (budget.reserveUsed > 0) A('RP-13', 'Medium', '完了までに予備を使う見込み', 'budget', `見込み${eac}${budget.unit}、予備を除く枠${b.limit - rv}${budget.unit}。予備${rv}${budget.unit}のうち${budget.reserveUsed}${budget.unit}を使う${budget.overWithRisk > 0 ? `。台帳のリスクがすべて起きた場合の超過 ${budget.overWithRisk}${budget.unit}` : ''}`, '予備を何に使うかを決め、残りの不確実さに足りるかを確かめる。', ROLE.pm, '2.10');
+    if (budget.loss > 0) A('RP-14', 'High', '完了見込みが契約額を超える', 'budget', `見込み${eac}${budget.unit}、契約額${b.price}${budget.unit}（${budget.loss}${budget.unit}の赤字）`, '範囲の変更の合意、契約額の見直し、赤字の承認のどれで進めるかを決める。', ROLE.sponsor, '2.10');
     if (eac === null) A('RP-10', 'Medium', '費用の入力が欠けており、完了見込みを計算できない', 'budget', `未入力: ${miss.join('、')}`, '欠けている費用を確かめて入力する。', ROLE.pm, '2.10', { status: '不明' });
     else if (budget.over > 0) A('RP-05', budget.over > b.limit * 0.1 ? 'High' : 'Medium', '完了見込みが予算を超える', 'budget', `発生済み${b.actual}＋契約確定${b.committed}＋残作業${b.remaining}＝${eac}${budget.unit}、予算${b.limit}${budget.unit}（${budget.over}${budget.unit}超過）`, '重複計上を確認し、範囲・予備・増額のどれで補うか決裁を受ける。', ROLE.pm, '2.10');
   }
@@ -550,15 +816,20 @@ export function predictRisks(p, metricsIn = null) {
     const advice = r.intolerable ? '費用に関係なく対策' : be === null ? '費用の入力待ち' : prob === null ? `発生確率が${be}%を超えるなら対策` : prob >= be ? '対策する' : '対策費が期待値を上回る';
     const left = has(r.deadline) && asOf ? daysBetween(asOf, r.deadline) : null;
     if (!has(r.owner) || !has(r.trigger)) A('RP-08', 'Medium', 'リスクに担当者か兆候がない', r.id, `${r.id}「${r.title}」`, '兆候・手を打つ時点・担当を決める。', ROLE.pm, '2.19');
+    if (r.intolerable && !(r.state === '効果確認済み' && has(r.verifiedBy))) A('RP-16', 'High', '許容しないリスクの対策の効果を確かめていない', r.id, `${r.id}「${r.title}」: 対策の状況 ${r.state || '空欄'}${r.state === '効果確認済み' ? '、確かめた人 空欄' : ''}、期限 ${r.deadline || '空欄'}`, '費用にかかわらず対策し、効果を確かめた人を記録する。', r.owner || ROLE.pm, '2.19');
     if (left !== null && left <= 7) A('RP-09', r.intolerable ? 'High' : 'Medium', left < 0 ? '対策の期限を過ぎている' : '対策の期限が7日以内', r.id, `${r.id}「${r.title}」期限 ${r.deadline}`, `選択肢が消える前に決める。${advice}。`, r.owner || ROLE.pm, '2.19');
     return { ...r, breakEven: be, advice, daysLeft: left };
   }).sort((x, y) => (y.intolerable ? 1 : 0) - (x.intolerable ? 1 : 0) || (x.daysLeft ?? 9999) - (y.daysLeft ?? 9999) || cmp(x.id, y.id));
+  // 不具合が集まっている要求
+  const placed = arr(p.defects).filter((d) => has(d.reqId)); const hotspots = uniq(placed.map((d) => d.reqId)).map((id) => { const l = placed.filter((d) => d.reqId === id); return { id, count: l.length, total: placed.length, rate: pct(l.length, placed.length), major: l.filter((d) => ['Critical', 'High'].includes(d.severity)).length }; }).sort((x, y) => y.count - x.count || cmp(x.id, y.id));
+  if (hotspots[0] && hotspots[0].count >= 3 && hotspots[0].rate >= 50) A('RP-18', 'Medium', '不具合が1つの要求に集まっている', hotspots[0].id, `${hotspots[0].id}: ${hotspots[0].count}/${hotspots[0].total}件（${hotspots[0].rate}%）`, '要求の書き方・決定表・生成の設定のどれが原因かを先に調べる。', ROLE.qa, '3.2');
   const lv = (l) => (l.some((f) => ['Critical', 'High'].includes(f.severity)) ? '高' : l.length ? '中' : '低');
   // 問題の所見がなくても、入力が欠けていれば「低」とはせず「不明」とする
   const area = (ids, ok, gap) => { const l = lv(F.filter((f) => ids.includes(f.ruleId) && f.status !== '不明')); const open = F.some((f) => ids.includes(f.ruleId) && f.status === '不明'); return !ok ? '不明' : l !== '低' ? l : gap || open ? '不明' : '低'; };
   const late = schedule && (schedule.weeks === null ? schedule.remaining > 0 : schedule.remaining > 0 && schedule.delayDays === null);
-  const levels = { 納期: schedule && schedule.weeks === null && schedule.remaining > 0 ? '高' : area(['RP-06', 'RP-07'], !!schedule, late), 品質: area(['RP-03'], seen.rework), 費用: area(['RP-05', 'RP-04'], (budget && budget.eac !== null) || seen.verify, budget && budget.eac === null), 検証能力: area(['RP-01', 'RP-02'], seen.wait || (capacity && capacity.inflow !== null), seen.waitGap || (capacity && (capacity.inflow === null || capacity.backlog === null))) };
-  return { available: !!(t || cp || s || b || arr(p.risks).length), levels, signals, capacity, schedule, budget, register, findings: sortFindings(F) };
+  const levels = { 納期: schedule && schedule.weeks === null && schedule.remaining > 0 ? '高' : area(['RP-06', 'RP-07', 'RP-12'], !!schedule || !!plan, late), 品質: area(['RP-03', 'RP-17'], seen.rework || seen.escaped), 費用: area(['RP-05', 'RP-04', 'RP-13', 'RP-14'], (budget && budget.eac !== null) || seen.verify, budget && budget.eac === null), 検証能力: area(['RP-01', 'RP-02', 'RP-11'], types.length > 0 || retest || seen.wait || (capacity && capacity.inflow !== null), seen.waitGap || (capacity && (capacity.inflow === null || capacity.backlog === null))) };
+  if (clash) levels.納期 = '不明';
+  return { types, retest, plan, hotspots, available: !!(t || cp || s || b || types.length || plan || arr(p.risks).length), levels, signals, capacity, schedule, budget, register, findings: sortFindings(F) };
 }
 
 // ---- 協力会社 ----
@@ -573,8 +844,16 @@ export function checkVendors(p) {
     if (outside.length) A('VN-02', 'High', '契約範囲外のAIツールを使っている', v.id, `${v.name}: ${list(outside)}`, '該当ツールの組合せを利用対象から外し、使った成果物を特定する。', ROLE.gov, '2.1');
     const undeclared = used.filter((t) => d.aiUsed === true && !arr(d.tools).includes(t));
     if (undeclared.length) A('VN-10', 'Medium', '申告にないAIツールの実行記録がある', v.id, `${v.name}: ${list(undeclared)}`, '申告を訂正させ、利用明細と突合する。', ROLE.vendor, '5.10');
-    const subs = arr(v.subs).filter((s) => !arr(c.approvedSubs).includes(s));
+    const subs = arr(v.subs).filter((s) => c.subcontract === '禁止' || !arr(c.approvedSubs).includes(s));
     if (subs.length) A('VN-04', 'High', '承認していない再委託先がある', v.id, `${v.name}: ${list(subs)}（契約: 再委託${c.subcontract || '条件不明'}）`, '当該作業を保留し、再委託の承認と条件の展開を確認する。', ROLE.legal, '2.1');
+    if (v.contract && c.aiAllowed === true) {
+      const a = v.actual || {}; const yn = (x, y, n) => (x ? y : n); const differ = []; const missing = [];
+      for (const [k, label, bad, show] of [['training', '学習への利用', () => c.training === false && a.training === true, (x) => yn(x, 'あり', 'なし')], ['retentionDays', '保持期間', () => num(a.retentionDays) > num(c.retentionDays), (x) => `${x}日`], ['region', '処理する場所', () => String(c.region).trim() !== String(a.region).trim(), (x) => x], ['logs', '記録の提出', () => c.logs === true && a.logs === false, (x) => yn(x, '可', '不可')], ['deletion', '終結時の削除', () => c.deletion === true && a.deletion === false, (x) => yn(x, '可', '不可')]]) {
+        if (!has(c[k]) || !has(a[k])) missing.push(`${label}（${!has(c[k]) ? '契約' : '実際の設定'}）`); else if (bad()) differ.push(`${label}: 契約 ${show(c[k])}、実際 ${show(a[k])}`);
+      }
+      if (differ.length) A('VN-14', 'High', '情報の取扱いが契約の条件と違う', v.id, `${v.name}: ${differ.join('、')}`, '該当する利用を止め、設定を直すか契約責任者の承認を受ける。', ROLE.sec, '2.1');
+      if (missing.length) A('VN-15', 'Medium', '情報の取扱いの条件を照合できない', v.id, `${v.name}: ${missing.join('、')}が未入力`, '契約の条件と実際の設定を取り寄せて入力する。', ROLE.sec, '2.5', { status: '不明' });
+    }
     const blank = [[!has(v.name), '会社名'], [v.contract && !has(c.aiAllowed), '契約のAI利用'], [!has(d.aiUsed), '申告のAI利用'], [c.aiAllowed === true && used.length > 0 && !Array.isArray(c.tools), '契約のツール']].filter((x) => x[0]).map((x) => x[1]);
     if (blank.length) A('VN-12', 'Medium', '契約か申告の入力がなく照合できない', v.id, `${v.name || v.id}: ${blank.join('、')}が未入力`, '契約と申告を取り寄せて入力する。', ROLE.vendor, '2.1', { status: '不明' });
     if (!arr(v.deliverables).length) A('VN-13', 'Medium', '納入物の登録がなく照合できない', v.id, `${v.name || v.id}: 納入物 0件`, '納入物・版・識別値を登録する。', ROLE.vendor, '5.10', { status: '不明' });
@@ -599,23 +878,43 @@ export function checkVendors(p) {
 // ---- スキル・体制 ----
 export function assessSkills(p, cat) {
   const F = []; const A = (...x) => F.push(finding('スキルマネジメント', ...x)); const people = arr(p.people); const needs = arr(p.roleNeeds);
-  const name = (id) => cat.roles.find((r) => r.id === id)?.name || id;
+  const name = (id) => cat.roles.find((r) => r.id === id)?.name || id; const asOf = p.project?.asOf || '';
+  const evaluated = (x) => (!has(x.assessedAt) || !has(x.evaluator) ? '実演の評価日か評価者が空欄' : same(x.evaluator, x.id) ? '評価者が本人' : has(x.reassessDue) && has(asOf) && x.reassessDue < asOf ? `再評価の期限 ${x.reassessDue} を過ぎている` : '');
+  const total = (x) => sum(Object.values(x.hours || {})); const overtime = (x) => num(x.weeklyHours) !== null && total(x) > num(x.weeklyHours);
   const roles = needs.map((n) => {
     const lvl = n.requiredLevel || 2; const cand = people.filter((x) => num(x.levels?.[n.role]) > 0);
-    const q = cand.filter((x) => x.levels[n.role] >= lvl && !x.trainee); const main = q.filter((x) => x.deputyFor !== n.role); const hours = sum(q.map((x) => num(x.hours?.[n.role]) || 0)); const need = num(n.hours);
+    const q = cand.filter((x) => x.levels[n.role] >= lvl && !x.trainee && !(x.deputyFor === n.role && has(x.deputyUntil) && has(asOf) && x.deputyUntil < asOf));
+    // 審査する役割は、変更ごとに作成者を除いて数え、最も少ない人数で見る
+    const each = ['R08', 'R11'].includes(n.role) ? arr(p.changes).map((c) => q.filter((x) => !same(x.id, c.author)).length) : []; const heads = Math.min(q.length, ...each); const rated = q.filter((x) => evaluated(x) === ''); const main = q.filter((x) => x.deputyFor !== n.role); const hours = sum(q.map((x) => num(x.hours?.[n.role]) || 0)); const need = num(n.hours);
     let state = '充足';
     if (!q.length) { state = cand.length ? '段階不足' : '不在'; A('SK-01', n.critical ? 'High' : 'Medium', cand.length ? '必要な段階に達した担当がいない' : '担当がいない', n.role, `${name(n.role)}: 必要 第${lvl}段階、該当0人${cand.length ? `（最高 第${Math.max(...cand.map((x) => x.levels[n.role]))}段階）` : ''}`, '外部か別チームの有資格者を確保し、できるまで対象範囲を縮小または保留する。', ROLE.pm, '5.3'); }
+    else if (!heads) { state = '不在'; A('SK-01', n.critical ? 'High' : 'Medium', '変更の作成者しか担当できない', n.role, `${name(n.role)}: 有資格者 ${list(q.map((x) => x.id))} は対象の変更の作成者`, '作成者でない有資格者を確保する。', ROLE.pm, '5.22'); }
     else if (need === null) { state = '時間未確認'; A('SK-05', 'Medium', '必要な時間が未入力で、充足を確認できない', n.role, `${name(n.role)}: 確保${hours}時間、必要な時間 空欄`, '必要な時間を見積もり、確保時間と比べる。', ROLE.pm, '5.21', { status: '不明' }); }
     else if (hours < need) { state = '時間不足'; A('SK-02', n.critical ? 'High' : 'Medium', '有資格者の確保時間が足りない', n.role, `${name(n.role)}: 必要${need}時間、確保${hours}時間（${round(need - hours, 1)}時間不足）`, '別の有資格者への移管、変更の次週送り、育成のどれかを選ぶ。育成中の時間は算入しない。', ROLE.pm, '5.21'); }
-    else if (q.length < 2) { state = '代行なし'; A('SK-03', n.critical ? 'High' : 'Low', '不在時の代行者がいない', n.role, `${name(n.role)}: 有資格者 ${main[0]?.id || q[0].id} の1人`, '作成者でない代行者を決め、対象・期間・発動条件を記録する。', ROLE.pm, '5.22'); }
-    return { role: n.role, name: name(n.role), requiredLevel: lvl, critical: !!n.critical, needHours: need, hours, qualified: q.map((x) => x.id), candidates: cand.map((x) => ({ id: x.id, level: x.levels[n.role], trainee: !!x.trainee })), state };
+    else if (heads < 2) { state = '代行なし'; A('SK-03', n.critical ? 'High' : 'Low', '不在時の代行者がいない', n.role, q.length < 2 ? `${name(n.role)}: 有資格者 ${main[0]?.id || q[0].id} の1人` : `${name(n.role)}: 有資格者${q.length}人のうち、変更の作成者を除くと1人`, '作成者でない代行者を決め、対象・期間・発動条件を記録する。', ROLE.pm, '5.22'); }
+    else if (q.some((x) => overtime(x))) state = '時間超過';
+    const assigned = q.filter((x) => arr(x.assigned).includes(n.role));
+    if (q.length && !assigned.length) A('SK-07', 'Medium', '有資格者はいるが、誰も割り当てていない', n.role, `${name(n.role)}: 割当て候補 ${list(q.map((x) => x.id))}`, '候補の空き時間を確かめ、担当を決める。', ROLE.pm, '5.2');
+    return { rated: rated.length, assigned: assigned.map((x) => x.id), role: n.role, name: name(n.role), requiredLevel: lvl, critical: !!n.critical, needHours: need, hours, qualified: q.map((x) => x.id), candidates: cand.map((x) => ({ id: x.id, level: x.levels[n.role], trainee: !!x.trainee })), state };
   });
+  // 影響度とAI利用から必要になる役割
+  const aiUsed = arr(p.aiRuns).length > 0 || arr(p.changes).some((c) => c.aiUsed); const must = ['R03', 'R08', 'R11', ...(p.project?.impact === '大' ? ['R12'] : []), ...(aiUsed ? ['R05'] : [])];
+  const unlisted = needs.length ? must.filter((r) => !needs.some((n) => n.role === r)).sort(cmp) : [];
+  for (const r of unlisted) A('SK-06', 'High', 'この案件に必要な役割が登録されていない', r, `${name(r)}: 影響度「${p.project?.impact || '未入力'}」、AI利用${aiUsed ? 'あり' : 'なし'}`, '必要な段階と時間を決めて登録する。', ROLE.pm, '5.2');
+  const holders = people.filter((x) => needs.some((n) => num(x.levels?.[n.role]) >= (n.requiredLevel || 2))); const unrated = holders.filter((x) => evaluated(x) !== '');
+  if (holders.length > 1 && holders.every((x) => !has(x.assessedAt) && !has(x.evaluator))) A('SK-08', 'Medium', '力量の実演の記録がない', 'people', `有資格とした${holders.length}人すべてで、評価日と評価者が空欄`, '本人以外の評価者が実演を確かめ、評価日と再評価日を記録する。', ROLE.pm, '5.25', { status: '不明' });
+  else for (const x of unrated) A('SK-08', 'Medium', '力量の実演を確かめられない', x.id, `${x.id}: ${evaluated(x)}`, '本人以外の評価者が実演を確かめ、評価日と再評価日を記録する。', ROLE.pm, '5.25', { status: '不明' });
+  for (const x of people.filter(overtime)) A('SK-09', 'High', '1人の担当時間の合計が稼働できる時間を超えている', x.id, `${x.id}: 担当の合計 ${round(total(x))}時間、稼働できる時間 ${x.weeklyHours}時間（${round(total(x) - x.weeklyHours)}時間超過）`, '担当を減らすか、別の有資格者へ移す。', ROLE.pm, '5.21');
   for (const x of people) for (const c of cat.roleConflicts) {
     const asg = arr(x.assigned); if (asg.includes(c.a) && asg.includes(c.b)) A('SK-04', 'High', '兼務させない役割を同じ人が担当している', x.id, `${x.id}: ${name(c.a)}と${name(c.b)}。${c.reason}`, 'どちらかを別の人に割り当てる。少人数なら別チームのQAか共通審査部門を使う。', ROLE.pm, '5.2');
   }
+  // 出荷判定に使う体制の状態
+  const key = roles.filter((r) => r.critical); const conflict = F.filter((f) => f.ruleId === 'SK-04').map((f) => `${f.target} 兼務`);
+  const gone = key.filter((r) => ['不在', '段階不足'].includes(r.state)).map((r) => `${r.name} ${r.state}`); const vague = [...unlisted.map((r) => `${name(r)} 未登録`), ...key.filter((r) => r.qualified.length && !r.assigned.length).map((r) => `${r.name} 割当てなし`), ...key.filter((r) => r.qualified.length && !r.rated).map((r) => `${r.name} 実演の記録なし`)];
+  const staffing = !needs.length ? { state: 'unknown', evidence: '必要な役割の入力なし' } : gone.length || conflict.length ? { state: 'ng', evidence: list([...gone, ...conflict], 4) } : vague.length ? { state: 'unknown', evidence: list(vague, 4) } : { state: 'ok', evidence: `重要な役割${key.length}件に有資格の担当あり` };
   const ROLE_DEMO = Object.fromEntries(cat.roles.map((r) => [r.id, r.demo]));
   const training = roles.flatMap((r) => { const t = r.candidates.filter((x) => x.level < r.requiredLevel || x.trainee).sort((a, b) => b.level - a.level)[0]; return ['段階不足', '時間不足', '代行なし'].includes(r.state) && t ? [{ role: r.role, name: r.name, person: t.id, from: t.level, to: Math.max(r.requiredLevel, t.level), demo: ROLE_DEMO[r.role], steps: ['1〜30日: 支援付きで実案件の一部を担当', '31〜60日: 模擬課題を単独で実施し、評価者2人が採点', `61〜90日: 実演「${ROLE_DEMO[r.role]}」で判定`] }] : []; });
-  return { available: needs.length > 0, roles, people, training, fulfilled: roles.filter((r) => r.state === '充足').length, findings: sortFindings(F) };
+  return { available: needs.length > 0, staffing, roles, people, training, fulfilled: roles.filter((r) => r.state === '充足').length, findings: sortFindings(F) };
 }
 
 // ---- ナレッジ照合 ----
@@ -629,37 +928,44 @@ export function matchKnowledge(findings, cases) {
 export function releaseDecision(p, ctx) {
   const { audit, trace, gates, guard, vendors } = ctx; const cond = Object.fromEntries(gates.gates.flatMap((g) => g.conditions).map((c) => [c.id, c]));
   const worst = (...l) => (l.some((c) => c.state === 'ng') ? 'ng' : l.some((c) => c.state === 'unknown') ? 'unknown' : 'ok');
-  const comb = (id, label, owner, ...l) => ({ id, label, owner, state: worst(...l), evidence: l.filter((c) => c.state !== 'ok' && c.state !== 'na').map((c) => c.evidence).filter(has).join('／') || l.map((c) => c.evidence).filter(has).join('／') });
-  const major = [...guard.findings, ...vendors.findings].filter((f) => ['Critical', 'High'].includes(f.severity));
+  const say = (c) => (c.source === '申告' && has(c.evidence) && c.state !== 'ok' ? `「${c.label}」${c.evidence}` : c.evidence);
+  const comb = (id, label, owner, ...l) => ({ id, label, owner, state: worst(...l), evidence: uniq(l.filter((c) => c.state !== 'ok' && c.state !== 'na').map(say).filter(has)).join('／') || uniq(l.map(say).filter(has)).join('／') });
+  const heavy = (f) => ['Critical', 'High'].includes(f.severity); const major = [...guard.findings, ...vendors.findings, ...trace.findings.filter((f) => f.ruleId === 'TR-17')].filter(heavy);
+  // ソース走査の指摘と、人が採用したAIの所見。処理が済んだものは除く
+  const extra = [...arr(p.sourceFindings).filter((f) => heavy(f) && !settled(p, f)), ...arr(p.aiFindings).filter((f) => heavy(f) && (p.findingStatus || {})[findingKey(f)]?.status === '採用')];
+  const secret = (f) => ['SC-01', 'SC-02'].includes(f.ruleId); const told = (l, ok) => (l.length ? { state: 'ng', evidence: `未処理の指摘 ${l.length}件: ${list(l.map((f) => `${f.target} ${f.title}`), 2)}` } : { state: 'ok', evidence: ok });
+  const scanned = told(extra.filter(secret), Array.isArray(p.sourceFindings) ? 'ソース走査に未処理の認証情報なし' : 'ソース走査は未実施'); const others = told(extra.filter((f) => !secret(f)), '');
   // 記録がないこと・不明なことを「不一致なし」と読まない
   const gaps = [
-    ...[...guard.findings, ...vendors.findings, ...trace.findings.filter((f) => ['TR-10', 'TR-13', 'TR-14'].includes(f.ruleId))].filter((f) => f.status === '不明' || f.ruleId === 'TR-10').map((f) => `${f.target} ${f.title}`),
+    ...[...guard.findings, ...vendors.findings, ...trace.findings.filter((f) => ['TR-10', 'TR-13', 'TR-14', 'TR-18'].includes(f.ruleId))].filter((f) => f.status === '不明' || f.ruleId === 'TR-10').map((f) => `${f.target} ${f.title}`),
     ...(guard.controlTest?.denyPlanned ? [] : ['禁止操作の遮断試験の記録がない']),
     ...(arr(guard.areas).filter((a) => a.state === '未入力').length ? [`統制の入力がない: ${list(arr(guard.areas).filter((a) => a.state === '未入力').map((a) => a.name), 2)}`] : []),
   ];
-  const early = (id) => { const g = gates.gates.find((x) => x.id === id); return arr(g?.conditions).filter((c) => c.state === 'ng' || c.state === 'unknown').map((c) => ({ ...c, evidence: `${id}「${c.label}」${c.state === 'ng' ? '不成立' : '未確認'}${has(c.evidence) ? `（${c.evidence}）` : ''}` })); };
+  const early = (id) => { const g = gates.gates.find((x) => x.id === id); return arr(g?.conditions).filter((c) => c.state === 'ng' || c.state === 'unknown').map((c) => ({ ...c, source: '自動', evidence: `${id}「${c.label}」${c.state === 'ng' ? '不成立' : '未確認'}${has(c.evidence) ? `（${c.evidence}）` : ''}` })); };
   const aiState = !guard.available ? { state: 'unknown', evidence: 'AI利用の記録なし' } : major.length ? { state: 'ng', evidence: `Critical・High ${major.length}件: ${list(uniq(major.map((f) => `${f.target} ${f.title}`)), 2)}` } : gaps.length ? { state: 'unknown', evidence: `確認できない項目 ${gaps.length}件: ${list(gaps, 2)}` } : { state: 'ok', evidence: '利用範囲・協力会社とも重大な不一致なし' };
   const checklist = [
     comb('RL-1', '審査・試験・配布物が同じ版で対応している', ROLE.arch, cond['G3-3'], cond['G2-4']),
     comb('RL-2', '要求から試験結果まで追跡できる', ROLE.ba, cond['G3-7'], ...early('G1')),
     comb('RL-3', '必須試験の欠落・不合格・実行エラーがない', ROLE.qa, cond['G2-1']),
-    comb('RL-4', '重大な不適合が残っていない', ROLE.qa, cond['G2-2']),
+    comb('RL-4', '重大な不適合が残っていない', ROLE.qa, cond['G2-2'], others),
     comb('RL-5', '独立レビューと制御変更の承認がそろっている', ROLE.arch, cond['G2-3'], cond['G2-5']),
-    comb('RL-6', '結合・非機能の結果を照合した', ROLE.qa, cond['G3-4'], cond['G3-2']),
-    comb('RL-7', '依存部品・ライセンス・秘密情報に未解決がない', ROLE.sec, cond['G2-6']),
+    comb('RL-6', '結合・非機能の結果を照合した', ROLE.qa, cond['G3-4'], cond['G3-2'], cond['G3-8'], cond['G3-9']),
+    comb('RL-7', '依存部品・ライセンス・秘密情報に未解決がない', ROLE.sec, cond['G2-6'], scanned),
     comb('RL-8', 'AI利用範囲・協力会社・再委託先を確認した', ROLE.gov, aiState, ...early('G0')),
     comb('RL-9', '残留リスクに受容者・期限がある', ROLE.pm, cond['G3-5']),
     comb('RL-10', '切戻し・運用の準備が整っている', ROLE.ops, cond['G3-6']),
+    comb('RL-11', '審査・QA・利用承認などの重要な役割がそろっている', ROLE.pm, ctx.skills?.staffing || { state: 'unknown', evidence: '体制の入力なし' }),
   ];
   const ng = checklist.filter((c) => c.state === 'ng'); const uk = checklist.filter((c) => c.state === 'unknown');
   const recommendation = ng.length ? '出荷保留の勧告' : uk.length ? '出荷保留の勧告（確認待ち）' : '出荷可の勧告';
   // 分離の検討: 不足がある要求に関係しない変更
-  const badReq = new Set(trace.rows.filter((r) => r.gaps.some((g) => g.startsWith('合格未確認') || g === '必須試験なし')).map((r) => r.reqId));
-  const badChange = new Set(trace.findings.filter((f) => ['TR-05', 'TR-06', 'TR-07', 'TR-08', 'TR-09', 'TR-11'].includes(f.ruleId)).map((f) => f.target));
+  const badReq = new Set(trace.rows.filter((r) => r.gaps.some((g) => g.startsWith('合格未確認') || g.startsWith('前の版') || ['必須試験なし', '試験がすべて対象外'].includes(g))).map((r) => r.reqId));
+  const badChange = new Set(trace.findings.filter((f) => ['TR-05', 'TR-06', 'TR-07', 'TR-08', 'TR-09', 'TR-11', 'TR-17', 'TR-19', 'TR-20', 'TR-21'].includes(f.ruleId)).map((f) => f.target));
   const changes = arr(p.changes).map((c) => ({ id: c.id, title: c.title, hold: arr(c.reqIds).some((r) => badReq.has(r)) || badChange.has(c.id) }));
   const held = changes.filter((c) => c.hold); const free = changes.filter((c) => !c.hold);
   const split = ng.length && held.length && free.length ? { hold: held.map((c) => c.id), candidates: free.map((c) => c.id), note: '分離後は新しい候補版になる。共通部品・配布単位・業務手順の共有を確認し、必要な試験をやり直す。現在の合格結果は引き継がない。' } : null;
-  const d = p.release?.decision || {}; const stale = has(d.result) && has(d.version) && d.version !== (p.project?.candidateVersion || ''); const decided = has(d.result) && has(d.by) && !stale; const diverge = decided && (d.result === '出荷可') !== (recommendation === '出荷可の勧告'); const F = [];
+  const d = p.release?.decision || {}; const stale = has(d.result) && has(d.version) && d.version !== (p.project?.candidateVersion || ''); const power = has(d.by) ? authority(p, d.by, 'ship') : { state: 'unknown', why: '' }; const decided = has(d.result) && has(d.by) && !stale && power.state !== 'ng'; const diverge = decided && (d.result === '出荷可') !== (recommendation === '出荷可の勧告'); const F = [];
+  if (has(d.result) && has(d.by) && power.state !== 'ok') F.push(finding('リリース判定支援', 'RL-22', power.state === 'ng' ? 'High' : 'Medium', power.state === 'ng' ? '出荷を決める権限のない人が決裁している' : '決裁者に権限があるか確かめられない', 'decision', power.why, '決裁の権限を持つ人が決め直す。', ROLE.pm, 'A10', power.state === 'ng' ? {} : { status: '不明' }));
   if (diverge && d.result === '出荷可') F.push(finding('リリース判定支援', 'RL-20', 'High', '勧告と異なる出荷決定が記録されている', 'decision', `勧告「${recommendation}」、決定「${d.result}」（${d.by}）。理由: ${d.reason || '空欄'}`, '未成立の条件、影響、受容者、期限を顧客への報告に含める。', ROLE.pm, '2.22'));
   if (decided && !has(d.reason)) F.push(finding('リリース判定支援', 'RL-21', 'Medium', '決定の理由が記録されていない', 'decision', `決定「${d.result}」（${d.by}）`, '理由・決定時刻・再判定条件を記録する。', ROLE.pm, '2.22'));
   return { available: audit.available || trace.available, recommendation, checklist, ng: ng.length, unknown: uk.length, split, decision: d, decided, stale, diverge, next: [...ng, ...uk].map((c) => ({ id: c.id, need: c.label, owner: c.owner, evidence: c.evidence })), findings: F };
@@ -674,9 +980,10 @@ export function analyzePmo(p, ctx) {
   if (audit.available && audit.verdict !== '受入可の勧告') add('PM-2', '提出された試験結果の受入を保留し、横展開の照合をするか', ROLE.arch, [`報告の合格率 ${audit.summary.reportedRate ?? '不明'}%、必須試験の充足率 ${audit.summary.sufficiency ?? '不明'}%`, ...audit.reasons], ['当該版を保留し、同じ設定を使った成果物も照合', '不足分だけ追加実行'], '当該版を保留し、同じ設定を使った成果物も照合', '必須条件を確認できない版が取り込まれる', 1, '2.22');
   if (vendors.vendors.some((v) => v.verdict === '受入保留')) add('PM-3', '照合が済むまで協力会社の納入を保留するか', ROLE.pm, vendors.findings.filter((f) => ['Critical', 'High'].includes(f.severity)).slice(0, 3).map((f) => f.evidence), ['不一致のある納入単位だけ保留', '全納入を保留'], '不一致のある納入単位だけ保留', '契約外の利用や版違いを含む成果が受け入れられる', 2, '2.5');
   if (has1(risks, 'RP-01') || has1(risks, 'RP-02') || has1(metrics, 'ME-02')) add('PM-4', '新規実装の投入を審査能力の範囲に抑えるか', ROLE.pm, [ev(risks, 'RP-01'), ev(risks, 'RP-02'), ev(metrics, 'ME-02')].filter(Boolean), [has(risks.capacity?.limit) ? `新規投入を週${risks.capacity.limit}件までに制限` : '新規着手を一時停止', '審査できる人を追加', '現状のまま継続'], has(risks.capacity?.limit) ? `新規投入を週${risks.capacity.limit}件までに制限` : '新規着手を一時停止', risks.capacity && risks.capacity.growth > 0 ? `滞留が週${risks.capacity.growth}件ずつ増える` : '滞留が増え、差分が古くなる', 3, '2.3');
-  if (has1(risks, 'RP-06')) add('PM-5', '納期・範囲・体制のどれを変えるか', ROLE.pm, [ev(risks, 'RP-06')], ['範囲を縮小して納期を守る', '審査枠を追加', '延期を顧客と協議'], '範囲を縮小して納期を守る', '納期の直前に超過が確定する', 5, '2.23');
-  if (has1(risks, 'RP-05') || has1(metrics, 'ME-03')) add('PM-6', '予算超過を範囲・予備・増額のどれで補うか', ROLE.sponsor, [ev(risks, 'RP-05'), ev(metrics, 'ME-03')].filter(Boolean), ['必須でない作業を延期', '予備を充当', '増額を上申'], '必須でない作業を延期', '次の発注時に選択肢が減る。必須の検証は削減の対象にしない', 5, '2.10');
+  if (has1(risks, 'RP-06') || risks.findings.some((f) => f.ruleId === 'RP-12' && f.severity === 'High')) add('PM-5', '納期・範囲・体制のどれを変えるか', ROLE.pm, [ev(risks, 'RP-06'), ev(risks, 'RP-12')].filter(Boolean), ['範囲を縮小して納期を守る', '審査枠を追加', '延期を顧客と協議'], '範囲を縮小して納期を守る', '納期の直前に超過が確定する', 5, '2.23');
+  if (has1(risks, 'RP-05') || has1(risks, 'RP-14') || has1(metrics, 'ME-03')) add('PM-6', '予算超過を範囲・予備・増額のどれで補うか', ROLE.sponsor, [ev(risks, 'RP-05'), ev(risks, 'RP-14'), ev(metrics, 'ME-03')].filter(Boolean), ['必須でない作業を延期', '予備を充当', '増額を上申'], '必須でない作業を延期', '次の発注時に選択肢が減る。必須の検証は削減の対象にしない', 5, '2.10');
   if (has1(metrics, 'ME-05')) add('PM-7', 'AI利用の範囲を据え置くか', ROLE.sponsor, [ev(metrics, 'ME-05')], ['範囲を据え置き、確認工数の削減を試す', '拡大', '従来方式へ戻す'], '範囲を据え置き、確認工数の削減を試す', '費用増のまま対象が広がる', 7, '3.6');
+  if (has1(metrics, 'ME-11') && metrics.expansion?.decision === '停止') add('PM-10', 'AI利用を止めて影響を調べるか', ROLE.sponsor, metrics.expansion.reasons, ['対象の利用を停止', '範囲を絞って継続'], '対象の利用を停止', '重大な違反の条件を残したまま利用が続く', 0, '3.6');
   if (skills.findings.some((f) => f.severity === 'High')) add('PM-8', '不足する審査者を確保するか、対象を縮小するか', ROLE.pm, skills.findings.filter((f) => f.severity === 'High').slice(0, 3).map((f) => f.evidence), ['別チーム・外部の有資格者を確保', '対象範囲を縮小'], '別チーム・外部の有資格者を確保', '独立した審査なしで重大な変更が進む', 5, '5.21');
   if (spec.openMajor) add('PM-9', '要求の未決事項に回答するか', ROLE.po, [`Critical・Highの指摘候補 ${spec.openMajor}件`], ['質問票に回答し、該当部分だけ実装を待つ', '回答を待たず仮定で進める'], '質問票に回答し、該当部分だけ実装を待つ', '誤った解釈のまま実装と試験が進む', 5, '1.7');
   const s = risks.schedule; const issues = arr(p.issues); const overdue = issues.filter((i) => i.status !== 'closed' && has(i.due) && asOf && i.due < asOf); const noOwner = issues.filter((i) => i.status !== 'closed' && !has(i.owner));
@@ -698,12 +1005,12 @@ export function analyze(p, cat, extraCases = []) {
   const audit = auditTests(p); const spec = reviewRequirements(p, cat); const trace = checkTrace(p, audit); const guard = checkGuardrails(p, cat);
   const gates = evaluateGates(p, cat, { audit, trace, spec, guard }); const diagnosis = diagnose(p, cat); const harness = diagnoseHarness(p, cat);
   const metrics = computeMetrics(p, audit, cat, guard); const risks = predictRisks(p, metrics); const vendors = checkVendors(p); const skills = assessSkills(p, cat);
-  const release = releaseDecision(p, { audit, trace, gates, guard, vendors }); const pmo = analyzePmo(p, { audit, guard, metrics, risks, vendors, skills, release, spec });
+  const release = releaseDecision(p, { audit, trace, gates, guard, vendors, skills }); const pmo = analyzePmo(p, { audit, guard, metrics, risks, vendors, skills, release, spec });
   const source = arr(p.sourceFindings); const imported = arr(p.aiFindings).map((f) => ({ ...f, status: '候補（AI）' }));
   const all = sortFindings([audit, spec, trace, guard, gates, diagnosis, harness, metrics, risks, vendors, skills, release, pmo].flatMap((r) => r.findings).concat(source, imported));
-  const st = p.findingStatus || {}; const withKey = all.map((f) => { const k = findingKey(f); const s = st[k] || {}; return { ...f, key: k, progress: s.status || '未対応', assignee: s.assignee || '', due: s.due || '', note: s.note || '' }; });
-  // 却下・解消で外せるのは指摘候補だけ。確定した所見は入力が直ったときに消える。AIの所見は人が採用するまで数えない
-  const active = withKey.filter((f) => (f.status === '候補（AI）' ? f.progress === '採用' : !(['却下', '解消'].includes(f.progress) && f.status.startsWith('候補'))));
+  const st = p.findingStatus || {}; const withKey = all.map((f) => { const k = findingKey(f); const s = st[k] || {}; return { ...f, key: k, progress: s.status || '未対応', assignee: s.assignee || '', due: s.due || '', note: s.note || '', by: s.by || '', settled: settled(p, f), basis: statusBasis(p, f) }; });
+  // AIの所見は人が採用するまで数えない。それ以外は、理由と判断者のある却下・解消だけを外す
+  const active = withKey.filter((f) => (f.status === '候補（AI）' ? f.progress === '採用' : !f.settled));
   const knowledge = matchKnowledge(active, [...cat.knowledge, ...extraCases]);
   return { audit, spec, trace, guard, gates, diagnosis, harness, metrics, risks, vendors, skills, release, pmo, knowledge, findings: withKey, active, counts: countSeverity(active) };
 }

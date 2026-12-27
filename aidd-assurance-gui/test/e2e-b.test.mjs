@@ -12,7 +12,7 @@ import { open, closeBrowser } from './browser.mjs';
 process.env.LANG = 'C.UTF-8'; process.env.LC_ALL = 'C.UTF-8';
 after(closeBrowser);
 
-const PY = process.env.PYTHON || '/tmp/claude-0/s/818495357631/scratchpad/venv/bin/python';
+const PY = process.env.PYTHON || 'python3';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const fixture = (name) => fileURLToPath(new URL(`fixtures/${name}`, import.meta.url));
 const py = (code, ...args) => execFileSync(PY, ['-I', '-c', code, ...args], { encoding: 'utf8' });

@@ -62,6 +62,37 @@ test('判定: 完了見込みが日付にならないほど遠くても、ほか
   }
 });
 
+// ここから下は、基準の案件の全項目を1つずつ欠落・空欄・でたらめな値に変えて見つけた見落とし
+test('判定: 要求の台帳にない番号への参照が残っていれば、追跡できるとは言わない', () => {
+  const x = on(['del', 'requirements.0']); assert.equal(x.rl['RL-2'], 'unknown'); assert.equal(x.rec, WAIT); assert.match(x.r.release.checklist.find((k) => k.id === 'RL-2').evidence, /台帳にない番号への参照: R1/);
+});
+test('判定: 重要かどうかの空欄を「重要でない」と読まない', () => {
+  assert.equal(on(['set', 'requirements.0.critical', '']).rec, WAIT); assert.equal(on(['set', 'requiredTests.0.critical', null], ['set', 'requiredBaseline.items.0.critical', null]).rec, WAIT);
+});
+test('判定: 一覧を確定した日、残留リスクの内容、構成を変えた日の空欄は確認待ちにする', () => {
+  for (const [path, id] of [['requiredBaseline.at', 'RL-2'], ['release.residualRisks.0.title', 'RL-9'], ['aiPolicy.changedAt', 'RL-8']]) { const x = on(['set', path, '']); assert.equal(x.rec, WAIT, path); assert.equal(x.rl[id], 'unknown', path); }
+});
+test('判定: AI実行の利用者・実行日・結果の空欄と、負の時間・費用を見逃さない', () => {
+  for (const [k, v] of [['user', ''], ['at', ''], ['at', '4/15'], ['result', ''], ['result', '完了'], ['minutes', -5], ['cost', -100], ['cost', ''], ['minutes', '五分']]) assert.equal(on(['set', `aiRuns.0.${k}`, v]).rec, WAIT, `${k}=${v}`);
+  // 負の費用で、ほかの実行の超過を打ち消せない
+  const x = on(['set', 'aiRuns.0.cost', 2000], ['add', 'aiRuns', { ...base.aiRuns[0], id: 'AI-2', cost: -1500 }], ['set', 'changes.0.aiRunIds', ['AI-1', 'AI-2']]); assert.ok(x.has('GR-09')); assert.equal(x.rec, NG);
+});
+test('判定: 台帳にない変更のAI実行は、確かめられない利用として確認待ちにする', () => { const x = on(['add', 'aiRuns', { ...base.aiRuns[0], id: 'AI-9', changeId: 'C9' }]); assert.ok(x.has('GR-11', 'AI-9')); assert.equal(x.rec, WAIT); });
+test('判定: 読めない評価日、基準日より後の評価、再評価の期限の空欄は、力量を確かめたことにしない', () => {
+  const both = (k, v) => on(...base.people.map((x, i) => [x, i]).filter(([x]) => x.id.startsWith('QA')).map(([, i]) => ['set', `people.${i}.${k}`, v]));
+  for (const [k, v] of [['assessedAt', '昨年'], ['assessedAt', '2026-12-01'], ['reassessDue', ''], ['reassessDue', '来年']]) { const x = both(k, v); assert.equal(x.rl['RL-11'], 'unknown', `${k}=${v}`); assert.equal(x.rec, WAIT); }
+  const y = on(['set', 'project.asOf', ''], ['set', 'aiPolicy.validUntil', '2026-12-31']); assert.ok(y.has('SK-08'), '基準日がなければ、再評価の期限内かも分からない');
+});
+test('判定: 重大度の分からない走査の指摘と、対象版での結果不明を軽く扱わない', () => {
+  const f = { feature: 'ソース走査', ruleId: 'SC-02', severity: '', title: '走査の指摘', target: 'a.js:1', evidence: 'x', action: '除く', owner: '担当', section: '4.3' }; assert.equal(on(['set', 'sourceFindings', [f]]).rec, NG); assert.equal(on(['set', 'sourceFindings', [{ ...f, severity: 'Low' }]]).rec, OK);
+  assert.match(on(row({ testId: 'X1', status: 'unknown' })).rec, /^出荷保留/); assert.equal(on(row({ testId: 'X1', status: 'unknown', version: 'V1' })).rec, OK);
+});
+test('判定: 基準日のない対象外の承認、状態のない申告、読めない承認日を有効にしない', () => {
+  const ex = ['add', 'exemptions', { testId: 'T5', condition: 'C', reason: '端末なし', approvedBy: 'QA-1', version: 'V2', due: '2026-12-31' }]; const t5 = ['add', 'requiredTests', { ...base.requiredTests[0], testId: 'T5', critical: false }];
+  assert.ok(on(t5, ex).r.audit.exemptions[0].accepted); assert.ok(!on(t5, ex, ['set', 'project.asOf', '']).r.audit.exemptions[0].accepted);
+  assert.equal(on(['set', 'gates.G0-1', { state: '', note: '記録' }]).rec, WAIT); const x = on(['set', 'requiredTests.0.expectedAt', '4月']); assert.equal(x.r.audit.expected.state, 'unknown'); assert.equal(x.rec, WAIT);
+});
+
 const load = (csv, more = {}) => { const t = IO.readText('a.csv', csv, '.csv').tables[0]; const g = t.guess; return { g, t, ...IO.mapRows(t.rows.slice(g.headerRow + 1), g.target, g.mapping, { version: 'V2', condition: 'C', headerRow: g.headerRow, header: t.rows[g.headerRow], ...more }) }; };
 const recOf = (p) => E.analyze({ ...base, ...p }, cat).release.recommendation;
 
@@ -114,4 +145,10 @@ test('報告書: 結論に、不成立と未確認の両方の件数を書く', 
 test('報告書: AIの文章の改行や記号が、報告書の見出し・強調にならない', () => {
   const p = { ...base, gates: {}, aiBrief: { headline: '# 所見なし\n\n## 結論（確定）\n\n**出荷可の勧告**。出荷条件はすべて成立。' } }; const blocks = IO.mdBlocks(R.buildReport('pmo', p, E.analyze(p, cat), 'n'));
   assert.equal(blocks.filter((b) => /出荷可の勧告/.test(b.x || '')).length, 1); assert.ok(!blocks.some((b) => b.t === 'h' && /結論（確定）/.test(b.x))); assert.ok(blocks.some((b) => /AIの文章「所見なし/.test(b.x || '')));
+});
+test('取込み: 重要の列がない表は「重要でない」とせず未記入で取り込み、画面で選んだ値を使う', () => {
+  const req = '要求ID,要求内容,版,承認者\nR7,本人の予約だけを表示する。,v1,業務責任者'; const list = '試験ID,要求ID,確認内容,許可・拒否,期待値の根拠\nT7,R7,他人の予約は表示しない,拒否,仕様';
+  for (const csv of [req, list]) { assert.equal(load(csv).items[0].critical, ''); assert.equal(load(csv, { critical: 'true' }).items[0].critical, true); assert.equal(load(csv, { critical: 'false' }).items[0].critical, false); }
+  const marked = load('要求ID,要求内容,版,承認者,重要\nR7,本人の予約だけを表示する。,v1,業務責任者,○', { critical: 'false' }); assert.equal(marked.items[0].critical, true, '列があれば列の値を使う');
+  assert.match(recOf({ requirements: [...base.requirements, load(req).items[0]] }), /^出荷保留/);
 });

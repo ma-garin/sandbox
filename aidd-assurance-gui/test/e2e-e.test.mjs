@@ -73,3 +73,11 @@ test('合否の列が2つある表は、使う列を選ぶまで取り込めな�
 test('画面を移ると、読み上げとキーボードの位置が本文の先頭に移る', () => withCases([make('PB', '案件A')], async ({ page }) => {
   await page.locator('nav a[href="#gates"]').click(); await page.locator('main h1', { hasText: 'ゲート' }).waitFor(); assert.equal(await page.evaluate(() => document.activeElement?.id), 'main');
 }));
+test('重要の列がない要求の表は、未記入の印を付けて取り込み、画面で一括して選べる', () => withCases([make('PC', '図書館')], async ({ page, go, main, verdict }) => {
+  const file = { name: 'req.csv', mimeType: 'text/csv', buffer: Buffer.from('要求ID,要求内容,版,承認者\nR7,本人の予約だけを表示する。,v1,業務責任者\n') };
+  assert.match(await verdict(), /出荷可の勧告/);
+  await go('import'); await page.locator('#files').setInputFiles(file); const pick = page.getByLabel('重要かどうか（列がないとき）'); assert.equal(await pick.inputValue(), '');
+  await page.getByRole('button', { name: '要求に取り込む' }).click(); await page.locator('main h1', { hasText: '要求仕様レビュー' }).waitFor(); assert.match(await main.innerText(), /R7[\s\S]{0,12}重要かどうか未記入/); assert.match(await verdict(), /出荷保留の勧告/);
+  await page.getByRole('button', { name: '元に戻す' }).first().click(); await go('import'); await page.locator('#files').setInputFiles(file); await pick.selectOption('true');
+  await page.getByRole('button', { name: '要求に取り込む' }).click(); await page.locator('main h1', { hasText: '要求仕様レビュー' }).waitFor(); const t = await main.innerText(); assert.doesNotMatch(t, /未記入/); assert.match(t, /R7[\s\S]{0,8}重要/);
+}));

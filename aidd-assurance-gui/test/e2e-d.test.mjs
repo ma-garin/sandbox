@@ -80,5 +80,5 @@ test('docs/CHECK.md の手順: 見本の試験結果と要求を取り込むと�
   await page.getByRole('button', { name: '試験結果に取り込む' }).click(); await page.locator('main h1', { hasText: 'AIテスト監査' }).waitFor(); assert.match(await line(), /必須試験の充足率 12\/13件 92\.3%/);
   await go('release'); assert.match(await line(), /出荷保留の勧告/); await page.getByRole('button', { name: '元に戻す' }).first().click(); await go('audit'); assert.match(await line(), /必須試験の充足率 9\/13件 69\.2%/);
   await go('import'); await page.locator('#files').setInputFiles(join(dir, 'requirements.csv')); await page.getByRole('button', { name: '要求に取り込む' }).click(); await page.locator('main h1', { hasText: '要求仕様レビュー' }).waitFor();
-  assert.match(await line(), /REQ-21 検索結果を適切に速く表示する.*承認者 空欄/); assert.match(await line(), /性能の要求に測定する条件が足りない/);
+  assert.match(await line(), /REQ-21 .{0,3}重要かどうか未記入 検索結果を適切に速く表示する.*承認者 空欄/); assert.match(await line(), /性能の要求に測定する条件が足りない/);
 }));

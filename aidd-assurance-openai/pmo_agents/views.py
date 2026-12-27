@@ -107,6 +107,8 @@ def _judgement(a: Data, area: Area) -> Data:
         return {**base, "判定理由": audit["reasons"], "提出の内訳": audit["summary"]["breakdown"],
                 "期待値の独立性": audit["independence"], "誤りの検出力": audit["mutation"],
                 "要求レビュー": _pick(a["spec"], "total", "flagged", "open", "openMajor"),
+                "設計の点検": {**_pick(a["spec"]["designs"], "total", "read"), "findings": len(a["spec"]["designs"]["findings"])},
+                "生成の設定ごとの手戻り": risks["bySetting"],
                 "追跡": {**_pick(a["trace"], "coverage", "complete"),
                          "不足のある要求": [_pick(r, "reqId", "gaps") for r in a["trace"]["rows"] if r["gaps"]]},
                 "関門": _pick_all(a["gates"]["gates"], "id", "name", "decider", "result", "ng", "unknown"),

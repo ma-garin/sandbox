@@ -226,6 +226,15 @@
    "承認済み資料",
    "合成データ"
   ],
+  "allowedUsers": [
+   "dev-01",
+   "b-07"
+  ],
+  "allowedCompanies": [
+   "自社",
+   "A社",
+   "B社"
+  ],
   "maxRuns": 3,
   "maxMinutes": 20,
   "maxCost": 1000,

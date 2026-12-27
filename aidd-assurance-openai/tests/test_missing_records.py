@@ -196,8 +196,8 @@ def test_deputy_until_must_be_readable(until: str, want: str) -> None:
 
 
 @pytest.mark.parametrize(("due", "status", "want"), [
-    ("未定", "open", "unknown"), ("2020-01-01", "open", "unknown"), ("2026-12-31", "open", "ok"), ("2020-01-01", "closed", "ok"),
-    ("", "open", "ng")])
+    ("6月末", "open", "unknown"), ("2020-01-01", "open", "unknown"), ("2026-12-31", "open", "ok"), ("2020-01-01", "closed", "ok"),
+    ("", "open", "ng"), ("未定", "open", "ng")])
 def test_open_issue_due(due: str, status: str, want: str) -> None:
     _, _, r = with_list("issues", [{"id": "I1", "title": "通知の文面", "owner": "PM-1", "due": due, "status": status}])
     assert next(c["state"] for g in r["gates"]["gates"] for c in g["conditions"] if c["id"] == "G5-3") == want

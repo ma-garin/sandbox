@@ -1861,7 +1861,7 @@ V.knowledge = () => {
       'issues',
     ].map((t) => {
       const l = t === 'risks' ? 'リスク' : '課題';
-      return (cur()[t] || []).some((x) => x.caseId === k.id)
+      return (cur()[t] || []).some((x) => fromCase(x, k))
         ? btn('caseTo', `${l}に登録済み`, { arg: `${t}|${k.id}`, cls: 'text', off: true })
         : btn('caseTo', `${l}に加える`, { arg: `${t}|${k.id}`, cls: 'text' });
     })}${state.cases.some((c) => c.id === k.id) ? btn('caseDel', '削除', { arg: k.id, cls: 'text' }) : ''}</div></article>`;
@@ -2018,12 +2018,18 @@ const importBody = (x, i) => {
         : 0;
     const needVer = m.target === 'testResults' && m.mapping.version === undefined;
     const named = (l) => l.map((j) => head[j] || `${j + 1}列目`).join('、');
+    const left = prev ? IO.leftOut(t.rows, m.headerRow, m.mapping, m.target, m.choices) : [];
+    const misfit = left.filter((x) => x.of);
     const choice = !m.choices
       ? ''
       : m.mapping.status === undefined
         ? html`<div class="error" role="alert"><b>合否の列が ${m.choices.length}つある: ${named(m.choices)}。上の「結果」で、いまの判定に使う列を選ぶ。</b></div>`
         : html`<p class="lead">使わない合否の列: ${named(m.choices.filter((j) => j !== m.mapping.status))}</p>`;
-    return html`<div class="sheet"><h3>${t.label}　<small>${t.rows.length}行</small></h3><div class="form"><label><span>取込み先</span>${sel(html`data-map="${i}.${k}" data-k="target" id="map-${i}-${k}-target"`, [['', '取り込まない'], ...Object.entries(IO.IMPORTS).map(([a, v]) => [a, v.label])], m.target)}</label><label><span>見出しの行</span>${sel(
+    const undecided =
+      !m.target && m.rivals
+        ? html`<div class="error" role="alert"><b>見出しから取込み先を1つに決められない（${m.rivals.map((r) => IO.IMPORTS[r].label).join('、')}）。「取込み先」を選ぶと、列の対応と内容を確かめられる。</b></div>`
+        : '';
+    return html`<div class="sheet"><h3>${t.label}　<small>${t.rows.length}行</small></h3>${undecided}<div class="form"><label><span>取込み先</span>${sel(html`data-map="${i}.${k}" data-k="target" id="map-${i}-${k}-target"`, [['', '取り込まない'], ...Object.entries(IO.IMPORTS).map(([a, v]) => [a, v.label])], m.target)}</label><label><span>見出しの行</span>${sel(
       html`data-map="${i}.${k}" data-k="headerRow" id="map-${i}-${k}-head"`,
       t.rows.slice(0, 15).map((_, j) => [j, `${j + 1}行目`]),
       m.headerRow,
@@ -2066,7 +2072,7 @@ const importBody = (x, i) => {
                     : (optionLabel(m.target, c, o[c]) ?? cell(o[c] ?? getIn(o, c.split('.')))),
                 ),
             ),
-          )}<p class="lead">${prev.items.length}件を取り込む。${prev.skipped ? `必須の列が空の ${prev.skipped}行は取り込まない。` : ''}${prev.ratio ? '発生確率は0〜1の値なので、百分率に直した。' : ''}${prev.unknown ? `結果を読み取れない ${prev.unknown}件は「不明」とし、合格に数えない。` : ''}${same1 ? `同じ番号の ${same1}件は置き換わり、この表にない項目は元の値を残す。内容か版が変わる行は、表にない承認・評価・確認の記録を空欄に戻す。` : ''}</p>${prev.invalid.length ? html`<div class="error" role="alert"><b>読めない値 ${prev.invalid.length}件。取込み後に入力する。</b><ul>${prev.invalid.slice(0, 20).map((v) => html`<li>${v.row}行目　${v.column}: ${v.value}${v.key === 'critical' ? '（重要として取り込む）' : ''}</li>`)}</ul>${prev.invalid.length > 20 ? html`<p>ほか ${prev.invalid.length - 20}件</p>` : ''}</div>` : ''}${prev.cleared.length ? html`<div class="error" role="alert"><b>空欄の列が登録済みの値を消す ${prev.cleared.length}か所。残すときは、原本に値を書いて取り込み直す。</b><ul>${prev.cleared.slice(0, 20).map((v) => html`<li>${v.row}行目　${v.column}: ${optionLabel(m.target, v.key, v.was) ?? cell(v.was)}</li>`)}</ul>${prev.cleared.length > 20 ? html`<p>ほか ${prev.cleared.length - 20}か所</p>` : ''}</div>` : ''}${prev.dropped.length ? html`<div class="error" role="alert"><b>必須の列が空で取り込まない行 ${prev.dropped.length}件。必要な行なら、原本の空欄を埋めて取り込み直す。</b><ul>${prev.dropped.slice(0, 20).map((v) => html`<li>${v.row}行目　${v.text}</li>`)}</ul>${prev.dropped.length > 20 ? html`<p>ほか ${prev.dropped.length - 20}件</p>` : ''}</div>` : ''}${choice}<div class="row">${btn('impTable', `${spec.label}に取り込む`, { arg: `${i}.${k}`, cls: 'filled', off: !prev.items.length || (m.choices && m.mapping.status === undefined) })}</div>`
+          )}<p class="lead">${prev.items.length}件を取り込む。${prev.skipped ? `必須の列が空の ${prev.skipped}行は取り込まない。` : ''}${prev.ratio ? '発生確率は0〜1の値なので、百分率に直した。' : ''}${prev.unknown ? `結果を読み取れない ${prev.unknown}件は「不明」とし、合格に数えない。` : ''}${same1 ? `同じ番号の ${same1}件は置き換わり、この表にない項目は元の値を残す。内容か版が変わる行は、表にない版と、承認・評価・確認の記録を空欄に戻す。` : ''}</p>${left.length ? html`<p class="lead">取り込まない列: ${left.map((x) => x.name).join('、')}</p>` : ''}${misfit.length ? html`<div class="error" role="alert"><b>${misfit.map((x) => `「${x.name}」は「${x.of}」の列`).join('、')}で、「${spec.label}」には残らない。違う一覧なら、上の「取込み先」を選び直す。</b></div>` : ''}${prev.invalid.length ? html`<div class="error" role="alert"><b>読めない値 ${prev.invalid.length}件。取込み後に入力する。</b><ul>${prev.invalid.slice(0, 20).map((v) => html`<li>${v.row}行目　${v.column}: ${v.value}${v.key === 'critical' ? '（重要として取り込む）' : ''}</li>`)}</ul>${prev.invalid.length > 20 ? html`<p>ほか ${prev.invalid.length - 20}件</p>` : ''}</div>` : ''}${prev.cleared.length ? html`<div class="error" role="alert"><b>空欄の列が登録済みの値を消す ${prev.cleared.length}か所。残すときは、原本に値を書いて取り込み直す。</b><ul>${prev.cleared.slice(0, 20).map((v) => html`<li>${v.row}行目　${v.column}: ${optionLabel(m.target, v.key, v.was) ?? cell(v.was)}</li>`)}</ul>${prev.cleared.length > 20 ? html`<p>ほか ${prev.cleared.length - 20}か所</p>` : ''}</div>` : ''}${prev.twins.length ? html`<div class="error" role="alert"><b>同じ番号で内容の違う行が、案件に2件以上ある。どちらを直すか決められないので取り込まない。「案件データ」で1件にまとめてから取り込む。</b><ul>${prev.twins.slice(0, 20).map((v) => html`<li>${v.row}行目　${v.id}</li>`)}</ul>${prev.twins.length > 20 ? html`<p>ほか ${prev.twins.length - 20}件</p>` : ''}</div>` : ''}${prev.dropped.length ? html`<div class="error" role="alert"><b>必須の列が空で取り込まない行 ${prev.dropped.length}件。必要な行なら、原本の空欄を埋めて取り込み直す。</b><ul>${prev.dropped.slice(0, 20).map((v) => html`<li>${v.row}行目　${v.text}</li>`)}</ul>${prev.dropped.length > 20 ? html`<p>ほか ${prev.dropped.length - 20}件</p>` : ''}</div>` : ''}${choice}<div class="row">${btn('impTable', `${spec.label}に取り込む`, { arg: `${i}.${k}`, cls: 'filled', off: !prev.items.length || (m.choices && m.mapping.status === undefined) })}</div>`
         : ''
     }</div>`;
   });
@@ -2382,6 +2388,10 @@ const addResults = (items, mode) => {
   );
 };
 
+// 台帳の行が、その事例から作ったものか。利用者が加えた事例の番号は端末ごとに振るので、別の端末の案件では同じ番号が別の事例を指すことがある
+const fromCase = (x, k) =>
+  x?.caseId === k.id && (CAT.knowledge.some((c) => c.id === k.id) || x.title === k.title || (has(x.measure) && x.measure === k.measure));
+
 // 事例の読込み。使えない行は理由を画面に残し、登録済みの事例は変えない
 // 台帳が参照している事例の番号。元の事例を消した後も、別の事例に使わない
 const usedCaseIds = (incoming = []) =>
@@ -2440,7 +2450,7 @@ const ACT = {
     const k = [...state.cases, ...CAT.knowledge].find((x) => x.id === id);
     const p = cur();
     const old = p[t] || [];
-    if (!k || old.some((x) => x.caseId === id)) return;
+    if (!k || old.some((x) => fromCase(x, k))) return;
     const pre = t === 'risks' ? 'RK-' : 'IS-';
     let i = old.length + 1;
     while (old.some((x) => x.id === `${pre}${pad(i)}`)) i += 1;
@@ -2921,7 +2931,7 @@ const ACT = {
       document.getElementById(`imp-${i}-version`)?.focus();
       return;
     }
-    const { items } = IO.mapRows(t.rows.slice(m.headerRow + 1), m.target, m.mapping, {
+    const { items, twins } = IO.mapRows(t.rows.slice(m.headerRow + 1), m.target, m.mapping, {
       ...b,
       headerRow: m.headerRow,
       header: t.rows[m.headerRow],
@@ -2966,7 +2976,11 @@ const ACT = {
         ),
       );
       setProject(
-        setIn(p, path, mergeList(old, rows, b.mode, rowKey(m.target))),
+        setIn(p, path, [
+          // 入れ替えるときも、どちらを直すか決められない行は残す
+          ...(b.mode === 'replace' ? old.filter((y) => twins.some((x) => x.id === rowKey(m.target)(y))) : []),
+          ...mergeList(old, rows, b.mode, rowKey(m.target)),
+        ]),
         `${IO.IMPORTS[m.target].label} ${items.length}件を取り込んだ。`,
       );
     }
@@ -3319,7 +3333,13 @@ root.addEventListener('change', (e) => {
     const m = x.map?.[k] || tb.guess || { target: '', headerRow: 0, mapping: {} };
     let nx;
     if (d.k === 'target')
-      nx = { ...m, target: t.value, choices: undefined, ...(t.value ? IO.guessColumns(tb.rows, m.headerRow, t.value) : { mapping: {} }) };
+      nx = {
+        ...m,
+        target: t.value,
+        choices: undefined,
+        rivals: undefined,
+        ...(t.value ? IO.guessColumns(tb.rows, m.headerRow, t.value) : { mapping: {} }),
+      };
     else if (d.k === 'headerRow')
       nx = {
         ...m,

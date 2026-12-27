@@ -214,6 +214,8 @@ const PLAIN_NEG = new RegExp(`(?:(?:し|され|は|が|も|で|て|に|[かが�
   '含まれ|行われ|使われ|書かれ|失われ|扱われ|問われ|開かれ|置かれ|呼ばれ|選ばれ|結ばれ|読まれ|生まれ|言われ',
 ].join('|')}))(?:ない|ません|なく|なけれ|ず)`, 'gu');
 const ANY_DENY = new RegExp(`拒否|拒絶|禁止|不可(?![欠逆視侵分避])|エラー|(?<![判決横中縦])断り|(?<![判決横中縦])断(?:る|ります)|ない|ません|なく|なけれ|かね(?:る|ます|て)|[えけげせぜねべめれき]ず`);
+// 「却下する」「〜以外には交付しない」のように、断る側とも、ほかの説明とも読める言い方。確かめる対象にする
+const MAY_DENY = new RegExp(`(?:却下|謝絶|辞退|阻止|遮断|ブロック)(?:する|します|し|される|されます|され|とする|とします|とし)${END}|禁(?:ずる|じる|じます|じられ)|(?:はじ|弾)(?:く|きます|かれる)${END}|締め?切(?:る|ります)${END}|以外[^。、]{0,20}(?:ない|ません)${END}`);
 // 「できなくても」のように、できないことを妨げにしない言い方
 const EVEN = /[^\s、。]{0,8}?(?:なくても|なくとも|ずとも)/gu;
 // 語はあっても拒否の条件ではない言い方。探す前に除く
@@ -226,8 +228,8 @@ const denyOf = (text) => {
   const t = text.replace(/出来/g, 'でき').replace(OBLIGE, '').replace(NOT_DENY, '').replace(NOT_NEG, '');
   const sure = t.match(DENY_WORDS)?.[0] || t.match(AS_KIND)?.[0];
   if (sure) return { said: sure, sure: true };
-  const rest = t.replace(DENY_WHOM, (all, tail) => (DEFINES.test(tail) ? all : tail)).replace(EVEN, '').replace(PLAIN_NEG, '');
-  const doubt = rest.match(ANY_DENY)?.[0];
+  const rest = t.replace(DENY_WHOM, (all, tail) => (DEFINES.test(tail) ? all : tail)).replace(EVEN, '');
+  const doubt = rest.match(MAY_DENY)?.[0] || rest.replace(PLAIN_NEG, '').match(ANY_DENY)?.[0];
   if (doubt) return { said: doubt, sure: false, doubt: true };
   const said = t.match(ANY_DENY)?.[0];
   return said ? { said, sure: false } : null;

@@ -1127,6 +1127,9 @@ const ownersOf = (heads) => {
   const ids = heads.map((h, j) => ({ j, to: ID_HEAD.test(h) ? OWNERS.find(([re]) => re.test(h))?.[1] : undefined })).filter((x) => x.to);
   const title = heads.findIndex((h) => TITLE_HEAD.test(h) && !ID_HEAD.test(h));
   const named = title >= 0 && ids.find((x) => OWNERS.find(([re]) => re.test(heads[title]))?.[1] === x.to);
+  // 番号の列がどの一覧のものか分からなければ、「要件」「リスク」のような一覧の名前の列で決める
+  const name = ids.length ? '' : heads.find((h) => /^(?:要求|要件|不具合|障害|課題|リスク|設計)(?:名|内容)?$/.test(h));
+  if (name) return OWNERS.find(([re]) => re.test(`${name}番号`))[1];
   // 件名の左が「No」「管理番号」だけなら、右にある番号は対応先
   return (named || ids.findLast((x) => x.j < title) || (title > 0 ? undefined : ids[0]))?.to;
 };
@@ -1192,18 +1195,19 @@ export function guessTable(rows) {
     // 「1回目」「2回目」のように、どれが結果か決められない列がある試験の表
     const which = own?.includes('testResults') && !tests && heads.some((h) => RESULT_HEAD.test(h) && !PLAN_HEAD.test(h));
     const mine = own && fits.find((x) => own.includes(x.t))?.t;
-    // 番号の列が指す一覧の必須の列がそろわず、ほかの手がかりもなければ、取込み先は決められない
+    // 手がかりが1つの一覧を指すとき、または手がかりがなくても列がすべて同じ一覧の列に当たるときだけ決める。
+    // 似た列の数だけで決めると、知らない見出しの表を別の一覧に入れてしまう
     const kinds = [
       ...new Set([...(which ? ['testResults'] : []), ...signs, ...(own?.some((t) => signs.includes(t)) ? [] : [mine])]),
     ].filter(Boolean);
-    const lost = own && !mine && !signs.length;
-    const pick = kinds.length ? fits.find((x) => x.t === kinds[0]) : fits[0];
+    const whole =
+      !own &&
+      fits.find((x) => heads.every((h, j) => !h || /^(?:番号|項番|管理番号|no\.?|#|id)$/.test(h) || Object.values(x.m).includes(j)));
+    const pick = kinds.length ? kinds.length === 1 && fits.find((x) => x.t === kinds[0]) : whole;
     best = {
       score: fits[0].score,
       headerRow: i,
-      ...(kinds.length > 1 || lost || !pick
-        ? { rivals: kinds.length ? kinds : fits.map((x) => x.t) }
-        : { target: pick.t, mapping: pick.m }),
+      ...(pick ? { target: pick.t, mapping: pick.m } : { rivals: kinds }),
     };
   });
   if (!best) return null;

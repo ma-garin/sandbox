@@ -2027,7 +2027,7 @@ const importBody = (x, i) => {
         : html`<p class="lead">使わない合否の列: ${named(m.choices.filter((j) => j !== m.mapping.status))}</p>`;
     const undecided =
       !m.target && m.rivals
-        ? html`<div class="error" role="alert"><b>見出しから取込み先を1つに決められない（${m.rivals.map((r) => IO.IMPORTS[r].label).join('、')}）。「取込み先」を選ぶと、列の対応と内容を確かめられる。</b></div>`
+        ? html`<div class="error" role="alert"><b>見出しから取込み先を1つに決められない${m.rivals.length ? `（候補: ${m.rivals.map((r) => IO.IMPORTS[r].label).join('、')}）` : ''}。「取込み先」を選ぶと、列の対応と内容を確かめられる。</b></div>`
         : '';
     return html`<div class="sheet"><h3>${t.label}　<small>${t.rows.length}行</small></h3>${undecided}<div class="form"><label><span>取込み先</span>${sel(html`data-map="${i}.${k}" data-k="target" id="map-${i}-${k}-target"`, [['', '取り込まない'], ...Object.entries(IO.IMPORTS).map(([a, v]) => [a, v.label])], m.target)}</label><label><span>見出しの行</span>${sel(
       html`data-map="${i}.${k}" data-k="headerRow" id="map-${i}-${k}-head"`,

@@ -311,6 +311,8 @@ const PLAIN_NEG = new RegExp(`(?:(?:し|され|は|が|も|で|て|に|[かが�
   '含まれ|行われ|使われ|書かれ|失われ|扱われ|問われ|開かれ|置かれ|呼ばれ|選ばれ|結ばれ|読まれ|生まれ|言われ',
 ].join('|')}))(?:ない|ません|なく|なけれ|ず)`, 'gu');
 const ANY_DENY = new RegExp(`拒否|拒絶|禁止|不可(?![欠逆視侵分避])|エラー|(?<![判決横中縦])断り|(?<![判決横中縦])断(?:る|ります)|ない|ません|なく|なけれ|かね(?:る|ます|て)|[えけげせぜねべめれき]ず`);
+// 「却下する」「〜以外には交付しない」のように、断る側とも、ほかの説明とも読める言い方。確かめる対象にする
+const MAY_DENY = new RegExp(`(?:却下|謝絶|辞退|阻止|遮断|ブロック)(?:する|します|し|される|されます|され|とする|とします|とし)${END}|禁(?:ずる|じる|じます|じられ)|(?:はじ|弾)(?:く|きます|かれる)${END}|締め?切(?:る|ります)${END}|以外[^。、]{0,20}(?:ない|ません)${END}`);
 // 「できなくても」のように、できないことを妨げにしない言い方
 const EVEN = /[^\s、。]{0,8}?(?:なくても|なくとも|ずとも)/gu;
 // 語はあっても拒否の条件ではない言い方。探す前に除く
@@ -323,8 +325,8 @@ const denyOf = (text) => {
   const t = text.replace(/出来/g, 'でき').replace(OBLIGE, '').replace(NOT_DENY, '').replace(NOT_NEG, '');
   const sure = t.match(DENY_WORDS)?.[0] || t.match(AS_KIND)?.[0];
   if (sure) return { said: sure, sure: true };
-  const rest = t.replace(DENY_WHOM, (all, tail) => (DEFINES.test(tail) ? all : tail)).replace(EVEN, '').replace(PLAIN_NEG, '');
-  const doubt = rest.match(ANY_DENY)?.[0];
+  const rest = t.replace(DENY_WHOM, (all, tail) => (DEFINES.test(tail) ? all : tail)).replace(EVEN, '');
+  const doubt = rest.match(MAY_DENY)?.[0] || rest.replace(PLAIN_NEG, '').match(ANY_DENY)?.[0];
   if (doubt) return { said: doubt, sure: false, doubt: true };
   const said = t.match(ANY_DENY)?.[0];
   return said ? { said, sure: false } : null;
@@ -3345,6 +3347,9 @@ const ownersOf = (heads) => {
   const ids = heads.map((h, j) => ({ j, to: ID_HEAD.test(h) ? OWNERS.find(([re]) => re.test(h))?.[1] : undefined })).filter((x) => x.to);
   const title = heads.findIndex((h) => TITLE_HEAD.test(h) && !ID_HEAD.test(h));
   const named = title >= 0 && ids.find((x) => OWNERS.find(([re]) => re.test(heads[title]))?.[1] === x.to);
+  // 番号の列がどの一覧のものか分からなければ、「要件」「リスク」のような一覧の名前の列で決める
+  const name = ids.length ? '' : heads.find((h) => /^(?:要求|要件|不具合|障害|課題|リスク|設計)(?:名|内容)?$/.test(h));
+  if (name) return OWNERS.find(([re]) => re.test(`${name}番号`))[1];
   // 件名の左が「No」「管理番号」だけなら、右にある番号は対応先
   return (named || ids.findLast((x) => x.j < title) || (title > 0 ? undefined : ids[0]))?.to;
 };
@@ -3410,18 +3415,19 @@ function guessTable(rows) {
     // 「1回目」「2回目」のように、どれが結果か決められない列がある試験の表
     const which = own?.includes('testResults') && !tests && heads.some((h) => RESULT_HEAD.test(h) && !PLAN_HEAD.test(h));
     const mine = own && fits.find((x) => own.includes(x.t))?.t;
-    // 番号の列が指す一覧の必須の列がそろわず、ほかの手がかりもなければ、取込み先は決められない
+    // 手がかりが1つの一覧を指すとき、または手がかりがなくても列がすべて同じ一覧の列に当たるときだけ決める。
+    // 似た列の数だけで決めると、知らない見出しの表を別の一覧に入れてしまう
     const kinds = [
       ...new Set([...(which ? ['testResults'] : []), ...signs, ...(own?.some((t) => signs.includes(t)) ? [] : [mine])]),
     ].filter(Boolean);
-    const lost = own && !mine && !signs.length;
-    const pick = kinds.length ? fits.find((x) => x.t === kinds[0]) : fits[0];
+    const whole =
+      !own &&
+      fits.find((x) => heads.every((h, j) => !h || /^(?:番号|項番|管理番号|no\.?|#|id)$/.test(h) || Object.values(x.m).includes(j)));
+    const pick = kinds.length ? kinds.length === 1 && fits.find((x) => x.t === kinds[0]) : whole;
     best = {
       score: fits[0].score,
       headerRow: i,
-      ...(kinds.length > 1 || lost || !pick
-        ? { rivals: kinds.length ? kinds : fits.map((x) => x.t) }
-        : { target: pick.t, mapping: pick.m }),
+      ...(pick ? { target: pick.t, mapping: pick.m } : { rivals: kinds }),
     };
   });
   if (!best) return null;
@@ -7242,7 +7248,7 @@ const importBody = (x, i) => {
         : html`<p class="lead">使わない合否の列: ${named(m.choices.filter((j) => j !== m.mapping.status))}</p>`;
     const undecided =
       !m.target && m.rivals
-        ? html`<div class="error" role="alert"><b>見出しから取込み先を1つに決められない（${m.rivals.map((r) => IO.IMPORTS[r].label).join('、')}）。「取込み先」を選ぶと、列の対応と内容を確かめられる。</b></div>`
+        ? html`<div class="error" role="alert"><b>見出しから取込み先を1つに決められない${m.rivals.length ? `（候補: ${m.rivals.map((r) => IO.IMPORTS[r].label).join('、')}）` : ''}。「取込み先」を選ぶと、列の対応と内容を確かめられる。</b></div>`
         : '';
     return html`<div class="sheet"><h3>${t.label}　<small>${t.rows.length}行</small></h3>${undecided}<div class="form"><label><span>取込み先</span>${sel(html`data-map="${i}.${k}" data-k="target" id="map-${i}-${k}-target"`, [['', '取り込まない'], ...Object.entries(IO.IMPORTS).map(([a, v]) => [a, v.label])], m.target)}</label><label><span>見出しの行</span>${sel(
       html`data-map="${i}.${k}" data-k="headerRow" id="map-${i}-${k}-head"`,

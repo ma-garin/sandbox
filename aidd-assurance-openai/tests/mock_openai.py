@@ -58,11 +58,15 @@ def agent_name(body: Json) -> str:
 
 
 def _response(output: list[Json]) -> Reply:
+    """公開されている仕様で必須の項目をすべて持つ応答。"""
     return Reply(body={
         "id": f"resp_{time.monotonic_ns()}", "object": "response", "created_at": 0, "status": "completed",
         "model": "mock", "output": output, "parallel_tool_calls": True, "tool_choice": "auto", "tools": [],
+        "error": None, "incomplete_details": None, "instructions": None, "metadata": {}, "temperature": 1.0,
+        "top_p": 1.0, "access_programs": None,
         "usage": {"input_tokens": 100, "output_tokens": 50, "total_tokens": 150,
-                  "input_tokens_details": {"cached_tokens": 0}, "output_tokens_details": {"reasoning_tokens": 0}},
+                  "input_tokens_details": {"cached_tokens": 0, "cache_write_tokens": 0},
+                  "output_tokens_details": {"reasoning_tokens": 0}},
     })
 
 
@@ -79,7 +83,7 @@ def call_tools(*calls: tuple[str, Json]) -> Reply:
 def say(value: Json | str) -> Reply:
     text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
     return _response([{"type": "message", "id": f"msg_{time.monotonic_ns()}", "role": "assistant", "status": "completed",
-                       "content": [{"type": "output_text", "text": text, "annotations": []}]}])
+                       "content": [{"type": "output_text", "text": text, "annotations": [], "logprobs": []}]}])
 
 
 def api_error(status: int, message: str = "mock error", code: str | None = None, **headers: str) -> Reply:

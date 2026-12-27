@@ -11,7 +11,7 @@ const SRC = readFileSync(join(ROOT, 'src/engine.js'), 'utf8');
 
 // [ID, 重要, 説明, 置換前, 置換後, 等価とする理由]
 const M = [
-  ['M01', true, '版の比較を外す（旧版の結果を数える）', 'else if (r.version !== version) {', 'else if (false) {'],
+  ['M01', true, '版の比較を外す（旧版の結果を数える）', 'else if (!has(version) || r.version !== version) {', 'else if (!has(version)) {'],
   ['M02', true, '条件の比較を外す（別条件の結果を数える）', 'const keyOf = (testId, condition) => `${testId}${has(condition) ? `@${condition}` : \'\'}`;', 'const keyOf = (testId) => `${testId}`;'],
   ['M03', true, '任意試験を必須の行として扱う', "if (!ids.has(r.testId)) cls = '任意試験';", "if (false) cls = '任意試験';"],
   ['M04', true, '重複実行を有効件数に重ねて数える', "cls = passSeen.has(k) ? '重複実行' : '有効な必須試験';", "cls = '有効な必須試験';"],
@@ -26,7 +26,7 @@ const M = [
   ['M13', true, '全件対象外でも受入可にする', "if (!needed.length && required.length) reasons.push", "if (false) reasons.push"],
   ['M14', true, '承認者か理由のどちらかで対象外を認める', 'if (has(e.approvedBy) && has(e.reason))', 'if (has(e.approvedBy) || has(e.reason))'],
   ['M15', false, '充足率の分母を提出行数にする', 'const sufficiency = pct(valid, needed.length);', 'const sufficiency = pct(valid, rows.length);'],
-  ['M16', false, '変異の分母から等価を引かない', ' - (m.equivalent || 0);', ';'],
+  ['M16', false, '変異の分母から等価を引かない', ' - (num(m.equivalent) || 0);', ';'],
   ['M17', false, '変異の検出率の分母を実行分にする', 'score: pct(d, validM), executedScore', 'score: pct(d, d + s), executedScore'],
   ['M18', false, '変異のしきい値の境界をずらす（到達を未達にする）', 'mutation.high < mutation.threshold)', 'mutation.high <= mutation.threshold)'],
   ['M19', true, '重要な誤りの未検出を判定に使わない', 'if (mutation?.criticalSurvived.length) reasons.push', 'if (false) reasons.push'],
@@ -58,7 +58,7 @@ const M = [
   ['M45', true, 'リリースで確認待ちを出荷可にする', "uk.length ? '出荷保留の勧告（確認待ち）' : '出荷可の勧告'", "'出荷可の勧告'"],
   ['M46', true, 'リリースでAI利用の記録なしを成立にする', "!guard.available ? { state: 'unknown'", "!guard.available ? { state: 'ok'"],
   ['M47', true, '協力会社の重大な所見をリリース判定に入れない', '[...guard.findings, ...vendors.findings]', '[...guard.findings]'],
-  ['M48', true, '決裁と勧告の相違を出さない', "decided && d.result === '出荷可' && recommendation !== '出荷可の勧告'", 'false'],
+  ['M48', true, '決裁と勧告の相違を出さない', "decided && (d.result === '出荷可') !== (recommendation === '出荷可の勧告')", 'false'],
   ['M49', true, '協力会社の配布物の照合を外す', 'x.testedHash !== x.deliveredHash)', 'false)'],
   ['M50', true, '試験報告の版違いを見逃す', '!has(x.testReportVersion) || x.version !== x.testReportVersion', '!has(x.testReportVersion)'],
   ['M51', true, 'AI不使用申告との食い違いを見ない', 'if (mine.length && d.aiUsed === false)', 'if (false)'],
@@ -77,6 +77,12 @@ const M = [
   ['M64', false, 'ハーネスの用意だけを実証済みにする', "(a.tested === 'yes' ? '実証済み' : '未実証')", "'実証済み'"],
   ['M65', false, '担当の時間不足を見ない', 'else if (hours < need)', 'else if (false)'],
   ['M66', false, '整数の端数で四捨五入を切り捨てにする', 'x * k + 0.5 + 1e-9', 'x * k + 1e-9'],
+  ['M68', true, '対象版が空欄でも版を一致とみなす', '!has(version) || r.version !== version', 'r.version !== version'],
+  ['M69', true, '計画件数が空欄だと重要な誤りの未検出を見ない', " || arr(m.criticalSurvived).length)) {", ') && has(m.planned)) {'],
+  ['M70', true, '欠けた費用を0円として見込みを出す', 'const eac = miss.length ? null : ', 'const eac = '],
+  ['M71', true, '不明の回答を着手可の判断に使わない', 'else if (vague)', 'else if (false)'],
+  ['M72', true, '投入と滞留が空欄でも検証能力を低とする', "gap || open ? '不明' : '低'", "'低'"],
+  ['M73', false, '必要な時間が空欄でも充足とみなす', 'else if (need === null)', 'else if (false)'],
   ['M67', false, '四捨五入の浮動小数誤差の補正を外す（通常の入力では差が出ない）', 'x * k + 0.5 + 1e-9', 'x * k + 0.5', '補正値1e-9が結果を変えるのは x*k の端数が0.5から1e-9未満の場合だけ。整数の件数比（分母1万件以下）では起きない'],
 ];
 

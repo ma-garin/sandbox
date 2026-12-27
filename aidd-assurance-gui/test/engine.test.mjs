@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as E from '../src/engine.js';
+import { makeSamples } from '../src/samples.js';
 
 const cat = JSON.parse(readFileSync(new URL('../data/catalog.json', import.meta.url)));
 
@@ -142,4 +143,32 @@ test('ハーネス: 用意だけで実演していない仕組みは未実証', 
 test('体制: 有資格者の確保時間が足りなければ時間不足', () => {
   const r = E.assessSkills({ people: [{ id: 'a', levels: { R11: 3 }, hours: { R11: 2 } }], roleNeeds: [{ role: 'R11', requiredLevel: 2, hours: 6 }] }, cat);
   assert.equal(r.roles[0].state, '時間不足');
+});
+
+// ---- 独立検証で見つかった、欠けた入力の扱い。空欄を良い側の判定に使わない ----
+const lib2 = makeSamples(cat).find((x) => x.project.id === 'PJ-LIB2');
+test('欠陥注入の計画件数が空欄でも、重要な誤りの未検出で受入保留にする', () => {
+  const r = audit({ mutation: { criticalSurvived: ['認可の条件を外す'] } });
+  assert.equal(r.verdict, HOLD); assert.ok(rules(r).has('TA-13')); assert.ok(rules(r).has('TA-23')); assert.equal(r.mutation.low, null);
+});
+test('費用のどれかが空欄なら、完了見込みと費用の水準を不明にする', () => {
+  for (const k of ['actual', 'committed', 'remaining']) {
+    const r = E.predictRisks({ budget: { limit: 3000, actual: 1600, committed: 582, remaining: 1100, [k]: null } });
+    assert.equal(r.budget.eac, null, k); assert.equal(r.budget.over, null, k); assert.equal(r.levels.費用, '不明', k); assert.ok(rules(r).has('RP-10'), k);
+  }
+  const full = E.predictRisks({ budget: { limit: 3000, actual: 1600, committed: 582, remaining: 1100 } }); assert.equal(full.budget.eac, 3282); assert.equal(full.budget.over, 282);
+});
+test('診断の20問が良好でも、1問が不明なら着手可にしない', () => {
+  const core = cat.diagnosis.questions.filter((q) => q.core); const good = Object.fromEntries(core.map((q) => [q.id, q.good]));
+  const fit = (answers) => E.diagnose({ ...lib2, diagnosis: { mode: 'core', answers } }, cat).fit; assert.equal(fit(good), '着手可');
+  assert.deepEqual(core.filter((q) => fit({ ...good, [q.id]: 'unknown' }) === '着手可').map((q) => q.id), []);
+});
+test('投入と滞留が空欄なら、検証能力を低とせず不明にする', () => {
+  const base = { hoursPerWeek: 40, hoursPerItem: 2, inflowPerWeek: 10, backlog: 4, weeks: 2 }; const level = (o) => E.predictRisks({ capacity: { ...base, ...o } }).levels.検証能力;
+  assert.equal(level({}), '低'); assert.equal(level({ inflowPerWeek: null }), '不明'); assert.equal(level({ backlog: null }), '不明');
+  assert.equal(E.predictRisks({ capacity: { ...base, backlog: null } }).capacity.limit, null);
+});
+test('体制: 必要な時間が空欄なら充足とせず時間未確認にする', () => {
+  const two = ['a', 'b'].map((id) => ({ id, levels: { R11: 3 }, hours: { R11: 9 } })); const state = (hours) => E.assessSkills({ people: two, roleNeeds: [{ role: 'R11', requiredLevel: 2, hours }] }, cat).roles[0].state;
+  assert.equal(state(6), '充足'); assert.equal(state(null), '時間未確認');
 });

@@ -4,10 +4,10 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const target = process.env.GUI_HTML || fileURLToPath(new URL('../index.html', import.meta.url));
-let browser;
+let launching; // 並行して開いても起動は1回にする
 /** 新しい画面を開く。errors に画面の例外、network に外部への通信が残る。 */
 export async function open({ width = 1440, height = 900, hash = '' } = {}) {
-  browser ||= await chromium.launch();
+  launching ||= chromium.launch(); const browser = await launching;
   const context = await browser.newContext({ viewport: { width, height }, acceptDownloads: true });
   const page = await context.newPage(); const errors = []; const network = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -17,4 +17,4 @@ export async function open({ width = 1440, height = 900, hash = '' } = {}) {
   const go = async (view) => { await page.evaluate((v) => { window.location.hash = v; }, view); await page.waitForFunction((v) => document.querySelector(`nav a[href="#${v}"]`)?.getAttribute('aria-current') === 'page', view); };
   return { page, context, errors, network, go, close: () => context.close() };
 }
-export const closeBrowser = async () => { await browser?.close(); browser = undefined; };
+export const closeBrowser = async () => { const b = await launching; launching = undefined; await b?.close(); };

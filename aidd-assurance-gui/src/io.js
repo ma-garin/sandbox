@@ -233,7 +233,8 @@ export const IMPORTS = {
   requirements: { label: '要求', key: ['text'], cols: { id: ['要求ID', '要件ID', '要求番号', '要件番号', 'id', '項番', 'no'], text: ['要求', '要件', '要求内容', '要件内容', '内容', '本文', '仕様', 'text', 'description', '説明'], source: ['出典', '根拠資料', 'source'], version: ['版', '版数', 'バージョン', 'version', '要求の版', '要件の版'], approvedBy: ['承認者', '承認', 'approver'], critical: ['重要', '重大', 'critical'], pairReqIds: ['対になる要求', '対になる要求ID', '対の要求'], pairReason: ['片方だけでよい理由', '片方だけの理由'] }, types: { pairReqIds: 'list', critical: 'crit' } },
   defects: { label: '不具合', key: ['title'], cols: { id: ['不具合ID', 'バグID', '不具合番号', 'バグ番号', '管理番号', 'キー', 'key', 'id', '項番', 'no'], title: ['件名', '要約', '概要', '不具合内容', 'summary', 'title'], severity: ['重大度', '深刻度', '重要度', 'severity', 'priority', '優先度'], status: ['状態', '状況', 'ステータス', 'status'], testId: ['再現試験', '再現試験ID', '再現テスト', '試験ID', 'テストID'], reqId: ['要求ID', '要件ID', '要求番号', '要件番号'], changeId: ['変更ID', '変更番号', 'change'], escaped: ['本番で見つかった', '本番検出', '本番流出', '流出'], matured: ['観測が満了', '観測の満了', '観測満了'], closeReason: ['閉じた理由', '却下の理由', '却下理由', '対応しない理由'], closedBy: ['判断者', '閉じた人', '決めた人'] }, types: { escaped: 'bool', matured: 'bool' }, weak: { testId: '再現', reqId: '再現', changeId: '再現' } },
   aiRuns: { label: 'AIの実行記録', key: ['tool'], cols: { id: ['実行ID', '作業ID', 'id', 'no'], changeId: ['変更ID', '変更番号', 'change'], company: ['会社', '所属', 'company'], user: ['利用者', '利用者ID', 'user'], tool: ['ツール', 'tool'], model: ['モデル', 'model'], op: ['操作', 'operation'], dest: ['送信先', '接続先', 'destination'], dataClass: ['情報区分', 'データ区分', 'data'], minutes: ['時間（分）', '分', '所要時間', 'minutes'], cost: ['費用', '料金', 'cost'], result: ['結果', 'result'], failReason: ['失敗理由', 'reason'], at: ['実行日', '実施日', '日時', 'date'] }, types: { at: 'date', minutes: 'minutes', cost: 'yen', result: 'run' } },
-  issues: { label: '課題', key: ['title'], cols: { id: ['課題ID', '課題番号', 'id', 'no'], title: ['課題', '件名', '内容', 'title', 'summary'], kind: ['種別', '区分'], owner: ['担当', '担当者', 'owner', 'assignee'], due: ['期限', '期日', 'due'], status: ['状態', '状況', 'ステータス', 'status'] }, types: { due: 'date' } },
+  designs: { label: '設計', key: ['id'], need: ['reqIds'], cols: { id: ['設計ID', '設計番号'], title: ['件名', '設計名', '題名'], reqIds: ['対応する要求', '対応する要求ID', '要求ID'], text: ['設計内容', '設計の内容', '内容'], version: ['設計の版', '版', '版数'], approvedBy: ['設計の承認者', '承認者'], reqVersion: ['根拠にした要求の版', '根拠の版', '要求の版'] }, types: { reqIds: 'list' } },
+  issues: { label: '課題', key: ['title'], cols: { id: ['課題ID', '課題番号', 'id', 'no'], title: ['課題', '件名', '内容', 'title', 'summary'], kind: ['種別', '区分'], owner: ['担当', '担当者', 'owner', 'assignee'], due: ['期限', '期日', 'due'], status: ['状態', '状況', 'ステータス', 'status'], riskId: ['元のリスク', '元のリスクID'] }, types: { due: 'date' } },
   risks: { label: 'リスク', key: ['title'], cols: { id: ['リスクID', 'id', 'no'], title: ['リスク', '内容', '件名', 'title'], probability: ['発生確率', '確率', 'probability'], avoidable: ['回避できる損失', '影響額', '損失', 'impact'], mitigation: ['対策費', '対策費用', 'cost'], owner: ['担当', '担当者', 'owner'], intolerable: ['許容しない', '許容不可', '許容できない', 'intolerable'], trigger: ['兆候', 'トリガー', 'trigger'], deadline: ['対策期限', '期限', 'due'], state: ['対策の状況', '対策状況', '状態', '状況', 'ステータス'], verifiedBy: ['効果を確かめた人', '効果確認者', '確認者'] }, types: { intolerable: 'flag', state: 'state', deadline: 'date', probability: 'num', avoidable: 'money', mitigation: 'money' }, weak: { state: '対策' } },
   // ここから下は need の列もそろったときだけ推定する。base は表にない項目の初期値
   exemptions: { label: '対象外の承認', key: ['testId'], need: ['reason'], cols: { testId: ['試験ID', 'テストID', 'テストケースID', 'ケースID'], condition: ['条件', '試験条件'], reason: ['理由', '対象外の理由', '除外理由'], approvedBy: ['承認者', 'approver'], version: ['承認した対象版', '対象版', '版', '版数', 'バージョン', 'version'], due: ['失効日', '有効期限', '失効', '期限'] }, types: { due: 'date' }, base: (n, b) => ({ testId: '', condition: b.condition ?? '', reason: '', approvedBy: '', version: '', due: '' }) },
@@ -386,10 +387,10 @@ export function readText(name, text, ext = '') {
 }
 const LISTS = ['requirements', 'designs', 'changes', 'requiredTests', 'testResults', 'exemptions', 'repeats', 'defects', 'aiRuns', 'controls', 'controlTests', 'risks', 'issues', 'vendors', 'people', 'roleNeeds', 'sourceFindings', 'aiFindings', 'samples', 'capacityTypes', 'scheduleTypes', 'wbs', 'testSlots'];
 const ROW_LISTS = new Set([...LISTS, 'metrics.queue', 'vendors.*.deliverables', 'release.residualRisks', 'release.decisions', 'decisionLog', 'aiBrief.decisions', 'requiredBaseline.items', 'requiredBaseline.log']);
-const VALUE_LISTS = new Set(['requiredBaseline.log.*.changes', 'designs.*.reqIds', 'changes.*.reqIds', 'changes.*.aiRunIds', 'mutation.criticalSurvived', 'repeats.*.results', 'aiPolicy.allowedTools', 'aiPolicy.allowedModels', 'aiPolicy.allowedOps', 'aiPolicy.allowedDest', 'aiPolicy.allowedData', 'metrics.leadTimes', 'metrics.dora.leadHours', 'metrics.dora.recoveryHours', 'vendors.*.contract.tools', 'vendors.*.contract.approvedSubs', 'vendors.*.declared.tools', 'vendors.*.subs', 'people.*.assigned', 'aiBrief.unknowns', 'aiFindings.*.refs', 'requirements.*.pairReqIds', 'release.residualRisks.*.refs', 'wbs.*.deps', 'scheduleTypes.*.weekly']);
-const MAPS = new Set(['project', 'diagnosis', 'diagnosis.answers', 'gates', 'gates.*', 'harness', 'harness.*', 'metrics', 'metrics.progress', 'metrics.escaped', 'metrics.cost', 'metrics.cost.before', 'metrics.cost.after', 'metrics.aiCost', 'metrics.breakeven', 'metrics.dora', 'release', 'release.decision', 'findingStatus', 'findingStatus.*', 'mutation', 'aiPolicy', 'trend', 'trend.before', 'trend.after', 'capacity', 'schedule', 'budget', 'aiBrief', 'vendors.*.contract', 'vendors.*.declared', 'people.*.levels', 'people.*.hours', 'requiredBaseline', 'vendors.*.actual', 'metrics.slo', 'metrics.expansion']);
+const VALUE_LISTS = new Set(['requiredBaseline.log.*.changes', 'designs.*.reqIds', 'changes.*.reqIds', 'changes.*.aiRunIds', 'mutation.criticalSurvived', 'repeats.*.results', 'aiPolicy.allowedTools', 'aiPolicy.allowedModels', 'aiPolicy.allowedOps', 'aiPolicy.allowedDest', 'aiPolicy.allowedData', 'aiPolicy.allowedUsers', 'aiPolicy.allowedCompanies', 'metrics.leadTimes', 'metrics.dora.leadHours', 'metrics.dora.recoveryHours', 'vendors.*.contract.tools', 'vendors.*.contract.approvedSubs', 'vendors.*.declared.tools', 'vendors.*.subs', 'people.*.assigned', 'aiBrief.unknowns', 'aiFindings.*.refs', 'requirements.*.pairReqIds', 'release.residualRisks.*.refs', 'wbs.*.deps', 'scheduleTypes.*.weekly']);
+const MAPS = new Set(['project', 'diagnosis', 'diagnosis.answers', 'gates', 'gates.*', 'harness', 'harness.*', 'metrics', 'metrics.progress', 'metrics.escaped', 'metrics.cost', 'metrics.cost.before', 'metrics.cost.after', 'metrics.aiCost', 'metrics.breakeven', 'metrics.dora', 'release', 'release.decision', 'findingStatus', 'findingStatus.*', 'mutation', 'aiPolicy', 'trend', 'trend.before', 'trend.after', 'capacity', 'schedule', 'budget', 'aiBrief', 'vendors.*.contract', 'vendors.*.declared', 'people.*.levels', 'people.*.hours', 'people.*.assess', 'people.*.assess.*', 'requiredBaseline', 'vendors.*.actual', 'metrics.slo', 'metrics.expansion']);
 const NUMERIC = /^(mutation\.(planned|buildFail|equivalent|detected|survived|undetermined|threshold)|metrics\.(queueOpening|queue\.\*\.(newReq|rereq|judged|cancelled)|(progress|escaped|cost\.(before|after)|breakeven|dora|aiCost)\.(?!unit$|leadHours$|recoveryHours$)\w+)|(trend\.(before|after)|capacity|schedule|budget)\.(?!unit$)\w+|aiPolicy\.max\w+|risks\.\*\.(probability|avoidable|mitigation)|aiRuns\.\*\.(minutes|cost)|roleNeeds\.\*\.(requiredLevel|hours)|samples\.\*\.(trials|failures|allowRate)|capacityTypes\.\*\.(items|hoursPerItem|hours)|scheduleTypes\.\*\.remaining|wbs\.\*\.days|testSlots\.\*\.(start|readyBy)|people\.\*\.weeklyHours|vendors\.\*\.(contract|actual)\.retentionDays|people\.\*\.(levels|hours)\.\w+)$/;
-const FREE = new Set(['gates', 'harness', 'findingStatus']); const isObj = (v) => v !== null && typeof v === 'object';
+const FREE = new Set(['gates', 'harness', 'findingStatus', 'people.*.assess']); const isObj = (v) => v !== null && typeof v === 'object';
 const checkShape = (v, key, label) => {
   const bad = (why) => { throw new ImportError(`案件データの ${label} ${why}`); };
   if (v === undefined || v === null) return;
@@ -404,12 +405,39 @@ export function checkProject(j, strict = false) {
   if (strict) for (const [k, id] of Object.entries(ROW_ID)) (j[k] || []).forEach((x, i) => { if (!has(x[id])) throw new ImportError(`案件データの ${k} ${i + 1}行目に ${id} がない。`); });
   return j;
 }
+// ---- 事例の書出しと読込み ----
+export const CASES = 'aidd-cases/1';
+const CASE_KEYS = ['id', 'title', 'cause', 'measure', 'section', 'tags', 'rules'];
+const plainCase = (k) => Object.fromEntries(CASE_KEYS.map((x) => [x, ['tags', 'rules'].includes(x) ? (k[x] || []).map(String) : String(k[x] ?? '').trim()]));
+/** 事例の一覧を調べ、使える行と、理由を付けて断る行に分ける。 */
+export function checkCases(j) {
+  if (!Array.isArray(j.cases)) throw new ImportError('事例データに一覧（cases）がない。');
+  const rows = j.cases.map((k, i) => {
+    const no = (why) => ({ row: i + 1, why }); if (!isObj(k) || Array.isArray(k)) return no('行が空か、形式が違う');
+    if (['title', 'cause', 'measure', 'id', 'section'].some((x) => isObj(k[x]))) return no('題名・原因・対策・番号のどれかが1つの値でない');
+    if (!has(k.title) || !has(k.measure)) return no('題名か対策が空欄'); if (['tags', 'rules'].some((x) => k[x] !== undefined && k[x] !== null && (!Array.isArray(k[x]) || k[x].some(isObj)))) return no('分類か規則が値の一覧でない');
+    return { row: i + 1, item: plainCase(k) };
+  });
+  return { cases: rows.filter((x) => x.item).map((x) => x.item), refused: rows.filter((x) => x.why) };
+}
+export const exportCases = (cases) => ({ schema: CASES, cases: cases.map(plainCase) });
+/** 読み込んだ事例を足す。同じ番号で同じ内容の行は飛ばし、内容が違えば新しい番号を付ける。reserved は同梱の事例の番号。 */
+export function mergeCases(own, incoming, reserved = []) {
+  const key = (k) => JSON.stringify({ ...plainCase(k), id: '' }); const next = (used) => { let i = 1; const id = () => `KB-U${String(i).padStart(2, '0')}`; while (used.has(id())) i += 1; return id(); };
+  return incoming.reduce((o, k) => {
+    // 前に番号を付け直して足した行も、同じ内容なら飛ばす
+    if (o.cases.some((x) => key(x) === key(k))) return { ...o, skipped: o.skipped + 1 };
+    const used = new Set([...reserved, ...o.cases.map((x) => x.id)]); const moved = !has(k.id) || used.has(k.id);
+    return { cases: [...o.cases, { ...k, id: moved ? next(used) : k.id }], added: o.added + 1, skipped: o.skipped, moved: o.moved + (moved && has(k.id) ? 1 : 0) };
+  }, { cases: own, added: 0, skipped: 0, moved: 0 });
+}
 function readJson(name, text) {
   let j; try { j = JSON.parse(text); } catch (e) { throw new ImportError(`JSONとして読めない（${String(e.message).slice(0, 80)}）。`); }
   if (j?.schema === 'aidd-findings/1') {
     if (!Array.isArray(j.findings) || j.findings.some((f) => !f || typeof f !== 'object' || !has(f.title) || !['Critical', 'High', 'Medium', 'Low'].includes(f.severity))) throw new ImportError('AI所見データに件名か重大度のない所見がある。');
     return { kind: 'findings', name, data: j };
   }
+  if (j?.schema === CASES) return { kind: 'cases', name, ...checkCases(j) };
   if (j?.schema === 'aidd-assurance/1') return { kind: 'project', name, projects: [checkProject(j, true)] };
   if (Array.isArray(j) && j.length && j.every((x) => x?.schema === 'aidd-assurance/1')) return { kind: 'project', name, projects: j.map((x) => checkProject(x, true)) };
   if (Array.isArray(j) && j.length && j.every((x) => x && typeof x === 'object' && !Array.isArray(x))) { const keys = [...new Set(j.flatMap(Object.keys))]; const rows = [keys, ...j.map((x) => keys.map((k) => (typeof x[k] === 'object' && x[k] !== null ? JSON.stringify(x[k]) : String(x[k] ?? ''))))]; const guess = guessTable(rows); if (guess) return { kind: 'table', name, tables: [{ label: name, rows, guess }] }; }

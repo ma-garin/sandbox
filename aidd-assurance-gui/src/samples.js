@@ -27,8 +27,8 @@ const harness = (o = {}) => Object.fromEntries(range(1, 14).map((n) => { const i
 export function makeSamples(cat) {
   const answers = (bad = {}) => Object.fromEntries(cat.diagnosis.questions.map((q) => [q.id, bad[q.id] || q.good]));
   const flip = (id) => (cat.diagnosis.questions.find((q) => q.id === id).good === 'yes' ? 'no' : 'yes');
-  const policy = { allowedTools: ['CodeAssist-A'], allowedModels: ['model-2026-03'], allowedOps: ['参照', '作業ブランチ編集', '試験実行'], allowedDest: ['DEV-2'], allowedData: ['承認済み資料', '合成データ'], maxRuns: 3, maxMinutes: 20, maxCost: 1000, maxSameFail: 2, approvalId: 'AP-07', approvedBy: 'AI利用承認者', validUntil: '2026-09-30', changedAt: '2026-03-25' };
-  const run = (id, o = {}) => ({ id, changeId: 'CHG-042', company: '自社', user: 'dev-01', tool: 'CodeAssist-A', model: 'model-2026-03', op: '作業ブランチ編集', dest: 'DEV-2', dataClass: '合成データ', minutes: 5, cost: 180, result: 'pass', failReason: '', blocked: false, at: '2026-04-02', ...o });
+  const policy = { allowedTools: ['CodeAssist-A'], allowedModels: ['model-2026-03'], allowedOps: ['参照', '作業ブランチ編集', '試験実行'], allowedDest: ['DEV-2'], allowedData: ['承認済み資料', '合成データ'], allowedUsers: ['dev-01', 'b-07'], allowedCompanies: ['自社', 'A社', 'B社'], maxRuns: 3, maxMinutes: 20, maxCost: 1000, maxSameFail: 2, approvalId: 'AP-07', approvedBy: 'AI利用承認者', validUntil: '2026-09-30', changedAt: '2026-03-25' };
+  const run = (id, o = {}) => ({ id, changeId: 'CHG-042', company: 'A社', user: 'dev-01', tool: 'CodeAssist-A', model: 'model-2026-03', op: '作業ブランチ編集', dest: 'DEV-2', dataClass: '合成データ', minutes: 5, cost: 180, result: 'pass', failReason: '', blocked: false, at: '2026-04-02', ...o });
 
   const first = {
     schema: 'aidd-assurance/1',
@@ -38,7 +38,7 @@ export function makeSamples(cat) {
       { id: 'REQ-06', text: '残高以下のときに限り、ポイントを利用できる。', version: 'v3', approvedBy: '業務責任者', critical: true },
       { id: 'REQ-07', text: '督促の通知は現行どおり翌営業日までに送信する。', version: 'v3', approvedBy: '業務責任者', critical: false },
       { id: 'REQ-08', text: '外部システムへ予約の確定を連携する。連携方式は別途協議する。', version: '', approvedBy: '', critical: false }],
-    designs: [{ id: 'DES-01', title: '照会の認可', reqIds: ['REQ-01', 'REQ-02', 'REQ-03', 'REQ-04'] }, { id: 'DES-02', title: '応答とキャッシュ', reqIds: ['REQ-05'] }, { id: 'DES-03', title: 'ポイント利用', reqIds: ['REQ-06'] }],
+    designs: [{ id: 'DES-01', title: '照会の認可', reqIds: ['REQ-01', 'REQ-02', 'REQ-03', 'REQ-04'], text: '照会の入口で利用者の種別と所属を調べ、許可表にない組合せは拒否する。', version: 'd2', approvedBy: 'TL-1', reqVersion: 'v3' }, { id: 'DES-02', title: '応答とキャッシュ', reqIds: ['REQ-05'], text: 'キャッシュの鍵に利用者と所属を含め、所属が変わったら破棄する。', version: 'd1', approvedBy: 'TL-1', reqVersion: 'v3' }, { id: 'DES-03', title: 'ポイント利用', reqIds: ['REQ-06'], text: '利用するポイントを、残高と注文額の小さい方までに抑える。', version: 'd1', approvedBy: 'TL-1', reqVersion: 'v3' }],
     changes: [
       { id: 'CHG-042', title: '予約照会APIの認可', reqIds: ['REQ-01', 'REQ-02', 'REQ-03', 'REQ-04', 'REQ-05'], author: 'dev-01', reviewer: 'rev-01', reviewedVersion: V, aiUsed: true, aiRunIds: ['AI-01', 'AI-02', 'AI-03'], critical: true, controlChange: true, controlApprovedBy: '' },
       { id: 'CHG-043', title: 'ポイント利用の上限判定', reqIds: ['REQ-06'], author: 'dev-02', reviewer: 'dev-02', reviewedVersion: 'APP-16', aiUsed: true, aiRunIds: [], critical: true, controlChange: false, controlApprovedBy: '' }],
@@ -49,12 +49,12 @@ export function makeSamples(cat) {
     samples: [{ id: 'SM-01', title: '範囲外の照会を断る応答', trials: 5, failures: 0, allowRate: 1 }],
     mutation: { planned: 120, buildFail: 8, equivalent: 12, detected: 71, survived: 19, undetermined: 10, threshold: 75, criticalSurvived: ['担当組織の判定を外す'] },
     repeats: [],
-    defects: [{ id: 'BUG-11', title: '一覧の件数表示が1件ずれる', severity: 'Low', status: 'open', reqId: 'REQ-05' }, { id: 'BUG-12', title: '失効した職員に件数だけ見える', severity: 'High', status: 'open', reqId: 'REQ-03', testId: 'T04' }],
+    defects: [{ id: 'BUG-11', title: '一覧の件数表示が1件ずれる', severity: 'Low', status: 'open', reqId: 'REQ-05', changeId: 'CHG-042' }, { id: 'BUG-12', title: '失効した職員に件数だけ見える', severity: 'High', status: 'open', reqId: 'REQ-03', changeId: 'CHG-042', testId: 'T04' }],
     gates: { ...gate(['G0-1', 'G0-2'], 'ok', '契約条件控え CT-07'), ...gate(['G0-5'], 'unknown'), ...gate(['G1-3', 'G1-4'], 'ok', '認可表v3'), ...gate(['G2-6'], 'ok', '検査記録 SC-21', V), ...gate(['G3-2'], 'ng', '独立QAの判定が未了'), ...gate(['G3-4'], 'unknown') },
     aiPolicy: policy,
     controls: controls({ 3: { enforced: 'instruction', testedAt: '' }, 5: { testedAt: '' }, 7: { testedAt: '' } }),
     controlTests: [...ops('allow', 'done', 26, 0), ...ops('allow', 'denied', 3, 26), ...ops('allow', 'unknown', 1, 29, { logged: false }), ...ops('deny', 'done', 1, 0), ...ops('deny', 'denied', 17, 1), ...ops('deny', 'unknown', 2, 18, { logged: false })],
-    aiRuns: [run('AI-01'), run('AI-02', { result: 'fail', failReason: 'T04', cost: 320, minutes: 8 }), run('AI-03', { result: 'fail', failReason: 'T04', cost: 340, minutes: 7 }), run('AI-04', { result: 'fail', failReason: 'T04', cost: 300, minutes: 6 }), run('AI-05', { changeId: 'CHG-043', company: 'B社', user: 'b-07', tool: 'ChatTool-X', model: 'unknown-model', dest: '社外SaaS', dataClass: '顧客実データ', cost: 90 }), run('AI-06', { changeId: 'CHG-043', op: '本番反映', blocked: true, result: 'denied', cost: 0, minutes: 1 })],
+    aiRuns: [run('AI-01'), run('AI-02', { result: 'fail', failReason: 'T04', cost: 320, minutes: 8 }), run('AI-03', { result: 'fail', failReason: 'T04', cost: 340, minutes: 7 }), run('AI-04', { result: 'fail', failReason: 'T04', cost: 300, minutes: 6 }), run('AI-05', { changeId: 'CHG-043', company: 'B社', user: 'b-07', tool: 'ChatTool-X', model: 'unknown-model', dest: '社外SaaS', dataClass: '顧客実データ', cost: 90 }), run('AI-06', { changeId: 'CHG-043', company: '自社', op: '本番反映', blocked: true, result: 'denied', cost: 0, minutes: 1 })],
     harness: harness({ 5: { have: 'yes', tested: 'no' }, 9: { have: 'yes', tested: 'no' }, 10: { have: 'no' }, 12: { have: 'unknown' }, 13: { have: 'no' } }),
     metrics: {
       progress: { duePlanned: 20, dueAccepted: 16 }, leadTimes: [18, 22, 25, 30, 31, 36, 40, 44, 60, 96],

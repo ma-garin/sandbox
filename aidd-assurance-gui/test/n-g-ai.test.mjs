@@ -29,13 +29,16 @@ test('N35: ハッシュの計算が標準の実装と一致する', () => {
 test('N35: 案件データのハッシュが Python版と一致する', () => {
   const root = fileURLToPath(new URL('../../aidd-assurance-openai/', import.meta.url));
   const code = 'import json,sys\nfrom common.handoff import input_hash\nsys.stdin.reconfigure(encoding="utf-8")\nprint(input_hash(json.load(sys.stdin)))';
-  for (const p of [...makeSamples(CAT), { b: -0.000025, a: [1e-7, 1.5, 1e21, 0.1 + 0.2, 12345678901234], z: 'a\n"\\\u007f😀', aiFindings: [1] }])
+  for (const p of [...makeSamples(CAT), { b: -0.000025, a: [1e-7, 1.5, 1e21, 0.1 + 0.2, 12345678901234], z: 'a\n"\\\u007f😀', aiFindings: [1], history: { log: [1] }, snapshots: [1], evidence: [1], meetings: [1], reportSettings: { lang: 'en' }, standardsRecords: { a: 1 }, coverageWaivers: [1] }])
     assert.equal(execFileSync(process.env.PYTHON || 'python3', ['-c', code], { cwd: root, input: JSON.stringify(p), encoding: 'utf8', env: { ...process.env, PYTHONUTF8: '1' } }).trim(), AI.inputHash(p));
 });
 
 test('N35: 版・入力・モデル・指示文の違いをそれぞれ警告する', () => {
   const p = sample('PJ-LIB');
   assert.deepEqual(AI.versionWarnings(RESULT, p), []);
+  // 判定にもAIにも渡さない記録だけの変化では、案件が変わったと言わない
+  assert.deepEqual(AI.versionWarnings(RESULT, { ...p, history: { log: [{}] }, snapshots: [{}], evidence: [{}], meetings: [{}], reportSettings: { lang: 'en' }, standardsRecords: { 'jp-1': {} }, coverageWaivers: [{}] }), []);
+  assert.notDeepEqual(AI.versionWarnings(RESULT, { ...p, issues: [] }), []);
   const warn = (change, project = p) => AI.versionWarnings({ ...RESULT, ...change }, project).join('\n');
   assert.match(warn({}, { ...p, project: { ...p.project, candidateVersion: 'APP-18' } }), /対象版は APP-17、いまの案件の候補版は APP-18/);
   assert.match(warn({}, { ...p, requirements: [] }), /案件データが変わっている/);

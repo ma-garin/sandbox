@@ -14,7 +14,9 @@ from typing import Any
 
 HANDOFF = "aidd-handoff/1"
 # AIの所見と人の採否は、取り込むたびに変わる。判定の入力ではないので、入力データのハッシュに入れない
-NOT_INPUT = ("aiFindings", "aiBrief", "aiReports", "findingStatus")
+NOT_INPUT = ("aiFindings", "aiBrief", "aiReports", "findingStatus",
+             # 判定にもAIにも渡さない記録
+             "history", "snapshots", "evidence", "meetings", "reportSettings", "standardsRecords", "coverageWaivers")
 
 
 def _number(value: float) -> str:

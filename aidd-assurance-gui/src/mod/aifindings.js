@@ -1,8 +1,12 @@
 // AIの分析との受渡し。渡すファイルと返ってきた結果を、それぞれ1つにまとめる
 import { sha256, canonical } from '../lib/hash.js';
 
-// AIの所見と人の採否は取り込むたびに変わるため、入力データのハッシュに入れない。common/handoff.py の NOT_INPUT と同じ
-const NOT_INPUT = ['aiFindings', 'aiBrief', 'aiReports', 'findingStatus'];
+// 入力データのハッシュに入れない項目。AIの所見と人の採否は取り込むたびに変わり、下の段は判定にもAIにも渡さない記録。
+// common/handoff.py の NOT_INPUT と同じ
+const NOT_INPUT = [
+  ...['aiFindings', 'aiBrief', 'aiReports', 'findingStatus'],
+  ...['history', 'snapshots', 'evidence', 'meetings', 'reportSettings', 'standardsRecords', 'coverageWaivers'],
+];
 const filled = (v) => v !== undefined && v !== null && String(v).trim() !== '';
 const safe = (v, empty) =>
   String(v ?? '')

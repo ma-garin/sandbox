@@ -499,6 +499,7 @@ const ACT = {
     }
     const { items, twins } = IO.mapRows(t.rows.slice(m.headerRow + 1), m.target, m.mapping, {
       ...b,
+      product: t.product,
       headerRow: m.headerRow,
       header: t.rows[m.headerRow],
       olds: getIn(cur(), m.target.split('.')),

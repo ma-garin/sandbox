@@ -23,7 +23,7 @@ const inspect = (t) => {
   const g = t.guess || { target: '', headerRow: 0, mapping: {} };
   const header = (t.rows[g.headerRow] || []).map((x) => String(x ?? ''));
   const read = g.target
-    ? IO.mapRows(t.rows.slice(g.headerRow + 1), g.target, g.mapping, { headerRow: g.headerRow, header, nos: t.nos?.slice(g.headerRow + 1) })
+    ? IO.mapRows(t.rows.slice(g.headerRow + 1), g.target, g.mapping, { product: t.product, headerRow: g.headerRow, header, nos: t.nos?.slice(g.headerRow + 1) })
     : null;
   const columns = Object.fromEntries(Object.entries(g.mapping || {}).map(([c, j]) => [c, header[j]]));
   const left = g.target ? IO.leftOut(t.rows, g.headerRow, g.mapping, g.target).map((x) => x.name) : header.filter((x) => x.trim());

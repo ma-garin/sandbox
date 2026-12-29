@@ -106,7 +106,7 @@ test('N16: 実際の書出しを画面で取り込むと、列を直さずに不
     await put('redmine.csv', sample('redmine-ja-all.csv'));
     for (const l of ['不具合', '要求', '課題']) await page.getByRole('button', { name: `${l}に取り込む` }).click();
     const p = await mine();
-    assert.deepEqual(p.defects.filter((x) => ['1', '2', '3', '4'].includes(x.id)).map((x) => `${x.id} ${x.severity} ${x.status}`).sort(), ['1 Medium open', '2 Critical closed', '3 Low closed', '4 Critical closed']);
+    assert.deepEqual(p.defects.filter((x) => ['1', '2', '3', '4'].includes(x.id)).map((x) => `${x.id} ${x.severity} ${x.status}`).sort(), ['1 Medium open', '2 Critical closed', '3 Low closed', '4 Critical open']);
     assert.equal(p.requirements.find((x) => x.id === '5').text, '予約の順番を利用者に示すこと');
     assert.equal(p.issues.find((x) => x.id === '7').due, '2027-01-10');
     await page.getByRole('button', { name: '閉じる' }).click();

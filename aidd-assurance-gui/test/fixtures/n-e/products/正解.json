@@ -15,8 +15,7 @@
           {
             "id": "4",
             "severity": "Critical",
-            "status": "closed",
-            "closedAs": "修正"
+            "status": "open"
           },
           {
             "id": "3",
@@ -93,10 +92,12 @@
         "items": [
           {
             "id": "4",
-            "severity": "Critical"
+            "severity": "Critical",
+            "status": "open"
           },
           {
-            "id": "1"
+            "id": "1",
+            "status": "open"
           }
         ]
       },
@@ -156,8 +157,7 @@
           {
             "id": "4",
             "severity": "Critical",
-            "status": "closed",
-            "closedAs": "修正"
+            "status": "open"
           },
           {
             "id": "3",
@@ -234,10 +234,12 @@
         "items": [
           {
             "id": "4",
-            "severity": "Critical"
+            "severity": "Critical",
+            "status": "open"
           },
           {
-            "id": "1"
+            "id": "1",
+            "status": "open"
           }
         ]
       },

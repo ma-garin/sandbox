@@ -5,12 +5,13 @@ const verNote = (v) => {
     : '';
 };
 const baseOf = (i) => ({
-  version: '',
+  version: ui.imp[i]?.data?.tables?.find((t) => t.hint)?.hint.value ?? '',
   condition: '',
   runId: '',
   critical: '',
   intolerable: '',
   mode: 'add',
+  resolved: 'open', // 製品が分からない表の「解決」。確認待ちのこともあるので、完了と決めつけない
   ...(ui.imp[i]?.base || {}),
   unit: cur().budget?.unit || '',
   testIds: (cur().requiredTests || []).map((t) => t.testId),
@@ -52,6 +53,27 @@ const pdfNote = (t) =>
           )}${t.spill.length > 20 ? `、ほか ${t.spill.length - 20}行` : ''}。隣の列と混ざっていないか、取り込む前に確かめる。</b></div>`
       : ''
   }`;
+// 書出しにあった版の候補は、どこから取ったかを示して、人が確かめて取り込む
+const hintNote = (h) =>
+  h ? html`<p class="lead">対象版の候補 ${h.value} は、書出しの ${h.from} から入れた。違うときは上の「対象版」を直す。</p>` : '';
+// 「Resolved／解決」は製品によって意味が違うので、どちらで読んだかを取り込む前に示す
+const solvedNote = (l, t, i, b) => {
+  if (!l.length) return '';
+  const rows = html`${l
+    .slice(0, 20)
+    .map((x) => `${x.row}行目「${x.value}」`)
+    .join('、')}${l.length > 20 ? `、ほか ${l.length - 20}件` : ''}`;
+  if (t.product === 'Redmine')
+    return html`<p class="lead">Redmine で完了なのは「終了（Closed）」と「却下（Rejected）」だけなので、次の ${l.length}件は未完了として取り込む: ${rows}</p>`;
+  return html`<div class="error" role="alert"><b>「解決（Resolved）」は、Jira では完了、Redmine では確認待ちの未完了。どちらの書き出しか分からないため、${l.length}件を${b.resolved === 'closed' ? '完了' : '未完了'}として取り込む: ${rows}</b><label><span>「解決」の読み方</span>${sel(
+    html`data-imp="${i}" data-k="resolved" id="imp-${i}-resolved"`,
+    [
+      ['open', '未完了'],
+      ['closed', '完了'],
+    ],
+    b.resolved,
+  )}</label></div>`;
+};
 const importBody = (x, i) => {
   const d = x.data;
   const b = baseOf(i);
@@ -104,6 +126,7 @@ const importBody = (x, i) => {
     const prev = spec
       ? IO.mapRows(t.rows.slice(m.headerRow + 1), m.target, m.mapping, {
           ...b,
+          product: t.product,
           headerRow: m.headerRow,
           header: head,
           nos: t.nos?.slice(m.headerRow + 1),
@@ -156,7 +179,7 @@ const importBody = (x, i) => {
             b.intolerable,
           )}</label>`
         : ''
-    }${spec ? mode : ''}</div>${needVer ? verNote(b.version) : ''}${
+    }${spec ? mode : ''}</div>${needVer ? hintNote(t.hint) : ''}${needVer ? verNote(b.version) : ''}${
       prev
         ? html`${table(
             Object.entries(spec.cols)
@@ -178,7 +201,7 @@ const importBody = (x, i) => {
                   .map((x) => x.name)
                   .join('、')}${left.length > 30 ? `、ほか ${left.length - 30}列` : ''}</p>`
               : ''
-          }${misfit.length ? html`<div class="error" role="alert"><b>${misfit.map((x) => `「${x.name}」は「${x.of}」の列`).join('、')}で、「${spec.label}」には残らない。違う一覧なら、上の「取込み先」を選び直す。</b></div>` : ''}${
+          }${solvedNote(prev.solved, t, i, b)}${misfit.length ? html`<div class="error" role="alert"><b>${misfit.map((x) => `「${x.name}」は「${x.of}」の列`).join('、')}で、「${spec.label}」には残らない。違う一覧なら、上の「取込み先」を選び直す。</b></div>` : ''}${
             prev.breaks.length
               ? html`<p class="lead">集計・区切り・くり返した見出しの行 ${prev.breaks.length}行は取り込まない: ${prev.breaks
                   .slice(0, 10)

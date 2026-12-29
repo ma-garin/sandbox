@@ -654,7 +654,7 @@ const show = (v, t) =>
         : v
       : t === 'm'
         ? Object.entries(v)
-            .map(([k, x]) => `${k}:${x}`)
+            .map(([k, x]) => `${k}:${x ?? ''}`)
             .join(', ')
         : v;
 const BAD = Symbol('読めない入力');

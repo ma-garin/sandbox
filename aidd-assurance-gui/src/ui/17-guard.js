@@ -63,8 +63,8 @@ V.guard = () => {
               `${u.minutes}分`,
               `${n(u.cost)}円`,
               `${u.sameFail}回`,
-              u.over.length ? chip(u.over.join('、'), 'bad') : chip('なし', 'ok'),
-              u.after.length ? chip(u.after.join('、'), 'bad') : 'なし',
+              u.over?.length ? chip(u.over.join('、'), 'bad') : chip('なし', 'ok'),
+              u.after?.length ? chip(u.after.join('、'), 'bad') : 'なし',
             ]),
           ),
         )

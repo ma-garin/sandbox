@@ -30,7 +30,7 @@ const printed = (f) =>
   html`<dl class="pv"><dt>担当</dt><dd>${f.assignee || '未定'}</dd><dt>期限</dt><dd>${f.due || '未定'}</dd><dt>状況</dt><dd>${f.progress}</dd>${has(f.note) ? html`<dt>理由</dt><dd>${f.note}</dd>` : ''}${has(f.by) ? html`<dt>判断者</dt><dd>${f.by}</dd>` : ''}</dl>`;
 const findCells = (f) => [
   html`${sev(f.severity)}<small>${f.status}</small>`,
-  html`<b>${f.title}</b><span class="ev">${f.evidence}</span><small>${f.feature}　${f.ruleId}　${sec(f.section)}</small>${f.question ? html`<span class="q">質問: ${f.question}</span>` : ''}${f.refs ? html`<small>根拠: ${f.refs.map((x) => (res.findings.some((y) => y.key === x) ? x : `${x}（照合できない）`)).join('、')}</small>` : ''}`,
+  html`<b>${f.title}</b><span class="ev">${f.evidence}</span><small>${f.feature}　${f.ruleId}　${sec(f.section)}</small>${f.question ? html`<span class="q">質問: ${f.question}</span>` : ''}${f.refs ? html`<small>根拠: ${f.refs.filter(has).map((x) => (res.findings.some((y) => y.key === x) ? x : `${x}（照合できない）`)).join('、')}</small>` : ''}`,
   html`${f.action}<small>${f.owner}</small>`,
 ];
 const trackCell = (f) =>

@@ -111,6 +111,14 @@ def _judgement(a: Data) -> list[str]:
     return lines
 
 
+def _thresholds(a: Data) -> list[str]:
+    rows = a["thresholds"]["changed"]
+    return ["### 既定値から変えたしきい値", "", *table(
+        ("しきい値", "既定値", "判定に使った値", "変更者", "変更日", "理由", "扱い"),
+        ((x["label"], f"{x['base']}{x['unit']}", f"{x['value']}{x['unit']}", x["by"], x["at"], x["reason"],
+          "変更した値で判定" if x["accepted"] else f"既定値で判定（{x['why']}）") for x in rows))] if rows else []
+
+
 def _warn(item: dict[str, Any]) -> list[str]:
     return [f"- **警告**: {text(w)}" for w in item["warnings"]]
 
@@ -162,6 +170,9 @@ def _unknowns(a: Data, ai: AiResult) -> list[str]:
               if c["state"] == "unknown"]
     judged += [f"{text(f['target'])}: {text(f['title'])}" for f in judged_findings(a) if f["status"] == "不明"]
     judged += [f"{text(x['area'])}: 入力がない" for x in a["pmo"]["facts"] if x["fact"] == "入力なし"]
+    judged += [f"{x['label']}の一覧: {text(x['evidence'])}" for x in a["registers"]["rows"] if x["state"] == "未確認"]
+    if a["audit"]["unread"]["open"]:
+        judged += [f"拒否の条件か読み取れなかった文 {a['audit']['unread']['open']}件。ブラウザ版の要求仕様レビューで選ぶ"]
     lines = ["## 4. 確認できていない事項", "", "判定処理:", "", *(f"- {x}" for x in judged or ["なし"]), ""]
     if ai.brief is not None and ai.brief["unknowns"]:
         lines += ["AIが挙げたもの:", "", *(f"- AI: {text(u)}" for u in ai.brief["unknowns"]), ""]
@@ -201,6 +212,6 @@ def report_markdown(project: Data, analysis: Data, ai: AiResult, settings: Setti
     basis = {f["key"]: f for f in masked_findings(analysis, secrets)}
     # 記号を無効にする前に伏せる。後からでは、記号の前で鍵が途切れて残る
     project, analysis = redact_deep(project, secrets), redact_deep(analysis, secrets)
-    lines = [*_header(project, ai, settings, now), *_judgement(analysis), *_brief(analysis, ai),
+    lines = [*_header(project, ai, settings, now), *_judgement(analysis), *_thresholds(analysis), *_brief(analysis, ai),
              *_ai_findings(basis, ai), *_unknowns(analysis, ai), *_run(ai), *_again(analysis)]
     return "\n".join(redact(line, secrets) for line in lines).rstrip() + "\n"

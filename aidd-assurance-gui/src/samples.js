@@ -753,4 +753,5 @@ export const emptyProject = (id, asOf) => ({
   roleNeeds: [],
   release: {},
   findingStatus: {},
+  declarations: {},
 });

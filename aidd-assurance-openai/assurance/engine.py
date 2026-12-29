@@ -531,12 +531,15 @@ _BLANKS: dict[str, tuple[str, ...]] = {
     "controlTests": ("id", "title", "kind", "outcome"), "vendors": ("id", "name"), "people": ("id", "name"),
     "roleNeeds": ("role",), "risks": ("id", "title", "state", "deadline"), "issues": ("id", "title", "due", "status"),
     "samples": ("id", "title"), "capacityTypes": ("name",), "scheduleTypes": ("name",), "wbs": ("id", "title"),
-    "testSlots": ("id",), "sourceFindings": ("ruleId", "severity", "title", "target", "evidence", "action", "owner", "status"),
-    "aiFindings": ("ruleId", "severity", "title", "target", "evidence", "action", "owner"),
+    "testSlots": ("id",), "sourceFindings": ("feature", "ruleId", "severity", "title", "target", "evidence", "action", "owner",
+                                        "status"),
+    "aiFindings": ("feature", "ruleId", "severity", "title", "target", "evidence", "action", "owner"),
 }
 
 
 def _blank_row(x: Any, keys: Iterable[str]) -> Any:
+    # 値のない行は、すべての項目が空欄の行として読む。読み飛ばすと、件数から消えて良い側へ倒れる
+    x = {} if x is None or x is UNDEF else x
     return {**x, **{k: "" for k in keys if x.get(k) is None or x[k] is UNDEF}} if isinstance(x, dict) else x
 
 
@@ -548,6 +551,12 @@ def _fill_blanks(p: Dict) -> Dict:
     release = out.get("release")
     if isinstance(release, dict) and isinstance(release.get("residualRisks"), list):
         out["release"] = {**release, "residualRisks": [_blank_row(x, ("id", "title")) for x in release["residualRisks"]]}
+    frozen = out.get("requiredBaseline")
+    if isinstance(frozen, dict) and isinstance(frozen.get("items"), list):
+        out["requiredBaseline"] = {**frozen, "items": [_blank_row(x, ("testId",)) for x in frozen["items"]]}
+    metrics = out.get("metrics")
+    if isinstance(metrics, dict) and isinstance(metrics.get("queue"), list):
+        out["metrics"] = {**metrics, "queue": [_blank_row(x, ("label",)) for x in metrics["queue"]]}
     return out
 
 
@@ -2758,7 +2767,7 @@ def compute_metrics(p: Dict, audit: Dict | None = None, cat: Dict | None = None,
         now_done = number(accepted_original) + either(num(get(pr, "addedAccepted")), 0)
         rates = {"original": pct(get(pr, "originalAccepted"), get(pr, "originalPlanned")), "current": pct(now_done, now_plan)}
         progress = min(rates["original"], nullish(rates["current"], rates["original"]))
-    elif truthy(pr) and gt(num(get(pr, "duePlanned")), 0):
+    elif truthy(pr) and gt(num(get(pr, "duePlanned")), 0) and num(get(pr, "dueAccepted")) is not None:
         progress = pct(get(pr, "dueAccepted"), get(pr, "duePlanned"))
     slow = progress is not None and progress < th["progressWarn"]
     both = ""

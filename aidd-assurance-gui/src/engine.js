@@ -167,13 +167,16 @@ const BLANKS = {
   requirements: ['id', 'text', 'version', 'approvedBy'], designs: ['id', 'title', 'text', 'version', 'approvedBy', 'reqVersion'], changes: ['id', 'title', 'author', 'reviewer', 'reviewedVersion'],
   requiredTests: ['testId', 'title', 'reqId'], testResults: ['runId', 'testId', 'version', 'status'], exemptions: ['testId', 'reason', 'approvedBy', 'version'], repeats: ['caseId'], defects: ['id', 'title', 'severity', 'status'],
   aiRuns: ['id', 'company', 'user', 'tool', 'model', 'op', 'dest', 'dataClass', 'changeId'], controlTests: ['id', 'title', 'kind', 'outcome'], vendors: ['id', 'name'], people: ['id', 'name'], roleNeeds: ['role'], risks: ['id', 'title', 'state', 'deadline'], issues: ['id', 'title', 'due', 'status'],
-  samples: ['id', 'title'], capacityTypes: ['name'], scheduleTypes: ['name'], wbs: ['id', 'title'], testSlots: ['id'], sourceFindings: ['ruleId', 'severity', 'title', 'target', 'evidence', 'action', 'owner', 'status'], aiFindings: ['ruleId', 'severity', 'title', 'target', 'evidence', 'action', 'owner'],
+  samples: ['id', 'title'], capacityTypes: ['name'], scheduleTypes: ['name'], wbs: ['id', 'title'], testSlots: ['id'], sourceFindings: ['feature', 'ruleId', 'severity', 'title', 'target', 'evidence', 'action', 'owner', 'status'], aiFindings: ['feature', 'ruleId', 'severity', 'title', 'target', 'evidence', 'action', 'owner'],
 };
-const blankRow = (x, keys) => (isRow(x) ? { ...x, ...Object.fromEntries(keys.filter((k) => x[k] === undefined || x[k] === null).map((k) => [k, ''])) } : x);
+// 値のない行は、すべての項目が空欄の行として読む。読み飛ばすと、件数から消えて良い側へ倒れる
+const blankRow = (raw, keys) => { const x = raw ?? {}; return isRow(x) ? { ...x, ...Object.fromEntries(keys.filter((k) => x[k] === undefined || x[k] === null).map((k) => [k, ''])) } : x; };
 const fillBlanks = (p) => ({
   ...p, ...Object.fromEntries(Object.entries(BLANKS).filter(([k]) => Array.isArray(p[k])).map(([k, keys]) => [k, p[k].map((x) => blankRow(x, keys))])),
   ...(Array.isArray(p.vendors) ? { vendors: p.vendors.map((v) => (isRow(v) && Array.isArray(v.deliverables) ? { ...blankRow(v, BLANKS.vendors), deliverables: v.deliverables.map((d) => blankRow(d, ['id', 'version', 'testReportVersion'])) } : blankRow(v, BLANKS.vendors))) } : {}),
   ...(isRow(p.release) && Array.isArray(p.release.residualRisks) ? { release: { ...p.release, residualRisks: p.release.residualRisks.map((x) => blankRow(x, ['id', 'title'])) } } : {}),
+  ...(isRow(p.requiredBaseline) && Array.isArray(p.requiredBaseline.items) ? { requiredBaseline: { ...p.requiredBaseline, items: p.requiredBaseline.items.map((x) => blankRow(x, ['testId'])) } } : {}),
+  ...(isRow(p.metrics) && Array.isArray(p.metrics.queue) ? { metrics: { ...p.metrics, queue: p.metrics.queue.map((x) => blankRow(x, ['label'])) } } : {}),
 });
 
 // ---- 判定のしきい値 ----
@@ -1001,7 +1004,7 @@ export function computeMetrics(p, audit = auditTests(p), cat = null, guardIn = n
   const card = (id, name, value, unit, detail, state = '') => cards.push({ id, name, value, unit, detail, state });
   // 当初の計画と、延期・追加を反映した現行の合意を分けて出す
   const pr = m.progress; const og = pr && num(pr.originalPlanned) > 0 && num(pr.originalAccepted) !== null; const nowPlan = og ? num(pr.originalPlanned) - (num(pr.postponed) || 0) + (num(pr.added) || 0) : null; const nowDone = og ? num(pr.originalAccepted) + (num(pr.addedAccepted) || 0) : null;
-  const rates = { original: og ? pct(pr.originalAccepted, pr.originalPlanned) : null, current: og ? pct(nowDone, nowPlan) : null }; const single = pr && num(pr.duePlanned) > 0 ? pct(pr.dueAccepted, pr.duePlanned) : null; const progress = og ? Math.min(rates.original, rates.current ?? rates.original) : single;
+  const rates = { original: og ? pct(pr.originalAccepted, pr.originalPlanned) : null, current: og ? pct(nowDone, nowPlan) : null }; const single = pr && num(pr.duePlanned) > 0 && num(pr.dueAccepted) !== null ? pct(pr.dueAccepted, pr.duePlanned) : null; const progress = og ? Math.min(rates.original, rates.current ?? rates.original) : single;
   card('M01', '受入進捗', og ? rates.current : single, '%', og ? `当初の計画 ${rates.original}%（${pr.originalAccepted}/${pr.originalPlanned}件）、現行の合意 ${rates.current}%（${nowDone}/${nowPlan}件）` : progress === null ? '入力なし' : `受入${pr.dueAccepted}件／期日到来の計画${pr.duePlanned}件`, progress !== null && progress < th.progressWarn ? 'warn' : '');
   if (progress !== null && progress < th.progressWarn) A('ME-01', progress < th.progressHigh ? 'High' : 'Medium', '期日到来分の受入が計画に届かない', 'M01', og ? `当初の計画 ${pr.originalAccepted}/${pr.originalPlanned}件（${rates.original}%）、現行の合意 ${nowDone}/${nowPlan}件（${rates.current}%）` : `受入 ${pr.dueAccepted}/${pr.duePlanned}件（${progress}%）`, '遅れを仕様待ち・検証待ち・修正中に分け、先に受入に至る分へ人を回す。', ROLE.pmo, '3.2');
   const lt = nums(m.leadTimes);

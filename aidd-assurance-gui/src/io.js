@@ -2014,6 +2014,9 @@ const ROW_LISTS = new Set([
   'aiBrief.decisions',
   'requiredBaseline.items',
   'requiredBaseline.log',
+  'denyChoices',
+  'aiQuality.evaluations',
+  'aiQuality.evaluations.*.metrics',
 ]);
 const VALUE_LISTS = new Set([
   'requiredBaseline.log.*.changes',
@@ -2084,10 +2087,15 @@ const MAPS = new Set([
   'vendors.*.actual',
   'metrics.slo',
   'metrics.expansion',
+  'thresholds',
+  'thresholds.*',
+  'declarations',
+  'declarations.*',
+  'aiQuality',
 ]);
 const NUMERIC =
   /^(mutation\.(planned|buildFail|equivalent|detected|survived|undetermined|threshold)|metrics\.(queueOpening|queue\.\*\.(newReq|rereq|judged|cancelled)|(progress|escaped|cost\.(before|after)|breakeven|dora|aiCost)\.(?!unit$|leadHours$|recoveryHours$)\w+)|(trend\.(before|after)|capacity|schedule|budget)\.(?!unit$)\w+|aiPolicy\.max\w+|risks\.\*\.(probability|avoidable|mitigation)|aiRuns\.\*\.(minutes|cost)|roleNeeds\.\*\.(requiredLevel|hours)|samples\.\*\.(trials|failures|allowRate)|capacityTypes\.\*\.(items|hoursPerItem|hours)|scheduleTypes\.\*\.remaining|wbs\.\*\.days|testSlots\.\*\.(start|readyBy)|people\.\*\.weeklyHours|vendors\.\*\.(contract|actual)\.retentionDays|people\.\*\.(levels|hours)\.\w+)$/;
-const FREE = new Set(['gates', 'harness', 'findingStatus', 'people.*.assess']);
+const FREE = new Set(['gates', 'harness', 'findingStatus', 'people.*.assess', 'thresholds', 'declarations']);
 const isObj = (v) => v !== null && typeof v === 'object';
 const checkShape = (v, key, label) => {
   const bad = (why) => {

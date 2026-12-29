@@ -36,6 +36,11 @@ export function unknowns(r) {
   if (r.guard.controlTest?.denyUnknown)
     add('遮断試験', `禁止操作の結果不明 ${r.guard.controlTest.denyUnknown}件`, '記録を復元するか再実施する');
   if (!r.guard.controlTest) add('遮断試験', '禁止操作を遮断できるかの試験結果がない', '試験を実施する');
+  r.registers.rows
+    .filter((x) => x.state === '未確認')
+    .forEach((x) => add('一覧', `${x.label}: ${x.evidence}`, '記録を入力するか、該当なしと申告する'));
+  if (r.audit.unread.open)
+    add('要求', `拒否の条件か読み取れなかった文 ${r.audit.unread.open}件`, '要求仕様レビューの画面で、拒否を定めるかを選ぶ');
   if (!r.metrics.available) add('効果', '工数・費用の実績がない', '従来方式とAI利用の実績を入力する');
   Object.entries(r.risks.levels)
     .filter(([, v]) => v === '不明')
@@ -405,6 +410,66 @@ function checked(p, r) {
   ];
 }
 
+/** しきい値の変更、AI固有の品質、該当なしの申告。どの報告書にも、使っている案件だけ載せる。 */
+function basis(r) {
+  const t = r.thresholds.changed;
+  const q = r.aiQuality;
+  const none = r.registers.rows.filter((x) => x.state === '該当なし');
+  return [
+    ...(t.length
+      ? [
+          '## 既定値から変えたしきい値',
+          '',
+          ...table(
+            ['しきい値', '規則', '既定値', '指定した値', '判定に使った値', '変更者', '変更日', '理由', '扱い'],
+            t.map((x) => [
+              x.label,
+              x.rule || 'なし',
+              `${x.base}${x.unit}`,
+              x.wanted,
+              `${x.value}${x.unit}`,
+              x.by || '空欄',
+              x.at || '空欄',
+              x.reason || '空欄',
+              x.accepted ? '変更した値で判定' : `既定値で判定（${x.why}）`,
+            ]),
+          ),
+          '',
+        ]
+      : []),
+    ...(q.applicable
+      ? [
+          '## AI固有の品質',
+          '',
+          `${q.state === 'ok' ? '合格' : '保留'}。${q.evidence}。`,
+          '',
+          ...table(
+            ['評価', '指標と値', '評価日', '評価者', '判定'],
+            q.evaluations.map((e) => [
+              e.id,
+              e.metrics.map((m) => `${m.name} ${m.value ?? '空欄'}（基準 ${m.limit ?? '空欄'}）`).join('、') || 'なし',
+              e.at || '空欄',
+              e.by || '空欄',
+              e.differ.length || e.why.length ? `${e.state}（${[...e.differ, ...e.why].join('、')}）` : e.state,
+            ]),
+          ),
+          '',
+        ]
+      : []),
+    ...(none.length
+      ? [
+          '## 該当なしの申告',
+          '',
+          ...table(
+            ['一覧', '申告者', '申告日', '対象版'],
+            none.map((x) => [x.label, x.by, x.at, x.version]),
+          ),
+          '',
+        ]
+      : []),
+  ];
+}
+
 function compose(kind, p, r, now) {
   const c = r.counts;
   const major = r.active.filter((f) => ['Critical', 'High'].includes(f.severity));
@@ -633,7 +698,7 @@ function compose(kind, p, r, now) {
       '',
     );
   }
-  out.push(...unk(r), ...limits);
+  out.push(...basis(r), ...unk(r), ...limits);
   return `${out
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')

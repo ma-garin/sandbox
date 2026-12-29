@@ -110,7 +110,7 @@ V.risk = () => {
               `${x.defects}件`,
               x.rate === null
                 ? '計算できない'
-                : html`${x.rate}件${x.few ? html`<small>変更が5件未満。設定の優劣は判断できない</small>` : ''}`,
+                : html`${x.rate}件${x.few ? html`<small>変更が${res.thresholds.values.fewChanges}件未満。設定の優劣は判断できない</small>` : ''}`,
             ]),
           ),
           { lead: '不具合は、AIの実行記録と同じ変更に結び付いたものを数える。原因が設定にあるとは限らない。' },

@@ -45,13 +45,14 @@ async function download(name, data, type) {
 }
 const confirmBox = (title, text, yes) =>
   new Promise((ok) => {
+    const at = era;
     dialog.innerHTML =
       html`<h2>${title}</h2><p>${text}</p><form method="dialog" class="row"><button value="no" class="text">やめる</button><button value="yes" class="filled danger">${yes}</button></form>`.s;
     dialog.onclose = () => {
       dialog.onclose = null;
       const yes = dialog.returnValue === 'yes';
       // 確かめている間に別のタブで変わっていたら、新しい内容に替えてから進む
-      Promise.resolve(look()).then(() => ok(yes));
+      Promise.resolve(look()).then(() => ok(yes && at === era));
     };
     dialog.returnValue = 'no';
     dialog.showModal();

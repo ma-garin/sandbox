@@ -52,6 +52,9 @@ const PRODUCTS = [
       priority: ['Priority', '優先度'],
       refs: ['References', '参照', '参照先'],
       version: ['Version', 'バージョン'],
+      milestone: ['Milestone', 'マイルストーン'],
+      runName: ['Run', 'Test Run', 'ラン', 'テストラン', '実行'],
+      plan: ['Plan', 'Test Plan', 'テスト計画', '計画'],
       condition: ['Run Configuration', '構成', 'テストランの構成'],
       due: ['Tested On', 'テスト日', 'テスト日時', '実施日'],
       section: ['Section', 'セクション'],
@@ -116,6 +119,18 @@ const pick = (at, map) =>
       .filter(([, k]) => at[k] !== undefined)
       .map(([c, k]) => [c, at[k]]),
   );
+const VERSION = /(?:^|[^\p{L}\p{N}.])(?!(?:19|20)\d\d\.)((?:v(?:er(?:sion)?)?\.? ?)?\d+(?:\.\d+)+(?:-[a-z0-9.]+)?|v\d+)(?![\p{L}\p{N}])/iu;
+/** Version の列が空のランの書出しから、対象版の候補を1つ探す。マイルストーンはそのまま、ランと計画の名前は版らしい部分だけを使う。行によって違えば候補にしない。 */
+const versionHint = (body, at, head) => {
+  for (const k of at.version !== undefined && body.some(({ r }) => filled(r[at.version])) ? [] : ['milestone', 'runName', 'plan']) {
+    if (at[k] === undefined) continue;
+    const values = [...new Set(body.map(({ r }) => clean(r[at[k]])))];
+    const found = [...new Set(values.map((v) => (k === 'milestone' ? v : (v.match(VERSION)?.[1] ?? ''))))];
+    if (found.length === 1 && found[0]) return { value: found[0], from: `${head[at[k]]}「${values[0]}」` };
+    if (found.some(filled)) return null;
+  }
+  return null;
+};
 /** 製品の書出しなら、取込み先ごとの表 [{ part, rows, nos, guess }] を返す。違えば null。nos は元の表の行番号。 */
 export function productTables(rows, nos = rows.map((_, i) => i + 1)) {
   for (const p of PRODUCTS) {
@@ -147,12 +162,14 @@ export function productTables(rows, nos = rows.map((_, i) => i + 1)) {
         pick(used, { testId: 'key', title: 'title', reqId: 'refs', condition: 'condition', critical: 'priority' }),
       );
       if (at.run === undefined) return [tests];
+      const hint = versionHint(body, at, head);
       return [
         table(
           '試験結果',
           body,
           'testResults',
           pick(used, { testId: 'key', status: 'status', runId: 'run', version: 'version', condition: 'condition', at: 'due' }),
+          hint ? { hint } : {},
         ),
         tests,
       ];

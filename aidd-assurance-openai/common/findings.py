@@ -42,7 +42,7 @@ def build(
 ) -> dict[str, Any]:
     """aidd-findings/2 を作る。AIの結果を使わない状態では、所見と要約を空にする。
 
-    excluded は、根拠を照合できずに除いた項目。source（担当）と reason（理由）だけを残し、AIが書いた件名は入れない。
+    excluded は、除いた項目（source 担当、reason 理由）。AIの件名は、根拠のない内容が所見データから広がらないように入れない。
     """
     code = status_code(status)
     removed = [{k: str(x.get(k) or "") for k in _EXCLUDED_TEXT} for x in excluded]

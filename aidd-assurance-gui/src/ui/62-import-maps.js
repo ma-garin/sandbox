@@ -1,24 +1,15 @@
 // ---- 覚えた列の対応 ----
-// 案件をまたいで使うため、案件データとは別に持つ。保存できない環境では、開いている間だけ覚える
+// 案件をまたいで使うため、案件データとは別に持つ
 const MAP_KEY = 'aiddAssurance:maps';
-let mapsMemory = [];
 const mapsAll = () => {
   try {
-    const raw = localStorage.getItem(MAP_KEY);
-    return raw ? PM.readPresets(JSON.parse(raw), IO.IMPORTS).maps : mapsMemory;
+    const raw = readPref(MAP_KEY);
+    return raw ? PM.readPresets(JSON.parse(raw), IO.IMPORTS).maps : [];
   } catch {
-    return mapsMemory;
+    return [];
   }
 };
-const mapsSave = (list) => {
-  mapsMemory = list;
-  try {
-    localStorage.setItem(MAP_KEY, JSON.stringify(PM.exportPresets(list)));
-    return true;
-  } catch {
-    return false;
-  }
-};
+const mapsSave = (list) => writePref(MAP_KEY, JSON.stringify(PM.exportPresets(list)));
 /** 読んだ表に、覚えた対応を当てる。元の推定は auto に残し、忘れたときに戻す。 */
 const withMaps = (d) => {
   const list = d.tables ? mapsAll() : [];
@@ -27,7 +18,7 @@ const withMaps = (d) => {
     ...d,
     tables: d.tables.map((t) => {
       const p = PM.findPreset(list, t.rows, t.part);
-      if (!p) return t;
+      if (!p || t.split === 'rows') return t; // 補った見出しでは、取込み先を決めない
       const { choices } = IO.guessColumns(t.rows, p.headerRow, p.target);
       return {
         ...t,

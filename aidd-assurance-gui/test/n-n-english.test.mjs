@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as E from '../src/engine.js';
 import * as R from '../src/report.js';
-import { toEnglish, userStrings } from '../src/mod/i18n.js';
+import { PAIRS, toEnglish, userStrings } from '../src/mod/i18n.js';
 import { makeSamples, emptyProject } from '../src/samples.js';
 import '../src/mod/history.js';
 import '../src/mod/meeting.js';
@@ -20,6 +20,7 @@ const untranslated = (s) => {
 };
 
 // 画面だけに出て、報告書に出ない文。from から to の手前まで（to がなければ末尾まで）、または text と同じ固定部分を除く
+const INNER_KEY = /(\bkeep\([^,()]+, '|\bcalc\('|const at = `|memo\.(?:get|set)\(`)([^'`$]+)/g;
 const SCREEN_ONLY = [
   { file: 'engine.js', from: 'const NOUN = ', to: 'export function unreadDenials', why: '要求文を読むための語の辞書と正規表現' },
   { file: 'engine.js', text: '|設計', why: '指摘を区別する内部の番号' },
@@ -29,12 +30,20 @@ const SCREEN_ONLY = [
   { file: 'mod/meeting.js', from: 'export const NOBODY', why: '期限超過の一覧と催促の下書きは画面だけに出る' },
 ];
 
+test('N12: 英訳にも、値の抜けと見分けの付かない undefined・null・NaN の語を使わない', () => {
+  assert.deepEqual(
+    PAIRS.filter(([, en]) => /\b(undefined|null|NaN)\b/.test(en)),
+    [],
+  );
+});
+
 test('N22: ソースの固定の文は、すべて英訳がある', (t) => {
   let total = 0;
   const excluded = new Map(SCREEN_ONLY.map((x) => [x, 0]));
   const missing = [];
   for (const file of ['engine.js', 'report.js', 'mod/history.js', 'mod/meeting.js']) {
-    const src = read(`src/${file}`);
+    // 覚えた計算を引くための名前は、画面にも報告書にも出ない
+    const src = read(`src/${file}`).replace(INNER_KEY, (_, head, key) => head + 'k'.repeat(key.length));
     const lineAt = (mark) => {
       assert.ok(src.includes(mark), `${file}: ${mark}`);
       return src.slice(0, src.indexOf(mark)).split('\n').length;
@@ -119,8 +128,7 @@ function variants() {
   return out;
 }
 
-test('N22: 欠け方の違う数百件の案件を4種の英語の報告書にしても、利用者の入力以外の日本語が残らない', (t) => {
-  const started = Date.now();
+test('N22: 欠け方の違う数百件の案件を4種の英語の報告書にしても、利用者の入力以外の日本語が残らない', { timeout: 300000 }, (t) => {
   // 取り込みで断る形の案件は、報告書にできないので除く
   const all = variants().filter(({ p }) => {
     try {
@@ -140,7 +148,6 @@ test('N22: 欠け方の違う数百件の案件を4種の英語の報告書に�
   const left = new Map();
   let done = 0;
   for (const [n, { id, p }] of cases.entries()) {
-    if (!process.env.N22_CASES && Date.now() - started > 25000) break;
     const r = { ...E.analyze(p, CAT), catalogVersion: CAT.version };
     const q = { ...p, reportSettings: { lang: 'en', cover: true, company: 'A', recipient: 'B', author: 'C' } };
     const inputs = [...userStrings(p)].sort((a, b) => b.length - a.length);

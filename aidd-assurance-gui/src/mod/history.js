@@ -138,7 +138,8 @@ const clip = (a, b) => {
   const cut = (s) => (s.length <= LONG ? s : `${from ? '…' : ''}${s.slice(from, from + LONG)}…（全${s.length}字）`);
   return [cut(x), cut(y)];
 };
-const idOf = (x) => ['id', 'testId', 'no', 'caseId', 'area', 'role', 'name', 'version'].map((k) => x[k]).find(has);
+const ID_KEYS = ['id', 'testId', 'no', 'caseId', 'area', 'role', 'name', 'version'];
+const idOf = (x) => x[ID_KEYS.find((k) => has(x[k]))];
 const gist = (x) =>
   Object.entries(x)
     .filter(([, v]) => has(plain(v)) && !isObj(v))
@@ -154,32 +155,50 @@ const alike = (x, y) => {
   const k = isObj(x) && isObj(y) ? Object.keys(x) : [];
   return k.length > 1 && k.filter((i) => JSON.stringify(x[i]) === JSON.stringify(y[i])).length * 2 >= k.length;
 };
+// 中身が同じ行は、必ず同じ印になる。印が違う行どうしは、文字列にして比べるまでもなく違う
+const hint = (x) => {
+  if (!isObj(x)) return `値 ${JSON.stringify(x)}`;
+  for (const k of ID_KEYS) if (typeof x[k] === 'string' && has(x[k])) return `${k} ${x[k]}`;
+  return '';
+};
 function diffRows(a, b, path) {
+  // 同じ行（差し替えていない行）しかない印は、差がないので調べない
+  const [inA, inB] = [new Set(a), new Set(b)];
+  const doubt = new Set([...a.filter((x) => !isObj(x) || !inB.has(x)), ...b.filter((x) => !isObj(x) || !inA.has(x))].map(hint));
+  const twice = inA.size !== a.length || inB.size !== b.length;
+  const near = (l) => (twice ? l : l.filter((x) => doubt.has(hint(x))));
   const left = new Map();
-  for (const x of a) left.set(JSON.stringify(x), (left.get(JSON.stringify(x)) || 0) + 1);
-  const fresh = b.filter((x) => {
+  for (const x of near(a)) left.set(JSON.stringify(x), (left.get(JSON.stringify(x)) || 0) + 1);
+  const fresh = near(b).filter((x) => {
     const k = JSON.stringify(x);
     if (!left.get(k)) return true;
     left.set(k, left.get(k) - 1);
     return false;
   });
-  const lost = [...a].reverse().filter((x) => {
+  const lost = [...near(a)].reverse().filter((x) => {
     const k = JSON.stringify(x);
     if (!left.get(k)) return false;
     left.set(k, left.get(k) - 1);
     return true;
   });
-  const old = lost.reverse();
+  let old = lost.reverse();
   const pairs = [];
-  const take = (x, i) => {
-    pairs.push([old[i], x]);
-    old.splice(i, 1);
-  };
+  // 同じ番号の行を、登録の順に1行ずつ結び付ける
+  const waiting = new Map();
+  for (let i = old.length - 1; i >= 0; i -= 1) {
+    const k = isObj(old[i]) ? idOf(old[i]) : undefined;
+    if (!waiting.has(k)) waiting.set(k, []);
+    waiting.get(k).push(i); // 後ろから入れて、前の行から取り出す
+  }
+  const taken = new Set();
   let rest = fresh.filter((x) => {
-    const i = isObj(x) && has(idOf(x)) ? old.findIndex((y) => isObj(y) && idOf(y) === idOf(x)) : -1;
-    if (i >= 0) take(x, i);
-    return i < 0;
+    const i = isObj(x) && has(idOf(x)) ? waiting.get(idOf(x))?.pop() : undefined;
+    if (i === undefined) return true;
+    pairs.push([old[i], x]);
+    taken.add(i);
+    return false;
   });
+  old = old.filter((_, i) => !taken.has(i));
   // 番号そのものを書き換えた行。行数が同じで1行だけ違うときに限る
   if (
     a.length === b.length &&
@@ -188,7 +207,8 @@ function diffRows(a, b, path) {
     a.indexOf(old[0]) === b.indexOf(rest[0]) &&
     alike(old[0], rest[0])
   ) {
-    take(rest[0], 0);
+    pairs.push([old[0], rest[0]]);
+    old = [];
     rest = [];
   }
   const out = pairs.flatMap(([x, y]) =>
@@ -306,7 +326,10 @@ const unexplained = (mine, theirs) => {
 const bundle = (list) => {
   if (list.length <= MANY) return list;
   const by = new Map();
-  for (const e of list) by.set(e.path[0], [...(by.get(e.path[0]) || []), e]);
+  for (const e of list) {
+    if (!by.has(e.path[0])) by.set(e.path[0], []);
+    by.get(e.path[0]).push(e);
+  }
   return [...by].flatMap(([k, l]) => (l.length <= 20 ? l : [entry('まとめ', [k], '', `${l.length}件の変更`)]));
 };
 const same = (a, b) => a.cut?.h === b.cut?.h && a.log.at(-1)?.h === b.log.at(-1)?.h && a.log.length === b.log.length;

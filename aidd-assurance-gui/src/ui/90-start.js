@@ -334,14 +334,15 @@ const receive = (value, live) => {
     return undefined;
   }
   if (next.rev <= store.rev()) return undefined;
+  const at = era;
   return store
     .readDb()
     .then((got) => {
-      if (!got || got.rev <= store.rev()) return;
+      if (at !== era || !got || got.rev <= store.rev()) return;
       store.see(got.rev);
       adopt(got.state, () => JSON.stringify(got.state), live);
     })
-    .catch(() => say('別のタブで更新された内容を読み込めない。このタブを開き直す。', 'bad'));
+    .catch(() => at === era && say('別のタブで更新された内容を読み込めない。このタブを開き直す。', 'bad'));
 };
 // 通知（storage イベント）が届かないブラウザでも気付けるように、操作の直前と画面に戻ったときに自分で確かめる。
 // 大きいデータは読み終わるまで待つので、そのときだけ Promise を返す
@@ -398,10 +399,11 @@ const start = async () => {
   if (V[location.hash.slice(1)]) ui.view = location.hash.slice(1);
   render();
   // 旧い形式は、全件を読めたときだけ、その場で新しい形式と保存先へ移す
-  if (got?.from === 'old' && !ui.partial) save();
+  const at = era;
+  if (got?.from === 'old' && !ui.partial && !look() && at === era) save();
   patrol();
 };
 start().catch((e) => {
   root.innerHTML =
-    html`<main><div class="card error" role="alert"><p>画面を開けない。このファイルを開き直す。詳細: ${e.message}</p></div></main>`.s;
+    html`<main><div class="card error" role="alert"><p>画面を開けない。このファイルを開き直す。詳細: ${e.message}</p><p data-rescue>開き直しても直らないときは、保存データを一括の控えとして書き出す。</p>${btn('rescue', '保存データを書き出す')}</div></main>`.s;
 });

@@ -341,9 +341,8 @@ def test_n39_same_items_and_words(edition: Edition, cases: Path, tmp_path: Path,
     assert all(set(x) == {"source", "reason"} and all(isinstance(v, str) for v in x.values()) for x in raw["excludedItems"])
     if trouble == "refs":
         assert raw["excluded"] >= 1
-        # 根拠を照合できなかった件名は、所見データに残さない
-        assert "架空の根拠" not in json.dumps(raw, ensure_ascii=False)
         assert all(x["source"] and x["reason"] for x in raw["excludedItems"])
+        assert "架空の根拠" not in json.dumps(raw, ensure_ascii=False)
 
 
 def test_n39_status_without_ai(edition: Edition, cases: Path, tmp_path: Path) -> None:

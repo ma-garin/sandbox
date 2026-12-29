@@ -17,6 +17,8 @@ let res = null;
 let notice = null;
 let storageOk = true;
 let hold = '';
+let era = 0; // 全消去のたびに進む。読込みや確認の途中で変わっていたら、続きを行わない
+let erasing = false;
 const fresh = () => ({ v: SCHEMA, projects: makeSamples(CAT), current: 'PJ-LIB', cases: [] });
 // 判定は案件と事例が同じなら同じ結果になる。直前の2件を覚え、同じ内容を判定し直さない
 let judged = [];

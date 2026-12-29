@@ -2,6 +2,7 @@
 async function takeFiles(files) {
   const out = [];
   const src = [];
+  const at = era;
   for (const f of files) {
     const path = f.webkitRelativePath || f.name;
     if (/(^|\/)(node_modules|\.git|dist|build|\.venv|venv|__pycache__)\//.test(path)) continue;
@@ -15,6 +16,7 @@ async function takeFiles(files) {
     }
   }
   if (src.length) out.push({ name: `ソースコード ${src.length}ファイル`, data: { kind: 'source', scan: E.scanSource(src) } });
+  if (at !== era) return;
   ui.imp = [...out, ...ui.imp];
   render();
   document.getElementById('main')?.focus?.({ preventScroll: true });
@@ -107,6 +109,7 @@ const addCases = ({ cases: read, refused }) => {
 };
 const readCases = async (file) => {
   let d;
+  const at = era;
   ui.refused = [];
   try {
     d = await IO.readFile(file.name, new Uint8Array(await file.arrayBuffer()));
@@ -114,6 +117,7 @@ const readCases = async (file) => {
     say(`「${file.name}」を読み込めない。${e instanceof IO.ImportError ? e.message : '形式を確かめる。'}`, 'bad');
     return;
   }
+  if (at !== era) return;
   if (d.kind !== 'cases') {
     say(`「${file.name}」は事例のファイルではない。形式（schema）が aidd-cases/1 のJSONを選ぶ。`, 'bad');
     return;

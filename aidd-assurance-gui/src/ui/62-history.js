@@ -1,16 +1,11 @@
 // ---- 版と変更履歴 ----
 const WHO_KEY = 'aiddAssurance:editor';
-// 変更者の名前は端末に残す。保存できない環境では、開いている間だけ覚える
-let editorName = '';
-try {
-  editorName = localStorage.getItem(WHO_KEY) || '';
-} catch {
-  /* 保存できない環境 */
-}
-const editorOf = () => editorName || HIST.NO_NAME;
+// 変更者の名前は端末に残す
+const editorName = () => readPref(WHO_KEY) || '';
+const editorOf = () => editorName() || HIST.NO_NAME;
 const stampNow = () => `${now()}:${pad(new Date().getSeconds())}`;
 // commit・元に戻す・やり直すから呼ぶ。変わった項目を案件の履歴に加える
-const withHistory = (from, to, via = '', note = '') => HIST.record(from, to, { at: stampNow(), by: editorName, via, note });
+const withHistory = (from, to, via = '', note = '') => HIST.record(from, to, { at: stampNow(), by: editorName(), via, note });
 const LIST_NAMES = {
   findingStatus: '指摘',
   gates: '関門',
@@ -95,7 +90,7 @@ V.history = () => {
   const pg = Math.min(ui.page.history || 0, Math.max(0, Math.ceil(log.length / LOG_PAGE) - 1));
   return html`${card(
     '変更者の名前',
-    html`<form data-form="editor" class="ask"><input id="who" name="who" autocomplete="off" maxlength="60" placeholder="例: 品質管理 担当1" aria-label="変更者の名前"><button class="${editorName ? 'tonal' : 'filled'}">この名前で記録する</button></form><p>いまの名前: <b data-testid="editor">${editorOf()}</b></p>`,
+    html`<form data-form="editor" class="ask"><input id="who" name="who" autocomplete="off" maxlength="60" placeholder="例: 品質管理 担当1" aria-label="変更者の名前"><button class="${editorName() ? 'tonal' : 'filled'}">この名前で記録する</button></form><p>いまの名前: <b data-testid="editor">${editorOf()}</b></p>`,
     { lead: 'この端末に残り、次からの変更に付く。案件データを共有すると、相手にも名前が見える。' },
   )}
   ${card(
@@ -201,12 +196,7 @@ Object.assign(FORM, {
       document.getElementById('who')?.focus();
       return;
     }
-    editorName = v;
-    try {
-      localStorage.setItem(WHO_KEY, v);
-      say(`次の変更から「${v}」で記録する。`);
-    } catch {
-      say(`次の変更から「${v}」で記録する。この環境では名前を端末に残せないため、開き直したら入れ直す。`, 'warn');
-    }
+    if (writePref(WHO_KEY, v)) say(`次の変更から「${v}」で記録する。`);
+    else say(`次の変更から「${v}」で記録する。この環境では名前を端末に残せないため、開き直したら入れ直す。`, 'warn');
   },
 });

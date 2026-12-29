@@ -1,3 +1,4 @@
+const SHOWN = 200; // 画面に一度に出す指摘の数。印刷では全件を出す
 V.findings = () => {
   const f = ui.find;
   const hit = res.findings.filter(
@@ -14,7 +15,8 @@ V.findings = () => {
     ui.selAt = state.current;
     ui.sel = [];
   }
-  const shownKeys = list.slice(0, 200).map((x) => x.key);
+  const max = ui.printing ? list.length : SHOWN;
+  const shownKeys = list.slice(0, SHOWN).map((x) => x.key);
   const picked = shownKeys.filter((k) => ui.sel?.includes(k));
   return html`<div class="stats">${E.SEV.map((s) => stat(s, res.counts[s], '', s === 'Critical' && res.counts[s] ? 'bad' : ''))}</div>
   ${card(
@@ -38,5 +40,14 @@ V.findings = () => {
     )}</label><div class="row wide">${btn('fcsv', 'CSV（Jira用）')}${btn('fxlsx', 'Excel')}</div></div>`,
     { cls: 'noprint' },
   )}
-  <p class="count">${list.length}件を表示。AIの所見は「採用」を選ぶまで件数に入らない。</p>${list.length ? bulkCard(shownKeys, picked) : ''}${card('', findings(list, { track: true, empty: '条件に合う指摘はない' }))}${list.length > 200 ? html`<p class="count">先頭の200件だけを表示。条件を絞るか、Excelで書き出す。</p>` : ''}`;
+  <p class="count">${n(list.length)}件${list.length > max ? `のうち先頭${max}件` : ''}を表示。AIの所見は「採用」を選ぶまで件数に入らない。</p>${list.length ? bulkCard(shownKeys, picked) : ''}${card('', findings(list, { track: true, max, empty: '条件に合う指摘はない' }))}${list.length > max ? html`<p class="count">先頭の200件だけを表示。条件を絞るか、Excelで書き出す。印刷では全件が出る。</p>` : ''}`;
 };
+// 印刷の間だけ、画面で省いた指摘も出す
+const printAll = (on) => {
+  if (!state || !!ui.printing === on || ui.view !== 'findings' || res.findings.length <= SHOWN) return;
+  ui = { ...ui, printing: on };
+  render();
+};
+window.addEventListener('beforeprint', () => printAll(true));
+window.addEventListener('afterprint', () => printAll(false));
+window.matchMedia('print').addEventListener('change', (e) => printAll(e.matches));

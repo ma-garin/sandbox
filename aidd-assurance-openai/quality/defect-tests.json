@@ -108,7 +108,7 @@
    "confirmed": {
     "by": "実行",
     "against": "ddded8e",
-    "failure": "AssertionError: [[\"set\", \"project.asOf\", \"\"]] assert False + where False = <built-in method startswith of str object at 0x7f38671847b0>('出荷保留の勧告') + where <built-in method startswith of str object at "
+    "failure": "AssertionError: [[\"set\", \"project.asOf\", \"\"]] assert False + where False = <built-in method startswith of str object at 0x7f118a3387b0>('出荷保留の勧告') + where <built-in method startswith of str object at "
    }
   },
   "DEF-O09": {
@@ -153,7 +153,7 @@
    "confirmed": {
     "by": "実行",
     "against": "0043366",
-    "failure": "assert (6766.696874253 - 6751.280001237) < 1 + where 6766.696874253 = <built-in function perf_counter>() + where <built-in function perf_counter> = …"
+    "failure": "assert (7183.689941735 - 7167.816232133) < 1 + where 7183.689941735 = <built-in function perf_counter>() + where <built-in function perf_counter> = …"
    }
   },
   "DEF-O15": {
@@ -198,7 +198,7 @@
    "confirmed": {
     "by": "実行",
     "against": "eb88ac2",
-    "failure": "AssertionError: TR-22 [[\"set\", \"…\", \"v2\"], [\"set\", \"…\", \"v2\"], [\"set\", \"…\", \"v2\"], [\"set\", \"…\", \"v2\"], [\"set\", \"… assert False + where False = any(<generator object check.<locals>.<genexpr> at 0x7fef2"
+    "failure": "AssertionError: TR-22 [[\"set\", \"…\", \"v2\"], [\"set\", \"…\", \"v2\"], [\"set\", \"…\", \"v2\"], [\"set\", \"…\", \"v2\"], [\"set\", \"… assert False + where False = any(<generator object check.<locals>.<genexpr> at 0x7f331"
    }
   },
   "DEF-O21": {
@@ -213,7 +213,7 @@
    "confirmed": {
     "by": "実行",
     "against": "eb88ac2",
-    "failure": "AssertionError: 貸出停止中の会員は延長を申込みできません。 assert False + where False = <built-in method startswith of str object at 0x7fef285b06c0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7fef28"
+    "failure": "AssertionError: 貸出停止中の会員は延長を申込みできません。 assert False + where False = <built-in method startswith of str object at 0x7f331dfbc760>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f331d"
    }
   },
   "DEF-O27": {
@@ -243,7 +243,7 @@
    "confirmed": {
     "by": "実行",
     "against": "6f3d7bd",
-    "failure": "AssertionError: 他人の照会は拒否しなくてはならない。 assert False + where False = <built-in method startswith of str object at 0x7f3d0ffb0bc0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f3d0ffb0"
+    "failure": "AssertionError: 他人の照会は拒否しなくてはならない。 assert False + where False = <built-in method startswith of str object at 0x7fa474614b20>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7fa474614"
    }
   },
   "DEF-O29": {
@@ -258,7 +258,7 @@
    "confirmed": {
     "by": "実行",
     "against": "6f3d7bd",
-    "failure": "AssertionError: 本人以外は予約の内容を閲覧できない方式とする。 assert False + where False = <built-in method startswith of str object at 0x7f3d0ffb0bc0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f3d"
+    "failure": "AssertionError: 本人以外は予約の内容を閲覧できない方式とする。 assert False + where False = <built-in method startswith of str object at 0x7fa474614b20>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7fa4"
    }
   },
   "DEF-O30": {
@@ -273,7 +273,7 @@
    "confirmed": {
     "by": "実行",
     "against": "6f3d7bd",
-    "failure": "AssertionError: 延滞者の予約は認めず、窓口へ案内する。 assert False + where False = <built-in method startswith of str object at 0x7f3d0ffb0bc0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f3d0ffb"
+    "failure": "AssertionError: 延滞者の予約は認めず、窓口へ案内する。 assert False + where False = <built-in method startswith of str object at 0x7fa474614b20>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7fa47461"
    }
   },
   "DEF-O36": {
@@ -303,7 +303,7 @@
    "confirmed": {
     "by": "実行",
     "against": "6f3d7bd",
-    "failure": "AssertionError: [[\"set\", \"…\", \"-\"], [\"set\", \"…\", \"-\"], [\"set\", \"…\", \"-\"]] assert False + where False = <built-in method startswith of str object at 0x7f3d0ffb0bc0>('出荷保留の勧告') + where <built-in method "
+    "failure": "AssertionError: [[\"set\", \"…\", \"-\"], [\"set\", \"…\", \"-\"], [\"set\", \"…\", \"-\"]] assert False + where False = <built-in method startswith of str object at 0x7fa474614b20>('出荷保留の勧告') + where <built-in method "
    }
   },
   "DEF-O38": {
@@ -318,7 +318,7 @@
    "confirmed": {
     "by": "実行",
     "against": "6f3d7bd",
-    "failure": "AssertionError: [[\"set\", \"…\", \"tl-1\"]] assert False + where False = <built-in method startswith of str object at 0x7f3d0ffb0bc0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f3d0"
+    "failure": "AssertionError: [[\"set\", \"…\", \"tl-1\"]] assert False + where False = <built-in method startswith of str object at 0x7fa474614b20>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7fa47"
    }
   },
   "DEF-O39": {
@@ -348,7 +348,7 @@
    "confirmed": {
     "by": "実行",
     "against": "84e9da3",
-    "failure": "AssertionError: [[\"set\", \"…\", \"要確認\"]] assert False + where False = <built-in method startswith of str object at 0x7faf3a6ad2f0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7faf3a"
+    "failure": "AssertionError: [[\"set\", \"…\", \"要確認\"]] assert False + where False = <built-in method startswith of str object at 0x7f9369f8d390>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f9369"
    }
   },
   "DEF-O44": {
@@ -393,7 +393,7 @@
    "confirmed": {
     "by": "実行",
     "against": "84e9da3",
-    "failure": "AssertionError: [[\"set\", \"…\", \"不明\"]] assert False + where False = <built-in method startswith of str object at 0x7faf3a6ad2f0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7faf3a6"
+    "failure": "AssertionError: [[\"set\", \"…\", \"不明\"]] assert False + where False = <built-in method startswith of str object at 0x7f9369f8d390>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f9369f"
    }
   },
   "DEF-O47": {
@@ -408,7 +408,7 @@
    "confirmed": {
     "by": "実行",
     "against": "84e9da3",
-    "failure": "AssertionError: 兼務の職員は、自分が起票した伝票を承認できない担当者として登録する。 assert False + where False = <built-in method startswith of str object at 0x7faf3a6ad2f0>('出荷保留の勧告') + where <built-in method startswith of str objec"
+    "failure": "AssertionError: 兼務の職員は、自分が起票した伝票を承認できない担当者として登録する。 assert False + where False = <built-in method startswith of str object at 0x7f9369f8d390>('出荷保留の勧告') + where <built-in method startswith of str objec"
    }
   },
   "DEF-O49": {
@@ -423,7 +423,7 @@
    "confirmed": {
     "by": "実行",
     "against": "b3c6e37",
-    "failure": "AssertionError: [[\"set\", \"…\", \"\"]] assert False + where False = <built-in method startswith of str object at 0x7ff53ebc14d0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7ff53ebc1"
+    "failure": "AssertionError: [[\"set\", \"…\", \"\"]] assert False + where False = <built-in method startswith of str object at 0x7f545fbc1340>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f545fbc1"
    }
   },
   "DEF-O50": {
@@ -438,7 +438,7 @@
    "confirmed": {
     "by": "実行",
     "against": "b3c6e37",
-    "failure": "AssertionError: 営業時間外の来店予約はお断りとする。 assert False + where False = <built-in method startswith of str object at 0x7ff53ebc14d0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7ff53ebc1"
+    "failure": "AssertionError: 営業時間外の来店予約はお断りとする。 assert False + where False = <built-in method startswith of str object at 0x7f545fbc1340>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f545fbc1"
    }
   },
   "DEF-O51": {
@@ -453,7 +453,7 @@
    "confirmed": {
     "by": "実行",
     "against": "b3c6e37",
-    "failure": "AssertionError: 同意書のない手術は予約できない扱いとする。 assert False + where False = <built-in method startswith of str object at 0x7ff53ebc14d0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7ff53e"
+    "failure": "AssertionError: 同意書のない手術は予約できない扱いとする。 assert False + where False = <built-in method startswith of str object at 0x7f545fbc1340>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f545f"
    }
   },
   "DEF-O52": {
@@ -468,7 +468,7 @@
    "confirmed": {
     "by": "実行",
     "against": "b3c6e37",
-    "failure": "AssertionError: 患者が閲覧できない所見を医師だけに表示する。 assert False + where False = <built-in method startswith of str object at 0x7ff53ebc14d0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7ff53"
+    "failure": "AssertionError: 患者が閲覧できない所見を医師だけに表示する。 assert False + where False = <built-in method startswith of str object at 0x7f545fbc1340>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f545"
    }
   },
   "DEF-O54": {
@@ -483,7 +483,7 @@
    "confirmed": {
     "by": "実行",
     "against": "b3c6e37",
-    "failure": "AssertionError: [[\"set\", \"…\", true]] assert False + where False = <built-in method startswith of str object at 0x7ff53ebc14d0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7ff53eb"
+    "failure": "AssertionError: [[\"set\", \"…\", true]] assert False + where False = <built-in method startswith of str object at 0x7f545fbc1340>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f545fb"
    }
   },
   "DEF-O55": {
@@ -498,7 +498,7 @@
    "confirmed": {
     "by": "実行",
     "against": "b3c6e37",
-    "failure": "AssertionError: [[\"set\", \"…\", \"×\"]] assert False + where False = <built-in method startswith of str object at 0x7ff53ebc14d0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7ff53ebc"
+    "failure": "AssertionError: [[\"set\", \"…\", \"×\"]] assert False + where False = <built-in method startswith of str object at 0x7f545fbc1340>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f545fbc"
    }
   },
   "DEF-O59": {
@@ -513,7 +513,7 @@
    "confirmed": {
     "by": "実行",
     "against": "57a9c5e",
-    "failure": "AssertionError: 定員に達した講座の申込みには、お断りの返信を送る。 assert False + where False = <built-in method startswith of str object at 0x7fd9e181d5c0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f"
+    "failure": "AssertionError: 定員に達した講座の申込みには、お断りの返信を送る。 assert False + where False = <built-in method startswith of str object at 0x7f3db3059700>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f"
    }
   },
   "DEF-O60": {
@@ -528,7 +528,7 @@
    "confirmed": {
     "by": "実行",
     "against": "57a9c5e",
-    "failure": "AssertionError: 担当外の職員は、カルテを閲覧できない職員とみなす。 assert False + where False = <built-in method startswith of str object at 0x7fd9e181d5c0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f"
+    "failure": "AssertionError: 担当外の職員は、カルテを閲覧できない職員とみなす。 assert False + where False = <built-in method startswith of str object at 0x7f3db3059700>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f"
    }
   },
   "DEF-O61": {
@@ -543,7 +543,7 @@
    "confirmed": {
     "by": "実行",
     "against": "57a9c5e",
-    "failure": "AssertionError: 期限後の申請は登録でき ない。 assert False + where False = <built-in method startswith of str object at 0x7fd9e181d5c0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7fd9e181d5c0"
+    "failure": "AssertionError: 期限後の申請は登録でき ない。 assert False + where False = <built-in method startswith of str object at 0x7f3db3059700>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f3db3059700"
    }
   },
   "DEF-O65": {
@@ -558,7 +558,7 @@
    "confirmed": {
     "by": "実行",
     "against": "a7eae5d",
-    "failure": "AssertionError: 権限のない職員は、カルテの画面を開けずに終わる。 assert False + where False = <built-in method startswith of str object at 0x7f46f9861700>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f4"
+    "failure": "AssertionError: 権限のない職員は、カルテの画面を開けずに終わる。 assert False + where False = <built-in method startswith of str object at 0x7fede085d660>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7fe"
    }
   },
   "DEF-O66": {
@@ -573,7 +573,7 @@
    "confirmed": {
     "by": "実行",
     "against": "a7eae5d",
-    "failure": "AssertionError: 面会時間外は病棟に入れない。 assert False + where False = <built-in method startswith of str object at 0x7f46f9861700>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f46f9861700>"
+    "failure": "AssertionError: 面会時間外は病棟に入れない。 assert False + where False = <built-in method startswith of str object at 0x7fede085d660>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7fede085d660>"
    }
   },
   "DEF-O67": {
@@ -588,7 +588,7 @@
    "confirmed": {
     "by": "実行",
     "against": "a7eae5d",
-    "failure": "AssertionError: 利用停止中の会員は、予約できない会員に位置付ける。 assert False + where False = <built-in method startswith of str object at 0x7f46f9861700>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f"
+    "failure": "AssertionError: 利用停止中の会員は、予約できない会員に位置付ける。 assert False + where False = <built-in method startswith of str object at 0x7fede085d660>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f"
    }
   },
   "DEF-O68": {
@@ -603,7 +603,7 @@
    "confirmed": {
     "by": "実行",
     "against": "a7eae5d",
-    "failure": "AssertionError: 期限後は申込みを受け 付けない 利用者には、電話で案内する。 assert False + where False = <built-in method startswith of str object at 0x7f46f9861700>('出荷保留の勧告') + where <built-in method startswith of str object at"
+    "failure": "AssertionError: 期限後は申込みを受け 付けない 利用者には、電話で案内する。 assert False + where False = <built-in method startswith of str object at 0x7fede085d660>('出荷保留の勧告') + where <built-in method startswith of str object at"
    }
   },
   "DEF-O73": {
@@ -633,7 +633,7 @@
    "confirmed": {
     "by": "実行",
     "against": "37642cf",
-    "failure": "AssertionError: 他人の照会を拒否しなければ不合格とする。 assert False + where False = <built-in method startswith of str object at 0x7fac45fb97f0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7fac45f"
+    "failure": "AssertionError: 他人の照会を拒否しなければ不合格とする。 assert False + where False = <built-in method startswith of str object at 0x7f14fc595890>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f14fc5"
    }
   },
   "DEF-O75": {
@@ -648,7 +648,7 @@
    "confirmed": {
     "by": "実行",
     "against": "37642cf",
-    "failure": "AssertionError: 退会者は、保証人になれない。 assert False + where False = <built-in method startswith of str object at 0x7fac45fb97f0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7fac45fb97f0>"
+    "failure": "AssertionError: 退会者は、保証人になれない。 assert False + where False = <built-in method startswith of str object at 0x7f14fc595890>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f14fc595890>"
    }
   },
   "DEF-O76": {
@@ -663,7 +663,7 @@
    "confirmed": {
     "by": "実行",
     "against": "37642cf",
-    "failure": "AssertionError: 経費を申請できない者は、休職中の職員とする。 assert False + where False = <built-in method startswith of str object at 0x7fac45fb97f0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7fac4"
+    "failure": "AssertionError: 経費を申請できない者は、休職中の職員とする。 assert False + where False = <built-in method startswith of str object at 0x7f14fc595890>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f14f"
    }
   },
   "DEF-O77": {
@@ -678,7 +678,7 @@
    "confirmed": {
     "by": "実行",
     "against": "37642cf",
-    "failure": "AssertionError: 締切後の申請はお受けできかねます。 assert False + where False = <built-in method startswith of str object at 0x7fac45fb97f0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7fac45fb97"
+    "failure": "AssertionError: 締切後の申請はお受けできかねます。 assert False + where False = <built-in method startswith of str object at 0x7f14fc595890>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f14fc5958"
    }
   },
   "DEF-O81": {
@@ -693,7 +693,7 @@
    "confirmed": {
     "by": "実行",
     "against": "5945d86",
-    "failure": "AssertionError: 前提科目を修得していない学生の登録は却下する。 assert False + where False = <built-in method startswith of str object at 0x7f6492dc19d0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f64"
+    "failure": "AssertionError: 前提科目を修得していない学生の登録は却下する。 assert False + where False = <built-in method startswith of str object at 0x7f7e45449a20>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f7e"
    }
   },
   "DEF-O82": {

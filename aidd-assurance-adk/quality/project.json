@@ -9,7 +9,7 @@
   "dueDate": "2026-12-28",
   "impact": "中",
   "operation": "L1",
-  "candidateVersion": "2ad94bb5bd79"
+  "candidateVersion": "cec39f182dad"
  },
  "requirements": [
   {
@@ -591,6 +591,25 @@
    ],
    "critical": true,
    "controlChange": false
+  },
+  {
+   "id": "CHG-A17",
+   "title": "やること49件への対応と、その完了条件の照合で見つけた誤りの修正",
+   "reqIds": [
+    "RA-01"
+   ],
+   "author": "AI（実装担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-A31",
+    "AI-A32",
+    "AI-A33",
+    "AI-A34"
+   ],
+   "critical": true,
+   "controlChange": false
   }
  ],
  "aiRuns": [
@@ -1103,6 +1122,74 @@
    "failReason": "",
    "blocked": false,
    "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A31",
+   "changeId": "CHG-A17",
+   "company": "自社",
+   "user": "AI（実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": null,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-29"
+  },
+  {
+   "id": "AI-A32",
+   "changeId": "CHG-A17",
+   "company": "自社",
+   "user": "AI（部品ごとの実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": null,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-29"
+  },
+  {
+   "id": "AI-A33",
+   "changeId": "CHG-A17",
+   "company": "自社",
+   "user": "AI（完了条件の照合担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "試験実行",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": null,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-29"
+  },
+  {
+   "id": "AI-A34",
+   "changeId": "CHG-A17",
+   "company": "自社",
+   "user": "AI（照合の指摘の修正担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": null,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-29"
   }
  ],
  "defects": [
@@ -1759,6 +1846,36 @@
    "status": "closed",
    "changeId": "CHG-A16",
    "testId": "RT-DEF-A88"
+  },
+  {
+   "id": "DEF-A89",
+   "title": "会社名を除外しても、再委託先の名前が送信される",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A17",
+   "testId": "RT-DEF-A89"
+  },
+  {
+   "id": "DEF-A90",
+   "title": "除外の指定を重ねると、最後の1つしか効かない",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A17",
+   "testId": "RT-DEF-A90"
+  },
+  {
+   "id": "DEF-A91",
+   "title": "登録のないAIの製品名（Claude、ChatGPT など）を、承認者や申告者として認める",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A17"
+  },
+  {
+   "id": "DEF-A92",
+   "title": "所見データの完了の値と除外項目の欄が、OpenAI版と違う",
+   "severity": "Low",
+   "status": "closed",
+   "changeId": "CHG-A17"
   }
  ],
  "release": {
@@ -1777,13 +1894,15 @@
     "due": ""
    }
   ],
-  "testedHash": "2ad94bb5bd79",
-  "deliverHash": "2ad94bb5bd79"
+  "testedHash": "cec39f182dad",
+  "deliverHash": "cec39f182dad",
+  "rollbackTested": true,
+  "rollbackVersion": "cec39f182dad"
  },
  "testResults": [
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "TA01",
@@ -1791,8 +1910,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "TA02",
@@ -1800,17 +1919,17 @@
    "checks": 12
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "TA03",
    "status": "pass",
-   "checks": 1
+   "checks": 2
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "TA04",
@@ -1818,8 +1937,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "TA05",
@@ -1827,8 +1946,8 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "TA06",
@@ -1836,8 +1955,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "TA07",
@@ -1845,8 +1964,8 @@
    "checks": 18
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "TA08",
@@ -1854,8 +1973,8 @@
    "checks": 2
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "TA09",
@@ -1863,17 +1982,17 @@
    "checks": 4
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "TA10",
    "status": "pass",
-   "checks": 3
+   "checks": 4
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "TA11",
@@ -1881,8 +2000,8 @@
    "checks": 2
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "TA12",
@@ -1890,8 +2009,8 @@
    "checks": 6
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "TA13",
@@ -1899,8 +2018,8 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "TA14",
@@ -1908,8 +2027,8 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "TA15",
@@ -1917,8 +2036,8 @@
    "checks": 4
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "TA16",
@@ -1926,8 +2045,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "TA17",
@@ -1935,8 +2054,8 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "TA18",
@@ -1944,8 +2063,8 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A01",
@@ -1953,8 +2072,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A02",
@@ -1962,8 +2081,8 @@
    "checks": 31
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A03",
@@ -1971,8 +2090,8 @@
    "checks": 2
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A04",
@@ -1980,8 +2099,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A05",
@@ -1989,8 +2108,8 @@
    "checks": 2
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A10",
@@ -1998,8 +2117,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A11",
@@ -2007,8 +2126,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A12",
@@ -2016,8 +2135,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A13",
@@ -2025,8 +2144,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A14",
@@ -2034,8 +2153,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A20",
@@ -2043,8 +2162,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A26",
@@ -2052,8 +2171,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A27",
@@ -2061,8 +2180,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A28",
@@ -2070,8 +2189,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A34",
@@ -2079,8 +2198,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A35",
@@ -2088,8 +2207,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A36",
@@ -2097,8 +2216,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A37",
@@ -2106,8 +2225,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A43",
@@ -2115,8 +2234,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A44",
@@ -2124,8 +2243,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A45",
@@ -2133,8 +2252,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A46",
@@ -2142,8 +2261,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A50",
@@ -2151,8 +2270,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A51",
@@ -2160,8 +2279,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A52",
@@ -2169,8 +2288,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A53",
@@ -2178,8 +2297,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A54",
@@ -2187,8 +2306,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A56",
@@ -2196,8 +2315,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A57",
@@ -2205,8 +2324,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A58",
@@ -2214,8 +2333,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A59",
@@ -2223,8 +2342,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A61",
@@ -2232,8 +2351,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A62",
@@ -2241,8 +2360,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A66",
@@ -2250,8 +2369,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A67",
@@ -2259,8 +2378,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A68",
@@ -2268,8 +2387,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A72",
@@ -2277,8 +2396,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A73",
@@ -2286,8 +2405,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A74",
@@ -2295,8 +2414,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A75",
@@ -2304,8 +2423,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A80",
@@ -2313,8 +2432,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A81",
@@ -2322,8 +2441,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A82",
@@ -2331,8 +2450,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A83",
@@ -2340,8 +2459,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A84",
@@ -2349,15 +2468,39 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-2ad94bb5bd79",
-   "version": "2ad94bb5bd79",
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
    "condition": "模擬サーバー",
    "at": "2026-12-29",
    "testId": "RT-DEF-A88",
    "status": "pass",
    "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-A89",
+   "status": "pass",
+   "checks": 15
+  },
+  {
+   "runId": "RUN-20261229-cec39f182dad",
+   "version": "cec39f182dad",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-A90",
+   "status": "pass",
+   "checks": 1
   }
  ],
- "gates": {},
+ "gates": {
+  "G2-6": {
+   "state": "ok",
+   "note": "quality/supply.json（2026-12-29）と quality/secrets.json（2026-12-29、109ファイル）",
+   "version": "cec39f182dad"
+  }
+ },
  "sourceFindings": []
 }

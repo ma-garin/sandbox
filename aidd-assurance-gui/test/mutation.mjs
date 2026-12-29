@@ -656,7 +656,8 @@ const shard = option('--shard')?.split('/').map(Number); const partFile = option
 if (shard && !(shard[0] >= 1 && shard[0] <= shard[1] && partFile)) throw new Error('--shard は 番号/総数 の形で、--out と一緒に指定する');
 const only = shard ? [] : args;
 const run = shard ? M.filter((_, k) => k % shard[1] === shard[0] - 1) : only.length ? M.filter((x) => only.includes(x[0])) : M;
-const tests = readdirSync(join(ROOT, 'test')).filter((f) => f.endsWith('.test.mjs'))
+// 旧い形式のファイルの読取りと英訳の試験は、判定処理の誤りを見つけず時間だけがかかるので使わない
+const tests = readdirSync(join(ROOT, 'test')).filter((f) => f.endsWith('.test.mjs') && !/^n-(?:l-legacy|n-english)/.test(f))
   .filter((f) => !/browser\.mjs|playwright|build\.mjs|index\.html|mutation-record|tools\/supply/.test(readFileSync(join(ROOT, 'test', f), 'utf8'))).sort();
 const base = mkdtempSync(join(tmpdir(), 'mut-'));
 const make = (name) => { const d = join(base, name); mkdirSync(d); for (const s of ['src', 'data', 'test', 'quality', 'package.json']) cpSync(join(ROOT, s), join(d, s), { recursive: true }); return d; };
@@ -666,7 +667,7 @@ const ordered = [...tests].sort((a, b) => first(a) - first(b) || a.localeCompare
 const runTests = (dir, known) => new Promise((done) => {
   const p = spawn(process.execPath, ['--test', '--test-reporter=tap', ...ordered.map((f) => join('test', f))], { cwd: dir, detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'ignore'] });
   const stop = () => { try { if (process.platform === 'win32') p.kill(); else process.kill(-p.pid, 'SIGKILL'); } catch { /* すでに終わっている */ } };
-  let text = ''; let timedOut = false; const timer = setTimeout(() => { timedOut = true; stop(); }, 60000);
+  let text = ''; let timedOut = false; const timer = setTimeout(() => { timedOut = true; stop(); }, 180000);
   const failed = () => new Set([...text.slice(0, text.lastIndexOf('\n') + 1).matchAll(/^\s*not ok \d+ - (.*)$/gm)].map((m) => m[1]));
   p.stdout.setEncoding('utf8');
   p.stdout.on('data', (x) => { text += x; if (known && /\n/.test(x) && [...failed()].some((n) => !known.failed.has(n))) stop(); });

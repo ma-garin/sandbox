@@ -12,6 +12,8 @@ const withApp = async (fn, size) => {
   const put = async (name, body, page = app.page) => {
     await page.evaluate(() => { window.location.hash = 'import'; });
     await page.locator('input#files').setInputFiles({ name, mimeType: 'text/plain', buffer: Buffer.from(body) });
+    // 読込みは非同期なので、そのファイルの見出しが出るまで待つ
+    await page.locator('main h2', { hasText: name }).first().waitFor();
   };
   const mine = () => app.page.evaluate((k) => { const s = JSON.parse(localStorage.getItem(k)); return s.projects.find((p) => p.project.id === s.current); }, KEY);
   try {

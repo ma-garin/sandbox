@@ -369,6 +369,8 @@ export function createStore({ key, name, onStatus = () => {} }) {
   }
   const flush = () => {
     clearTimeout(timer);
+    // 書くものがないまま始めると、その場で終わった処理が running に残り、次の保存が始まらない
+    if (!want) return running || Promise.resolve();
     running ||= (async () => {
       while (want) {
         const job = want;

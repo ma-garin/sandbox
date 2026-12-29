@@ -8,7 +8,7 @@ const drafts = () =>
 const picks = () => [...root.querySelectorAll('input[name^="opt-"]:checked')].map((e) => [e.name, e.value]);
 const clearForm = (sel1) =>
   root.querySelectorAll(sel1).forEach((e) => {
-    if ('value' in e && e.tagName !== 'BUTTON') e.value = '';
+    if ('value' in e && e.tagName !== 'BUTTON' && !/^(checkbox|radio)$/.test(e.type)) e.value = '';
   });
 // 保存できないことの警告。入力の途中でも出せるように、この欄だけを書き換える
 const noteOf = () =>
@@ -41,9 +41,10 @@ const settle = (live, next) => {
       if (e.open !== n.open) e.open = n.open;
     } else if (e.tagName === 'SELECT') {
       if (e.selectedIndex !== n.selectedIndex) e.selectedIndex = n.selectedIndex;
-    } else if (e.type === 'checkbox' || e.type === 'radio') {
+    } else {
       if (e.checked !== n.checked) e.checked = n.checked;
-    } else if (e.value !== n.value) e.value = n.value;
+      if (e.value !== n.value) e.value = n.value;
+    }
   });
 };
 const patch = (live, old, next) => {
@@ -169,7 +170,7 @@ function render() {
   }
   window.scrollTo(0, y);
   // 変更が画面に出てから、保存を始める。裏にあって画面に出ない間は、保存先が時間で始める
-  if (store.status.pending) requestAnimationFrame(() => setTimeout(store.flush, 0));
+  if (store.status.pending) requestAnimationFrame(() => setTimeout(() => store.status.pending && store.flush(), 0));
   if (notice) {
     const m = notice;
     clearTimeout(render.t);

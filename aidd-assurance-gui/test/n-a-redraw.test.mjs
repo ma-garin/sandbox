@@ -1,7 +1,9 @@
 // 変わった部品だけを入れ替える描き直しが、画面全体の作り直しと同じ結果になることの試験（やること 43）
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { open, closeBrowser } from './browser.mjs';
+import { makeSamples } from '../src/samples.js';
 
 after(closeBrowser);
 const withPage = async (fn) => { const app = await open(); app.page.setDefaultTimeout(30000); try { await fn(app); assert.deepEqual(app.errors, []); assert.deepEqual(app.network, []); } finally { await app.close(); } };
@@ -62,4 +64,25 @@ test('N43: 1つ目の欄の反映より先に次の欄へ入力しても、そ�
     say(next, 'change'); await wait(); return { kept, client: at('project.client').value, saved: at(next.dataset.path).value };
   });
   assert.deepEqual(r, { kept: true, client: '新しい顧客', saved: '続けて入力' });
+}));
+
+const settled = (page) => page.waitForFunction(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return !e.defaultPrevented; });
+const setPath = (page, p, l) => page.evaluate(([path, values]) => { for (const v of values) { const e = document.querySelector(`[data-path="${path}"]`); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } }, [p, l]);
+test('N43: 画面に出る前に保存が済んでも、続けて変えても、その後の変更が保存される（大きいデータ）', () => withPage(async ({ page }) => {
+  const p = makeSamples(JSON.parse(readFileSync(new URL('../data/catalog.json', import.meta.url), 'utf8')))[0];
+  const large = { ...p, project: { ...p.project, id: 'BIG', name: '大きい案件' }, testResults: Array.from({ length: 6000 }, (_, i) => ({ ...p.testResults[i % p.testResults.length], runId: `R-${i}` })) };
+  await go(page, 'import'); await page.setInputFiles('#files', { name: 'a.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([large])) }); await page.locator('[data-act="impProject"]').click(); await page.locator('.toast', { hasText: '取り込んだ' }).waitFor(); await settled(page); await go(page, 'data');
+  // 裏にあって画面に出ない間（描画の合図が止まる）に、時間で保存が済む
+  await page.evaluate(() => { window.paint = window.requestAnimationFrame; window.late = []; window.requestAnimationFrame = (f) => window.late.push(f); });
+  await setPath(page, 'project.client', ['裏へ']); await page.waitForTimeout(600); await page.evaluate(() => { window.requestAnimationFrame = window.paint; window.late.forEach((f) => window.requestAnimationFrame(f)); }); await idle(page);
+  // 続けて2回変えた後も、保存が止まらない
+  await setPath(page, 'project.client', ['続けて1', '続けて2']); await page.waitForTimeout(600); await setPath(page, 'project.client', ['最後の変更']); await page.waitForTimeout(600);
+  const page2 = await page.context().newPage(); await page2.goto(page.url()); await page2.waitForSelector('main h1'); await go(page2, 'data');
+  assert.equal(await page2.locator('[data-path="project.client"]').inputValue(), '最後の変更');
+}));
+
+test('N22: 報告書の設定を続けて保存しても、表紙の指定が外れない', () => withPage(async ({ page }) => {
+  await go(page, 'report'); const cover = page.locator('main input[name="cover"]'); const form = page.locator('[data-form="reportSettings"]'); const saved = () => cover.isChecked();
+  await cover.evaluate((e) => { for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; }); await cover.check(); const press = () => form.evaluate((f) => f.requestSubmit());
+  await press(); await idle(page); assert.equal(await saved(), true); await press(); await idle(page); assert.equal(await saved(), true, '2回目の保存'); await press(); await idle(page); assert.equal(await saved(), true, '3回目の保存');
 }));

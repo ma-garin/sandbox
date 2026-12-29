@@ -150,7 +150,8 @@ const entry = (op, path, from, to) => {
   const [a, b] = clip(plain(from), plain(to));
   return { op, path: path.map(String), from: a, to: b };
 };
-const isRows = (a, b) => [a, b].every((x) => x === undefined || x === null || Array.isArray(x)) && [a, b].some((x) => (x || []).some(isObj));
+const isRows = (a, b) =>
+  [a, b].every((x) => x === undefined || x === null || Array.isArray(x)) && [a, b].some((x) => (x || []).some(isObj));
 const alike = (x, y) => {
   const k = isObj(x) && isObj(y) ? Object.keys(x) : [];
   return k.length > 1 && k.filter((i) => JSON.stringify(x[i]) === JSON.stringify(y[i])).length * 2 >= k.length;
@@ -185,7 +186,9 @@ const movedRows = (a, b) => {
       at.push(i);
     }
   const once = (l) => at.every((i) => isObj(l[i]) && l.indexOf(l[i]) === i && l.indexOf(l[i], i + 1) < 0);
-  return once(a) && once(b) ? [...at.map((i) => a[i]).filter((x) => !b.includes(x)), ...at.map((i) => b[i]).filter((x) => !a.includes(x))] : null;
+  return once(a) && once(b)
+    ? [...at.map((i) => a[i]).filter((x) => !b.includes(x)), ...at.map((i) => b[i]).filter((x) => !a.includes(x))]
+    : null;
 };
 // 比べる必要のある行だけを残す関数。差し替えていない行しかない印は、差がないので調べない
 const nearOf = (a, b) => {

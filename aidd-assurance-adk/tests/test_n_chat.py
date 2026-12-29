@@ -127,6 +127,17 @@ def test_n13_project_id_with_a_key_stops_before_running(
     assert [p.name for p in tmp_path.iterdir()] == ["case.json"]
 
 
+def test_n13_masked_term_in_the_id_is_told_apart(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                                 capsys: pytest.CaptureFixture[str]) -> None:
+    """N13: 伏せる語が案件IDに入っているときは、鍵とは別の文で止まる。"""
+    monkeypatch.setenv("PMO_MASK_TERMS", "PJ-LIB")
+    assert main(["analyze", "PJ-LIB", "--no-ai", "--out", str(tmp_path / "out")]) == 1
+    err = capsys.readouterr().err
+    assert err.startswith("案件IDに伏せる語に指定した文字列があるため、実行前に止めた。")
+    assert "本物の鍵" not in err
+    assert not (tmp_path / "out").exists()
+
+
 def test_n13_after_fixing_the_id_it_runs(server: GeminiServer, tmp_path: Path) -> None:
     """N13: 示されたとおりに案件IDを直すと実行でき、所見データの案件IDが案件データと一致する。"""
     source = _keyed_case(tmp_path)

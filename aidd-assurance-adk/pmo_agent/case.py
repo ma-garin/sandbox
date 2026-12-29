@@ -13,7 +13,7 @@ from typing import Any
 from assurance import analyze, load_catalog
 from common.masking import Term, excluded_terms
 
-from .redact import mask_data, mask_text, one_line
+from .redact import has_secret, mask_data, mask_text, one_line
 
 Dict = dict[str, Any]
 AI_STATUS = "候補（AI）"
@@ -83,12 +83,13 @@ def secret_id_note(project: Dict) -> str | None:
     value = str((info.get("id") if isinstance(info, dict) else "") or "")
     if mask_text(value) == value:
         return None
+    kind = "認証情報らしい文字列" if has_secret(value) else "伏せる語に指定した文字列"
     lines = [
-        "案件IDに認証情報らしい文字列があるため、実行前に止めた。AIへの送信も、報告書の出力もしていない。",
+        f"案件IDに{kind}があるため、実行前に止めた。AIへの送信も、報告書の出力もしていない。",
         f"直す項目: 案件データの project.id（案件ID）。伏せた後の値: {one_line(value)}",
         "直し方: ［伏せ字］の部分を除き、PJ-001 のような番号だけにする。"
         "このまま実行すると所見データの案件IDが変わり、ブラウザ版に取り込めない。",
-        "本物の鍵なら、発行元で無効にして作り直す。",
+        *(["本物の鍵なら、発行元で無効にして作り直す。"] if has_secret(value) else []),
     ]
     if others := secret_targets(project):
         lines.append(f"ほかに直すとよい項目: {'、'.join(others[:5])}{f'、ほか{len(others) - 5}か所' if len(others) > 5 else ''}")

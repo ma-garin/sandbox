@@ -80,6 +80,11 @@ def mask_text(text: str, extra: Iterable[str] = ()) -> str:
     return mask(_mask_secrets(text), (*_terms, *extra))
 
 
+def has_secret(text: str) -> bool:
+    """認証情報らしい部分があるか。利用者が指定した伏せる語は含めない。"""
+    return _mask_secrets(text) != text
+
+
 def _mask_secrets(text: str) -> str:
     masked = _TOKENS.sub(MASK, text)
     masked = _BEARER.sub(lambda m: f"{m[1]}{m[2]}{MASK}", masked)

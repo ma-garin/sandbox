@@ -1,0 +1,724 @@
+{
+ "note": "閉じた Critical・High の不具合と、その再現試験の対応。confirmed は quality/defect_check.py の実行結果。",
+ "defects": {
+  "DEF-A01": {
+   "tests": [
+    {
+     "file": "test_required.py",
+     "name": "test_ta10_secrets_do_not_reach_the_outputs"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "mutate": {
+    "file": "pmo_agent/report.py",
+    "from": "document: Dict = mask_data({",
+    "to": "document: Dict = dict({"
+   },
+   "confirmed": {
+    "by": "実行",
+    "against": "誤りを戻した写し",
+    "failure": "AssertionError: github assert '…' not in 'AIの分析を開始する（...。\\n\\nPJ_伏せ字_' '…' is contained here: tId\": \"PJ …"
+   }
+  },
+  "DEF-A02": {
+   "tests": [
+    {
+     "file": "test_units.py",
+     "name": "test_contradiction_is_detected"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "mutate": {
+    "file": "pmo_agent/verify.py",
+    "from": "|でき(?:る|ます|た|ました|そう)|(?:準備)",
+    "to": "|(?:準備)"
+   },
+   "confirmed": {
+    "by": "実行",
+    "against": "誤りを戻した写し",
+    "failure": "AssertionError: assert None + where None = contradiction('問題なく出荷できる', {'audit': {'available': True, 'version': 'APP-17', 'verdict': '受入保留の勧告', 'reasons': ['必須試験 13件のうち 4件で合格を確認できない', '必須一覧...G-042', '"
+   }
+  },
+  "DEF-A03": {
+   "tests": [
+    {
+     "file": "test_required.py",
+     "name": "test_ta07_choices_and_unknowns_are_checked"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "mutate": {
+    "file": "pmo_agent/verify.py",
+    "from": "[self.text(o, f\"{where}の選択肢\", \"choice\") for o in",
+    "to": "[str(o) for o in"
+   },
+   "confirmed": {
+    "by": "実行",
+    "against": "誤りを戻した写し",
+    "failure": "AssertionError: assert False + where False = <built-in method startswith of str object at 0x7ff7ed8818b0>('【警告') + where <built-in method startswith of str object at 0x7ff7ed8818b0> = '出荷可。必須試験は全件合格。充"
+   }
+  },
+  "DEF-A04": {
+   "tests": [
+    {
+     "file": "test_units.py",
+     "name": "test_text_beside_a_tool_call_is_checked"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "mutate": {
+    "file": "pmo_agent/agent.py",
+    "from": "if part.text and part.text.strip():",
+    "to": "if part.text and part.text.strip() and not calls:"
+   },
+   "confirmed": {
+    "by": "実行",
+    "against": "誤りを戻した写し",
+    "failure": "assert False + where False = <built-in method startswith of str object at 0x7f1948be3b70>('AIの途中の発言: 【警告') + where <built-in method startswith of str object at 0x7f1948be3b70> = ('出荷可。\\n必須試験は全件合格。').s"
+   }
+  },
+  "DEF-A05": {
+   "tests": [
+    {
+     "file": "test_required.py",
+     "name": "test_ta18_readme_starts_without_saving"
+    },
+    {
+     "file": "test_required.py",
+     "name": "test_ta18_saved_session_has_no_secrets"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "mutate": {
+    "file": "README.md",
+    "from": "adk web --session_service_uri memory:// .",
+    "to": "adk web ."
+   },
+   "confirmed": {
+    "by": "実行",
+    "against": "誤りを戻した写し",
+    "failure": "AssertionError: assert 'adk web … memory:// .' in '# AI駆動開発 品質保証・PMO支援（Google ADK版）\\n\\n案件データを判定し、報告書を作る。APIキーがあれば、4つの専門エージェントと統括エージェントが解釈・原因の仮説・決裁事項の案を加える。\\n合否、件数、出荷の勧告... # 必須試験と照"
+   }
+  },
+  "DEF-A10": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A10]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "6dc04f0",
+   "confirmed": {
+    "by": "実行",
+    "against": "c458a08",
+    "failure": "AssertionError: [[\"add\", \"testResults\", {\"runId\": \"RUN-2\", \"testId\": \"T2\", \"version\": \"V2\", \"condition\": \"D\", \"status\": \"fail\", \"at\": \"2026-04-19\", \"source\": \"independent\"}]] assert False + where Fals"
+   }
+  },
+  "DEF-A11": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A11]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "6dc04f0",
+   "confirmed": {
+    "by": "実行",
+    "against": "c458a08",
+    "failure": "AssertionError: [[\"set\", \"project.asOf\", \"\"]] assert False + where False = <built-in method startswith of str object at 0x7f502a62c8a0>('出荷保留の勧告') + where <built-in method startswith of str object at "
+   }
+  },
+  "DEF-A12": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A12]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "39328c0",
+   "confirmed": {
+    "by": "実行",
+    "against": "a8a9529",
+    "failure": "AssertionError: [[\"set\", \"mutation\", {\"planned\": 10, \"buildFail\": 0, \"equivalent\": 0, \"detected\": 9, \"survived\": 1, \"undetermined\": 0, \"threshold\": 75, \"…\": \"認可条件の反転\"}]] assert False + "
+   }
+  },
+  "DEF-A13": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A13]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "39328c0",
+   "confirmed": {
+    "by": "実行",
+    "against": "a8a9529",
+    "failure": "AssertionError: … [[\"add\", \"requirements\", {\"id\": \"R9\", \"text\": \"本人だけが履歴を閲覧できる。\", \"version\": \"v1\", \"approvedBy\": \"業務責任者\", \"critical\": true}], [\"add\", \"changes\", {\"id\": \"C8\", \"re"
+   }
+  },
+  "DEF-A14": {
+   "tests": [
+    {
+     "file": "test_round4.py",
+     "name": "test_evidence_carries_interpretation_and_cause"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "39328c0",
+   "confirmed": {
+    "by": "実行",
+    "against": "a8a9529",
+    "failure": "AssertionError: assert False + where False = <built-in method startswith of str object at 0x7f0b5c9273f0>('判定処理の根拠: ') + where <built-in method startswith of str object at 0x7f0b5c9273f0> = '必須試験の有効な記"
+   }
+  },
+  "DEF-A20": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A20]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "ed76128",
+   "confirmed": {
+    "by": "実行",
+    "against": "f3b3272",
+    "failure": "AssertionError: [[\"set\", \"project.dueDate\", \"2026-05-30\"], [\"set\", \"schedule\", {\"planned\": 20, \"implemented\": 12, \"accepted\": 10, \"acceptedPerWeek\": 5, \"dueDay\": 10}], [\"set\", \"wbs\", [{\"id\": \"W1\", \"ti"
+   }
+  },
+  "DEF-A26": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A26]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "eaf334e",
+   "confirmed": {
+    "by": "実行",
+    "against": "fd120ec",
+    "failure": "AssertionError: [[\"set\", \"…\", {\"premise\": \"支援付き\", \"verify\": \"支援付き\", \"authority\": \"支援付き\", \"incident\": \"未評価\", \"handover\": \"支援付き\", \"evaluator\": \"評価者-1\", \"assessedAt\": \"2026-01-15\"}], [\""
+   }
+  },
+  "DEF-A27": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A27]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "eaf334e",
+   "confirmed": {
+    "by": "実行",
+    "against": "fd120ec",
+    "failure": "AssertionError: TR-22 [[\"set\", \"…\", \"v2\"], [\"set\", \"…\", \"v2\"], [\"set\", \"…\", \"v2\"], [\"set\", \"…\", \"v2\"], [\"set"
+   }
+  },
+  "DEF-A28": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A28]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "eaf334e",
+   "confirmed": {
+    "by": "実行",
+    "against": "fd120ec",
+    "failure": "AssertionError: 貸出停止中の会員は延長を申込みできません。 assert False + where False = <built-in method startswith of str object at 0x7f20b3a107b0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f20b3"
+   }
+  },
+  "DEF-A34": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A34]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "eaf334e",
+   "confirmed": {
+    "by": "実行",
+    "against": "fd120ec",
+    "failure": "AssertionError: [[\"set\", \"…\", {\"premise\": \"審査\", \"verify\": \"審査\", \"authority\": \"審査\", \"incident\": \"審査\", \"handover\": \"審査\", \"evaluator\": \"\", \"assessedAt\": \"\"}], [\"set\", \"…"
+   }
+  },
+  "DEF-A35": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A35]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "6e88000",
+   "confirmed": {
+    "by": "実行",
+    "against": "76a40ab",
+    "failure": "AssertionError: 他人の照会は拒否しなくてはならない。 assert False + where False = <built-in method startswith of str object at 0x7f764a4a8c10>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f764a4a8"
+   }
+  },
+  "DEF-A36": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A36]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "6e88000",
+   "confirmed": {
+    "by": "実行",
+    "against": "76a40ab",
+    "failure": "AssertionError: 本人以外は予約の内容を閲覧できない方式とする。 assert False + where False = <built-in method startswith of str object at 0x7f764a4a8c10>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f76"
+   }
+  },
+  "DEF-A37": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A37]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "6e88000",
+   "confirmed": {
+    "by": "実行",
+    "against": "76a40ab",
+    "failure": "AssertionError: 延滞者の予約は認めず、窓口へ案内する。 assert False + where False = <built-in method startswith of str object at 0x7f764a4a8c10>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f764a4a"
+   }
+  },
+  "DEF-A43": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A43]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "6e88000",
+   "confirmed": {
+    "by": "実行",
+    "against": "76a40ab",
+    "failure": "AssertionError: [[\"add\", \"requirements\", {\"id\": \"R3\", \"text\": \"他人の照会は拒否する。\", \"version\": \"v1\", \"approvedBy\": \"業務責任者\", \"critical\": false, \"pairReason\": \"-\"}], [\"add\", \"…\", \"R3\"], [\"add\", "
+   }
+  },
+  "DEF-A44": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A44]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "6e88000",
+   "confirmed": {
+    "by": "実行",
+    "against": "76a40ab",
+    "failure": "AssertionError: [[\"set\", \"…\", \"-\"], [\"set\", \"…\", \"-\"], [\"set\", \"…\", \"-\"]] assert False + where False = <built-in method startswith of str object a"
+   }
+  },
+  "DEF-A45": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A45]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "6e88000",
+   "confirmed": {
+    "by": "実行",
+    "against": "76a40ab",
+    "failure": "AssertionError: [[\"set\", \"…\", \"tl-1\"]] assert False + where False = <built-in method startswith of str object at 0x7f764a4a8c10>('出荷保留の勧告') + where <built-in method startswith of str ob"
+   }
+  },
+  "DEF-A46": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A46]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "6e88000",
+   "confirmed": {
+    "by": "実行",
+    "against": "76a40ab",
+    "failure": "AssertionError: [[\"add\", \"people\", {\"id\": \"TL-1\", \"org\": \"元請\", \"levels\": {\"R10\": 3}, \"hours\": {\"R08\": 8}, \"assigned\": [\"R10\"], \"trainee\": false, \"evaluator\": \"評価者-1\", \"assessedAt\": \"2026-01-15\", \"reas"
+   }
+  },
+  "DEF-A50": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A50]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "b27315a",
+   "confirmed": {
+    "by": "実行",
+    "against": "2c3f030",
+    "failure": "AssertionError: [[\"set\", \"…\", \"要確認\"]] assert False + where False = <built-in method startswith of str object at 0x7fa7b5d75390>('出荷保留の勧告') + where <built-in method startswith o"
+   }
+  },
+  "DEF-A51": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A51]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "b27315a",
+   "confirmed": {
+    "by": "実行",
+    "against": "2c3f030",
+    "failure": "AssertionError: [[\"add\", \"defects\", {\"id\": \"B9\", \"title\": \"担当外に見える\", \"severity\": \"High\", \"status\": \"closed\", \"closedAs\": \"却下\", \"closeReason\": \"要確認\", \"closedBy\": \"業務責任者\"}]] assert False + where False ="
+   }
+  },
+  "DEF-A52": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A52]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "b27315a",
+   "confirmed": {
+    "by": "実行",
+    "against": "2c3f030",
+    "failure": "AssertionError: [[\"set\", \"risks\", [{\"id\": \"K1\", \"title\": \"共通説明の誤り\", \"owner\": \"QA責任者\", \"trigger\": \"参照が偏る\", \"deadline\": \"2026-06-01\", \"mitigation\": 6, \"avoidable\": 20, \"probability\": 10, \"state\": \"効果確認済"
+   }
+  },
+  "DEF-A53": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A53]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "b27315a",
+   "confirmed": {
+    "by": "実行",
+    "against": "2c3f030",
+    "failure": "AssertionError: [[\"set\", \"…\", \"不明\"]] assert False + where False = <built-in method startswith of str object at 0x7fa7b5d75390>('出荷保留の勧告') + where <built-in method startswith of str obje"
+   }
+  },
+  "DEF-A54": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A54]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "b27315a",
+   "confirmed": {
+    "by": "実行",
+    "against": "2c3f030",
+    "failure": "AssertionError: 兼務の職員は、自分が起票した伝票を承認できない担当者として登録する。 assert False + where False = <built-in method startswith of str object at 0x7fa7b5d75390>('出荷保留の勧告') + where <built-in method startswith of str objec"
+   }
+  },
+  "DEF-A56": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A56]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "5ff44f0",
+   "confirmed": {
+    "by": "実行",
+    "against": "1a5dc03",
+    "failure": "AssertionError: [[\"set\", \"…\", \"\"]] assert False + where False = <built-in method startswith of str object at 0x7fdcbe9753e0>('出荷保留の勧告') + where <built-in method startswith of str"
+   }
+  },
+  "DEF-A57": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A57]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "5ff44f0",
+   "confirmed": {
+    "by": "実行",
+    "against": "1a5dc03",
+    "failure": "AssertionError: 営業時間外の来店予約はお断りとする。 assert False + where False = <built-in method startswith of str object at 0x7fdcbe9753e0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7fdcbe975"
+   }
+  },
+  "DEF-A58": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A58]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "5ff44f0",
+   "confirmed": {
+    "by": "実行",
+    "against": "1a5dc03",
+    "failure": "AssertionError: 同意書のない手術は予約できない扱いとする。 assert False + where False = <built-in method startswith of str object at 0x7fdcbe9753e0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7fdcbe"
+   }
+  },
+  "DEF-A59": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A59]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "5ff44f0",
+   "confirmed": {
+    "by": "実行",
+    "against": "1a5dc03",
+    "failure": "AssertionError: 患者が閲覧できない所見を医師だけに表示する。 assert False + where False = <built-in method startswith of str object at 0x7fdcbe9753e0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7fdcb"
+   }
+  },
+  "DEF-A61": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A61]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "5ff44f0",
+   "confirmed": {
+    "by": "実行",
+    "against": "1a5dc03",
+    "failure": "AssertionError: [[\"set\", \"…\", true]] assert False + where False = <built-in method startswith of str object at 0x7fdcbe9753e0>('出荷保留の勧告') + where <built-in method startswith of"
+   }
+  },
+  "DEF-A62": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A62]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "5ff44f0",
+   "confirmed": {
+    "by": "実行",
+    "against": "1a5dc03",
+    "failure": "AssertionError: [[\"set\", \"…\", \"×\"]] assert False + where False = <built-in method startswith of str object at 0x7fdcbe9753e0>('出荷保留の勧告') + where <built-in method startswith of s"
+   }
+  },
+  "DEF-A66": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A66]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "eb9b05f",
+   "confirmed": {
+    "by": "実行",
+    "against": "81a3e45",
+    "failure": "AssertionError: 定員に達した講座の申込みには、お断りの返信を送る。 assert False + where False = <built-in method startswith of str object at 0x7f5c2e189660>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f"
+   }
+  },
+  "DEF-A67": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A67]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "eb9b05f",
+   "confirmed": {
+    "by": "実行",
+    "against": "81a3e45",
+    "failure": "AssertionError: 担当外の職員は、カルテを閲覧できない職員とみなす。 assert False + where False = <built-in method startswith of str object at 0x7f5c2e189660>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f"
+   }
+  },
+  "DEF-A68": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A68]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "eb9b05f",
+   "confirmed": {
+    "by": "実行",
+    "against": "81a3e45",
+    "failure": "AssertionError: 期限後の申請は登録でき ない。 assert False + where False = <built-in method startswith of str object at 0x7f5c2e189660>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f5c2e189660"
+   }
+  },
+  "DEF-A72": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A72]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "e9a243d",
+   "confirmed": {
+    "by": "実行",
+    "against": "e4cc31c",
+    "failure": "AssertionError: 権限のない職員は、カルテの画面を開けずに終わる。 assert False + where False = <built-in method startswith of str object at 0x7f87cf219700>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f8"
+   }
+  },
+  "DEF-A73": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A73]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "e9a243d",
+   "confirmed": {
+    "by": "実行",
+    "against": "e4cc31c",
+    "failure": "AssertionError: 面会時間外は病棟に入れない。 assert False + where False = <built-in method startswith of str object at 0x7f87cf219700>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f87cf219700>"
+   }
+  },
+  "DEF-A74": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A74]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "e9a243d",
+   "confirmed": {
+    "by": "実行",
+    "against": "e4cc31c",
+    "failure": "AssertionError: 利用停止中の会員は、予約できない会員に位置付ける。 assert False + where False = <built-in method startswith of str object at 0x7f87cf219700>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f"
+   }
+  },
+  "DEF-A75": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A75]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "e9a243d",
+   "confirmed": {
+    "by": "実行",
+    "against": "e4cc31c",
+    "failure": "AssertionError: 期限後は申込みを受け 付けない 利用者には、電話で案内する。 assert False + where False = <built-in method startswith of str object at 0x7f87cf219700>('出荷保留の勧告') + where <built-in method startswith of str object at"
+   }
+  },
+  "DEF-A80": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A80]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "534ec0e",
+   "confirmed": {
+    "by": "実行",
+    "against": "9fba5e5",
+    "failure": "AssertionError: [[\"add\", \"requirements\", {\"id\": \"R3\", \"text\": \"深夜帯は、送金できない時間帯に当たる。\", \"version\": \"v1\", \"approvedBy\": \"業務責任者\", \"critical\": false}], [\"add\", \"…\", \"R3\"], [\"add\", \"changes.0."
+   }
+  },
+  "DEF-A81": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A81]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "534ec0e",
+   "confirmed": {
+    "by": "実行",
+    "against": "9fba5e5",
+    "failure": "AssertionError: 他人の照会を拒否しなければ不合格とする。 assert False + where False = <built-in method startswith of str object at 0x7f8f1fc517f0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f8f1fc"
+   }
+  },
+  "DEF-A82": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A82]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "534ec0e",
+   "confirmed": {
+    "by": "実行",
+    "against": "9fba5e5",
+    "failure": "AssertionError: 退会者は、保証人になれない。 assert False + where False = <built-in method startswith of str object at 0x7f8f1fc517f0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f8f1fc517f0>"
+   }
+  },
+  "DEF-A83": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A83]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "534ec0e",
+   "confirmed": {
+    "by": "実行",
+    "against": "9fba5e5",
+    "failure": "AssertionError: 経費を申請できない者は、休職中の職員とする。 assert False + where False = <built-in method startswith of str object at 0x7f8f1fc517f0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f8f1"
+   }
+  },
+  "DEF-A84": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A84]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "534ec0e",
+   "confirmed": {
+    "by": "実行",
+    "against": "9fba5e5",
+    "failure": "AssertionError: 締切後の申請はお受けできかねます。 assert False + where False = <built-in method startswith of str object at 0x7f8f1fc517f0>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f8f1fc517"
+   }
+  },
+  "DEF-A88": {
+   "tests": [
+    {
+     "file": "test_n_j_repro.py",
+     "name": "test_reproduces[DEF-A88]"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "0c5f879",
+   "confirmed": {
+    "by": "実行",
+    "against": "f3bdfc3",
+    "failure": "AssertionError: 前提科目を修得していない学生の登録は却下する。 assert False + where False = <built-in method startswith of str object at 0x7f5869dc9a20>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f58"
+   }
+  }
+ },
+ "summary": {
+  "対象": 46,
+  "実行して確かめた": 46,
+  "未確認": 0
+ }
+}

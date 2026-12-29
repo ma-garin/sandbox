@@ -2,6 +2,10 @@
 import { notName } from './engine.js';
 import { productTables } from './lib/products.js';
 import { PRESETS, readPresets } from './lib/presets.js';
+import { LegacyError } from './lib/cfb.js';
+import { parseDoc } from './lib/doc.js';
+import { parsePdf } from './lib/pdf.js';
+import { parseXls } from './lib/xls.js';
 const has = (v) => v !== undefined && v !== null && String(v).trim() !== '';
 const unesc = (s) =>
   s
@@ -1922,22 +1926,31 @@ const sheetTabs = ({ name, rows, nos, hidden }) => {
     return note.rows.length || note.cols.length ? { ...t, hidden: note } : t;
   });
 };
+// 旧形式とPDFを読む。どこかで想定外の壊れ方をしていても、理由を示して断る
+const legacy = (parse, bytes) => {
+  try {
+    return parse(bytes);
+  } catch (e) {
+    throw new ImportError(e instanceof LegacyError ? e.message : 'ファイルの中身を読めない。壊れている可能性がある。');
+  }
+};
 /** ファイルを読み、取込み候補を返す。案件データは変更しない。 */
 export async function readFile(name, bytes) {
   if (bytes.length > MAX_BYTES) throw new ImportError('20MBを超えるファイルは読み込めない。');
   if (!bytes.length) throw new ImportError('ファイルが空。');
   const ext = name.toLowerCase().match(/\.[a-z0-9]+$/)?.[0] || '';
-  if (['.xls', '.doc'].includes(ext)) throw new ImportError(`旧形式の${ext}は読み込めない。${ext}x形式で保存し直す。`);
-  if (ext === '.xlsx' || ext === '.xlsm') {
-    const s = await parseXlsx(bytes);
+  const zipped = bytes[0] === 0x50 && bytes[1] === 0x4b; // 中身が新しい形式で、拡張子だけが古い
+  if (['.xlsx', '.xlsm', '.xls'].includes(ext)) {
+    const s = ext === '.xls' && !zipped ? legacy(parseXls, bytes) : await parseXlsx(bytes);
     if (!s.length) throw new ImportError('値の入ったシートがない。');
     return { kind: 'table', name, tables: s.flatMap(sheetTabs) };
   }
-  if (ext === '.docx') {
-    const d = await parseDocx(bytes);
+  if (['.docx', '.doc', '.pdf'].includes(ext)) {
+    const old = ext === '.pdf' ? parsePdf : ext === '.doc' && !zipped && parseDoc;
+    const d = old ? legacy(old, bytes) : await parseDocx(bytes);
     return { kind: 'document', name, lines: d.lines, tables: d.tables.filter((t) => t.length > 1).map((t, i) => tab(`表${i + 1}`, t)) };
   }
-  if (/^\.(png|jpe?g|gif|pdf|zip|pptx?|exe|mp4)$/.test(ext)) throw new ImportError(`${ext}形式には対応していない。`);
+  if (/^\.(png|jpe?g|gif|zip|pptx?|exe|mp4)$/.test(ext)) throw new ImportError(`${ext}形式には対応していない。`);
   const text = decodeText(bytes);
   return readText(name, text, ext);
 }

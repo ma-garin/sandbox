@@ -42,6 +42,7 @@ export function createStore({ key, name, onStatus = () => {} }) {
   const ids = new WeakMap(); // 案件（変更のたびに新しいオブジェクトになる）→ IndexedDB のキー
   const sizes = new Map();
   let count = 0;
+  let large = [];
   let known = null; // 最後に読んだか書いた localStorage の内容。違っていれば、別のタブが保存している
   let db = null;
   let noDb = false;
@@ -56,11 +57,21 @@ export function createStore({ key, name, onStatus = () => {} }) {
     onStatus(status);
   };
   const mine = (k) => k === name || k.startsWith(`${name}:`);
+  // 案件の文字列は項目ごとに作ってつなぐ。1項目だけの変更で、変わっていない大きい一覧を作り直さない
+  const joined = (o) =>
+    `{${Object.entries(o)
+      .map(([k, v]) => [k, Array.isArray(v) ? text(v) : JSON.stringify(v)])
+      .filter(([, s]) => s !== undefined)
+      .map(([k, s]) => `${JSON.stringify(k)}:${s}`)
+      .join(',')}}`;
   const text = (o) => {
     const t = texts.get(o);
     if (t !== undefined) return t;
-    const s = JSON.stringify(o);
+    const hit = large.find((x) => x.o === o);
+    if (hit) return hit.s;
+    const s = Array.isArray(o) ? JSON.stringify(o) : joined(o);
     if (s.length < 200000) texts.set(o, s);
+    else large = [{ o, s }, ...large].slice(0, 3); // 大きい一覧の文字列は、直近の3つだけを覚える
     return s;
   };
   const idOf = (o) => {

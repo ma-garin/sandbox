@@ -2,10 +2,9 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { build } from '../build.mjs';
+import { launch } from './browser.mjs';
 
-const { chromium } = createRequire(import.meta.url)('playwright');
 const { base } = JSON.parse(readFileSync(new URL('../data/golden-add.json', import.meta.url)));
 let browser; after(() => browser?.close());
 // どの標本にもない項目も欠けさせるため、すべての欄に値がある案件を足す
@@ -30,7 +29,7 @@ const full = {
     progress: { originalPlanned: 10, originalAccepted: 5, postponed: 1, added: 2, addedAccepted: 1 }, queueOpening: 2, queue: [{ label: '月', newReq: 5, rereq: 1, judged: 2, cancelled: 0 }], leadTimes: [1, 2], escaped: { matured: 10, defects: 1, notMatured: 2 }, aiCost: { confirmed: 1, unbilled: 2, forecast: 3, limit: 4, unit: '円' }, cost: { before: { accepted: 10, prepH: 1, reviewH: 1, retestH: 1, fixH: 1, rate: 100, ai: 0, other: 0 }, after: { accepted: 10, prepH: 1, reviewH: 3, retestH: 1, fixH: 3, rate: 100, ai: 500, other: 1 } } },
 };
 const open = async () => {
-  browser ||= await chromium.launch(); const page = await browser.newPage();
+  browser ||= await launch(); const page = await browser.newPage();
   const tail = '\nreturn {  };\n})();'; const html = build(); const at = html.lastIndexOf(tail); assert.ok(at > 0);
   await page.route('**/*', (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: `${html.slice(0, at)}
 window.__run = (p) => { try { IO.checkProject(p); } catch { return null; } state = { v: SCHEMA, projects: [p], current: p.project.id, cases: [] }; analyzeNow(); const out = {}; for (const [, l] of NAV) for (const [v] of l) { ui.view = v; out[v] = V[v]().s; } for (const k of Object.keys(R.REPORTS)) out['報告書 ' + k] = R.buildReport(k, p, res, '2026-04-20'); return out; };

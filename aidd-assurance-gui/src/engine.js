@@ -144,10 +144,12 @@ const NOT_SO = /^(?:なし|無し|無|いいえ|false|no|×|✕|対象外|該当
 const strictOf = (v) => { const x = v.normalize('NFKC').trim(); return NO_ENTRY.test(x) ? '' : !NOT_SO.test(x); };
 // 名前・理由・出典などの欄にある真偽値・0・配列は、書かれた記録ではない
 const notText = (x, k) => FREE_KEY.test(k) && (typeof x === 'boolean' || (x !== null && typeof x === 'object') || (x === 0 && !CODE_KEY.test(k)));
-const plain = (x, k = '', up = '') => (notText(x, k) ? '' : typeof x === 'string' ? (STRICT_KEY.test(k) && up !== 'declared' ? strictOf(x) : /^(?:na|none)$/.test(x) && !FREE_KEY.test(k) ? x : written(x, false, FREE_KEY.test(k))) : typeof x === 'number' && CODE_KEY.test(k) ? String(x) : Array.isArray(x) ? x.map((v) => plain(v, k)) : isRow(x) ? Object.fromEntries(Object.entries(x).map(([n, v]) => [n, plain(v, n, k)])) : x);
+// memo（Map）を渡すと、前回と同じ行は読み直さない。行を書き換えず、必ず新しい行に差し替える呼出し元だけが渡す
+const reuse = (memo, k, row, read) => { if (!memo || !isRow(row)) return read(); if (!memo.has(k)) memo.set(k, new WeakMap()); const m = memo.get(k); if (!m.has(row)) m.set(row, read()); return m.get(row); };
+const plain = (x, k = '', up = '', memo = null) => (notText(x, k) ? '' : typeof x === 'string' ? (STRICT_KEY.test(k) && up !== 'declared' ? strictOf(x) : /^(?:na|none)$/.test(x) && !FREE_KEY.test(k) ? x : written(x, false, FREE_KEY.test(k))) : typeof x === 'number' && CODE_KEY.test(k) ? String(x) : Array.isArray(x) ? x.map((v) => reuse(memo, k, v, () => plain(v, k))) : isRow(x) ? Object.fromEntries(Object.entries(x).map(([n, v]) => [n, plain(v, n, k, memo)])) : x);
 /** 空欄の代わりに書かれた記号や語と、はい・いいえに読めない値を空欄に直した案件を返す。元の案件は変えない。 */
-export function tidy(raw) {
-  const p = plain(raw);
+export function tidy(raw, memo = null) {
+  const p = plain(raw, '', '', memo);
   const lists = Object.fromEntries(Object.entries(PEOPLE).filter(([k]) => Array.isArray(p[k])).map(([k, [who, texts]]) => [k, p[k].map((x) => tidyRow(x, who, texts))]));
   if (lists.people) lists.people = lists.people.map(tidyLevels);
   if (lists.requirements) lists.requirements = lists.requirements.map((x) => noted(x, 'text'));
@@ -1429,8 +1431,8 @@ export function analyzePmo(p, ctx) {
 }
 
 // ---- 全体 ----
-export function analyze(raw, cat, extraCases = []) {
-  const p = tidy(raw);
+export function analyze(raw, cat, extraCases = [], memo = null) {
+  const p = tidy(raw, memo);
   const audit = auditTests(p); const spec = reviewRequirements(p, cat); const trace = checkTrace(p, audit); const guard = checkGuardrails(p, cat);
   const gates = evaluateGates(p, cat, { audit, trace, spec, guard }); const diagnosis = diagnose(p, cat); const harness = diagnoseHarness(p, cat);
   const thresholds = thresholdsOf(p, cat); const registers = checkRegisters(p); const aiQuality = checkAiQuality(p);

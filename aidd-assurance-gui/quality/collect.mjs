@@ -17,7 +17,7 @@ if (build() !== html) { console.error('index.html がソースと一致しない
 
 // 1. 全試験を実行し、JUnit形式で受け取る
 const out = join(mkdtempSync(join(tmpdir(), 'gui-quality-')), 'junit.xml');
-const run = spawnSync(process.execPath, ['--test', '--test-reporter=junit', `--test-reporter-destination=${out}`, 'test/*.test.mjs'], { cwd: here('..'), encoding: 'utf8', env: { ...process.env, GUI_HTML: '' } });
+const run = spawnSync(process.execPath, ['--test', '--test-reporter=junit', `--test-reporter-destination=${out}`, 'test/*.test.mjs', 'test/speed/*.test.mjs'], { cwd: here('..'), encoding: 'utf8', env: { ...process.env, GUI_HTML: '' } });
 if (!existsSync(out)) { console.error(`試験を起動できない。${run.stderr}`); process.exit(1); }
 const cases = parseJunit(readFileSync(out, 'utf8'));
 

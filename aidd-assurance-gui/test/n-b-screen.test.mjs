@@ -34,7 +34,8 @@ test('N18: 今の版の評価を記録でき、版を変えると保留に戻る
   await s.go('guard'); await s.page.locator('#d-aiQuality summary').click();
   for (const k of ['model', 'modelVersion', 'promptVersion', 'datasetVersion']) { await s.page.fill(`#f-aiQuality-${k}`, '1'); await s.page.press(`#f-aiQuality-${k}`, 'Tab'); }
   await s.page.locator('#d-aiEvaluations summary').click(); await act('evalAdd').click(); const at = '#f-aiQuality-evaluations-0-';
-  const fill = async (k, v) => { await s.page.fill(at + k, v); await s.page.press(at + k, 'Tab'); };
+  // 描き直しが済んでから次の欄へ移る（描き直しの前に次の欄へ書くと、遅い端末では消える）
+  const fill = async (k, v) => { const e = await s.page.$(at + k); await s.page.fill(at + k, v); await s.page.press(at + k, 'Tab'); await s.page.waitForFunction((x) => !x.isConnected, e); };
   await fill('evaluatedAt', '2020-01-01'); await fill('evaluator', '佐藤'); for (const i of [0, 1, 2]) { await fill(`metrics-${i}-value`, '5'); await fill(`metrics-${i}-limit`, '5'); }
   await s.page.waitForFunction(() => /評価 EV-0*1 が合格/.test(document.querySelector('main').innerText));
   await s.page.fill('#f-aiQuality-promptVersion', '2'); await s.page.press('#f-aiQuality-promptVersion', 'Tab'); await s.page.waitForFunction(() => /の評価がない/.test(document.querySelector('main').innerText));

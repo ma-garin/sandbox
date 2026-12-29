@@ -20,10 +20,11 @@ let hold = '';
 const fresh = () => ({ v: SCHEMA, projects: makeSamples(CAT), current: 'PJ-LIB', cases: [] });
 // 判定は案件と事例が同じなら同じ結果になる。直前の2件を覚え、同じ内容を判定し直さない
 let judged = [];
+const read = new Map(); // 読み終えた行。画面の案件は行を書き換えず差し替えるので、同じ行は読み直さない
 const judge = (p, cases) => {
   const old = judged.find((x) => x.p === p && x.cases === cases);
   if (old) return old.res;
-  const r = { ...E.analyze(p, CAT, cases), catalogVersion: CAT.version, appVersion: `${APP.version}（識別値 ${APP.build}）` };
+  const r = { ...E.analyze(p, CAT, cases, read), catalogVersion: CAT.version, appVersion: `${APP.version}（識別値 ${APP.build}）` };
   judged = [{ p, cases, res: r }, ...judged].slice(0, 2);
   return r;
 };

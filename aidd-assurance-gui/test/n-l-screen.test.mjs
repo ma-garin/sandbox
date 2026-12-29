@@ -44,10 +44,9 @@ for (const name of ['document.doc', 'document.pdf'])
     });
     assert.deepEqual(got[name], got['document.docx']); assert.equal(got[name].defects.length, 3); assert.equal(got[name].requirements.length, 3);
   });
-test('N11: Chromium が作った PDF（LibreOffice 以外）の段落と、罫線のある表・ない表を読む', () => withPage(async ({ page, context, card, pick, mine }) => {
-  const other = await context.newPage(); const tr = (r) => `<tr>${r.map((x) => `<td>${x}</td>`).join('')}</tr>`;
-  await other.setContent(`<h1>要求の一覧</h1><p>利用者は貸出中の資料を一覧で確認することができる。延滞がある利用者の新規予約は受け付けないこと。督促の通知を送った日から解消した日までの間は、窓口と画面のどちらからの予約も同じ理由を示して断る。</p><table style="border-collapse:collapse" border="1" cellpadding="4">${[['不具合ID', '件名', '重大度'], ['BUG-1', '返却日が表示されない', 'High']].map(tr).join('')}</table><p>間の文。</p><table cellpadding="8">${[['リスク', '発生確率', '対策費'], ['接続先の停止', '30%', '8'], ['鍵の漏えい', '5%', '12']].map(tr).join('')}</table>`);
-  const buffer = await other.pdf({ format: 'A4' }); await other.close(); await pick([{ name: 'chrome.pdf', mimeType: 'application/pdf', buffer }]); const c = card('chrome.pdf'); await c.waitFor();
+test('N11: Chromium が作った PDF（LibreOffice 以外）の段落と、罫線のある表・ない表を読む', () => withPage(async ({ page, card, pick, mine }) => {
+  // ブラウザの「PDFに保存」で作った見本。どのブラウザで開いても読めることを確かめる
+  const buffer = readFileSync(fixture('chrome.pdf')); await pick([{ name: 'chrome.pdf', mimeType: 'application/pdf', buffer }]); const c = card('chrome.pdf'); await c.waitFor();
   assert.deepEqual((await take(page, c, '不具合', 'defects', mine)).map((x) => [x.id, x.title, x.severity]), [['BUG-1', '返却日が表示されない', 'High']]);
   await page.evaluate(() => { window.location.hash = 'import'; }); assert.deepEqual((await take(page, c, 'リスク', 'risks', mine)).map((x) => [x.title, x.probability]), [['接続先の停止', 30], ['鍵の漏えい', 5]]);
   assert.match(await c.innerText(), /利用者は貸出中の資料を一覧で確認することができる。延滞がある利用者の新規予約は受け付けないこと。督促の通知を送った日から解消した日までの間は、窓口と画面のどちらからの予約も同じ理由を示して断る。/);

@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node build.mjs",
     "check": "node build.mjs --check",
-    "test": "node --test \"test/*.test.mjs\"",
+    "test": "node --test \"test/*.test.mjs\" && node --test \"test/speed/*.test.mjs\"",
     "quality": "node quality/collect.mjs"
   },
   "devDependencies": {

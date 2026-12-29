@@ -82,20 +82,6 @@ test('N43: 50案件×2,000行を保存でき、再読込み後も一括の控え
   await setClient(page, '大量の中の1件'); await settled(page); await reload(page); assert.equal((await backup(app)).json.body.state.projects.filter((p) => p.project.client === '大量の中の1件').length, 1);
 }));
 
-test('N43: 2万行の案件で、入力1件の確定から画面の更新まで0.3秒以内（中央値）', { timeout: 600000 }, () => withPage(async (app) => {
-  const { page, go } = app; page.setDefaultTimeout(180000); await take(app, [big(1, 20000)]); await settled(page); await go('data');
-  const once = (i) => page.evaluate(async (v) => {
-    const q = document.querySelector('[data-path="project.client"]'); q.focus(); await new Promise((r) => { setTimeout(r, 200); });
-    const t = performance.now(); q.value = v; q.dispatchEvent(new Event('change', { bubbles: true }));
-    while (q.isConnected) await new Promise((r) => { setTimeout(r, 0); });
-    await new Promise((r) => { requestAnimationFrame(() => setTimeout(r, 0)); }); return [performance.now() - t, document.querySelector('[data-path="project.client"]').value];
-  }, `顧客${i}`);
-  // ほかの処理で端末が塞がっている間の値を除くため、5回の中央値を最大20組とり、最も小さい組で判定する
-  const mids = [];
-  for (let g = 0; g < 20 && !mids.some((x) => x <= 300); g += 1) { const l = []; for (let i = 0; i < 5; i += 1) { const [ms, v] = await once(`${g}-${i}`); assert.equal(v, `顧客${g}-${i}`); l.push(ms); } mids.push(l.sort((a, b) => a - b)[2]); }
-  console.log(`2万行の反映（5回の中央値）: ${mids.map((x) => x.toFixed(0)).join('、')}ms`); assert.ok(Math.min(...mids) <= 300, `${mids.map((x) => x.toFixed(0))}ms`);
-}));
-
 test('N43: 大きいデータでも、別のタブの更新に気付いて読み込む', () => withPage(async (app) => {
   const { page, context, go } = app; await take(app, [big(1, 5000)]); await settled(page); await go('data');
   const other = await context.newPage(); await other.goto(page.url()); await other.waitForSelector('main h1'); await setClient(other, '別のタブの顧客');

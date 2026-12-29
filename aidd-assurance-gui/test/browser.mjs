@@ -7,10 +7,12 @@ const playwright = createRequire(import.meta.url)('playwright');
 export const BROWSER = process.env.BROWSER || 'chromium';
 if (!['chromium', 'firefox', 'webkit'].includes(BROWSER)) throw new Error(`BROWSER が不明: ${BROWSER}`);
 const target = process.env.GUI_HTML || fileURLToPath(new URL('../index.html', import.meta.url));
+/** 試すブラウザを起動する */
+export const launch = () => playwright[BROWSER].launch();
 let launching; // 並行して開いても起動は1回にする
 /** 新しい画面を開く。errors に画面の例外、network に外部への通信が残る。 */
 export async function open({ width = 1440, height = 900, hash = '' } = {}) {
-  launching ||= playwright[BROWSER].launch(); const browser = await launching;
+  launching ||= launch(); const browser = await launching;
   const context = await browser.newContext({ viewport: { width, height }, acceptDownloads: true });
   const page = await context.newPage(); const errors = []; const network = [];
   page.on('pageerror', (e) => errors.push(String(e)));

@@ -547,7 +547,7 @@ const M = [
   ['M485', false, '利用中のAIの名前を、全角や大文字が違うと見分けない', `.filter(has).map(fold));
 `, `.filter(has));
 `],
-  ['M486', true, '空欄の代わりの語を、番号や識別値の欄では値とみなす', `const p = plain(raw);`, `const p = raw;`],
+  ['M486', true, '空欄の代わりの語を、番号や識別値の欄では値とみなす', `const p = plain(raw, '', '', memo);`, `const p = raw;`],
   ['M487', true, '理由の欄の「na」を理由とみなす', `/^(?:na|none)$/.test(x) && !FREE_KEY.test(k) ? x`, `/^(?:na|none)$/.test(x) ? x`],
   ['M488', true, '選択肢の値の「none」を空欄にする', `/^(?:na|none)$/.test(x) && !FREE_KEY.test(k) ? x`, `false ? x`],
   ['M489', false, '数値で入った番号を、文字列の番号と別のものとみなす', `typeof x === 'number' && CODE_KEY.test(k) ? String(x)`, `false ? String(x)`],

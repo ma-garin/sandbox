@@ -398,7 +398,7 @@ def test_to13_retry_then_success(online: MockOpenAI, cli: Cli, lib: Path, monkey
 
     online.script = flaky
     result = cli("analyze", lib)
-    assert result.data["status"] == "完了"
+    assert result.data["status"] == "done"
     assert len(online.calls) == 15
     # 再試行も呼出し回数に数える
     assert "API呼出し: 15回" in result.section(5)

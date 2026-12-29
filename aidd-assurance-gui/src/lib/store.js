@@ -48,6 +48,7 @@ export function createStore({ key, name, onStatus = () => {} }) {
   let noDb = false;
   let rev = 0;
   let epoch = 0;
+  let erased = 0; // この番号より前の保存は、全消去の前のもの
   let want = null; // まだ IndexedDB に書いていない最新の状態
   let running = null;
   let timer = 0;
@@ -239,10 +240,41 @@ export function createStore({ key, name, onStatus = () => {} }) {
     };
     return { rev: meta.rev, state: un(meta.now), past: list(meta.past), future: list(meta.future) };
   }
+  // 知らせが届く前に、別のタブが全消去したか
+  const wiped = () => {
+    try {
+      return known !== null && globalThis.localStorage.getItem(key) === null;
+    } catch {
+      return false;
+    }
+  };
+  // 全消去と行き違いに書いた内容を消す。その後に別の保存があれば、触らない
+  async function unwrite(job) {
+    try {
+      const tx = (await open()).transaction(['items', 'meta'], 'readwrite');
+      const end = done(tx);
+      end.catch(() => {});
+      const main = await wait(tx.objectStore('meta').get('main'));
+      if (main?.rev === job.rev) for (const s of ['items', 'meta']) tx.objectStore(s).clear();
+      await end;
+    } catch {
+      /* 保存先がもうない */
+    }
+  }
   async function writeJob(job) {
     let where = 'both';
+    const old = () => job.epoch < erased || wiped();
+    if (old()) {
+      if (!want) tell({ pending: false });
+      return;
+    }
     try {
       await writeDb(job);
+      if (old()) {
+        await unwrite(job);
+        if (!want) tell({ pending: false });
+        return;
+      }
       if (job.epoch !== epoch) return;
       if (!job.mirrored) {
         where = 'idb';
@@ -257,7 +289,7 @@ export function createStore({ key, name, onStatus = () => {} }) {
         }
       }
     } catch {
-      if (job.epoch !== epoch) return;
+      if (job.epoch !== epoch || old()) return;
       where = 'local';
       if (!job.mirrored)
         try {
@@ -303,8 +335,9 @@ export function createStore({ key, name, onStatus = () => {} }) {
     clearTimeout(timer);
     timer = setTimeout(flush, 30);
   };
-  const cancel = () => {
+  const cancel = (all = false) => {
     epoch += 1;
+    if (all) erased = epoch;
     want = null;
     clearTimeout(timer);
     tell({ pending: false });
@@ -349,14 +382,15 @@ export function createStore({ key, name, onStatus = () => {} }) {
   }
   /** このツールが端末に残したものをすべて消す。消せずに残ったものの名前を返す。 */
   async function wipe() {
-    cancel();
+    cancel(true);
     await running;
     db?.close();
     db = null;
     const left = [];
     for (const box of ['localStorage', 'sessionStorage'])
       try {
-        for (const k of Object.keys(globalThis[box])) if (mine(k)) globalThis[box].removeItem(k);
+        // 本体は最後に消す。別のタブが消去に気付いたときには、設定も消えている
+        for (const k of Object.keys(globalThis[box]).sort((a, b) => (a === key) - (b === key))) if (mine(k)) globalThis[box].removeItem(k);
       } catch {
         /* 使えない保存先には、何も残っていない */
       }

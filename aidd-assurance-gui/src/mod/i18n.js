@@ -13,7 +13,9 @@ const compile = () => {
     const order = [...key.matchAll(/\{(\d)\}/g)].map((m) => Number(m[1]));
     const source = key.split(/\{\d\}/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     const weight = key.replace(/\{\d\}/g, '').length;
-    if (weight) patterns.push({ re: new RegExp(`^${source.join('([\\s\\S]*?)')}$`), order, value, weight });
+    // 型のいちばん長い固定部分を含まない文は、正規表現を当てずに飛ばす
+    const must = key.split(/\{\d\}/).reduce((a, b) => (b.length > a.length ? b : a));
+    if (weight) patterns.push({ re: new RegExp(`^${source.join('([\\s\\S]*?)')}$`), must, order, value, weight });
   }
   patterns.sort((a, b) => b.weight - a.weight);
   return { exact, patterns };
@@ -68,14 +70,20 @@ export function translator(users = new Set()) {
     if (users.has(s.trim())) return s;
     const trimmed = s.trim();
     if (trimmed !== s) return tr(trimmed);
+    // 一覧が空のまま出る「見出し:」は、「見出し: {0}」の訳から作る
+    const bare = s.endsWith(':') && exact.get(`${s} {0}`);
+    if (bare) return bare.replace(/ ?\{0\}/, '');
     for (const p of patterns) {
+      if (!s.includes(p.must)) continue;
       const m = s.match(p.re);
       if (!m) continue;
       const got = m.slice(1).map(tr);
       if (got.includes(null)) continue;
+      // 「AのB」だけの短い型は、読点で並べた複数の文をまたがせない
+      if (p.weight <= 1 && m.slice(1).some((x) => x.includes('、'))) continue;
       return p.value.replace(/\{(\d)\}/g, (_, i) => got[p.order.indexOf(Number(i))] ?? '');
     }
-    const amount = s.match(/^([\d.,]+)(万円|円\/件|円|件\/変更100件|人時\/件|件|人時|稼働日|日|時間|回|分|週)$/);
+    const amount = s.match(/^([-−]?[\d.,]+)(万円|円\/件|円|件\/変更100件|人時\/件|件|人時|稼働日|日|時間|回|分|週)$/);
     if (amount) return `${amount[1]} ${UNITS[amount[2]]}`;
     const quoted = s.match(/^([\s\S]*?)「([^「」]*)」([\s\S]*)$/);
     if (quoted) {
@@ -2337,7 +2345,7 @@ export const PAIRS = [
   ['判定できない曖昧語', 'A vague word that cannot be judged'],
   ['この語を満たす例と満たさない例を1件ずつ挙げると何ですか。', 'What is one example that satisfies this word and one that does not?'],
   ['判定できる条件（値・状態・期限）に置き換える。', 'Replace it with a judgeable condition (value, state, deadline).'],
-  ['期限の起点・終点・営業日表が未定義', 'Start, end and business-day calendar of a deadline are undefined'],
+  ['期限の起点・終点・営業日表が未定義', 'Start, end and business-day calendar of a deadline are not defined'],
   [
     '期限の起点となる出来事、終点の出来事、使う営業日表は何ですか。',
     'What are the starting event, ending event and business-day calendar of the deadline?',
@@ -2783,4 +2791,175 @@ export const PAIRS = [
   ['失敗', 'failed'],
   ['{0}回連続失敗（上限{1}）', '{0} consecutive failures (limit {1})'],
   ['従来方式とAI利用', 'the conventional method and AI use'],
+  ['値を数として読めない', 'The value cannot be read as a number'],
+  ['値が範囲（{0}〜{1}）の外', 'The value is outside the range ({0} to {1})'],
+  ['変更者が空欄', 'The person who changed it is blank'],
+  ['変更者がAIの名前', 'The person who changed it is the name of an AI'],
+  ['変更日が空欄か読めない', 'The change date is blank or unreadable'],
+  ['読めない値', 'unreadable value'],
+  ['しきい値', 'Threshold'],
+  ['しきい値の変更に記録の不足があり、既定値で判定した', 'The threshold change is not fully recorded, so the default was used'],
+  ['{0}: 指定 {1}、既定値 {2}。{3}', '{0}: specified {1}, default {2}. {3}'],
+  ['変更者・日付・理由をそろえるか、変更を取り消す。', 'Record who changed it, when and why, or revert the change.'],
+  ['不適合', 'Nonconformity'],
+  ['記録あり', 'Records exist'],
+  [
+    '{0}件（該当なしの申告があるが、一覧に記録があるため使わない）',
+    '{0} (a "not applicable" declaration exists but is not used because the list has records)',
+  ],
+  ['一覧が空で、該当なしの申告もない', 'The list is empty and there is no "not applicable" declaration'],
+  ['申告者が空欄', 'The declarant is blank'],
+  ['申告者がAIの名前', 'The declarant is the name of an AI'],
+  ['申告日が空欄か読めない', 'The declaration date is blank or unreadable'],
+  ['該当なしの申告に不足: {0}', 'The "not applicable" declaration is incomplete: {0}'],
+  ['該当なし', 'Not applicable'],
+  ['該当なし（{0}、{1}、対象版 {2}）', 'Not applicable ({0}, {1}, target version {2})'],
+  ['正確さ', 'Accuracy'],
+  ['幻覚の割合', 'Hallucination rate'],
+  ['偏り', 'Bias'],
+  ['モデルの版', 'Model version'],
+  ['プロンプトの版', 'Prompt version'],
+  ['評価データの版', 'Evaluation dataset version'],
+  ['{0}（評価 {1}、現在 {2}）', '{0} (evaluated {1}, current {2})'],
+  ['名前なしの指標', 'unnamed metric'],
+  ['評価者が空欄', 'The evaluator is blank'],
+  ['評価者がAIの名前', 'The evaluator is the name of an AI'],
+  ['評価日が空欄か読めない', 'The evaluation date is blank or unreadable'],
+  ['評価日 {0} が基準日 {1} より後', 'The evaluation date {0} is after the reference date {1}'],
+  ['評価していない指標: {0}', 'Metrics not evaluated: {0}'],
+  ['{0}件目', 'item {0}'],
+  ['別の版の評価', 'Evaluation of another version'],
+  ['合格を確かめられない', 'A pass cannot be confirmed'],
+  ['{0}。評価 {1} が合格', '{0}. Evaluation {1} passed'],
+  ['今の版（{0}）の評価がない', 'No evaluation for the current version ({0})'],
+  [
+    '今の版（{0}）の評価がない。前の評価 {1}件は別の版',
+    'No evaluation for the current version ({0}). The {1} earlier evaluations are for other versions',
+  ],
+  ['今の版の評価が合格していない: {0}', 'The evaluations of the current version have not passed: {0}'],
+  ['AI固有の品質', 'AI-specific quality'],
+  ['今のモデル・プロンプトの版に、合格した評価がない', 'No passed evaluation for the current model and prompt versions'],
+  [
+    '今の版で正確さ・幻覚の割合・偏りを評価し直し、基準を満たすまで出荷を保留する。',
+    'Re-evaluate accuracy, hallucination rate and bias on the current versions and hold the release until the criteria are met.',
+  ],
+  ['重複: {0}。内容が食い違う: {1}', 'Duplicates: {0}. Conflicting content: {1}'],
+  ['{0}: {1}件すべて拒否', '{0}: all {1} are deny cases'],
+  [
+    '{0}: {1}回中の失敗{2}件。失敗の率の上限 {3}%、許容 {4}%（丸める前の値では許容を超える）{5}',
+    '{0}: {2} failures in {1} trials. Upper bound of the failure rate {3}%, allowed {4}% (the unrounded value exceeds the allowance){5}',
+  ],
+  ['必須一覧の許可・拒否区分が「拒否」だけ', 'The allow/deny classification in the required list is only "deny"'],
+  ['重複', 'Duplicate'],
+  ['{0}「{1}」: 対策の状況 空欄{2}、期限 {3}', '{0} "{1}": countermeasure status blank{2}, due date {3}'],
+  ['対策の期限が{0}日以内', 'The countermeasure is due within {0} days'],
+  ['{0}「{1}」不成立{2}', '{0} "{1}" not met{2}'],
+  [
+    '今のモデル・プロンプトの版で、AI固有の品質の評価に合格した',
+    'The AI-specific quality evaluation passed for the current model and prompt versions',
+  ],
+  ['一覧', 'List'],
+  ['記録を入力するか、該当なしと申告する', 'Enter records or declare the list not applicable'],
+  ['拒否の条件か読み取れなかった文 {0}件', 'Sentences whose deny condition could not be read: {0}'],
+  ['要求仕様レビューの画面で、拒否を定めるかを選ぶ', 'On the requirements review screen, choose whether each defines a denial'],
+  ['{0}出荷条件 {1}項目のうち {2}。', '{0}Of {1} release conditions, {2}.'],
+  ['{0}／納期 未設定{1}', '{0} / delivery date Not set{1}'],
+  ['## 既定値から変えたしきい値', '## Thresholds changed from the defaults'],
+  ['既定値', 'Default'],
+  ['指定した値', 'Specified value'],
+  ['判定に使った値', 'Value used'],
+  ['変更者', 'Changed by'],
+  ['扱い', 'Treatment'],
+  ['変更した値で判定', 'Judged with the changed value'],
+  ['既定値で判定（{0}）', 'Judged with the default ({0})'],
+  ['## AI固有の品質', '## AI-specific quality'],
+  ['評価', 'Evaluation'],
+  ['指標と値', 'Metrics and values'],
+  ['評価日', 'Evaluation date'],
+  ['評価者', 'Evaluator'],
+  ['{0} {1}（基準 {2}）', '{0} {1} (criterion {2})'],
+  ['## 該当なしの申告', '## "Not applicable" declarations'],
+  ['申告者', 'Declared by'],
+  ['出荷・受入の勧告', 'Release / acceptance recommendation'],
+  ['## 前回からの変化', '## Changes since the previous version'],
+  [
+    '比べる版がない。「版と変更履歴」の画面で版を保存すると、次の報告書から差を示す。',
+    'There is no version to compare with. Save a version on the "Versions and change history" screen and the next report will show the differences.',
+  ],
+  ['第{0}版', 'version {0}'],
+  ['番号のない版', 'a version without a number'],
+  ['日時は未入力', 'date and time not entered'],
+  ['ツールの版', 'Tool version'],
+  [
+    '比較の相手: {0}（{1} 保存、基準日 {2}、対象版 {3}）。',
+    'Compared with: {0} (saved {1}, reference date {2}, target version {3}).',
+  ],
+  ['新規の指摘', 'New findings'],
+  ['解消した指摘', 'Resolved findings'],
+  ['継続中の指摘', 'Continuing findings'],
+  ['前回', 'Previous'],
+  ['今回', 'Current'],
+  ['判定の変化はない（{0}）。', 'The judgements have not changed ({0}).'],
+  ['指摘', 'Finding'],
+  ['新規', 'New'],
+  ['ほか {0}件は省いた。', '{0} more omitted.'],
+  [
+    '判定規則が {0} から {1} に変わったため、規則の変更による差を含む。',
+    'The judgement rules changed from {0} to {1}, so the differences include the effect of the rule change.',
+  ],
+  ['## 会議の決定', '## Meeting decisions'],
+  ['会議', 'Meeting'],
+  ['日付', 'Date'],
+  ['議題', 'Agenda'],
+  ['出席者', 'Attendees'],
+  ['決定', 'Decisions'],
+  ['決定なし', 'No decision'],
+  ['前回の版のあとに記録した会議はない。', 'No meetings recorded since the previous version.'],
+  ['### 残っている宿題', '### Open action items'],
+  ['受入進捗を注意とする率', 'Acceptance progress rate that raises a warning'],
+  ['%未満', '% (below)'],
+  ['受入進捗を重大とする率', 'Acceptance progress rate treated as serious'],
+  ['レビュー待ちの増加を重大とする期首比', 'Review queue growth against the opening count treated as serious'],
+  ['倍以上', 'times or more'],
+  ['レビュー待ちの増加を重大とする件数', 'Review queue increase in items treated as serious'],
+  ['件以上', 'items or more'],
+  ['1件当たりの検証工数の増加を示す従来比', 'Ratio to the conventional method that shows increased verification effort per item'],
+  ['手戻り比率の上昇を示す差', 'Difference that shows a rise in the rework ratio'],
+  ['ポイント以上', 'points or more'],
+  ['手戻り比率の上昇を重大とする差', 'Rise in the rework ratio treated as serious'],
+  ['予兆', 'Early warning signs'],
+  ['流出の率の上昇を示す差', 'Difference that shows a rise in the escape rate'],
+  ['流出の率の上昇を重大とする差', 'Rise in the escape rate treated as serious'],
+  ['レビュー待ちの増加を示す前期比', 'Ratio to the previous period that shows a growing review queue'],
+  ['レビュー待ちの増加を重大とする前期比', 'Review queue growth against the previous period treated as serious'],
+  ['手戻り率の上昇を示す差', 'Difference that shows a rise in the rework rate'],
+  ['手戻り率の上昇を重大とする差', 'Rise in the rework rate treated as serious'],
+  ['検証工数の増加を示す前期比', 'Ratio to the previous period that shows increased verification effort'],
+  ['検証工数の増加を重大とする前期比', 'Verification effort growth against the previous period treated as serious'],
+  ['納期の超過を重大とする日数', 'Delivery delay in days treated as serious'],
+  ['日を超える', 'days (more than)'],
+  ['未受入の積み上がりを示す、計画に対する率', 'Rate against plan that shows a build-up of unaccepted items'],
+  ['%以上', '% or more'],
+  ['未受入の積み上がりを示す最少の件数', 'Minimum count that shows a build-up of unaccepted items'],
+  ['予算の超過を重大とする率', 'Budget overrun rate treated as serious'],
+  ['%を超える', '% (more than)'],
+  ['リスク対策の期限を予告する日数', 'Days of advance notice for risk countermeasure due dates'],
+  ['日以内', 'days or less'],
+  ['不具合の集中を示す件数', 'Defect count that shows clustering'],
+  ['不具合の集中を示す率', 'Defect share that shows clustering'],
+  ['生成の設定の優劣を判断しない変更の件数', 'Number of changes below which generation settings are not compared'],
+  ['件未満', 'changes (fewer than)'],
+  ['{0}、確かめた人 空欄', '{0}, verifier blank'],
+  ['残り{0}件・{1}週{2}', '{0} remaining, {1} weeks{2}'],
+  ['実行日が空欄', 'Execution date is blank'],
+  [
+    'アーキテクト・技術責任者・QA責任者・第三者検証担当のどちらも必要な段階に達していない',
+    'Neither the architect / technical lead nor the QA lead / third-party verification has reached the required level',
+  ],
+  ['記録の提出: 契約 {0}、実際 {1}', 'Record submission: contract {0}, actual {1}'],
+  ['記録の提出（{0}）が未入力', 'Record submission ({0}) not entered'],
+  ['{0}: 実行日が空欄', '{0}: execution date is blank'],
+  ['{0}: 実行日・結果が空欄', '{0}: execution date and result are blank'],
+  ['{0}: 記録の提出: 契約 {1}、実際 {2}', '{0}: record submission: contract {1}, actual {2}'],
+  ['での承認', 'approval'],
 ];

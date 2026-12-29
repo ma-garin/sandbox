@@ -16,7 +16,7 @@ V.standards = () => {
           chip(i.state, STD_TONE[i.state]),
           i.state === '対象外'
             ? `理由: ${i.note.naReason}`
-            : html`${i.basis.map((b) => html`<small>${b.name}: ${b.ok ? '記録あり' : '記録なし・不成立'}</small>`)}`,
+            : html`${i.basis.map((b) => html`<small>${b.name}: ${b.ok ? '記録あり' : b.lacks?.length ? `不足: ${b.lacks.join('、')}` : '記録なし・不成立'}</small>`)}`,
           form1(i),
         ]),
       )}`,
@@ -27,5 +27,20 @@ V.standards = () => {
 FORM.standard = (d) => {
   const rec = Object.fromEntries(['note', 'by', 'naReason'].map((k) => [k, String(d.get(k) || '').trim()]));
   const p = cur();
+  const bad = [
+    ['確認記録', rec.note],
+    ['確認者', rec.by],
+    ['対象外の理由', rec.naReason],
+  ].filter(([, v]) => E.notName(v));
+  if (bad.length || (rec.by && E.isAiName(p, rec.by))) {
+    say(
+      bad.length
+        ? `${bad.map(([k, v]) => `${k}「${v}」`).join('、')}は、記入がないのと同じ。中身を書く。`
+        : `確認者「${rec.by}」はAIの名前。人の名前を書く。`,
+      'bad',
+    );
+    return;
+  }
+  if (rec.note || rec.by) rec.version = p.project?.candidateVersion || '';
   setProject({ ...p, standardsRecords: { ...p.standardsRecords, [d.get('id')]: rec } }, '対応表の記録を保存した。');
 };

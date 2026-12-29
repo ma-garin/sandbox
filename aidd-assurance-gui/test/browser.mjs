@@ -22,6 +22,14 @@ export async function open({ width = 1440, height = 900, hash = '' } = {}) {
   const go = async (view) => { await page.evaluate((v) => { window.location.hash = v; }, view); await page.waitForFunction((v) => document.querySelector(`nav a[href="#${v}"]`)?.getAttribute('aria-current') === 'page', view); };
   return { page, context, errors, network, go, close: () => context.close() };
 }
+/**
+ * 別のタブ。入力を始める前に開いておき、保存内容の書き換えだけを後で行う。
+ * 入力の途中でタブを開くと、Firefox は窓が替わった時点で入力を確定するため、「書きかけのまま別のタブで更新された」場面にならない。
+ */
+export async function secondTab(page) {
+  const tab = await page.context().newPage(); await tab.goto(page.url()); await tab.waitForSelector('main h1'); await page.bringToFront();
+  return (key, value) => tab.evaluate(([k, v]) => localStorage.setItem(k, v), [key, value]);
+}
 export const closeBrowser = async () => { const b = await launching; launching = undefined; await b?.close(); };
 /** クリップボードの読み書きを許す。権限の名前があるのは chromium だけで、他は画面操作から書き込める */
 export const allowClipboard = async (context) => { if (BROWSER === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']); };

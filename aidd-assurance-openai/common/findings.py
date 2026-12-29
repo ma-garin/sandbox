@@ -17,6 +17,7 @@ USED = ("done", "partial")
 _WORDS = {**{s: s for s in STATUSES}, "完了": "done", "一部失敗": "partial", "失敗": "failed", "上限到達": "aborted",
           "中断": "aborted", "キー未設定": "no-ai", "skipped": "no-ai", "AIなし": "no-ai"}
 _ROW_TEXT = ("title", "target", "evidence", "action", "owner", "question")
+_EXCLUDED_TEXT = ("source", "title", "reason")
 
 
 class FindingsError(ValueError):
@@ -34,13 +35,17 @@ def build(
     *, project_id: str, generated_by: str, generated_at: str, status: str, reason: str = "",
     candidate_version: Any = None, as_of: Any = None, input_hash: str = "", prompt_hash: str = "",
     model_requested: str = "", models_actual: Iterable[str] = (), findings: Iterable[Mapping[str, Any]] = (),
-    brief: Mapping[str, Any] | None = None, excluded: int = 0, warnings: Iterable[str] = (),
+    brief: Mapping[str, Any] | None = None, excluded: Iterable[Mapping[str, str]] = (), warnings: Iterable[str] = (),
     failures: Iterable[Mapping[str, str]] = (), usage: Mapping[str, Any] | None = None,
     unread_requirements: Iterable[str] = (), run_id: str = "", report: str | None = None,
     recommendation: str = "",
 ) -> dict[str, Any]:
-    """aidd-findings/2 を作る。AIの結果を使わない状態では、所見と要約を空にする。"""
+    """aidd-findings/2 を作る。AIの結果を使わない状態では、所見と要約を空にする。
+
+    excluded は、根拠を照合できずに除いた項目（source 担当、title AIの件名、reason 理由）。
+    """
     code = status_code(status)
+    removed = [{k: str(x.get(k) or "") for k in _EXCLUDED_TEXT} for x in excluded]
     used = code in USED
     return {
         "schema": V2, "projectId": project_id, "generatedBy": generated_by, "generatedAt": generated_at,
@@ -51,16 +56,19 @@ def build(
         "models": {"requested": model_requested, "actual": list(models_actual)},
         "findings": [dict(f) for f in findings] if used else [],
         "brief": dict(brief) if used and brief is not None else None,
-        "excluded": excluded, "warnings": list(warnings), "failures": [dict(f) for f in failures],
+        "excluded": len(removed), "excludedItems": removed, "warnings": list(warnings), "failures": [dict(f) for f in failures],
         "usage": dict(usage) if usage else None,
         "unread": {"requirements": list(unread_requirements)},
         "runId": run_id, "report": report,
     }
 
 
-def compat(document: Mapping[str, Any], status_word: str) -> dict[str, Any]:
-    """aidd-findings/1 の読み手も読める形。2の項目はそのまま持ち、format と state で2の値を示す。"""
-    return {**document, "schema": V1, "format": V2, "status": status_word, "state": document["status"]}
+def compat(document: Mapping[str, Any]) -> dict[str, Any]:
+    """aidd-findings/1 の読み手も読める形。2の項目はそのまま持ち、format と state で2の値を示す。
+
+    status も state と同じ共通の語にする。ブラウザ版は done と partial を読める。
+    """
+    return {**document, "schema": V1, "format": V2, "state": document["status"]}
 
 
 def validate(document: Any) -> list[str]:
@@ -91,6 +99,9 @@ def validate(document: Any) -> list[str]:
     check("hash" in prompt, "prompt.hash がない")
     check(isinstance(models.get("requested"), str) and is_list_of(models.get("actual"), str), "models の形が違う")
     check(isinstance(d.get("excluded"), int), "excluded が数でない")
+    removed = d.get("excludedItems")
+    check(is_list_of(removed, Mapping) and all(isinstance(x.get(k), str) for x in removed or [] for k in _EXCLUDED_TEXT),
+          "excludedItems の形が違う")
     check(is_list_of(d.get("warnings"), str), "warnings の形が違う")
     check(is_list_of(d.get("failures"), Mapping), "failures の形が違う")
     unread = d.get("unread")
@@ -130,19 +141,21 @@ def _usage_errors(usage: Any) -> list[str]:
 def upgrade(document: Mapping[str, Any]) -> dict[str, Any]:
     """1と互換形を2の形にする。1にない項目は空にする。"""
     if document.get("schema") == V2:
-        return dict(document)
+        return {"excludedItems": [], **document}
     if document.get("schema") != V1:
         raise FindingsError("所見データの schema が違う。")
     if document.get("format") == V2:
-        return {**{k: v for k, v in document.items() if k not in ("format", "state")}, "schema": V2, "status": document["state"]}
+        kept = {k: v for k, v in document.items() if k not in ("format", "state")}
+        return {"excludedItems": [], **kept, "schema": V2, "status": document["state"]}
     findings = document.get("findings") or []
     status = document.get("status")
-    return build(
+    made = build(
         project_id=str(document.get("projectId") or ""), generated_by=str(document.get("generatedBy") or ""),
         generated_at=str(document.get("generatedAt") or ""), status=str(status) if status else "done" if findings else "failed",
         reason=str(document.get("reason") or ""), model_requested=str(document.get("model") or ""), findings=findings,
-        brief=document.get("brief"), excluded=int(document.get("excluded") or 0), warnings=document.get("warnings") or [],
+        brief=document.get("brief"), warnings=document.get("warnings") or [],
         failures=document.get("failures") or [])
+    return {**made, "excluded": int(document.get("excluded") or 0)}
 
 
 def read(text: str) -> dict[str, Any]:

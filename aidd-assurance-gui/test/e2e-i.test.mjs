@@ -2,7 +2,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { open, closeBrowser } from './browser.mjs';
+import { open, closeBrowser, secondTab } from './browser.mjs';
 
 after(closeBrowser);
 const { base } = JSON.parse(readFileSync(new URL('../data/golden-add.json', import.meta.url))); const KEY = 'aiddAssurance:state';
@@ -52,9 +52,9 @@ test('力量診断: 途中で要員IDを直しても同じ人に記録し、消�
 }));
 
 test('別のタブで要員が減っても、書きかけの評価者は元の人に入り、消えた人の分は別人に入らない', async () => {
-  for (const gone of ['TL-1', 'QA-1']) await withState(make(), async ({ page, context, go, mine, toast }) => {
-    await go('skill'); await page.locator('#as-person').selectOption('QA-1'); await page.locator('#as-role').selectOption('R11'); await page.locator(`[id="f-people-${at('QA-1')}-assess-R11-evaluator"]`).fill('EV');
-    const other = await context.newPage(); await other.goto(page.url()); await other.waitForSelector('main h1'); await other.evaluate(([k, id]) => { const s = JSON.parse(localStorage.getItem(k)); s.projects[0].people = s.projects[0].people.filter((x) => x.id !== id); localStorage.setItem(k, JSON.stringify(s)); }, [KEY, gone]);
+  for (const gone of ['TL-1', 'QA-1']) await withState(make(), async ({ page, go, mine, toast }) => {
+    const write = await secondTab(page); await go('skill'); await page.locator('#as-person').selectOption('QA-1'); await page.locator('#as-role').selectOption('R11'); await page.locator(`[id="f-people-${at('QA-1')}-assess-R11-evaluator"]`).fill('EV');
+    const s = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY); s.projects[0].people = s.projects[0].people.filter((x) => x.id !== gone); await write(KEY, JSON.stringify(s));
     await page.waitForTimeout(200); await page.locator('main h1').click(); await page.waitForTimeout(200); const got = (await mine()).people.filter((x) => x.assess).map((x) => [x.id, x.assess.R11?.evaluator]);
     if (gone === 'TL-1') assert.deepEqual(got, [['QA-1', 'EV']]); else { assert.deepEqual(got, []); await toast.filter({ hasText: '記録していない' }).waitFor(); }
   });

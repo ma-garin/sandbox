@@ -75,6 +75,7 @@ const takeEvidence = async (t) => {
   const file = t.files[0];
   if (!file || stale()) return;
   const id = state.current;
+  const at = era;
   const { evadd, evcheck, ref, title } = t.dataset;
   if (file.size > 20e6) say(`「${file.name}」を読んでいる。`);
   let f;
@@ -84,6 +85,7 @@ const takeEvidence = async (t) => {
     say(`「${file.name}」を読めない。ファイルが開かれていないか、移動していないかを確かめる。`, 'bad');
     return;
   }
+  if (at !== era) return;
   if (evadd) {
     if (!f.size) {
       say(`「${f.name}」は空のファイルのため、証跡にしなかった。`, 'bad');

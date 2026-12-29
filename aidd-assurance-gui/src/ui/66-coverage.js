@@ -56,10 +56,12 @@ V.coverage = () => {
 };
 Object.assign(FORM, {
   coverTag: (d) => {
-    const patch = { quality: d.getAll('quality').join('、'), technique: d.getAll('technique').join('、') };
     const p = cur();
     const hit = (t) => String(t.testId) === d.get('testId') && String(t.condition ?? '') === d.get('condition');
-    setProject({ ...p, requiredTests: p.requiredTests.map((t) => (hit(t) ? { ...t, ...patch } : t)) }, '特性と技法を保存した。');
+    // 選択肢にない語は、選択欄に出せないので、そのまま残す
+    const next = (k, table, old) => [...d.getAll(k), ...CV.readTags(old, table).unknown].join('、');
+    const patch = (t) => ({ quality: next('quality', CV.CHARS, t.quality), technique: next('technique', CV.TECHS, t.technique) });
+    setProject({ ...p, requiredTests: p.requiredTests.map((t) => (hit(t) ? { ...t, ...patch(t) } : t)) }, '特性と技法を保存した。');
   },
   waiver: (d) => {
     const w = { reqId: String(d.get('reqId') || ''), char: String(d.get('char')), reason: String(d.get('reason') || '').trim() };

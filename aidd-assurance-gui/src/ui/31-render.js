@@ -81,6 +81,7 @@ function render() {
   <main id="main" tabindex="-1"><div class="head"><h1>${titleOf(ui.view)}</h1>${ui.view === 'dash' ? '' : html`<p>${p.project.name}　対象版 ${p.project.candidateVersion || '未入力'}　基準日 ${p.project.asOf || '未入力'}</p>`}</div><div id="keep-note" class="noprint">${noteOf()}</div>${body}</main>
   <div class="toast ${notice ? `on ${notice.t}` : ''}" role="status">${notice?.text || ''}</div>`.s;
   render.open = new Map([...root.querySelectorAll('details[id]')].map((d) => [d, d.open]));
+  mark();
   for (const [id, v] of keep[0]) {
     const e = document.getElementById(id);
     if (e && has(v)) e.value = v;

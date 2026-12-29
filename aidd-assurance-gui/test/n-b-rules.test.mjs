@@ -84,6 +84,14 @@ test('N17: 既定値との違いと理由が、4種の報告書に載る', () =>
   for (const t of reports(p, r)) { assert.match(t, /1\.5倍以上 \| 2 \| 2倍以上 \| 佐藤 \| 2026-04-01 \| 前の工程の実績による \| 変更した値で判定/); assert.match(t, /7日[^|]* \| 3 \| 7日.*既定値で判定（理由が空欄）/); }
   for (const t of reports(base, E.analyze(base, cat))) assert.doesNotMatch(t, /既定値から変えたしきい値/);
 });
+test('N17: 流入の倍率・流出の増加・不具合の集中のしきい値も、変えると判定が変わる', () => {
+  const bug = (id, reqId) => ({ id, title: id, severity: 'Low', status: '未対応', reqId });
+  const p = { ...base, metrics: { queueOpening: 10, queue: [{ label: 'W1', newReq: 20, judged: 6 }] }, trend: { before: { escapedRate: 10 }, after: { escapedRate: 16 } }, defects: ['R1', 'R1', 'R1', 'R2', 'R2'].map((r, i) => bug(`B${i}`, r)) };
+  const sev = (id, set = {}) => rule(E.analyze({ ...p, thresholds: Object.fromEntries(Object.entries(set).map(([k, value]) => [k, { value, ...ME, reason: '実績' }])) }, cat), id).map((f) => f.severity);
+  assert.deepEqual([sev('ME-02'), sev('ME-02', { queueTimes: 3 })], [['High'], ['Medium']]);
+  assert.deepEqual([sev('RP-17'), sev('RP-17', { escapedRise: 7 }), sev('RP-17', { escapedRiseHigh: 6 })], [['Medium'], [], ['High']]);
+  assert.deepEqual([sev('RP-18'), sev('RP-18', { hotspotRate: 70 })], [['Medium'], []]);
+});
 test('N17: カタログの既定値と、判定処理の既定値は同じ', () => {
   assert.deepEqual(E.thresholdsOf({}, cat).values, E.thresholdsOf({}).values); assert.equal(cat.thresholds.length, 23);
 });

@@ -58,8 +58,11 @@ Status = Literal["完了", "一部失敗", "失敗", "上限到達", "キー未�
 
 @dataclass(frozen=True)
 class Exclusion:
+    """根拠を照合できずに除いた所見か決裁事項。title はAIが書いた件名。"""
+
     source: str
     reason: str
+    title: str = ""
 
 
 @dataclass(frozen=True)

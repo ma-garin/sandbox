@@ -1263,6 +1263,16 @@ const closedOf = (v) =>
   )
     ? 'closed'
     : 'open';
+// 「Resolved／解決」は、Jira では完了、Redmine では確認待ちの未完了。Redmine の既定の状態で完了なのは、終了と却下だけ
+const RESOLVED = /^(resolved|解決)$/;
+const REDMINE_CLOSED = /^(closed|終了|rejected|却下)$/;
+/** 書き出した製品に合わせて状態を読む。製品が分からない表の「解決」は、base.resolved が 'open' なら未完了とする。 */
+const doneOf = (v, { product, resolved } = {}) => {
+  if (closedOf(v) !== 'closed') return 'open';
+  const x = nfkc(v).toLowerCase();
+  if (product === 'Redmine') return REDMINE_CLOSED.test(x) ? 'closed' : 'open';
+  return !product && resolved === 'open' && RESOLVED.test(x) ? 'open' : 'closed';
+};
 // 閉じ方。直したものと、直さずに閉じたもの（重複・却下）を分けて残す。「クローズ」だけでは分からない
 const closedAsOf = (v) => {
   const x = String(v ?? '')
@@ -1618,8 +1628,8 @@ const NAMES = [
   'owner',
 ];
 // 閉じ方の列と状態の列が食い違えば、直さずに閉じたと書かれた側を残す
-const closingFrom = (o) => {
-  if (closedOf(o.status) !== 'closed') return 'closedAs' in o ? { closedAs: '' } : {};
+const closingFrom = (o, base) => {
+  if (doneOf(o.status, base) !== 'closed') return 'closedAs' in o ? { closedAs: '' } : {};
   const said = closedAsOf(o.status);
   return has(o.closedAs) && !['重複', '却下'].includes(said.closedAs) ? { closedAs: o.closedAs } : said;
 };
@@ -1645,7 +1655,7 @@ const notRecord = (r, header) => {
   return l.length >= 2 && h.length && r.every((x, j) => norm(x) === (h[j] ?? '')) ? '見出し' : '';
 };
 const shown = (v) => (v === true ? 'はい' : Array.isArray(v) ? v.join('、') : String(v));
-/** 表の行を案件データの形にする。invalid は読めなかった値、cleared は空欄の列が消す登録済みの値、twins は登録済みに同じ番号で内容の違う行があり取り込まない行。row は表の行番号（base.headerRow は見出し行の位置、base.nos は元の表の行番号）。breaks は集計や区切りの行。 */
+/** 表の行を案件データの形にする。invalid は読めなかった値、cleared は空欄の列が消す登録済みの値、twins は登録済みに同じ番号で内容の違う行があり取り込まない行。row は表の行番号（base.headerRow は見出し行の位置、base.nos は元の表の行番号）。breaks は集計や区切りの行。solved は、製品によって完了か未完了かが違う状態の行。 */
 export function mapRows(rows, target, mapping, base = {}) {
   const out = [];
   let skipped = 0;
@@ -1654,6 +1664,7 @@ export function mapRows(rows, target, mapping, base = {}) {
   const twins = [];
   const dropped = [];
   const breaks = [];
+  const solved = [];
   const spec = IMPORTS[target];
   const pc = mapping.probability;
   const probs =
@@ -1725,6 +1736,11 @@ export function mapRows(rows, target, mapping, base = {}) {
       if (next === undefined) delete o[k];
       else o[k] = structuredClone(next);
     }
+    if (['defects', 'issues'].includes(target) && closedOf(o.status) === 'closed') {
+      const read = doneOf(o.status, base);
+      if (base.product === 'Redmine' ? read === 'open' : !base.product && RESOLVED.test(nfkc(o.status).toLowerCase()))
+        solved.push({ row, value: o.status, status: read });
+    }
     if (target === 'requiredTests' && listOf(o.reqId).length > 1)
       invalid.push({
         row,
@@ -1781,8 +1797,8 @@ export function mapRows(rows, target, mapping, base = {}) {
             ),
           )?.[0] || '',
         raw: o.severity || '',
-        status: closedOf(o.status),
-        ...closingFrom(o),
+        status: doneOf(o.status, base),
+        ...closingFrom(o, base),
         ...more('testId', 'reqId', 'changeId', 'escaped', 'matured', 'closeReason', 'closedBy'),
       });
     else if (spec.base) {
@@ -1798,7 +1814,7 @@ export function mapRows(rows, target, mapping, base = {}) {
       );
     } else {
       if (ratio && has(o.probability)) o.probability = Number((o.probability * 100).toFixed(6));
-      if (target === 'issues') o.status = closedOf(o.status);
+      if (target === 'issues') o.status = doneOf(o.status, base);
       if (target === 'aiRuns') {
         o.blocked = o.result === 'denied';
         o.result ??= 'unknown';
@@ -1841,6 +1857,7 @@ export function mapRows(rows, target, mapping, base = {}) {
     skipped,
     dropped,
     breaks,
+    solved,
     ratio,
     invalid,
     cleared,
@@ -1910,7 +1927,14 @@ const tab = (label, all, more = {}) => {
   return { label, rows, guess: guessTable(rows), ...more };
 };
 // 製品の書出しは種別ごとの表に分ける
-const byProduct = (label, rows, nos) => productTables(rows, nos)?.map(({ part, ...t }) => ({ label: `${label}（${part}）`, part, ...t }));
+const byProduct = (label, rows, nos) =>
+  productTables(rows, nos)?.map(({ part, ...t }) => ({
+    label: `${label}（${part}）`,
+    part,
+    product: t.guess.product,
+    ...(t.guess.hint ? { hint: t.guess.hint } : {}),
+    ...t,
+  }));
 const sheetTabs = ({ name, rows, nos, hidden }) => {
   const made = byProduct(name, rows, nos);
   if (made) return made;
@@ -1926,6 +1950,31 @@ const sheetTabs = ({ name, rows, nos, hidden }) => {
     return note.rows.length || note.cols.length ? { ...t, hidden: note } : t;
   });
 };
+const wordTabs = (d) => d.tables.filter((t) => t.length > 1).map((t, i) => tab(`表${i + 1}`, t));
+const isHeader = (row) => {
+  const g = guessTable([row]);
+  return !!(g && (g.target || g.rivals.length));
+};
+/** PDFの表。ページの境で分けた表に見出しがなければ、前の表の見出しを補い、取込み先は人に選んでもらう。spill は表の行番号。 */
+const pageTabs = (d) =>
+  d.tables
+    .map((rows, i) => ({ rows, ...d.marks[i] }))
+    .filter((t) => t.rows.length > 1 || t.split)
+    .reduce((made, { rows, split, spill }, i) => {
+      const prev = made.at(-1);
+      const head = split === 'rows' && prev?.rows[prev.guess?.headerRow ?? 0];
+      const lend = head && head.length === rows[0].length;
+      const t = tab(`表${i + 1}`, lend ? [[...head], ...rows] : rows);
+      return [
+        ...made,
+        {
+          ...t,
+          ...(lend ? { guess: { headerRow: 0, target: '', mapping: {}, rivals: [] } } : {}),
+          ...(split ? { split: lend ? 'rows' : 'head' } : {}),
+          ...(spill.length ? { spill: [...new Set(spill)].sort((a, b) => a - b).map((r) => r + (lend ? 2 : 1)) } : {}),
+        },
+      ];
+    }, []);
 // 旧形式とPDFを読む。どこかで想定外の壊れ方をしていても、理由を示して断る
 const legacy = (parse, bytes) => {
   try {
@@ -1946,9 +1995,9 @@ export async function readFile(name, bytes) {
     return { kind: 'table', name, tables: s.flatMap(sheetTabs) };
   }
   if (['.docx', '.doc', '.pdf'].includes(ext)) {
-    const old = ext === '.pdf' ? parsePdf : ext === '.doc' && !zipped && parseDoc;
+    const old = ext === '.pdf' ? (b) => parsePdf(b, isHeader) : ext === '.doc' && !zipped && parseDoc;
     const d = old ? legacy(old, bytes) : await parseDocx(bytes);
-    return { kind: 'document', name, lines: d.lines, tables: d.tables.filter((t) => t.length > 1).map((t, i) => tab(`表${i + 1}`, t)) };
+    return { kind: 'document', name, lines: d.lines, tables: d.marks ? pageTabs(d) : wordTabs(d) };
   }
   if (/^\.(png|jpe?g|gif|zip|pptx?|exe|mp4)$/.test(ext)) throw new ImportError(`${ext}形式には対応していない。`);
   const text = decodeText(bytes);
@@ -1975,7 +2024,7 @@ export function readText(name, text, ext = '') {
       if (g) return { kind: 'table', name, tables: [{ label: name, rows, guess: g }] };
     }
     const d = parseMarkdown(text);
-    return { kind: 'document', name, lines: d.lines, tables: d.tables.filter((t) => t.length > 1).map((t, i) => tab(`表${i + 1}`, t)) };
+    return { kind: 'document', name, lines: d.lines, tables: wordTabs(d) };
   }
   throw new ImportError(`${ext || name}形式には対応していない。`);
 }
@@ -2209,6 +2258,8 @@ function readJson(name, text) {
     return { kind: 'findings', name, data: j };
   }
   if (j?.schema === PRESETS) return { kind: 'maps', name, ...readPresets(j, IMPORTS) };
+  if (j?.schema === 'aidd-backup/1')
+    throw new ImportError('一括の控えのファイル。「案件データ」の画面にある「一括の控えから戻す」で選ぶ。');
   if (j?.schema === CASES) return { kind: 'cases', name, ...checkCases(j) };
   if (j?.schema === 'aidd-assurance/1') return { kind: 'project', name, projects: [checkProject(j, true)] };
   if (Array.isArray(j) && j.length && j.every((x) => x?.schema === 'aidd-assurance/1'))

@@ -10,9 +10,9 @@
    ],
    "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
    "mutate": {
-    "file": "pmo_agent/report.py",
-    "from": "masked: Dict = mask_data({**document",
-    "to": "masked: Dict = dict({**document"
+    "file": "pmo_agent/redact.py",
+    "from": "        return mask_text(data, extra)\n    if isinstance(data, dict):",
+    "to": "        return data\n    if isinstance(data, dict):"
    },
    "confirmed": {
     "by": "実行",

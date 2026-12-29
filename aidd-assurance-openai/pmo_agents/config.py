@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 import os
 import re
 from collections.abc import Mapping, Sequence
@@ -11,6 +10,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from common import masking, usage
+from common.limits import LimitError, read_number, read_whole
 
 DEFAULT_MODEL = "gpt-6.2-sol"
 DEFAULT_BASE_URL = "https://api.openai.com/v1"
@@ -65,24 +65,12 @@ class Settings:
         return (*((self.api_key,) if self.api_key else ()), *self.terms)
 
 
-def _number(env: Mapping[str, str], name: str, default: float, low: float) -> float:
-    raw = env.get(name, "").strip()
-    if not raw:
-        return default
-    try:
-        value = float(raw)
-    except ValueError as e:
-        raise ConfigError(f"環境変数 {name} は数値にしてください。") from e
-    if not math.isfinite(value) or value < low:
-        raise ConfigError(f"環境変数 {name} は {low:g} 以上にしてください。")
-    return value
-
-
-def _integer(env: Mapping[str, str], name: str, default: int, low: int) -> int:
-    value = _number(env, name, default, low)
-    if value != int(value):
-        raise ConfigError(f"環境変数 {name} は整数にしてください。")
-    return int(value)
+# 項目ごとの環境変数の名前と、受け付ける最小の値
+_WHOLE = {
+    "max_turns": ("PMO_MAX_TURNS", 1), "max_calls": ("PMO_MAX_CALLS", 1), "max_tokens": ("PMO_MAX_TOKENS", 1),
+    "max_output_tokens": ("PMO_MAX_OUTPUT_TOKENS", 16), "max_retries": ("PMO_MAX_RETRIES", 0),
+}
+_SECONDS = {"timeout_seconds": "PMO_TIMEOUT_SECONDS", "request_timeout_seconds": "PMO_REQUEST_TIMEOUT_SECONDS"}
 
 
 def _base_url(raw: str) -> str:
@@ -109,19 +97,21 @@ def load_env_file(path: Path = ENV_FILE) -> None:
             os.environ.setdefault(found[1], value)
 
 
-def load_settings(env: Mapping[str, str] | None = None, *, model: str = "", mask_file: Path | None = None,
+def load_settings(env: Mapping[str, str] | None = None, *, model: str = "", mask_file: Path | Sequence[Path] | None = None,
                   exclude: Sequence[str] = (), no_ai: bool = False) -> Settings:
     """環境変数から読む。model などコマンド行の指定は、環境変数より優先する。"""
     env = os.environ if env is None else env
     d = Settings()
     try:
         terms = masking.load_terms(env, mask_file)
-        excluded = masking.parse_exclude(",".join((env.get(masking.EXCLUDE_ENV, ""), *exclude)))
+        excluded = masking.load_exclude(env, exclude)
         prices = usage.load_prices(env.get(usage.PRICE_ENV, "").strip())
-    except (masking.MaskError, usage.PriceError) as e:
+        max_cost = read_number(env, usage.COST_ENV, None)
+        limits = {name: read_whole(env, key, getattr(d, name), low) for name, (key, low) in _WHOLE.items()}
+        seconds = {name: read_number(env, key, getattr(d, name), 0.1) for name, key in _SECONDS.items()}
+    except (masking.MaskError, usage.PriceError, LimitError) as e:
         raise ConfigError(str(e)) from e
     chosen = model.strip() or env.get("OPENAI_MODEL", "").strip() or DEFAULT_MODEL
-    max_cost = _number(env, usage.COST_ENV, 0, 0) or None
     if max_cost is not None and chosen not in prices:
         raise ConfigError(f"環境変数 {usage.COST_ENV} を使うには、"
                           f"指定したモデルの単価を {usage.PRICE_ENV} のファイルに書いてください。")
@@ -129,11 +119,4 @@ def load_settings(env: Mapping[str, str] | None = None, *, model: str = "", mask
         api_key=env.get("OPENAI_API_KEY", "").strip(),
         model=chosen, terms=terms, exclude=excluded, prices=prices, max_cost=max_cost, no_ai=no_ai,
         base_url=_base_url(env.get("OPENAI_BASE_URL", "")),
-        max_turns=_integer(env, "PMO_MAX_TURNS", d.max_turns, 1),
-        max_calls=_integer(env, "PMO_MAX_CALLS", d.max_calls, 1),
-        max_tokens=_integer(env, "PMO_MAX_TOKENS", d.max_tokens, 1),
-        max_output_tokens=_integer(env, "PMO_MAX_OUTPUT_TOKENS", d.max_output_tokens, 16),
-        timeout_seconds=_number(env, "PMO_TIMEOUT_SECONDS", d.timeout_seconds, 0.1),
-        request_timeout_seconds=_number(env, "PMO_REQUEST_TIMEOUT_SECONDS", d.request_timeout_seconds, 0.1),
-        max_retries=_integer(env, "PMO_MAX_RETRIES", d.max_retries, 0),
-    )
+        **limits, **seconds)  # type: ignore[arg-type]

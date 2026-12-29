@@ -18,7 +18,7 @@ aidd-assurance-gui（AI開発 品質保証PMO ブラウザ版）
 - 依存部品の固定と検査、欠陥注入の分割実行、判定の突き合わせ、自己照合に入れる再現試験と切戻しなどの記録
 
 ## 試験の結果
-- 全試験1,115件と速さの試験3件がすべて合格（GitHub Actions。Chromium・Firefox・WebKit の Linux、Chromium・WebKit の macOS、Chromium の Windows）
+- 全試験1,115件と速さの試験3件が、Linux の Chromium・Firefox・WebKit と Windows の Chromium で合格（GitHub Actions）。macOS の Chromium・WebKit の結果は、GitHub Actions の最後の実行を見る
 - 判定処理への欠陥注入586件: 検出584、等価2、未検出0（`quality/mutation.json`）
 - JavaScript版とPython版の判定の突き合わせ: 差なし（GitHub Actions の compare）
 - 自己照合（`quality/RESULT.md`）: 必須試験88/88。再現試験・依存部品・切戻しの3条件は成立。勧告は「出荷保留」（独立した審査、残留リスクの受容者と期限などの記録がないため）

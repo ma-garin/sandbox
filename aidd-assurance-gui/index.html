@@ -124,7 +124,11 @@ form[data-form=meeting]{display:grid;gap:12px}form[data-form=meeting] h3{margin:
 .cover td,.cover th{font-size:12px;padding:4px}@media(min-width:701px){.cover{display:block;overflow-x:auto}}
 abbr.term{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
 #termpop{position:fixed;z-index:40;left:12px;right:12px;bottom:12px;max-width:640px;margin:0 auto;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:0 4px 24px #0004}
-@media print{#termpop{display:none}abbr.term{text-decoration:none}}</style>
+@media print{#termpop{display:none}abbr.term{text-decoration:none}}
+/* 選んだ項目名が欄より長いとき、WebKit は隠れた文字の幅まで画面の幅に数えるため、欄の親で切る。枠は切られないように内側へ描く */
+label:has(>select),td:has(>select){overflow-x:clip}label:has(>select)>:focus-visible,td:has(>select)>:focus-visible{outline-offset:-3px}
+/* 中くらいの幅では、表の見出しと札を折り返して、カードと用紙の内側に収める */
+@media screen and (min-width:701px) and (max-width:1199px){.stack .sort{white-space:normal;text-align:left}.stack .chip.short{white-space:normal;padding-inline:7px}.stack .chip i{flex:none}.card>.stack :is(th,td){padding-inline:6px}.paper .stack :is(th,td){padding-inline:3px;overflow-wrap:anywhere}.paper .stack .chip{padding-inline:4px}}</style>
 </head>
 <body>
 <div id="app"><p style="padding:24px">読み込んでいます。表示されない場合は、JavaScriptを有効にしたブラウザで開いてください。</p></div>

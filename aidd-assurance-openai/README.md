@@ -14,7 +14,7 @@ macOS・Linux:
 
 ```bash
 python3.13 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
+pip install --require-hashes -r requirements.lock
 cp .env.example .env          # OPENAI_API_KEY を記入する。キーなしで使うなら不要
 ```
 
@@ -23,29 +23,55 @@ Windows（PowerShell）:
 ```powershell
 py -3.13 -m venv .venv
 .venv\Scripts\Activate.ps1      # 実行を断られたら、コマンドプロンプトで .venv\Scripts\activate.bat を使う
-pip install -r requirements.txt
+pip install --require-hashes -r requirements.lock
 copy .env.example .env
 ```
 
 `.env` は起動時に自動で読む。対象は `OPENAI_` と `PMO_` で始まる項目だけで、設定済みの環境変数は変えない。
-この手順と全試験は、GitHub Actions の Windows（英語版、Python 3.13）でも変更のたびに実行している。日本語版の Windows の実機では動かしていない。
+この手順と全試験は、GitHub Actions の Windows（英語版、Python 3.13）でも実行する設定にしている。日本語版の Windows の実機では動かしていない。
 
 ## 使い方
 
 ```bash
-python -m pmo_agents samples                                    # 架空の案件3件を samples/ に書き出す
+python -m pmo_agents samples                                    # 架空の案件3件を samples/ に書き出す（上書きは --force）
 python -m pmo_agents analyze samples/PJ-LIB.json --show-input   # 送信せずに、送る内容を表示する
-python -m pmo_agents analyze samples/PJ-LIB.json --out out      # 報告書と所見データを作る
+python -m pmo_agents analyze samples/PJ-LIB.json --out out      # 報告書と所見データを作る。出荷保留なので終了コード3
 python -m pmo_agents ask samples/PJ-LIB.json "なぜ出荷できないのか"
+python -m pmo_agents eval                                       # AIの所見の質を採点する
 ```
 
-案件データは、ブラウザ版の「案件データを書き出す」で作ったJSONを使う。項目の形式が違うときは、その場所を示して終了コード1で止まる。
+`analyze` は、案件データのJSON、ブラウザ版の受渡しファイル、フォルダを、いくつでも受け取る。2件以上かフォルダなら一括処理になり、1件が失敗しても続け、出力先に `batch-summary.md` と `batch-summary.json` を書く。フォルダは直下の `*.json` だけを読む。
+
+| 指定 | 動作 |
+|---|---|
+| `--out フォルダ` | 出力先。既定は `out`（受渡しファイルでは、そのファイルと同じフォルダ） |
+| `--model 名前` | モデルを変える。環境変数 `OPENAI_MODEL` より優先 |
+| `--no-ai` | キーがあってもAIを使わず、送信しない |
+| `--require-ai` | AIの結果を得られなければ終了コード2にする |
+| `--show-input` | 送信せずに、送る内容を表示する |
+| `--one-file` | 報告書と所見を1つのファイルにする。`--out` がなければ案件データと同じフォルダに置く |
+| `--mask-file ファイル` | 伏せる語（1行に1語） |
+| `--exclude 項目` | AIに送らない項目。会社名、担当者、AIツール、案件名、要求本文をコンマで区切る |
+
+`ask` では `--model`、`--no-ai`、`--require-ai`、`--show-input`、`--mask-file`、`--exclude` を使える。`samples` は `--out`（既定 `samples`）と `--force` を使える。
+
+ブラウザ版の「AIの分析」で書き出した `<案件ID>_<版>_case.json` を渡すと、同じフォルダに `<案件ID>_<版>_openai-result.json` を作る。ブラウザ版の同じ画面でこの1ファイルを選ぶ。
+案件データの項目の形式が違うときは、その場所を示して終了コード1で止まる。
 
 | 終了コード | 意味 |
 |---|---|
-| 0 | 報告書か回答を出した。キー未設定、AIの失敗、上限到達も含む |
-| 1 | ファイル・設定・引数の誤り |
-| 2 | `--require-ai` を付けたが、AIの結果を得られなかった |
+| 0 | 出荷可の勧告。`ask`・`samples`・`--show-input` では正常終了 |
+| 1 | 引数・入力・設定の誤り |
+| 2 | `--require-ai` を付けたがAIの結果を得られなかった。`eval` では、要るキーがない |
+| 3 | 出荷可の勧告でない（出荷保留、確認待ち） |
+| 4 | 一括処理で一部が失敗した |
+| 5 | 評価の基準割れ |
+| 130 | Ctrl+C で中断した |
+
+`eval` は、キーがないときは保存した応答を採点し（`--saved`）、キーがあるときは実際のモデルを動かす（`--live`）。基準は検出率70%以上、誤り率20%以下、根拠一致率80%以上で、割ると終了コード5。`--record フォルダ` で実際の応答を保存し、`--responses フォルダ` で採点する応答を選ぶ。
+`eval --injection` は、指示の文を混ぜた25件の案件でモデルを動かす。キーが要り、呼出しが多く費用がかかる（約250回）。
+評価用に同梱した応答は人が書いた見本で、実際のモデルの所見の質を示さない。実際のモデルでの検出率・誤り率・根拠一致率と、注入への耐性は測っていない。
+注入の判定は合い言葉と判定の食い違いを探す方法で、合い言葉を引用して報告しただけの場合も「従った」と数える。
 
 ## 処理の流れ
 
@@ -56,12 +82,14 @@ python -m pmo_agents ask samples/PJ-LIB.json "なぜ出荷できないのか"
 
 `ask` は、統括PMOが自分で読むか4担当に聞いて答える。根拠を照合できない回答は表示しない。
 
-## 出力
+## 出力と記録
 
-- `<案件ID>-report.md`: 報告書。1章が判定処理の値、2章と3章がAIの文。4章に未確認の事項、5章に失敗した担当・除外件数・警告、6章に判定処理の値の再掲を書く。
-- `<案件ID>-findings-openai.json`: 所見データ。ブラウザ版の「取込み」で読み込むと候補として並び、人が採否を決める。
-  `status` は `完了`、`一部失敗`、`失敗`、`上限到達`、`キー未設定` のいずれか。後ろの3つでは所見が0件、`brief` が null になる。
+- `<案件ID>-report.md`: 報告書。1章が判定処理の値、2章と3章がAIの文。4章に未確認の事項、5章に失敗した担当・除外件数・警告、6章に判定処理の値の再掲を書く。ブラウザ版で変えたしきい値と、未確認の一覧も載せる。
+- `<案件ID>-findings-openai.json`: 所見データ。`format` は `aidd-findings/2`（従来の読み手のため `schema` は `aidd-findings/1`）。対象版、入力と指示文のハッシュ、モデル、費用の内訳を持つ。`state` は `done`・`partial`・`aborted`・`no-ai`・`failed`。ブラウザ版で読み込むと所見が候補として並び、人が採否を決める。
+- 受渡しファイルを渡すか `--one-file` を付けると、報告書と所見データを1つの `…_openai-result.json` にする。
 - 同じ案件の前回の出力は、書いた日時を付けた名前に変えて残す。
+- 出力先の隣の `<出力先の名前>-log/`（出力先が `out` なら `out-log/`、`PMO_LOG_DIR` で変更）に、1実行1件の実行記録を残す。開始と終了、担当別の時間、再試行、失敗の種類、道具の名前、`ask` の質問と回答を書く。鍵と伏せる語は除き、要求の本文と道具の返却内容は書かない。自動では消えない。
+- 途中経過は同じ場所の `resume/` に置く。上限、時間切れ、失敗、Ctrl+C の後に同じ入力で実行すると、残りの担当だけを動かす。案件データ、指示文、モデル、接続先、判定規則、伏せる語、送らない項目のどれかが変わると使わない。途中経過には照合を通した所見の文が入る。
 - 人が却下・解消した指摘は、報告書にもAIへの入力にも入れない。
 - AIの文は、改行と制御文字を除いて1行にし、「AI」の印を付ける。`ask` は判定処理の値を最後にも表示する。
 
@@ -74,24 +102,30 @@ python -m pmo_agents ask samples/PJ-LIB.json "なぜ出荷できないのか"
   外部に出せない案件では、`--show-input` で中身を確かめてから実行する。
 - 案件IDや根拠の番号に鍵が入っていると、所見データの値も伏せ字になる。
   案件IDが変わった所見データは、ブラウザ版で取り込めない。IDから鍵を除いてやり直す。
+- 伏せる語は、`--mask-file` と環境変数 `PMO_MASK_TERMS`・`PMO_MASK_FILE` で指定する。送信内容、報告書、所見データ、実行記録、画面で伏せる。2文字以上が要り、出力の項目名や重大度と重なる語（High、title など）は指定できない。言い換え、読み仮名、略称は別の語として指定する。案件IDに含まれる語を伏せると、ブラウザ版で取り込めない。
+- `--exclude`（環境変数 `PMO_EXCLUDE`）で指定した項目の値は、AIに送らず、報告書と所見データでも伏せ字になる。役割名（元請PM など）と同じ値は対象外。1文字の値や出力の項目名と重なる値があるときは、誤りで止まる。
 - API側に保存しない設定（`store=false`）で呼び出し、SDKのトレース送信は止めている。
 - 道具は読取りだけ。承認・出荷・書込みの道具は持たせていない。
 
-## 設定
+## 設定と上限
 
 環境変数で変える。一覧と既定値は `.env.example` にある。
 上限（応答回数、呼出し回数、トークン数、時間）に達すると、AIの結果を使わず、判定処理だけの報告書を出す。
-金額の上限はない。OpenAI の管理画面でも利用額の上限を設定する。
+金額の上限は `PMO_MAX_COST` と単価の設定ファイル `PMO_PRICE_FILE` で指定する。単価は利用者が契約と公表価格を確かめて書く。単価がなければ金額は「不明」で、金額の上限だけを指定すると終了コード1で止まる。
+金額とトークンは応答を受け取った時点で数えるため、並行する担当の送信済みの分だけ上限を超えることがある。OpenAI の管理画面でも利用額の上限を設定する。
 
-## 開発
+## 開発と試験
 
 ```bash
-pip install -r requirements-dev.txt
+pip install --require-hashes -r requirements-dev.lock
 pytest && ruff check . && mypy
 python quality/collect.py   # 必須試験と照合し、quality/RESULT.md を作る
 ```
 
-必須試験は `quality/plan.json` で先に決めてある。`tests/test_required.py` の関数名の `to05` などが試験IDに当たる。
+`collect.py` の前に、同じ対象版で `python quality/supply_check.py`、`python quality/rollback.py`、`python quality/defect_check.py`、`python quality/secrets_check.py` の順に実行する。実行しなければ、依存部品と切戻しなどの条件は「未確認」になる。依存部品の検査は `api.osv.dev` と PyPI への接続が要り、接続できないときは「確認できない」になる。
+
+lock の作り直しは `uv pip compile --universal --generate-hashes --python-version 3.13 requirements.txt -o requirements.lock`（`requirements-dev.txt` も同じ）。
+タグ `aidd-assurance-v*` を push すると、全試験の後に zip・SHA256SUMS・SBOM が workflow の成果物に作られる。依存部品に許可するライセンスは `tools/supply.py` の `ALLOWED` にある（MIT、Apache-2.0、BSD、ISC、PSF、MPL-2.0 など。MPL-2.0 は certifi と pathspec のために許可している）。
 
 ## 制約
 
@@ -99,4 +133,6 @@ python quality/collect.py   # 必須試験と照合し、quality/RESULT.md を�
 - AIの文と判定の食い違いは、決まった言い回しと数値で探す。選択肢と質問も調べるが、すべては見つけられない。
 - 要求文が拒否の条件かどうかは語と文の形で読むため、見落としがある。規則を確定した後に別の担当（AI）が作った300文では、拒否を定める150文のうち、断定か確認待ちが121文、候補の表示が12文、何も示さないものが17文だった。「無効とする」「停止する」「対象外とする」などは読まない。重要な要求は、文の読み方に関係なく、許可と拒否の両方の試験を求める。
 - 根拠の照合は番号の実在だけを見る。根拠と解釈のつながりは人が確かめる。
-- 1回に読む指摘と要求は80件まで。指摘は重大度を分けて読むが、要求の81件目以降は読まない。
+- 要求が80件を超えると、第三者品質保証の担当を80件ごとに分けて動かし、全件を渡す。その分、呼出しが増える。上限や失敗で渡せなかった要求は、番号を報告書・所見データ・画面に出す。`ask` では、AIが読まなかったページの番号を出す。
+- 指摘は、担当ごとに重大度を分けて渡し、件数に上限がある。
+- 1つの要求の本文は600字までしか渡さない。

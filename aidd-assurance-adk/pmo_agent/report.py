@@ -41,10 +41,10 @@ def findings_document(case: Case, outcome: Outcome, settings: Settings, now: dat
         input_hash=input_hash(case.project), prompt_hash=prompt_hash(case), model_requested=settings.model,
         models_actual=outcome.log.ledger.actual_models,
         findings=[{**{k: f[k] for k in _FINDING_KEYS}, "evidence": _basis(f)} for f in checked.findings],
-        brief=checked.brief, excluded=len(checked.excluded), warnings=checked.warnings,
+        brief=checked.brief, excluded=checked.excluded, warnings=checked.warnings,
         failures=[{"agent": a["name"], "reason": a["reason"]} for a in outcome.agents if not a["ok"]],
         usage=usage, run_id=run_id, report=report, recommendation=case.result["release"]["recommendation"])
-    masked: Dict = mask_data({**document, "excludedItems": checked.excluded})
+    masked: Dict = mask_data(document)
     # 決めた語とハッシュは、伏せる語と重なっても変えない。変えると取り込む側が読めない
     return {**masked, **{k: document[k] for k in _FIXED}, "target": {**masked["target"], "inputHash": document["target"]["inputHash"]}}
 

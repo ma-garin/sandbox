@@ -205,7 +205,7 @@ def _write(source: Source, folder: Path, one_file: bool, stamp: str, parts: tupl
         (folder / "report.md").write_text(report, encoding="utf-8")
     except OSError as e:
         raise OSError(f"出力先に書き込めません: {folder}（{e.strerror}）") from e
-    dump_json(findings.compat(document, document["status"]), folder / "findings.json")
+    dump_json(findings.compat(document), folder / "findings.json")
     return folder / "report.md", folder / "findings.json", kept
 
 

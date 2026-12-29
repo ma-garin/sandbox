@@ -32,5 +32,28 @@ export async function readClipboard(page) {
   await page.evaluate(() => document.querySelector('#paste-probe').remove());
   return text;
 }
-/** 印刷できる中身があるか。PDF を書き出せるのは chromium だけで、他は印刷用の表示を画像にして確かめる */
-export const printedBytes = async (page) => (BROWSER === 'chromium' ? (await page.pdf({ format: 'A4' })).length : (await page.screenshot({ fullPage: true })).length);
+/** 画面を2つ以上同時に動かせる数。CI の firefox で入力が届かず落ちた4件は、すべて同時に動かした試験だった。窓どうしで入力の焦点を奪い合うと考え、1つずつ動かす */
+export const parallel = (n) => (BROWSER === 'firefox' ? 1 : n);
+/** PDF を書き出せるのは chromium だけ。NO_PDF=1 で、書き出せないブラウザの確かめ方を chromium でも試せる */
+const PDF = BROWSER === 'chromium' && !process.env.NO_PDF;
+const PRINT = { width: 680, height: 1009 }; // A4 から余白15mmを除いた 180×267mm
+/** 印刷用の表示を A4 の幅で作り、f を実行して元の表示に戻す */
+async function inPrint(page, f) {
+  const before = page.viewportSize();
+  await page.setViewportSize(PRINT); await page.emulateMedia({ media: 'print' });
+  try { return await f(await page.evaluate(() => document.documentElement.scrollHeight)); } finally { await page.emulateMedia({ media: 'screen' }); await page.setViewportSize(before); }
+}
+/** 印刷したときのページ数。PDF を書き出せないブラウザは、印刷用の表示の高さを用紙の高さで割る */
+export async function printedPages(page) {
+  if (PDF) return ((await page.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+  return inPrint(page, (height) => Math.ceil(height / PRINT.height));
+}
+/** 印刷できる中身の大きさ。PDF を書き出せないブラウザは、1枚の画像の高さに上限があるため、用紙1枚ずつ撮って合計する */
+export async function printedBytes(page) {
+  if (PDF) return (await page.pdf({ format: 'A4' })).length;
+  return inPrint(page, async (height) => {
+    let sum = 0;
+    for (let y = 0; y < height; y += PRINT.height) { await page.evaluate((v) => window.scrollTo(0, v), y); sum += (await page.screenshot()).length; }
+    return sum;
+  });
+}

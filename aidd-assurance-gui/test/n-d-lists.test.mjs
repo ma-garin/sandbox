@@ -1,7 +1,7 @@
 // 指摘一覧の印刷と一括編集、並べ替えと絞り込み、入力の順番、狭い画面、本文への移動。
 import test, { after, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { open, closeBrowser } from './browser.mjs';
+import { open, closeBrowser, parallel, printedPages } from './browser.mjs';
 
 after(closeBrowser);
 
@@ -24,7 +24,6 @@ const current = async (page) => {
 const rows = (page) => page.locator('main table.tracked tbody tr');
 const keys = (page) => page.locator('main [data-pick]').evaluateAll((l) => l.map((x) => x.dataset.pick));
 const find = (page, key, k) => page.locator(`main [data-find="${key}"][data-k="${k}"]`);
-const pdfPages = (b) => (b.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
 const newProject = async ({ page, go }) => {
   await go('dash');
   await page.getByRole('button', { name: '案件を作る' }).click();
@@ -56,7 +55,7 @@ async function seed(page, patch) {
   await page.waitForSelector('main h1');
 }
 
-describe('n-d', { concurrency: 2 }, () => {
+describe('n-d', { concurrency: parallel(2) }, () => {
   // 変更前の実測は 36ページ（標本 PJ-LIB の指摘一覧、101件、page.pdf()）
   test('N24 指摘一覧の印刷は入力欄がなく、値が文字で出て、18ページ以下', () =>
     withPage(
@@ -68,7 +67,7 @@ describe('n-d', { concurrency: 2 }, () => {
         await find(page, key, 'due').press('Tab');
         await find(page, key, 'status').selectOption('対応中');
         await page.locator('main .pv', { hasText: '対応中' }).first().waitFor({ state: 'attached' });
-        const pages = pdfPages(await page.pdf({ preferCSSPageSize: true }));
+        const pages = await printedPages(page);
         assert.ok(pages > 0 && pages <= 18, `${pages}ページ`);
         await page.setViewportSize({ width: 680, height: 1000 });
         await page.emulateMedia({ media: 'print' });

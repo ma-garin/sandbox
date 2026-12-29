@@ -13,6 +13,21 @@ const start = async (hash, project) => {
 };
 // 日付欄はカレンダーのボタンにも操作位置が移るため、欄を出るまでTabを押す
 const leave = async (page) => { for (let i = 0; i < 4 && await page.evaluate(() => document.activeElement?.type === 'date'); i++) { await page.keyboard.press('Tab'); await page.waitForTimeout(60); } };
+/** 日付欄に数字を続けて打つ。素の日付欄でも数字で打てないブラウザ（linux の webkit）では、年月日を順に打ったときと同じ操作の通知を送る */
+const typeDate = async (page, field, digits, was) => {
+  const [m, d, y] = [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)]; const want = `${y}-${m}-${d}`;
+  await page.evaluate((v) => { const e = document.createElement('input'); e.type = 'date'; e.id = 'plain-date'; e.value = v; document.body.append(e); e.focus(); }, was);
+  await page.keyboard.type(digits, { delay: 30 });
+  const plain = await page.evaluate(() => { const e = document.querySelector('#plain-date'); const v = e.value; e.remove(); return v; });
+  await field.focus();
+  if (plain === want && !process.env.NO_DATE_KEYS) { await page.keyboard.type(digits, { delay: 30 }); return; }
+  const id = await field.evaluate((e) => { window.typedDate = e; return e.isConnected; }); assert.ok(id);
+  const [y0, , d0] = was.split('-');
+  for (const v of [`${y0}-${m}-${d0}`, `${y0}-${m}-${d}`, ...[1, 2, 3, 4].map((n) => `${y.slice(0, n).padStart(4, '0')}-${m}-${d}`)]) {
+    const kept = await page.evaluate((x) => { const e = window.typedDate; e.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true })); e.value = x; for (const t of ['input', 'change']) e.dispatchEvent(new Event(t, { bubbles: true })); return new Promise((r) => { setTimeout(() => r(e.isConnected && document.activeElement === e), 30); }); }, v);
+    assert.ok(kept, `入力の途中で欄が作り直された: ${v}`);
+  }
+};
 const AGAIN = '図書館予約システム 認可改修（再提出）';
 
 test('Tabで次の欄へ移って打つと、元の値が置き換わる', async () => {
@@ -42,9 +57,9 @@ test('読み取れない入力では元の値を残し、全角の区切りは�
 });
 
 test('日付欄をキーボードで続けて入力できる', async () => {
-  const s = await start('data'); await s.f('project.asOf').focus(); await s.page.keyboard.type('11202027', { delay: 30 }); await leave(s.page);
+  const s = await start('data'); await typeDate(s.page, s.f('project.asOf'), '11202027', '2026-04-06'); await leave(s.page);
   assert.equal(await s.f('project.asOf').inputValue(), '2027-11-20'); assert.match(await s.text(), /基準日 2027-11-20/);
-  await s.go('guard'); const d = s.page.locator('main input[type="date"][data-ctrl]').first(); await d.focus(); await s.page.keyboard.type('02152026', { delay: 30 }); await leave(s.page);
+  await s.go('guard'); const d = s.page.locator('main input[type="date"][data-ctrl]').first(); await typeDate(s.page, d, '02152026', await d.inputValue() || '2026-04-06'); await leave(s.page);
   assert.equal(await s.page.locator('main input[type="date"][data-ctrl]').first().inputValue(), '2026-02-15'); await s.close();
 });
 

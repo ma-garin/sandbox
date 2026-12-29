@@ -2,7 +2,7 @@
 import test, { after, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { open, closeBrowser } from './browser.mjs';
+import { open, closeBrowser, parallel } from './browser.mjs';
 
 const CAT = JSON.parse(readFileSync(new URL('../data/catalog.json', import.meta.url), 'utf8'));
 const FEATURES = ['dash', 'pmo', 'diag', 'spec', 'audit', 'gates', 'release', 'guard', 'harness', 'vendor', 'metrics', 'risk', 'skill', 'knowledge'];
@@ -46,7 +46,7 @@ async function answerAllGood(app) {
   for (const q of CORE) await answer(app.page, q.id, q.good);
 }
 
-describe('e2e-a', { concurrency: 4 }, () => {
+describe('e2e-a', { concurrency: parallel(4) }, () => {
   test('TG01 14機能の画面を順に開くと判定結果が出る', () => withPage(async (app) => {
     const { page } = app;
     const want = {

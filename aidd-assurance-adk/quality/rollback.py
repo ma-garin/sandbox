@@ -58,7 +58,9 @@ def use(tree: Path, project: Path, out: Path) -> dict[str, Any]:
     result: dict[str, Any] = json.loads(judged.stdout)
     r = call(tree, "-m", PACKAGE, "analyze", str(project), "--out", str(out))
     reports, data = sorted(out.glob("*report.md")), sorted(out.glob("*findings*.json"))
-    problems = [] if r.returncode == 0 else [f"終了コード {r.returncode}: {r.stderr[-300:]}"]
+    # common/exitcodes.py を持つ版は、出荷保留を3で返す。それより前の版は、勧告によらず0を返す
+    hold = (tree / "common" / "exitcodes.py").is_file() and result["recommendation"] != "出荷可の勧告"
+    problems = [] if r.returncode == (3 if hold else 0) else [f"終了コード {r.returncode}: {r.stderr[-300:]}"]
     if not reports or not data:
         return {**result, "problems": [*problems, "報告書か所見データがない"]}
     report = reports[0].read_text(encoding="utf-8")
@@ -72,10 +74,15 @@ def use(tree: Path, project: Path, out: Path) -> dict[str, Any]:
     return {**result, "reportLines": len(report.splitlines()), "problems": problems}
 
 
+def judgement(step: dict[str, Any]) -> dict[str, Any]:
+    """報告書の行数と問題点を除いた、判定の値だけ。"""
+    return {k: v for k, v in step.items() if k not in ("reportLines", "problems")}
+
+
 def main() -> int:
     revision = sys.argv[1] if len(sys.argv) > 1 else PREVIOUS
     archive = subprocess.run(["git", "archive", revision, "."], cwd=ROOT, capture_output=True, check=True).stdout
-    cases = []
+    cases: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
         old, data = work / "previous", work / "data"
@@ -95,7 +102,7 @@ def main() -> int:
                 problems.append("戻した後の結果が、切り戻す前と違う")
             if project.read_bytes() != before:
                 problems.append("案件データが書き換わった")
-            cases.append({"project": project.stem, "sameJudgement": steps["previous"] == steps["current"], **steps, "problems": problems})
+            cases.append({"project": project.stem, "sameJudgement": judgement(steps["previous"]) == judgement(steps["current"]), **steps, "problems": problems})
     passed = bool(cases) and bool(previous) and not any(c["problems"] for c in cases)
     record = {"version": digest(), "previous": {"commit": revision, "version": previous}, "at": date.today().isoformat(), "passed": passed,
               "how": "同じ案件データと出力先に対し、いまの版・前の版・いまの版の順に analyze を実行した", "cases": cases}

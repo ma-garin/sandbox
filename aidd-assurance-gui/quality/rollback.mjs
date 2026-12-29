@@ -94,6 +94,8 @@ const changed = (a, b) => (a && b ? [
   ...Object.keys({ ...a.reports, ...b.reports }).filter((k) => a.reports[k] !== b.reports[k]).map((k) => `報告書「${k}」`),
 ] : ['比べられない']);
 
+const data = (text) => { const { history: _, ...rest } = JSON.parse(text); return rest; };
+const log = (text) => JSON.parse(text).history?.log || [];
 const catalog = JSON.parse(readFileSync(join(root, 'data/catalog.json'), 'utf8'));
 const cases = [];
 try {
@@ -123,7 +125,9 @@ try {
     if (back) problems.push(...usable(back.seen, project.name).map((x) => `前の版: ${x}`));
     if (again) {
       if (!isDeepStrictEqual(again.seen, made.seen)) problems.push('戻した後の判定・所見・報告書が、切り戻す前と違う');
-      if (!isDeepStrictEqual(JSON.parse(again.file), JSON.parse(made.file))) problems.push('戻した後の案件データが、切り戻す前と違う');
+      if (!isDeepStrictEqual(data(again.file), data(made.file))) problems.push('戻した後の案件データが、切り戻す前と違う');
+      // 変更履歴は、切り戻しの間の編集の分だけ増える。前からある記録は、そのまま残る
+      if (!isDeepStrictEqual(log(again.file).slice(0, log(made.file).length), log(made.file))) problems.push('戻した後に、前の変更履歴が残っていない');
     }
     const brief = (x) => x && { verdict: x.seen.verdict, conditions: x.seen.conditions.length, findings: x.seen.findings.map((t) => t.replace(/\s+/g, ' ')), reports: Object.keys(x.seen.reports) };
     cases.push({ project: project.id, differs: changed(made?.seen, back?.seen), current: brief(made), previous: brief(back), returned: brief(again), problems });

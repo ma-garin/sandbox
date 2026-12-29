@@ -2229,7 +2229,12 @@
     }
    ],
    "basis": "別のタブに書きかけの文がある場面を作り、全消去の後に保存先が空のままであることを確かめる",
-   "fixedIn": "0c7f86d"
+   "fixedIn": "0c7f86d",
+   "confirmed": {
+    "by": "実行",
+    "against": "5a49680",
+    "failure": "The input was expected to not match the regular expression /消すはず/. Input: '{\"aiddAssurance:state\":\"{\\\\\"v\\\\\":2,\\\\\"current\\\\\":\\\\\"PJ-LIB\\\\\",\\\\\"cases\\\\\":[],\\\\\"rev\\\\\":1798512082525,\\\\\"projects\\\\\":[{\\\\\"sche"
+   }
   },
   "DEF-267": {
    "tests": [
@@ -2239,7 +2244,12 @@
     }
    ],
    "basis": "全消去の後に使用量を表示し直し、保存先の一覧が空であることを確かめる",
-   "fixedIn": "eceae4f"
+   "fixedIn": "eceae4f",
+   "confirmed": {
+    "by": "実行",
+    "against": "209a5d4",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected + ["
+   }
   },
   "DEF-268": {
    "tests": [
@@ -2249,7 +2259,12 @@
     }
    ],
    "basis": "件名の形のPDFを読み、課題の行が不具合に入らないことを確かめる",
-   "fixedIn": "6771ac2"
+   "fixedIn": "6771ac2",
+   "confirmed": {
+    "by": "実行",
+    "against": "5a49680",
+    "failure": "two-sheets + actual - expected ... Skipped lines"
+   }
   },
   "DEF-269": {
    "tests": [
@@ -2259,7 +2274,12 @@
     }
    ],
    "basis": "件名の記録を1つずつ与え、充足と数えないことを確かめる",
-   "fixedIn": "8be0e69"
+   "fixedIn": "8be0e69",
+   "confirmed": {
+    "by": "実行",
+    "against": "f3312af",
+    "failure": "{\"note\":\"-\"} '充足' !== '未確認'"
+   }
   },
   "DEF-270": {
    "tests": [
@@ -2269,12 +2289,17 @@
     }
    ],
    "basis": "遅さの原因だった、変わっていない計算のやり直しが戻っていないことを確かめる。時間は test/speed で測る",
-   "fixedIn": "21625dd"
+   "fixedIn": "21625dd",
+   "confirmed": {
+    "by": "実行",
+    "against": "5a49680",
+    "failure": "Values have same structure but are not reference-equal: ... Skipped lines {"
+   }
   }
  },
  "summary": {
-  "対象": 144,
-  "実行して確かめた": 144,
+  "対象": 149,
+  "実行して確かめた": 149,
   "未確認": 0
  }
 }

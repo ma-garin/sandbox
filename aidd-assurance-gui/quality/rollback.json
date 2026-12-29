@@ -1,5 +1,5 @@
 {
- "version": "69d730e75eab",
+ "version": "a169caeb9bf7",
  "previous": {
   "commit": "daf9427",
   "version": "69d730e75eab"
@@ -10,7 +10,12 @@
  "cases": [
   {
    "project": "PJ-LIB",
-   "differs": [],
+   "differs": [
+    "報告書「PMO診断報告書」",
+    "報告書「経営向け報告書」",
+    "報告書「顧客向け監査報告書」",
+    "報告書「週次報告書」"
+   ],
    "current": {
     "verdict": "出荷保留の勧告",
     "conditions": 11,
@@ -63,7 +68,12 @@
   },
   {
    "project": "PJ-LIB2",
-   "differs": [],
+   "differs": [
+    "報告書「PMO診断報告書」",
+    "報告書「経営向け報告書」",
+    "報告書「顧客向け監査報告書」",
+    "報告書「週次報告書」"
+   ],
    "current": {
     "verdict": "出荷可の勧告",
     "conditions": 11,
@@ -116,7 +126,12 @@
   },
   {
    "project": "PJ-INV",
-   "differs": [],
+   "differs": [
+    "報告書「PMO診断報告書」",
+    "報告書「経営向け報告書」",
+    "報告書「顧客向け監査報告書」",
+    "報告書「週次報告書」"
+   ],
    "current": {
     "verdict": "出荷保留の勧告",
     "conditions": 11,

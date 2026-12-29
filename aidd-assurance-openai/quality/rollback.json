@@ -1,5 +1,5 @@
 {
- "version": "cf2ee0ceee59",
+ "version": "531069051869",
  "previous": {
   "commit": "daf9427",
   "version": "cf2ee0ceee59"
@@ -26,7 +26,7 @@
      "確認待ち",
      "確認待ち"
     ],
-    "reportLines": 88,
+    "reportLines": 96,
     "problems": []
    },
    "previous": {
@@ -62,7 +62,7 @@
      "確認待ち",
      "確認待ち"
     ],
-    "reportLines": 88,
+    "reportLines": 96,
     "problems": []
    },
    "problems": []
@@ -85,7 +85,7 @@
      "確認待ち",
      "保留"
     ],
-    "reportLines": 164,
+    "reportLines": 165,
     "problems": []
    },
    "previous": {
@@ -121,7 +121,7 @@
      "確認待ち",
      "保留"
     ],
-    "reportLines": 164,
+    "reportLines": 165,
     "problems": []
    },
    "problems": []

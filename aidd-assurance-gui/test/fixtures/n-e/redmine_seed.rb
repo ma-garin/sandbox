@@ -5,7 +5,7 @@ Setting.force_default_language_for_loggedin = '1'
 Setting.force_default_language_for_anonymous = '1'
 Setting.login_required = '0'
 Setting.host_name = 'localhost'
-mk = ->(l, f, n) { u = User.new(firstname: f, lastname: n, mail: "#{l}@example.com", language: lang); u.login = l; u.password = 'password1'; u.save!; u }
+mk = ->(l, f, n) { u = User.new(firstname: f, lastname: n, mail: "#{l}@example.com", language: lang); u.login = l; u.password = SecureRandom.hex(12); u.save!; u }
 u1 = mk.call('dev01', ja ? '太郎' : 'Taro', ja ? '架空' : 'Kaku')
 u2 = mk.call('qa01', ja ? '花子' : 'Hanako', ja ? '見本' : 'Mihon')
 p = Project.new(name: ja ? '架空の図書館' : 'Fictional Library', identifier: 'lib', is_public: true)

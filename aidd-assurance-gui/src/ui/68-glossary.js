@@ -40,7 +40,9 @@ const defOf = (w) => {
   return wordDef.get(w);
 };
 const narrow = window.matchMedia('(max-width: 700px)');
-const visible = (e) => !e.closest('details:not([open]) > :not(summary)') && e.getClientRects().length > 0;
+// 配置の計算を待たずに見えるかを調べる。古いブラウザは、この機能がないので配置から調べる
+const shownNow = (e) => (e.checkVisibility ? e.checkVisibility() : e.getClientRects().length > 0);
+const visible = (e) => !e.closest('details:not([open]) > :not(summary)') && shownNow(e);
 // 説明のボタンを置く場所。[目印の部品, その前か後か]
 const spotOf = (c) => {
   if (c.closest('nav')) {

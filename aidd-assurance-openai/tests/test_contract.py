@@ -29,7 +29,7 @@ def _objects(node: Any) -> list[dict[str, Any]]:
 
 
 def test_requests_follow_the_published_types(online: MockOpenAI, cli: Cli, lib: Path) -> None:
-    assert cli("analyze", lib).code == 0
+    assert cli("analyze", lib).code == 3
     assert online.calls
     known = set(ResponseCreateParamsNonStreaming.__annotations__)
     adapter = TypeAdapter(ResponseCreateParamsNonStreaming)

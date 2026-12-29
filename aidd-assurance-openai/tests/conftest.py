@@ -44,13 +44,14 @@ Cli = Callable[..., Outcome]
 
 
 @pytest.fixture(autouse=True)
-def clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
+def clean_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     import os
 
     for name in list(os.environ):
         if name.startswith(("OPENAI_", "PMO_")):
             monkeypatch.delenv(name)
     monkeypatch.setenv("PMO_NO_ENV_FILE", "1")  # 開発者の .env で実APIを呼ばない
+    monkeypatch.setenv("PMO_LOG_DIR", str(tmp_path / "log"))  # 実行記録と途中経過をプロジェクトに残さない
     monkeypatch.setenv("NO_PROXY", "127.0.0.1")
     monkeypatch.setenv("no_proxy", "127.0.0.1")
 

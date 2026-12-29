@@ -101,7 +101,7 @@ def test_prefixed_names_are_still_masked(text: str) -> None:
 def test_long_text_does_not_block_the_report(cli: Cli, tmp_path: Path) -> None:
     start = time.perf_counter()
     result = cli("analyze", case_file(tmp_path, "PJ-LIB", requirements=[{"id": "REQ-1", "text": "適切に" + "a" * 20_000}]))
-    assert result.code == 0
+    assert result.code == 3
     assert "**出荷保留の勧告**" in result.report
     assert time.perf_counter() - start < 10
 

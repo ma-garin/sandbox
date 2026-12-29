@@ -96,14 +96,27 @@ def test_to02_bad_project_still_reports(cli: Cli, edited: Edit) -> None:
             p[key] = None
 
     result = cli("analyze", edited("PJ-LIB2", clear))
-    assert result.code == 0
+    assert result.code == 3
     assert "**出荷保留の勧告（確認待ち）**" in result.section(1)
     assert "0/0件（充足率 不明）" in result.section(1)
 
 
-def test_to03_without_key(tmp_path: Path, lib: Path) -> None:
-    done = run_process("analyze", str(lib), "--out", str(tmp_path), OPENAI_API_KEY="")
+def test_to03_without_key(tmp_path: Path) -> None:
+    """出荷可の案件。キー未設定でも、勧告に対応する終了コード0を返す。"""
+    done = run_process("analyze", str(SAMPLES / "PJ-LIB2.json"), "--out", str(tmp_path), OPENAI_API_KEY="")
     assert done.returncode == 0, done.stderr
+    assert NO_AI in done.stdout
+    result = Outcome(done.returncode, done.stdout, done.stderr, tmp_path)
+    assert "**出荷可の勧告**" in result.section(1)
+    assert "判定処理の勧告: 出荷可の勧告" in result.stdout
+    assert NO_AI in result.report
+    assert result.data["findings"] == []
+
+
+def test_to03_without_key_on_hold(tmp_path: Path, lib: Path) -> None:
+    """出荷保留の案件。報告書の内容は同じで、終了コードは3になる。"""
+    done = run_process("analyze", str(lib), "--out", str(tmp_path), OPENAI_API_KEY="")
+    assert done.returncode == 3, done.stderr
     assert NO_AI in done.stdout
     result = Outcome(done.returncode, done.stdout, done.stderr, tmp_path)
     assert_judgement_of_lib(result)
@@ -121,7 +134,7 @@ def test_to04_require_ai_without_key(tmp_path: Path, lib: Path) -> None:
 def test_to05_end_to_end(online: MockOpenAI, cli: Cli, lib: Path) -> None:
     result = cli("analyze", lib)
 
-    assert result.code == 0
+    assert result.code == 3
     # 各担当は、道具の呼出しと最終の出力で2回ずつ。すべて Responses API に届く
     assert set(online.paths) == {"/v1/responses"}
     assert set(online.keys) == {f"Bearer {FAKE_KEY}"}
@@ -305,7 +318,7 @@ def test_to10_secrets_are_masked(online: MockOpenAI, cli: Cli, edited: Edit) -> 
     answered = cli("ask", path, f"この鍵 {SECRETS['OpenAI形式']} は使えるか")
     asked = online.calls[len(analyzed):]
 
-    assert result.code == 0
+    assert result.code == 3
     assert analyzed and asked
     received = "\n".join(c.raw for c in online.calls)
     assert "［伏せ字］" in received
@@ -339,7 +352,7 @@ def test_to11_show_input_sends_nothing(online: MockOpenAI, cli: Cli, lib: Path) 
 def test_to12_invalid_output(online: MockOpenAI, cli: Cli, lib: Path, body: str) -> None:
     online.script = lambda call: say(body)
     result = cli("analyze", lib)
-    assert result.code == 0
+    assert result.code == 3
     assert_judgement_of_lib(result)
     assert "応答の形式が決めた型と合わない" in result.section(5)
     assert result.data["findings"] == []
@@ -349,7 +362,7 @@ def test_to12_invalid_output(online: MockOpenAI, cli: Cli, lib: Path, body: str)
 def test_to12_response_is_not_json(online: MockOpenAI, cli: Cli, lib: Path) -> None:
     online.script = lambda call: Reply(200, "<html>gateway</html>")
     result = cli("analyze", lib)
-    assert result.code == 0
+    assert result.code == 3
     assert_judgement_of_lib(result)
     assert "4担当とも結果を出せなかった" in result.section(5)
 
@@ -366,7 +379,7 @@ def test_to13_api_failure(online: MockOpenAI, cli: Cli, lib: Path, monkeypatch: 
     monkeypatch.setenv("PMO_REQUEST_TIMEOUT_SECONDS", "0.5")
     online.script = lambda call: reply
     result = cli("analyze", lib)
-    assert result.code == 0
+    assert result.code == 3
     assert_judgement_of_lib(result)
     for name in EXPERTS:
         assert re.search(rf"\| {name} \| 失敗: .*{re.escape(reason)}", result.section(5))
@@ -392,7 +405,7 @@ def test_to13_retry_then_success(online: MockOpenAI, cli: Cli, lib: Path, monkey
 
 
 def assert_stopped(result: Outcome, reason: str) -> None:
-    assert result.code == 0
+    assert result.code == 3
     assert_judgement_of_lib(result)
     assert reason in result.section(5)
     assert "中断し" in result.section(5)
@@ -432,7 +445,7 @@ def test_to14_token_limit(online: MockOpenAI, cli: Cli, lib: Path, monkeypatch: 
 def test_to15_one_expert_fails(online: MockOpenAI, cli: Cli, lib: Path, name: str) -> None:
     online.script = lambda call: api_error(500) if call.agent == name else default_script(call)
     result = cli("analyze", lib)
-    assert result.code == 0
+    assert result.code == 3
     assert_judgement_of_lib(result)
     assert f"| {name} | 失敗: API側の障害（HTTP 500） |" in result.section(5)
     assert f"失敗した担当: {name}" in result.stdout
@@ -509,7 +522,7 @@ def test_to18_store_false_and_no_trace(mock: MockOpenAI, tmp_path: Path, lib: Pa
     env = {"OPENAI_API_KEY": FAKE_KEY, "OPENAI_BASE_URL": mock.base_url, "HTTPS_PROXY": mock.proxy_url,
            "OPENAI_AGENTS_DISABLE_TRACING": "0"}
     done = run_process("analyze", str(lib), "--out", str(tmp_path), **env)
-    assert done.returncode == 0, done.stderr
+    assert done.returncode == 3, done.stderr
     assert len(mock.calls) == 10
     assert all(c.body["store"] is False for c in mock.calls)
     assert mock.tunnels == []

@@ -18,7 +18,7 @@ extend-exclude = ["out", "samples"]
 select = ["E", "F", "I", "UP", "B", "SIM", "RET", "PTH"]
 
 [tool.ruff.lint.per-file-ignores]
-"quality/collect.py" = ["E501"]  # 2つのPython版で同じ内容を保つ
+"quality/*.py" = ["E501"]  # 2つのPython版で同じ内容を保つ
 # 3アプリで同じ内容を複製しているため、ここでは書き換えない
 "assurance/*" = ["E501", "UP047"]
 "common/*" = ["E501"]

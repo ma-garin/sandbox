@@ -8,6 +8,7 @@ import { build, digest } from '../build.mjs';
 import { analyze } from '../src/engine.js';
 import { parseJunit } from '../src/io.js';
 import { buildReport } from '../src/report.js';
+import { linkDefects, rollbackRecord, scanned, supplyGate, unmapped, worst } from './collect-lib.mjs';
 
 const here = (f) => new URL(f, import.meta.url); const json = (f) => JSON.parse(readFileSync(here(f), 'utf8'));
 const pad = (x) => String(x).padStart(2, '0'); const d = new Date(); const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -29,12 +30,15 @@ const requiredTests = [...planned(first.requiredTests, first.fixedAt || first.pr
 const plan = { ...first, requirements, requiredTests, requiredBaseline: { version: '3', approvedBy: '', at: third.fixedAt, items: requiredTests.map(({ testId, condition, reqId, title, polarity, critical }) => ({ testId, condition, reqId, title, polarity, critical })) } };
 const conditionOf = new Map(requiredTests.map((t) => [t.testId, t.condition])); const runId = `RUN-${day.replace(/-/g, '')}-${version}`;
 const group = new Map(); for (const c of cases) { const id = c.name.match(/\bTG\d\d\b/)?.[0]; if (id) group.set(id, [...(group.get(id) || []), c.status]); }
-const worst = (l) => ['fail', 'error', 'skipped'].find((s) => l.includes(s)) || l.find((s) => s !== 'pass') || 'pass'; // 不明・未実行も合格にしない
 const testResults = [...group].sort(([a], [b]) => (a < b ? -1 : 1)).map(([testId, l]) => ({ runId, testId, version, condition: conditionOf.get(testId) || '', status: worst(l), at: day, source: process.env.CI ? 'independent' : 'dev', checks: l.length }));
 
 // 3. 判定
 const ev = existsSync(here('evidence.json')) ? json('evidence.json') : {};
-const project = { ...plan, ...ev, designs: [...plan.designs, ...(ev.designs || [])], project: { ...plan.project, ...ev.project, candidateVersion: version }, testResults, release: { ...ev.release, testedHash: version, deliverHash: version, hashVersion: version }, ...(existsSync(here('mutation.json')) ? { mutation: json('mutation.json') } : {}) };
+// 不具合の再現試験・依存部品と秘密情報の検査・切戻しは、実行した結果の記録からだけ入れる。記録がないか版が違えば「未確認」のままになる
+const record = (f) => (existsSync(here(f)) ? json(f) : null); const table = record('defect-tests.json')?.defects || {}; const secrets = record('secrets.json');
+const linked = linkDefects(ev.defects || [], table, cases, { runId, version, condition: requiredTests[0].condition, at: day, source: process.env.CI ? 'independent' : 'dev' });
+const missing = unmapped(linked.defects, table); if (missing.length) console.log(`再現試験の対応がない重大な不具合: ${missing.join('、')}`);
+const project = { ...plan, ...ev, designs: [...plan.designs, ...(ev.designs || [])], project: { ...plan.project, ...ev.project, candidateVersion: version }, defects: linked.defects, testResults: [...testResults, ...linked.results], gates: { ...plan.gates, ...ev.gates, ...supplyGate(record('supply.json'), secrets, version) }, ...scanned(secrets, version), release: { ...ev.release, testedHash: version, deliverHash: version, hashVersion: version, ...rollbackRecord(record('rollback.json'), version) }, ...(existsSync(here('mutation.json')) ? { mutation: json('mutation.json') } : {}) };
 const catalog = json('../data/catalog.json'); const r = { ...analyze(project, catalog), catalogVersion: catalog.version };
 writeFileSync(here('project.json'), `${JSON.stringify(project, null, 1)}\n`);
 const other = cases.filter((c) => !/\bTG\d\d\b/.test(c.name)); const bad = cases.filter((c) => c.status !== 'pass');

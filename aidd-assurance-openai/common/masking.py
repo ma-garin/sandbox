@@ -219,3 +219,12 @@ def excluded_terms(project: Mapping[str, Any], items: Iterable[str], keep: Itera
                 raise MaskError(f"送らない項目「{name}」に、短すぎるか出力の項目名と重なる値があり、除けない。案件データの値を直してください。")
             picked.add(text)
     return tuple(Term(t) for t in sorted(picked, key=lambda t: (-len(t), t)))
+
+
+def quoted_terms(project: Mapping[str, Any], items: Iterable[str], findings: Iterable[Mapping[str, Any]]) -> tuple[Term, ...]:
+    """要求本文を送らないとき、判定処理の所見が「…」で引用した要求の一部も集める。"""
+    if "要求本文" not in set(items):
+        return ()
+    texts = [normalize(str(r.get("text") or "")) for r in _rows(project, "requirements")]
+    quotes = {q for f in findings for v in f.values() if isinstance(v, str) for q in re.findall(r"「([^「」]{2,})」", v)}
+    return tuple(Term(q) for q in sorted(quotes) if len(normalize(q)) >= 2 and any(normalize(q) in t for t in texts))

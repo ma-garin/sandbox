@@ -72,20 +72,20 @@ class Opened:
 
 
 def open_input(path: Path) -> Opened:
-    """案件データか受渡しファイルを読む。中身の検査は assurance の load_project に任せる。"""
+    """案件データか受渡しファイルを読む。
+
+    読めないときは空の結果を返す。誤りの説明は、続けて呼ぶ assurance の load_project に任せ、文を1つにそろえる。
+    """
     try:
         data = json.loads(path.read_text(encoding="utf-8-sig"))
-    except FileNotFoundError as e:
-        raise ValueError(f"ファイルがありません: {path}") from e
-    except (OSError, UnicodeDecodeError) as e:
-        raise ValueError(f"ファイルを読めません: {path}") from e
-    except (json.JSONDecodeError, RecursionError) as e:
-        raise ValueError(f"JSONとして読めません: {path}") from e
-    handoff = isinstance(data, dict) and data.get("schema") == HANDOFF
-    project = data.get("project") if handoff else data
+        handoff = isinstance(data, dict) and data.get("schema") == HANDOFF
+        project = data.get("project") if handoff else data
+        found = input_hash(project) if isinstance(project, dict) else ""
+    except (OSError, ValueError, RecursionError):
+        return Opened(None, "", handoff=False)
     if handoff and not isinstance(project, dict):
         raise ValueError(f"受渡しファイルに案件データがありません: {path}")
-    return Opened(project, input_hash(project) if isinstance(project, dict) else "", handoff)
+    return Opened(project, found, handoff)
 
 
 def load_with[T](opened: Opened, path: Path, load: Callable[[Path], T]) -> T:

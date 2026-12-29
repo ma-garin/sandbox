@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -175,6 +176,9 @@ def test_n40_excluded_items_are_not_sent(edition: Edition, cases: Path) -> None:
               *(r["user"] for r in project["aiRuns"]), *(r["tool"] for r in project["aiRuns"])}
     assert len(values) > 15
     assert [v for v in values if v in sent] == []
+    # 判定処理の所見が「…」で引用した、要求の一部も送らない
+    texts = "\n".join(r["text"] for r in project["requirements"])
+    assert [q for q in re.findall("「([^「」]{2,})」", sent) if q in texts] == []
     assert edition.run("analyze", str(case), "--out", str(out), "--exclude", "社名", env=env).code == 1
 
 

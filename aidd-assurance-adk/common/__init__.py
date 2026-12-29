@@ -10,6 +10,7 @@ findings   所見データ。`build(...)` で aidd-findings/2 を作り、`compa
 masking    伏せる語。`load_terms(env, file)` が PMO_MASK_TERMS（改行か読点・コンマ区切り）と
            PMO_MASK_FILE（1行1語、# は注釈）を読む。`mask(text, terms)` は全角半角・大小文字・空白の
            違いを吸収する。`excluded_terms(project, items)` は送らない項目（PMO_EXCLUDE）の値を集める。
+           `quoted_terms(project, items, 所見)` は、所見が引用した要求本文の一部を集める。両方を伏せる。
            `Term` は str なので、認証情報の一覧（secrets）に混ぜて渡せる。
 usage      `load_prices(path)` が単価の設定ファイル（PMO_PRICE_FILE）を読む。`Ledger` が担当別に
            呼出し・入力・出力・金額を数える。単価がなければ金額は None（画面では「不明」）。

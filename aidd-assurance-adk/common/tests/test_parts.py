@@ -181,8 +181,11 @@ def test_open_input_and_names(tmp_path: Path) -> None:
     opened = handoff.open_input(path)
     assert (opened.data, opened.handoff, opened.input_hash) == (project, True, handoff.input_hash(project))
     assert handoff.result_name(project, "openai") == "P_1_V_1_openai-result.json"
-    with pytest.raises(ValueError, match="ファイルがありません"):
-        handoff.open_input(tmp_path / "none.json")
+    assert handoff.load_with(opened, path, lambda p: json.loads(p.read_text(encoding="utf-8"))) == project
+    assert handoff.open_input(tmp_path / "none.json") == handoff.Opened(None, "", handoff=False)
+    path.write_text('{"schema": "aidd-handoff/1"}', encoding="utf-8")
+    with pytest.raises(ValueError, match="案件データがありません"):
+        handoff.open_input(path)
 
 
 def test_batch_continues_after_a_failure(tmp_path: Path) -> None:

@@ -45,3 +45,13 @@ const NAV = [
 ];
 const titleOf = (v) => NAV.flatMap(([, l]) => l).find(([k]) => k === v)?.[1];
 
+// 本文へ移動するリンク。描き直しの外に置き、最初の Tab で出る。ハッシュは画面の切替えに使うので変えない
+const skip = document.createElement('a');
+skip.className = 'skip';
+skip.href = '#main';
+skip.textContent = '本文へ移動';
+skip.addEventListener('click', (e) => {
+  e.preventDefault();
+  document.getElementById('main')?.focus();
+});
+document.body.prepend(skip);

@@ -702,18 +702,39 @@ const PAGE = 40;
 const grid = (path, spec) => {
   const [label, cols] = L[spec || path];
   const list = getIn(cur(), path.split('.')) || [];
-  const pg = Math.min(ui.page[path] || 0, Math.max(0, Math.ceil(list.length / PAGE) - 1));
-  const part = list.slice(pg * PAGE, (pg + 1) * PAGE);
+  // 絞り込んでも、行は元の位置の番号で扱う。編集と削除は画面の並びに左右されない
+  if (ui.gqAt !== state.current) {
+    ui.gqAt = state.current;
+    ui.gq = {};
+  }
+  const gk = path.replace(/\./g, ':');
+  const words = (ui.gq?.[gk] || '').normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
+  const text = (row) =>
+    cols
+      .map(([k, , t, o]) => {
+        const v = getIn(row, k.split('.'));
+        const opts = t === 'b' ? YN : t === 's' ? o : null;
+        return opts ? (opts.find(([x]) => x === String(v ?? ''))?.[1] ?? v) : show(v, t);
+      })
+      .join('\n')
+      .normalize('NFKC')
+      .toLowerCase();
+  const found = list.map((row, i) => [row, i]).filter(([row]) => !words.length || words.every((w) => text(row).includes(w)));
+  const pg = Math.min(ui.page[path] || 0, Math.max(0, Math.ceil(found.length / PAGE) - 1));
+  const part = found.slice(pg * PAGE, (pg + 1) * PAGE);
   return html`<div class="grid">${
+    list.length
+      ? html`<div class="row search"><label><span>${label}を絞り込む</span><input data-ui="gq.${gk}" id="gq-${gk.replace(/:/g, '-')}" value="${ui.gq?.[gk] || ''}"></label>${words.length ? html`<span class="count" role="status">${found.length}件／${list.length}件</span>` : ''}</div>`
+      : ''
+  }${
     part.length
       ? html`<table class="edit stack"><thead><tr>${cols.map(([, l]) => html`<th>${l}</th>`)}<th>${HIDDEN}</th></tr></thead><tbody>${part.map(
-          (_, j) => {
-            const i = pg * PAGE + j;
+          ([, i]) => {
             return html`<tr>${cols.map(([k, l, t, o]) => html`<td data-l="${l}" class="t-${t || 't'}">${field(`${path}.${i}.${k}`, `${label}${i + 1}行目 ${l}`, t, o)}</td>`)}<td>${btn('rowDel', '削除', { arg: `${path}.${i}`, cls: 'text' })}</td></tr>`;
           },
         )}</tbody></table>`
-      : html`<p class="empty">登録なし</p>`
-  }<div class="row">${btn('rowAdd', `${label}を追加`, { arg: `${path}|${spec || path}` })}${list.length > PAGE ? html`<span>${pg * PAGE + 1}〜${Math.min(list.length, (pg + 1) * PAGE)}行／${list.length}行</span>${btn('page', '前', { arg: `${path}|${pg - 1}`, off: pg === 0, cls: 'text' })}${btn('page', '次', { arg: `${path}|${pg + 1}`, off: (pg + 1) * PAGE >= list.length, cls: 'text' })}` : ''}</div></div>`;
+      : html`<p class="empty">${list.length ? '条件に合う行はない' : '登録なし'}</p>`
+  }<div class="row">${btn('rowAdd', `${label}を追加`, { arg: `${path}|${spec || path}` })}${found.length > PAGE ? html`<span>${pg * PAGE + 1}〜${Math.min(found.length, (pg + 1) * PAGE)}行／${found.length}行</span>${btn('page', '前', { arg: `${path}|${pg - 1}`, off: pg === 0, cls: 'text' })}${btn('page', '次', { arg: `${path}|${pg + 1}`, off: (pg + 1) * PAGE >= found.length, cls: 'text' })}` : ''}</div></div>`;
 };
 // 識別値・切戻し・申告は、入力したときの対象版を一緒に残す
 const madeAt = (v) => {
@@ -751,4 +772,3 @@ const editors = (...ks) =>
     ),
     { cls: 'data' },
   );
-

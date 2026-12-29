@@ -79,3 +79,28 @@ dialog{border:0;border-radius:16px;padding:22px 24px;max-width:min(92vw,560px);w
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media print{@page{size:A4;margin:15mm}body{background:#fff;font-size:10.5pt}.top,nav,.noprint,.head,.toast,.scrim{display:none!important}#app,main{display:block;padding:0;max-width:none}.paper{border:0;padding:0 1px;max-width:none;display:block}.paper>*{margin-bottom:8pt}.paper h2,.paper h3{break-after:avoid}.paper tr{break-inside:avoid}.paper th{-webkit-print-color-adjust:exact;print-color-adjust:exact}main:not(:has(.paper))>*{break-inside:avoid;margin-bottom:12pt}}
 th{position:relative}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-100px;z-index:50;background:#fff;color:var(--pri);padding:8px 16px;border-radius:8px;font-weight:700}.skip:focus{top:8px}
+.sort{background:none;padding:0;min-height:24px;font-size:13px;color:inherit;border-radius:4px}.sort i{font-style:normal;margin-left:3px}
+.sortbar{max-width:420px}.search label{flex:1 1 220px;max-width:420px}
+.pickf{display:inline-flex;align-items:center;min-height:32px;min-width:28px;cursor:pointer}.finds td .pickf{display:flex}
+.flow{display:flex;flex-wrap:wrap;gap:8px 16px;list-style:decimal inside;padding:0}.flow li{display:grid;justify-items:start;gap:2px}.flow .fin small{color:var(--ok);font-weight:600}
+.pv,.more{display:none}
+@media screen and (max-width:700px){
+.tracked .more{display:inline-block;justify-self:end;min-height:32px;padding-block:3px}
+.tracked tr{display:grid!important;grid-template-columns:76px minmax(0,1fr);gap:0 8px}.tracked td{display:block!important;padding:0}.tracked td::before{display:none}
+.tracked td:nth-child(2){display:grid!important;grid-template-columns:minmax(0,1fr)}.tracked td>*{grid-column:1!important}.tracked b{font-size:14px;line-height:1.5}
+.tracked tr:not(.open) td:nth-child(n+3),.tracked tr:not(.open) td:nth-child(2)>:not(b):not(.more),.tracked tr:not(.open) td:first-child>small{display:none!important}
+.tracked tr.open td:nth-child(n+3){display:block!important;grid-column:1/-1;padding-top:6px}.tracked tr.open td:nth-child(3)::before{display:block;content:'是正'}
+/* 2列の表は「名前: 値」の1組にする */
+.paper table.stack:has(thead th:nth-child(2):last-child) tbody td{display:inline;padding:0}.paper table.stack:has(thead th:nth-child(2):last-child) td::before{content:none}.paper table.stack:has(thead th:nth-child(2):last-child) td:first-child{font-weight:600}.paper table.stack:has(thead th:nth-child(2):last-child) td:first-child:not(:empty)::after{content:': '}.paper table.stack:has(thead th:nth-child(2):last-child) tbody tr{padding:6px 8px}
+}
+/* 指摘一覧の印刷。入力欄は出さず、値を文字で出す */
+@media print{
+.skip{display:none}.sort i,.pickf,.more{display:none!important}.sort{padding:0;font-weight:600}
+main:has(.finds.tracked)>*{break-inside:auto}main:has(.finds.tracked) .card{padding:0;border:0;display:block}.stats{margin-bottom:6pt}.stat{padding:4px 8px}.stat strong{font-size:16pt}
+.finds.tracked{display:table;table-layout:fixed;font-size:8pt;line-height:1.4}.finds.tracked thead{display:table-header-group}.finds.tracked tbody{display:table-row-group}.finds.tracked tr{display:table-row;break-inside:avoid}
+.finds.tracked th{display:table-cell;font-size:8pt;padding:3px 4px}.finds.tracked td{display:table-cell;padding:3px 4px;border-bottom:1px solid var(--line)}.finds.tracked td::before{content:none}
+.finds.tracked th:nth-child(1){width:12%}.finds.tracked th:nth-child(2){width:46%}.finds.tracked th:nth-child(3){width:26%}.finds.tracked th:nth-child(4){width:16%}
+.finds.tracked small{font-size:7.5pt;line-height:1.35}.finds.tracked .sev{min-width:0;font-size:8pt;padding:0 4px;border:1px solid #555;-webkit-print-color-adjust:exact;print-color-adjust:exact}.finds.tracked .q{margin:0;padding:0;background:none}
+.track{display:block;min-width:0}.track>:not(.pv){display:none!important}.track>.pv{display:block}.pv dt{float:left;clear:left;margin-right:4px}.pv dd{margin:0}
+}

@@ -430,6 +430,7 @@ const ACT = {
         findingStatus: Object.fromEntries(Object.entries(st).filter(([k]) => !drop.has(k))),
         aiFindings: [...all.filter((f) => f.generatedBy !== by), ...judged, ...add],
         aiBrief: brief,
+        aiReports: AI.withRecord(p, j),
       },
       `AIの所見 ${add.length}件を候補として取り込んだ。${judged.length > held ? `採否を決めた ${judged.length - held}件は残した。` : ''}${held ? `一部の分析が失敗しているため、未判断の ${held}件も残した。` : ''}${drop.size ? `未判断だった ${drop.size}件は入れ替えた。` : ''}`,
     );

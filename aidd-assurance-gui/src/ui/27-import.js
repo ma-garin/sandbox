@@ -69,7 +69,7 @@ const importBody = (x, i) => {
     return html`<p>${j.brief?.headline || '要約なし'}</p><p class="meta">${j.generatedBy}　${j.model || ''}　${j.generatedAt || ''}　案件 ${j.projectId || '不明'}　所見 ${j.findings.length}件</p>${table(
       ['重大度', '所見', '根拠'],
       j.findings.map((f) => [sev(f.severity), f.title, f.evidence || 'なし']),
-    )}${aiRan(j) ? html`<div class="row">${btn('impFind', '候補として取り込む', { arg: i, cls: 'filled' })}<small>人が採用するまで判定には影響しない。</small></div>` : html`<p>${chip('取り込まない', 'wait')}　AIを実行できていない出力のため、取り込む所見がない。${j.reason || ''}</p>`}`;
+    )}${aiWarnings(j)}${aiRan(j) ? html`<div class="row">${btn('impFind', '候補として取り込む', { arg: i, cls: 'filled' })}<small>人が採用するまで判定には影響しない。</small></div>` : html`<p>${chip('取り込まない', 'wait')}　AIを実行できていない出力のため、取り込む所見がない。${j.reason || ''}</p>`}`;
   }
   if (d.kind === 'junit') {
     const rows = IO.parseJunit(d.text, b);

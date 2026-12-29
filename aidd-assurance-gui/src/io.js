@@ -2200,7 +2200,7 @@ function readJson(name, text) {
   } catch (e) {
     throw new ImportError(`JSONとして読めない（${String(e.message).slice(0, 80)}）。`);
   }
-  if (j?.schema === 'aidd-findings/1') {
+  if (['aidd-findings/1', 'aidd-findings/2'].includes(j?.schema)) {
     if (
       !Array.isArray(j.findings) ||
       j.findings.some((f) => !f || typeof f !== 'object' || !has(f.title) || !['Critical', 'High', 'Medium', 'Low'].includes(f.severity))

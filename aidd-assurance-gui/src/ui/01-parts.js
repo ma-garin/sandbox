@@ -5,6 +5,7 @@ import * as PM from './lib/presets.js';
 import * as HIST from './mod/history.js';
 import * as EVD from './mod/evidence.js';
 import * as MTG from './mod/meeting.js';
+import * as AI from './mod/aifindings.js';
 import { makeSamples, emptyProject } from './samples.js';
 
 const CAT = JSON.parse(document.getElementById('catalog').textContent);

@@ -11,14 +11,14 @@ from dataclasses import dataclass
 from typing import Any
 
 from assurance import analyze, load_catalog
-from common.masking import Term, excluded_terms
+from common.masking import Term, excluded_terms, quoted_terms
 
 from .redact import has_secret, mask_data, mask_text, one_line
 
 Dict = dict[str, Any]
 AI_STATUS = "候補（AI）"
 CHIEF = "統括PMO"
-MIN_QUOTE = 6  # これより短い引用は、ほかの文にも出る一般の語なので伏せない
+MIN_SENTENCE = 6  # これより短い文は、ほかの文にも出る一般の語なので伏せない
 _FINDING_FIELDS = ("key", "severity", "title", "target", "evidence", "action", "owner", "status", "feature")
 
 
@@ -98,13 +98,12 @@ def secret_id_note(project: Dict) -> str | None:
 
 def _send_terms(project: Dict, items: tuple[str, ...], roles: Iterable[str], findings: list[Dict]) -> tuple[str, ...]:
     """送信だけで伏せる語。要求本文を送らないときは、文の一部と、所見が引用した部分も含める。"""
-    terms: tuple[str, ...] = excluded_terms(project, items, keep=roles)
+    terms: tuple[str, ...] = (*excluded_terms(project, items, keep=roles), *quoted_terms(project, items, findings))
     if "要求本文" not in items:
         return terms
     texts = [str(r.get("text") or "") for r in project.get("requirements") or [] if isinstance(r, dict)]
     parts = {s.strip() for t in texts for s in re.split(r"[。\n]", t)}
-    parts |= {q for f in findings for q in re.findall(r"「([^」]+)」", str(f.get("evidence"))) if any(q in t for t in texts)}
-    return (*terms, *(Term(p) for p in sorted(parts, key=len, reverse=True) if len(p) >= MIN_QUOTE))
+    return (*terms, *(Term(p) for p in sorted(parts, key=len, reverse=True) if len(p) >= MIN_SENTENCE))
 
 
 class Case:

@@ -47,11 +47,17 @@ export const parallel = (n) => (BROWSER === 'firefox' ? 1 : n);
 /** PDF を書き出せるのは chromium だけ。NO_PDF=1 で、書き出せないブラウザの確かめ方を chromium でも試せる */
 const PDF = BROWSER === 'chromium' && !process.env.NO_PDF;
 const PRINT = { width: 680, height: 1009 }; // A4 から余白15mmを除いた 180×267mm
+/** 中身の高さ。印刷用の表示に変わると画面を描き直すので、高さが0.5秒変わらなくなるまで待つ */
+const settledHeight = () => new Promise((done) => {
+  let last = -1; let same = 0;
+  const look = () => { const h = document.documentElement.scrollHeight; same = h === last ? same + 1 : 0; last = h; if (same >= 5) done(h); else setTimeout(look, 100); };
+  look();
+});
 /** 印刷用の表示を A4 の幅で作り、f を実行して元の表示に戻す */
 async function inPrint(page, f) {
   const before = page.viewportSize();
   await page.setViewportSize(PRINT); await page.emulateMedia({ media: 'print' });
-  try { return await f(await page.evaluate(() => document.documentElement.scrollHeight)); } finally { await page.emulateMedia({ media: 'screen' }); await page.setViewportSize(before); }
+  try { return await f(await page.evaluate(settledHeight)); } finally { await page.emulateMedia({ media: 'screen' }); await page.setViewportSize(before); }
 }
 /** 印刷したときのページ数。PDF を書き出せないブラウザは、印刷用の表示の高さを用紙の高さで割る */
 export async function printedPages(page) {

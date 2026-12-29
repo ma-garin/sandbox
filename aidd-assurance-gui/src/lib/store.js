@@ -368,7 +368,11 @@ export function createStore({ key, name, onStatus = () => {} }) {
     }
     try {
       const s = (await open()).transaction('items', 'readonly').objectStore('items');
-      used += (await wait(s.getAll())).reduce((n, x) => n + new Blob([x]).size, 0);
+      const keys = await wait(s.getAllKeys());
+      // 自分で書いたか読んだ案件は、長さを覚えている。文字は1字2バイトで数える
+      const len = await Promise.all(keys.map(async (k) => sizes.get(k) ?? (await wait(s.get(k))).length));
+      keys.forEach((k, x) => sizes.set(k, len[x]));
+      used += len.reduce((n, x) => n + x * 2, 0);
     } catch {
       /* 使えない保存先は数えない */
     }

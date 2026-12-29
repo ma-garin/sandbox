@@ -655,7 +655,7 @@ export function renderReport(kind, p, r, now, cases = []) {
   const [top, ...parts] = split(compose(kind, p, r, now));
   const chosen = chaptersOf(kind, p, r, now)
     .filter((c) => c.on !== false)
-    .map((c) => `${parts.find((x) => heading(x) === c.id).trimEnd()}\n`);
+    .map((c) => parts.find((x) => heading(x) === c.id).trimEnd());
   const cover = s.cover
     ? [
         `# ${REPORTS[kind]}`,
@@ -673,7 +673,7 @@ export function renderReport(kind, p, r, now, cases = []) {
         '',
       ].join('\n\n')
     : '';
-  const md = `${cover}${[top.trimEnd(), ...chosen].join('\n\n').trimEnd()}\n`.replace(/\|\n\n(?=\|)/g, '|\n');
+  const md = `${cover}${[top.trimEnd(), ...chosen].join('\n\n')}\n`;
   if (s.lang !== 'en') return { text: md, missing: [] };
   const en = toEnglish(md, userStrings(p, cases));
   const note = 'Text entered by users is left in the original language.';

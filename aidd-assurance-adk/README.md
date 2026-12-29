@@ -94,7 +94,7 @@ AIの文は改行を除いて「AIの回答:」などの印を付け、末尾に
 | ファイル | 内容 |
 |---|---|
 | `report.md` | 判定処理の勧告、AIの要約、AIの所見、判定処理の所見、確認できていない事項、除外と警告。ブラウザ版で変えたしきい値と、未確認の一覧も載せる |
-| `findings.json` | 所見データ。`format` は `aidd-findings/2`（従来の読み手のため `schema` は `aidd-findings/1`）。対象版、入力と指示文のハッシュ、モデルの版、費用の内訳を持つ。`status` と `state` は同じ値で、`done`・`partial`・`aborted`・`no-ai`・`failed` のどれか。`excludedItems` は根拠を照合できずに除いた所見と決裁事項（`source` 担当、`title` 件名、`reason` 理由）、`excluded` はその件数。 |
+| `findings.json` | 所見データ。`format` は `aidd-findings/2`（従来の読み手のため `schema` は `aidd-findings/1`）。対象版、入力と指示文のハッシュ、モデルの版、費用の内訳を持つ。`status` と `state` は同じ値で、`done`・`partial`・`aborted`・`no-ai`・`failed` のどれか。`excludedItems` は根拠を照合できずに除いた所見と決裁事項（`source` 担当、`reason` 理由。AIが書いた件名は入れない）、`excluded` はその件数。 |
 
 受渡しファイルを渡すか `--one-file` を付けると、2つをまとめた `<案件ID>_<版>_adk-result.json` になる。
 同じ案件の前回の出力は、作った日時を付けた名前（`report-20260406120000.md` など）に変えて残す。出力先にほかの案件の出力があるときは、上書きせずに終わる。

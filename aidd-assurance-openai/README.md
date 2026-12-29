@@ -85,7 +85,7 @@ python -m pmo_agents eval                                       # AIの所見の
 ## 出力と記録
 
 - `<案件ID>-report.md`: 報告書。1章が判定処理の値、2章と3章がAIの文。4章に未確認の事項、5章に失敗した担当・除外件数・警告、6章に判定処理の値の再掲を書く。ブラウザ版で変えたしきい値と、未確認の一覧も載せる。
-- `<案件ID>-findings-openai.json`: 所見データ。`format` は `aidd-findings/2`（従来の読み手のため `schema` は `aidd-findings/1`）。対象版、入力と指示文のハッシュ、モデル、費用の内訳を持つ。`status` と `state` は同じ値で、`done`・`partial`・`aborted`・`no-ai`・`failed` のどれか。`excludedItems` は根拠を照合できずに除いた所見と決裁事項（`source` 担当、`title` 件名、`reason` 理由）、`excluded` はその件数。ブラウザ版で読み込むと所見が候補として並び、人が採否を決める。
+- `<案件ID>-findings-openai.json`: 所見データ。`format` は `aidd-findings/2`（従来の読み手のため `schema` は `aidd-findings/1`）。対象版、入力と指示文のハッシュ、モデル、費用の内訳を持つ。`status` と `state` は同じ値で、`done`・`partial`・`aborted`・`no-ai`・`failed` のどれか。`excludedItems` は根拠を照合できずに除いた所見と決裁事項（`source` 担当、`reason` 理由。AIが書いた件名は入れない）、`excluded` はその件数。ブラウザ版で読み込むと所見が候補として並び、人が採否を決める。
 - 受渡しファイルを渡すか `--one-file` を付けると、報告書と所見データを1つの `…_openai-result.json` にする。
 - 同じ案件の前回の出力は、書いた日時を付けた名前に変えて残す。
 - 出力先の隣の `<出力先の名前>-log/`（出力先が `out` なら `out-log/`、`PMO_LOG_DIR` で変更）に、1実行1件の実行記録を残す。開始と終了、担当別の時間、再試行、失敗の種類、道具の名前、`ask` の質問と回答を書く。鍵と伏せる語は除き、要求の本文と道具の返却内容は書かない。自動では消えない。

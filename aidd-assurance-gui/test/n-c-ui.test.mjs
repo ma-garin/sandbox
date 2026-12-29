@@ -222,6 +222,7 @@ test('N14: N15: N20: N23: 幅360〜1440pxで、足した画面が横にはみ出
       await page.locator('#redo').click();
       await go('findings');
       await main.locator('[data-evadd]').first().setInputFiles(file(`${'long-name'.repeat(12)}.txt`, 'abc'));
+      if (width < 700) await main.locator('tr', { has: page.locator('.ev1') }).first().getByRole('button', { name: /を開く$/ }).click(); // 狭い幅では行を開くと証跡が見える
       await main.locator('.ev1').first().waitFor();
       for (const v of ['dash', 'findings', 'audit', 'gates', 'history', 'evidence', 'meeting']) {
         await go(v);

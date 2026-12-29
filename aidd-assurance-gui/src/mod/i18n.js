@@ -2890,10 +2890,7 @@ export const PAIRS = [
   ['番号のない版', 'a version without a number'],
   ['日時は未入力', 'date and time not entered'],
   ['ツールの版', 'Tool version'],
-  [
-    '比較の相手: {0}（{1} 保存、基準日 {2}、対象版 {3}）。',
-    'Compared with: {0} (saved {1}, reference date {2}, target version {3}).',
-  ],
+  ['比較の相手: {0}（{1} 保存、基準日 {2}、対象版 {3}）。', 'Compared with: {0} (saved {1}, reference date {2}, target version {3}).'],
   ['新規の指摘', 'New findings'],
   ['解消した指摘', 'Resolved findings'],
   ['継続中の指摘', 'Continuing findings'],

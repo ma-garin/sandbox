@@ -276,7 +276,10 @@ export function parseXls(bytes) {
         name,
         rows,
         nos,
-        hidden: { rows: nos.filter((n) => hiddenRows.has(n)), cols: [...hiddenCols].sort((a, c) => a - c).filter((j) => rows.some((x) => has(x[j]))) },
+        hidden: {
+          rows: nos.filter((n) => hiddenRows.has(n)),
+          cols: [...hiddenCols].sort((a, c) => a - c).filter((j) => rows.some((x) => has(x[j]))),
+        },
       };
     })
     .filter((s) => s.rows.length);

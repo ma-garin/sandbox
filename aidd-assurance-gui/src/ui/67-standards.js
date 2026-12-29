@@ -9,17 +9,17 @@ V.standards = () => {
   return html`${card('この対応表について', html`<p>${STD.disclaimer}</p><p>${STD.asOf}</p>`)}${out.map((f) =>
     card(
       f.name,
-      table(
+      html`<p><small>${f.source.version}　公表 ${f.source.published}　確かめた日 ${f.source.checked}　参照先: ${f.source.urls.map((u) => html`<a href="${u}">${new URL(u).hostname}</a> `)}</small></p>${table(
         ['項目', '判定', '判定に使う記録', '確認記録・対象外'],
         f.items.map((i) => [
-          html`<b>${i.title}</b><small>${i.summary}</small>`,
+          html`<b>${i.title}</b><small>${i.summary}</small>${i.applies ? html`<small>適用: ${i.applies}</small>` : ''}<small>${i.unverified}</small>`,
           chip(i.state, STD_TONE[i.state]),
           i.state === '対象外'
             ? `理由: ${i.note.naReason}`
             : html`${i.basis.map((b) => html`<small>${b.name}: ${b.ok ? '記録あり' : '記録なし・不成立'}</small>`)}`,
           form1(i),
         ]),
-      ),
+      )}`,
       { lead: STDMOD.STATES.map((s) => `${s} ${f.items.filter((i) => i.state === s).length}件`).join('　') },
     ),
   )}`;

@@ -1,32 +1,32 @@
 {
- "asOf": "2026年10月時点の知識に基づいて作成。公表されている最新の版・改正・適用時期は確かめていないため、使う前に原典で確認する。",
+ "asOf": "2026年12月時点（2026年12月29日）に、公開情報の検索結果の抜粋で版・公表日・条の題名・適用時期を確かめた。接続の制限で原典の本文は開けず、要約と本文の照合はしていない。使う前に原典で確認する。",
  "disclaimer": "この対応表は、案件の記録の有無を項目に当てはめたもので、法的な適合を保証しない。条文の原文は載せず、要約は本ツールの言葉。",
  "frameworks": [
-  {"id": "jp", "name": "AI事業者ガイドライン 共通の指針", "items": [
-   {"id": "jp-1", "title": "人間中心", "summary": "人の尊厳と自律を損なわず、最後の判断を人が持つ。", "checks": ["decision"]},
-   {"id": "jp-2", "title": "安全性", "summary": "生命・身体・財産などへの危害を防ぐ。", "checks": ["tests", "denial"]},
-   {"id": "jp-3", "title": "公平性", "summary": "不当な偏りや差別を生まないようにする。", "checks": ["record"]},
-   {"id": "jp-4", "title": "プライバシー保護", "summary": "個人情報と私生活を守る。", "checks": ["policy", "runs"]},
-   {"id": "jp-5", "title": "セキュリティ確保", "summary": "不正な操作を防ぎ、防げることを確かめる。", "checks": ["denial"]},
-   {"id": "jp-6", "title": "透明性", "summary": "何にどうAIを使ったかを後から説明できる。", "checks": ["runs"]},
-   {"id": "jp-7", "title": "アカウンタビリティ", "summary": "責任者と決定の根拠を示せる。", "checks": ["decision", "baseline"]},
-   {"id": "jp-8", "title": "教育・リテラシー", "summary": "関わる人に必要な知識と力量を持たせる。", "checks": ["skills"]},
-   {"id": "jp-9", "title": "公正競争確保", "summary": "公正な競争の環境を損なわない。", "checks": ["record"]},
-   {"id": "jp-10", "title": "イノベーション", "summary": "連携や改善を通じて新しい価値につなげる。", "checks": ["record"]}
+  {"id": "jp", "name": "AI事業者ガイドライン 共通の指針", "source": {"version": "第1.2版", "published": "2026-03-31", "checked": "2026-12-29", "urls": ["https://www.soumu.go.jp/main_sosiki/kenkyu/ai_network/02ryutsu20_04000019.html", "https://www.meti.go.jp/shingikai/mono_info_service/ai_shakai_jisso/pdf/20260331_2.pdf"]}, "items": [
+   {"id": "jp-1", "title": "人間中心", "summary": "人の尊厳と自律を損なわず、最後の判断を人が持つ。", "checks": ["decision"], "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "jp-2", "title": "安全性", "summary": "生命・身体・財産などへの危害を防ぐ。", "checks": ["tests", "denial"], "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "jp-3", "title": "公平性", "summary": "不当な偏りや差別を生まないようにする。", "checks": ["record"], "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "jp-4", "title": "プライバシー保護", "summary": "個人情報と私生活を守る。", "checks": ["policy", "runs"], "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "jp-5", "title": "セキュリティ確保", "summary": "不正な操作を防ぎ、防げることを確かめる。", "checks": ["denial"], "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "jp-6", "title": "透明性", "summary": "何にどうAIを使ったかを後から説明できる。", "checks": ["runs"], "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "jp-7", "title": "アカウンタビリティ", "summary": "責任者と決定の根拠を示せる。", "checks": ["decision", "baseline"], "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "jp-8", "title": "教育・リテラシー", "summary": "関わる人に必要な知識と力量を持たせる。", "checks": ["skills"], "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "jp-9", "title": "公正競争確保", "summary": "公正な競争の環境を損なわない。", "checks": ["record"], "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "jp-10", "title": "イノベーション", "summary": "連携や改善を通じて新しい価値につなげる。", "checks": ["record"], "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"}
   ]},
-  {"id": "eu", "name": "EU AI Act 高リスクAIの主な要求", "items": [
-   {"id": "eu-9", "title": "第9条 リスク管理", "summary": "使う期間を通じてリスクを洗い出し、対策を続ける。", "checks": ["risks"]},
-   {"id": "eu-10", "title": "第10条 データとデータ管理", "summary": "学習・検証・試験のデータの質と偏りを管理する。", "checks": ["record"]},
-   {"id": "eu-11", "title": "第11条 技術文書", "summary": "適合を示せる技術文書を作り、最新に保つ。", "checks": ["spec", "record"]},
-   {"id": "eu-12", "title": "第12条 記録の保持", "summary": "動作の記録を自動で残せるようにする。", "checks": ["runs"]},
-   {"id": "eu-13", "title": "第13条 利用者（導入者）への情報提供", "summary": "使う側が出力を理解して正しく使える説明を付ける。", "checks": ["record"]},
-   {"id": "eu-14", "title": "第14条 人による監督", "summary": "人が監督し、止めたり覆したりできる。", "checks": ["review", "decision"]},
-   {"id": "eu-15", "title": "第15条 正確性・堅ろう性・サイバーセキュリティ", "summary": "用途に見合う正確さと壊れにくさ、攻撃への備えを持つ。", "checks": ["tests", "denial"]},
-   {"id": "eu-17", "title": "第17条 品質管理システム", "summary": "提供者が品質を管理する方針と手順を文書で持つ。", "checks": ["baseline", "record"]},
-   {"id": "eu-26", "title": "第26条 導入者の義務", "summary": "指示どおりに使い、力量のある人に監督させ、記録を保つ。", "checks": ["policy", "skills", "runs"]},
-   {"id": "eu-50", "title": "第50条 特定のAIの透明性", "summary": "AIとのやり取りや生成物であることを相手に分かるようにする。", "checks": ["record"]},
-   {"id": "eu-72", "title": "第72条 市販後の監視", "summary": "提供後の性能と問題を継続して集め、評価する。", "checks": ["record"]},
-   {"id": "eu-73", "title": "第73条 重大な事故の報告", "summary": "重大な事故を当局へ報告する手順を持つ。", "checks": ["record"]}
+  {"id": "eu", "name": "EU AI Act 高リスクAIの主な要求", "source": {"version": "規則(EU) 2024/1689（規則(EU) 2026/1744 で改正、2026-07-27の統合版）", "published": "2024-07-12", "amended": "2026-07-24", "checked": "2026-12-29", "urls": ["https://eur-lex.europa.eu/eli/reg/2024/1689", "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32026R1744", "https://ai-act-service-desk.ec.europa.eu/en/ai-act-explorer"]}, "items": [
+   {"id": "eu-9", "title": "第9条 リスク管理", "summary": "使う期間を通じてリスクを洗い出し、対策を続ける。", "checks": ["risks"], "applies": "附属書IIIの高リスクは2027-12-02、附属書Iの製品に組み込むものは2028-08-02", "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "eu-10", "title": "第10条 データとデータ管理", "summary": "学習・検証・試験のデータの質と偏りを管理する。", "checks": ["record"], "applies": "附属書IIIの高リスクは2027-12-02、附属書Iの製品に組み込むものは2028-08-02", "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "eu-11", "title": "第11条 技術文書", "summary": "適合を示せる技術文書を作り、最新に保つ。", "checks": ["spec", "record"], "applies": "附属書IIIの高リスクは2027-12-02、附属書Iの製品に組み込むものは2028-08-02", "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "eu-12", "title": "第12条 記録の保持", "summary": "動作の記録を自動で残せるようにする。", "checks": ["runs"], "applies": "附属書IIIの高リスクは2027-12-02、附属書Iの製品に組み込むものは2028-08-02", "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "eu-13", "title": "第13条 透明性と導入者への情報提供", "summary": "使う側が出力を理解して正しく使える説明を付ける。", "checks": ["record"], "applies": "附属書IIIの高リスクは2027-12-02、附属書Iの製品に組み込むものは2028-08-02", "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "eu-14", "title": "第14条 人による監督", "summary": "人が監督し、止めたり覆したりできる。", "checks": ["review", "decision"], "applies": "附属書IIIの高リスクは2027-12-02、附属書Iの製品に組み込むものは2028-08-02", "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "eu-15", "title": "第15条 正確性・堅ろう性・サイバーセキュリティ", "summary": "用途に見合う正確さと壊れにくさ、攻撃への備えを持つ。", "checks": ["tests", "denial"], "applies": "附属書IIIの高リスクは2027-12-02、附属書Iの製品に組み込むものは2028-08-02", "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "eu-17", "title": "第17条 品質管理システム", "summary": "提供者が品質を管理する方針と手順を文書で持つ。", "checks": ["baseline", "record"], "applies": "附属書IIIの高リスクは2027-12-02、附属書Iの製品に組み込むものは2028-08-02", "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "eu-26", "title": "第26条 導入者の義務", "summary": "指示どおりに使い、力量のある人に監督させ、記録を保つ。", "checks": ["policy", "skills", "runs"], "applies": "附属書IIIの高リスクは2027-12-02、附属書Iの製品に組み込むものは2028-08-02", "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "eu-50", "title": "第50条 特定のAIの透明性", "summary": "AIとのやり取りや生成物であることを相手に分かるようにする。", "checks": ["record"], "applies": "2026-08-02（第50条2項は、それより前に市場に出た生成AIのみ2026-12-02まで猶予）", "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "eu-72", "title": "第72条 市販後の監視", "summary": "提供後の性能と問題を継続して集め、評価する。", "checks": ["record"], "applies": "一般の適用日は2026-08-02。高リスクの義務の延期が及ぶかは未確認", "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"},
+   {"id": "eu-73", "title": "第73条 重大な事故の報告", "summary": "重大な事故を当局へ報告する手順を持つ。", "checks": ["record"], "applies": "一般の適用日は2026-08-02。高リスクの義務の延期が及ぶかは未確認", "unverified": "原典の本文は未確認（題名は検索結果の抜粋で照合）"}
   ]}
  ]
 }

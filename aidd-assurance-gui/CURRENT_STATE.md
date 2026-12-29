@@ -18,8 +18,8 @@ aidd-assurance-gui（AI開発 品質保証PMO ブラウザ版）
 - 依存部品の固定と検査、欠陥注入の分割実行、判定の突き合わせ、自己照合に入れる再現試験と切戻しなどの記録
 
 ## 試験の結果
-- 全試験1,109件と速さの試験3件がすべて合格（GitHub Actions。Chromium・Firefox・WebKit の Linux、Chromium・WebKit の macOS、Chromium の Windows）
-- 判定処理への欠陥注入576件: 検出574、等価2、未検出0（`quality/mutation.json`）
+- 全試験1,115件と速さの試験3件がすべて合格（GitHub Actions。Chromium・Firefox・WebKit の Linux、Chromium・WebKit の macOS、Chromium の Windows）
+- 判定処理への欠陥注入586件: 検出584、等価2、未検出0（`quality/mutation.json`）
 - JavaScript版とPython版の判定の突き合わせ: 差なし（GitHub Actions の compare）
 - 自己照合（`quality/RESULT.md`）: 必須試験88/88。再現試験・依存部品・切戻しの3条件は成立。勧告は「出荷保留」（独立した審査、残留リスクの受容者と期限などの記録がないため）
 
@@ -34,7 +34,8 @@ aidd-assurance-gui（AI開発 品質保証PMO ブラウザ版）
 ## 次のタスク（最優先）
 1. 依頼者が `docs/CHECK.md` の手順で画面を操作し、要求（`quality/plan.json`、`quality/plan-add.json`、`quality/plan-3.json`）と合っているか確かめる
 2. 実案件の Excel・Word・課題管理ツールの書き出しを取り込み、列の対応付けを確かめる
-3. AI指針との対応表を原典と照合する
+3. OpenAI版とADK版を実APIで動かし、質・費用・時間を測って上限値を見直す（APIキーが要る）
+4. AI指針との対応表を原典と照合する
 
 ## 未解決の判断待ち事項
 - mainへの取込み（決裁者: 依頼者）

@@ -34,7 +34,7 @@ EXCLUDE = {"quality", "tests", "__pycache__", ".venv", "out", "out-log", "sbom"}
 def digest() -> str:
     """配布するソースの識別値。試験、記録、道具が作る「.」で始まるフォルダは含めない。"""
     files = sorted({p for pat in SOURCES for p in ROOT.rglob(pat) if not EXCLUDE & set(parts := p.relative_to(ROOT).parts)
-                    and not any(x.startswith(".") for x in parts)})
+                    and not any(x.startswith(".") for x in parts) and parts[0] != "samples"})  # samples は「samples」コマンドの出力
     h = hashlib.sha256()
     for p in files:
         h.update(str(p.relative_to(ROOT)).encode() + b"\0" + p.read_bytes() + b"\0")

@@ -1492,7 +1492,7 @@ export function analyze(raw, cat, extraCases = [], memo = null) {
 // 所見に、担当・期限・却下などの処理状況を付ける。処理状況の記録がない所見は、内容が同じ間は前の行を使う
 function withStatus(p, all) {
   const st = p.findingStatus || {}; const plainRows = keep(p, '記録のない所見', null, () => new WeakMap());
-  const withKey = all.map((f) => { const k = findingKey(f); const basis = statusBasis(p, f); if (!st[k]) { const old = plainRows.get(f); if (old && old.basis === basis) return old; } const s = st[k] || {}; const row = { ...f, key: k, progress: s.status || '未対応', assignee: s.assignee || '', due: s.due || '', note: s.note || '', by: s.by || '', settled: settled(p, f), basis }; if (!st[k]) plainRows.set(f, row); return row; });
+  const withKey = all.map((f) => { const old = plainRows.get(f); const k = old ? old.key : findingKey(f); const basis = statusBasis(p, f); if (old && !st[k] && old.basis === basis) return old; const s = st[k] || {}; const row = { ...f, key: k, progress: s.status || '未対応', assignee: s.assignee || '', due: s.due || '', note: s.note || '', by: s.by || '', settled: settled(p, f), basis }; if (!st[k]) plainRows.set(f, row); return row; });
   // AIの所見は人が採用するまで数えない。それ以外は、理由と判断者のある却下・解消だけを外す
   const active = withKey.filter((f) => (f.status === '候補（AI）' ? f.progress === '採用' : !f.settled));
   return { withKey, active, counts: countSeverity(active) };

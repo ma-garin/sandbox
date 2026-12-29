@@ -33,12 +33,21 @@ const portfolioOf = (l) => {
   if (!folio || folio.l.length !== l.length || folio.l.some((p, i) => p !== l[i])) folio = { l, res: E.portfolio(l, CAT) };
   return folio.res;
 };
-// 変わっていない一覧は、調べ直さない
+// 変わっていない一覧と行は、調べ直さない
 const checked = new WeakSet();
+const checkedRows = new Map();
+const newRows = (k, l) => {
+  if (!checkedRows.has(k)) checkedRows.set(k, new WeakSet());
+  return l.filter((x) => !isObject(x) || !checkedRows.get(k).has(x));
+};
 const isObject = (v) => v !== null && typeof v === 'object';
 const checkShapes = (p) => {
   if (!isObject(p) || Array.isArray(p)) return IO.checkProject(p);
-  IO.checkProject(Object.fromEntries(Object.entries(p).filter(([k, v]) => k === 'project' || !isObject(v) || !checked.has(v))));
+  const news = Object.entries(p)
+    .filter(([k, v]) => k === 'project' || !isObject(v) || !checked.has(v))
+    .map(([k, v]) => [k, Array.isArray(v) ? newRows(k, v) : v]);
+  IO.checkProject(Object.fromEntries(news));
+  for (const [k, v] of news) if (Array.isArray(v)) for (const x of v) if (isObject(x)) checkedRows.get(k).add(x);
   for (const v of Object.values(p)) if (isObject(v)) checked.add(v);
   return p;
 };

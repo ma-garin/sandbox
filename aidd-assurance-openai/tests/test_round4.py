@@ -139,13 +139,13 @@ def test_settled_findings_are_left_out(cli: Cli, tmp_path: Path) -> None:
 
 def test_status_tells_that_ai_did_not_run(cli: Cli, lib: Path) -> None:
     data = cli("analyze", lib).data
-    assert (data["status"], data["findings"], data["brief"]) == ("キー未設定", [], None)
+    assert (data["status"], data["findings"], data["brief"]) == ("no-ai", [], None)
 
 
 def test_status_tells_that_ai_failed(online: MockOpenAI, cli: Cli, lib: Path) -> None:
     online.script = lambda _call: Reply(status=500)
     data = cli("analyze", lib).data
-    assert (data["status"], data["findings"], data["brief"]) == ("失敗", [], None)
+    assert (data["status"], data["findings"], data["brief"]) == ("failed", [], None)
 
 
 # ---- 前回の出力 ----

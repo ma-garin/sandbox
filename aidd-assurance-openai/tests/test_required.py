@@ -409,7 +409,7 @@ def assert_stopped(result: Outcome, reason: str) -> None:
     assert_judgement_of_lib(result)
     assert reason in result.section(5)
     assert "中断し" in result.section(5)
-    assert result.data["status"] == "上限到達"
+    assert result.data["status"] == "aborted"
     assert result.data["findings"] == []
     assert result.data["brief"] is None
 

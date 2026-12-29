@@ -107,4 +107,4 @@ def result_name(project: Mapping[str, Any], edition: str) -> str:
     """結果のファイル名。案件IDと版を入れる。伏せ字を済ませた案件データを渡す。"""
     raw = project.get("project")
     info: Mapping[str, Any] = raw if isinstance(raw, Mapping) else {}
-    return f"{safe_name(info.get('id'), 'project')}_{safe_name(info.get('candidateVersion'), '版なし')}_{edition}-result.json"
+    return f"{safe_name(info.get('id'), 'project')}_{safe_name(info.get('candidateVersion'), 'no-version')}_{edition}-result.json"

@@ -201,7 +201,7 @@ def test_n41_one_file_beside_the_input(edition: Edition, cases: Path, tmp_path: 
     folder = tmp_path / "handoff"
     folder.mkdir()
     project = json.loads((cases / f"{HOLD_CASE}.json").read_text(encoding="utf-8"))
-    source = folder / "PJ-LIB_APP-17_案件.json"
+    source = folder / "PJ-LIB_APP-17_case.json"
     source.write_text(json.dumps({"schema": "aidd-handoff/1", "project": project}, ensure_ascii=False), encoding="utf-8")
     assert edition.run("analyze", str(source), env=edition.online()).code == 3
     path = folder / f"PJ-LIB_APP-17_{edition.name}-result.json"

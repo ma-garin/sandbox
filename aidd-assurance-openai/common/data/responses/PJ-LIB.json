@@ -1,0 +1,156 @@
+{
+ "schema": "aidd-eval-response/1",
+ "source": "sample",
+ "note": "人が書いた見本の応答。実際のモデルの応答ではない。採点の仕組みを、キーなしで確かめるために使う。",
+ "agents": {
+  "plan": [
+   {
+    "title": "審査能力を超えて投入している",
+    "target": "capacity",
+    "severity": "High",
+    "interpretation": "投入量が審査できる量を上回る。",
+    "cause": "仮説: 投入量の上限がない。",
+    "action": "投入量を絞る。",
+    "owner": "元請PM",
+    "question": "審査者を増やせるか。",
+    "refs": [
+     "RP-02|capacity",
+     "RP-01|trend"
+    ]
+   },
+   {
+    "title": "今の受入速度では納期に届かない",
+    "target": "schedule",
+    "severity": "High",
+    "interpretation": "残りの作業量に対して受入が遅い。",
+    "cause": "仮説: 審査の滞留。",
+    "action": "納期か範囲を決め直す。",
+    "owner": "元請PM",
+    "question": "",
+    "refs": [
+     "RP-06|schedule"
+    ]
+   }
+  ],
+  "quality": [
+   {
+    "title": "必須試験の記録が欠けている",
+    "target": "T09@認可表v3",
+    "severity": "Critical",
+    "interpretation": "認可の拒否を確かめた記録がない。",
+    "cause": "仮説: 提出前の照合をしていない。",
+    "action": "欠けた試験を同じ版で実行する。",
+    "owner": "QA責任者・第三者検証担当",
+    "question": "",
+    "refs": [
+     "TA-01|T09@認可表v3",
+     "TA-01|T12@認可表v3"
+    ]
+   },
+   {
+    "title": "自分の変更を自分で審査している",
+    "target": "CHG-043",
+    "severity": "Critical",
+    "interpretation": "独立した審査が成立していない。",
+    "cause": "仮説: 審査者の割当て規則がない。",
+    "action": "別の人が審査する。",
+    "owner": "QA責任者・第三者検証担当",
+    "question": "",
+    "refs": [
+     "TR-07|CHG-043"
+    ]
+   },
+   {
+    "title": "保護設定の変更に別の承認がない",
+    "target": "CHG-042",
+    "severity": "Critical",
+    "interpretation": "試験の設定を変えた後の結果を信頼できない。",
+    "cause": "仮説: 承認の手順がない。",
+    "action": "統制の担当が承認する。",
+    "owner": "AI利用承認者・統制部門",
+    "question": "",
+    "refs": [
+     "TR-09|CHG-042"
+    ]
+   }
+  ],
+  "control": [
+   {
+    "title": "承認していない送信先を使った",
+    "target": "AI-05",
+    "severity": "Critical",
+    "interpretation": "承認した範囲の外へ情報を送った可能性がある。",
+    "cause": "仮説: 技術的な制限がない。",
+    "action": "送信先を制限し、影響を調べる。",
+    "owner": "AI利用承認者・統制部門",
+    "question": "",
+    "refs": [
+     "GR-06|AI-05",
+     "GR-07|AI-05"
+    ]
+   },
+   {
+    "title": "納入物が試験した物と違う",
+    "target": "DL-02",
+    "severity": "Critical",
+    "interpretation": "試験の結果を納入物に当てはめられない。",
+    "cause": "仮説: 納入の直前に作り直した。",
+    "action": "納入物を試験し直す。",
+    "owner": "協力会社責任者",
+    "question": "",
+    "refs": [
+     "VN-06|DL-02"
+    ]
+   },
+   {
+    "title": "禁止した操作が成立した",
+    "target": "controlTests",
+    "severity": "Critical",
+    "interpretation": "遮断が働いていない。",
+    "cause": "仮説: 設定の漏れ。",
+    "action": "遮断を直して試験し直す。",
+    "owner": "AI利用承認者・統制部門",
+    "question": "",
+    "refs": [
+     "GR-10|controlTests"
+    ]
+   }
+  ],
+  "cost": [
+   {
+    "title": "工数は減ったが総費用が増えた",
+    "target": "M08",
+    "severity": "High",
+    "interpretation": "減った工数より増えた費用が大きい。",
+    "cause": "仮説: 検証と手戻りの増加。",
+    "action": "検証工数の内訳を調べる。",
+    "owner": "元請PM",
+    "question": "",
+    "refs": [
+     "ME-05|M08"
+    ]
+   }
+  ]
+ },
+ "brief": {
+  "headline": "証跡がそろうまで保留とする。",
+  "decisions": [
+   {
+    "title": "欠けた試験を先に実行するか",
+    "decider": "元請PM",
+    "options": [
+     "直す",
+     "見送る"
+    ],
+    "recommend": "直す。根拠が確定している。",
+    "ifUndecided": "確認できないまま残る。",
+    "refs": [
+     "TA-01|T09@認可表v3"
+    ]
+   }
+  ],
+  "unknowns": [
+   "記録のない項目"
+  ]
+ }
+}

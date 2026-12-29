@@ -1,0 +1,4 @@
+openai-agents==0.30.0
+openai==3.76.1
+httpx2==2.18.2
+pydantic==2.14.4

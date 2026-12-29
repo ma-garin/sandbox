@@ -1,0 +1,29 @@
+{
+  "version": "531069051869",
+  "at": "2026-12-29",
+  "tool": "tools/supply.py",
+  "exitCode": 0,
+  "locks": {
+    "requirements.lock": "45fe4e0c3d65a6f8b64184868e2f77b0fac80ce43293baf7fc5e089c16d2aaf1",
+    "requirements-dev.lock": "a43d3bcecbb536adcd1b4956d04415cf608496f6c0c2a97a9211e808500a88f8"
+  },
+  "components": 54,
+  "checks": {
+    "pinned": {
+      "state": "pass",
+      "note": "全部品に版とハッシュがある"
+    },
+    "vulnerabilities": {
+      "state": "pass",
+      "note": "54件に該当なし"
+    },
+    "licenses": {
+      "state": "pass",
+      "note": "54件に該当なし"
+    },
+    "sbom": {
+      "state": "pass",
+      "note": "54件を記載"
+    }
+  }
+}

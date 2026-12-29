@@ -1,0 +1,422 @@
+{
+  "redmine-ja-all.csv": {
+    "tables": [
+      {
+        "target": "defects",
+        "columns": {
+          "id": "#",
+          "title": "題名",
+          "severity": "優先度",
+          "status": "ステータス"
+        },
+        "count": 4,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "4",
+            "severity": "Critical",
+            "status": "open"
+          },
+          {
+            "id": "3",
+            "severity": "Low",
+            "status": "closed",
+            "closedAs": "却下"
+          },
+          {
+            "id": "2",
+            "severity": "Critical",
+            "status": "closed"
+          },
+          {
+            "id": "1",
+            "severity": "Medium",
+            "status": "open"
+          }
+        ]
+      },
+      {
+        "target": "requirements",
+        "columns": {
+          "id": "#",
+          "text": "題名",
+          "critical": "優先度"
+        },
+        "count": 2,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "6",
+            "critical": false
+          },
+          {
+            "id": "5",
+            "critical": true
+          }
+        ]
+      },
+      {
+        "target": "issues",
+        "columns": {
+          "id": "#",
+          "title": "題名",
+          "kind": "トラッカー",
+          "owner": "担当者",
+          "status": "ステータス",
+          "due": "期日"
+        },
+        "count": 1,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "7",
+            "status": "open",
+            "due": "2027-01-10"
+          }
+        ]
+      }
+    ]
+  },
+  "redmine-ja-default.csv": {
+    "tables": [
+      {
+        "target": "defects",
+        "columns": {
+          "id": "#",
+          "title": "題名",
+          "severity": "優先度",
+          "status": "ステータス"
+        },
+        "count": 2,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "4",
+            "severity": "Critical",
+            "status": "open"
+          },
+          {
+            "id": "1",
+            "status": "open"
+          }
+        ]
+      },
+      {
+        "target": "requirements",
+        "columns": {
+          "id": "#",
+          "text": "題名",
+          "critical": "優先度"
+        },
+        "count": 2,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "6",
+            "critical": false
+          },
+          {
+            "id": "5",
+            "critical": true
+          }
+        ]
+      },
+      {
+        "target": "issues",
+        "columns": {
+          "id": "#",
+          "title": "題名",
+          "kind": "トラッカー",
+          "owner": "担当者",
+          "status": "ステータス"
+        },
+        "count": 1,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "7",
+            "status": "open"
+          }
+        ]
+      }
+    ]
+  },
+  "redmine-en-all.csv": {
+    "tables": [
+      {
+        "target": "defects",
+        "columns": {
+          "id": "#",
+          "title": "Subject",
+          "severity": "Priority",
+          "status": "Status"
+        },
+        "count": 4,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "4",
+            "severity": "Critical",
+            "status": "open"
+          },
+          {
+            "id": "3",
+            "severity": "Low",
+            "status": "closed",
+            "closedAs": "却下"
+          },
+          {
+            "id": "2",
+            "severity": "Critical",
+            "status": "closed"
+          },
+          {
+            "id": "1",
+            "severity": "Medium",
+            "status": "open"
+          }
+        ]
+      },
+      {
+        "target": "requirements",
+        "columns": {
+          "id": "#",
+          "text": "Subject",
+          "critical": "Priority"
+        },
+        "count": 2,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "6",
+            "critical": false
+          },
+          {
+            "id": "5",
+            "critical": true
+          }
+        ]
+      },
+      {
+        "target": "issues",
+        "columns": {
+          "id": "#",
+          "title": "Subject",
+          "kind": "Tracker",
+          "owner": "Assignee",
+          "status": "Status",
+          "due": "Due date"
+        },
+        "count": 1,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "7",
+            "status": "open",
+            "due": "2027-01-10"
+          }
+        ]
+      }
+    ]
+  },
+  "redmine-en-default.csv": {
+    "tables": [
+      {
+        "target": "defects",
+        "columns": {
+          "id": "#",
+          "title": "Subject",
+          "severity": "Priority",
+          "status": "Status"
+        },
+        "count": 2,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "4",
+            "severity": "Critical",
+            "status": "open"
+          },
+          {
+            "id": "1",
+            "status": "open"
+          }
+        ]
+      },
+      {
+        "target": "requirements",
+        "columns": {
+          "id": "#",
+          "text": "Subject",
+          "critical": "Priority"
+        },
+        "count": 2,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "6",
+            "critical": false
+          },
+          {
+            "id": "5",
+            "critical": true
+          }
+        ]
+      },
+      {
+        "target": "issues",
+        "columns": {
+          "id": "#",
+          "title": "Subject",
+          "kind": "Tracker",
+          "owner": "Assignee",
+          "status": "Status"
+        },
+        "count": 1,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "7",
+            "status": "open"
+          }
+        ]
+      }
+    ]
+  },
+  "jira-bug-task-done.csv": {
+    "tables": [
+      {
+        "target": "defects",
+        "columns": {
+          "id": "Issue key",
+          "title": "Summary",
+          "severity": "Priority",
+          "status": "Status",
+          "closedAs": "Resolution"
+        },
+        "count": 1,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "ESA-8",
+            "severity": "Medium",
+            "status": "closed",
+            "closedAs": "修正"
+          }
+        ]
+      },
+      {
+        "target": "issues",
+        "columns": {
+          "id": "Issue key",
+          "title": "Summary",
+          "kind": "Issue Type",
+          "owner": "Assignee",
+          "due": "Due date",
+          "status": "Status"
+        },
+        "count": 6,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "ESA-6",
+            "status": "closed",
+            "due": "2025-08-23",
+            "kind": "Task"
+          }
+        ]
+      }
+    ]
+  },
+  "jira-story-task-epic.csv": {
+    "tables": [
+      {
+        "target": "requirements",
+        "columns": {
+          "id": "Issue key",
+          "text": "Summary",
+          "critical": "Priority"
+        },
+        "count": 15,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "KAN-1"
+          }
+        ]
+      },
+      {
+        "target": "issues",
+        "columns": {
+          "id": "Issue key",
+          "title": "Summary",
+          "kind": "Issue Type",
+          "owner": "Assignee",
+          "due": "Due date",
+          "status": "Status"
+        },
+        "count": 7,
+        "invalid": 0
+      }
+    ]
+  },
+  "testrail-run.csv": {
+    "tables": [
+      {
+        "target": "testResults",
+        "columns": {
+          "testId": "Case ID",
+          "runId": "Run ID",
+          "status": "Status",
+          "at": "Tested On"
+        },
+        "count": 26,
+        "invalid": 0,
+        "items": [
+          {
+            "testId": "C1365",
+            "runId": "R79",
+            "status": "pass",
+            "at": "2025-02-24"
+          }
+        ]
+      },
+      {
+        "target": "requiredTests",
+        "columns": {
+          "testId": "Case ID",
+          "title": "Title",
+          "critical": "Priority"
+        },
+        "count": 26,
+        "invalid": 0,
+        "items": [
+          {
+            "testId": "C1365",
+            "critical": false
+          }
+        ]
+      }
+    ]
+  },
+  "testrail-cases.csv": {
+    "tables": [
+      {
+        "target": "requiredTests",
+        "columns": {
+          "testId": "ID",
+          "title": "Title",
+          "critical": "Priority"
+        },
+        "count": 30,
+        "invalid": 0,
+        "items": [
+          {
+            "testId": "C2269",
+            "critical": true
+          }
+        ]
+      }
+    ]
+  }
+}

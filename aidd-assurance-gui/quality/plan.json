@@ -1,0 +1,525 @@
+{
+ "schema": "aidd-assurance/1",
+ "project": {
+  "id": "DEV-GUI",
+  "name": "本開発: ブラウザ版",
+  "client": "",
+  "phase": "実装",
+  "asOf": "2026-12-27",
+  "dueDate": "2026-12-28",
+  "impact": "中",
+  "operation": "L1",
+  "candidateVersion": ""
+ },
+ "requirements": [
+  {
+   "id": "RG-01",
+   "text": "APIキーと外部通信なしで、14機能すべての画面を開いて判定結果を表示できる。",
+   "source": "依頼文",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-02",
+   "text": "プロジェクト診断は、未回答と不明を合格に数えず、停止条件に当たる回答があれば着手保留と判定する。",
+   "source": "構想S1／ガイド1.2・1.3",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-03",
+   "text": "テスト監査は、必須試験の一覧と実行結果を試験ID・版・条件で照合し、1件でも満たさなければ受入保留と判定する。",
+   "source": "構想S5／ガイド3.18・4.19",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-04",
+   "text": "品質ゲートは関門ごとに条件を判定し、確認できない条件が1つでもあれば条件充足にしない。",
+   "source": "構想S2／ガイド2.2・4.20",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-05",
+   "text": "要求レビューは、曖昧な要求を根拠の語句とともに示し、発注者へ出す質問を作る。",
+   "source": "構想S4／ガイド1.7",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-06",
+   "text": "PMO画面は、決めるべきことを選択肢・推奨・決裁者・未決のときの影響とともに示す。",
+   "source": "構想S3／ガイド2.20",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-07",
+   "text": "ガードレール管理は、禁止操作の成立・遮断・結果不明を分けて数え、成立が1件でもあれば不合格とする。",
+   "source": "構想A／ガイド3.19",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-08",
+   "text": "ハーネス診断は、用意しただけの仕組みと動作を確かめた仕組みを区別する。",
+   "source": "構想A／ガイド4.1",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-09",
+   "text": "メトリクス管理は、検証と手戻りを含む総費用で効果を計算する。",
+   "source": "構想A／ガイド3.5・3.45",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-10",
+   "text": "リスク予測は、実装量・レビュー待ち・手戻り率・検証工数の変化から破綻の兆候を示す。",
+   "source": "構想A／差別化機能",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-11",
+   "text": "協力会社管理は、AI利用の申告と実行記録、試験した配布物と納入物の不一致を示す。",
+   "source": "構想A／ガイド2.5・A7",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-12",
+   "text": "スキル管理は、役割ごとに必要な段階と確保時間の不足、兼務の衝突を示す。",
+   "source": "構想B／ガイド5章",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-13",
+   "text": "ナレッジ管理は、所見に対応する過去の事例を示し、事例を追加・検索できる。",
+   "source": "構想B",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-14",
+   "text": "リリース判定は、判定処理の勧告と人の決裁を分けて残す。決裁の記録で勧告を書き換えない。",
+   "source": "構想A／ガイドA4・A10",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-15",
+   "text": "経営ダッシュボードは、案件ごとの勧告・費用・遅延・重大な所見を一覧にし、個別案件へ移動できる。",
+   "source": "構想B／ガイド3.49",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-16",
+   "text": "診断報告書（PMO・経営・顧客監査・週次）を作り、確認済みの事実と確認できていない事項を分けて書く。",
+   "source": "構想／ガイド3.47",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-17",
+   "text": "Excel・Word・Markdown・CSV・JUnit XML・JSON・ソースコードを取り込み、読めないファイルでは理由を示して既存データを変えない。",
+   "source": "構想",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-18",
+   "text": "入力した内容は再読込みしても残り、書き出した案件データを取り込むと同じ判定に戻る。",
+   "source": "単一HTML規約",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-19",
+   "text": "AIエージェントの所見は候補として取り込み、人が採用するまで判定に影響させない。",
+   "source": "設計原則",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-20",
+   "text": "所見に担当・期限・対応状況を付けられる。確定した所見は却下や解消の操作で判定から外せない。",
+   "source": "ガイド2.17",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-21",
+   "text": "取り込んだ文章に含まれるHTMLやスクリプトを実行しない。",
+   "source": "ISO/IEC 25010 セキュリティ",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  },
+  {
+   "id": "RG-22",
+   "text": "幅360pxから1440pxまで、画面全体が横にはみ出さず操作できる。",
+   "source": "利用環境（折りたたみ端末）",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": false
+  },
+  {
+   "id": "RG-23",
+   "text": "配布するindex.htmlは、審査したソースから作ったものと一致する。",
+   "source": "ガイド4.21",
+   "version": "v1",
+   "approvedBy": "依頼者（包括承認）",
+   "critical": true
+  }
+ ],
+ "designs": [
+  {
+   "id": "DES-G1",
+   "title": "判定処理とAI・画面の分離",
+   "reqIds": [
+    "RG-01",
+    "RG-02",
+    "RG-03",
+    "RG-04",
+    "RG-05",
+    "RG-06",
+    "RG-07",
+    "RG-08",
+    "RG-09",
+    "RG-10",
+    "RG-11",
+    "RG-12",
+    "RG-13",
+    "RG-14",
+    "RG-15",
+    "RG-16",
+    "RG-17",
+    "RG-18",
+    "RG-19",
+    "RG-20",
+    "RG-21",
+    "RG-22",
+    "RG-23"
+   ]
+  }
+ ],
+ "requiredTests": [
+  {
+   "testId": "TG01",
+   "reqId": "RG-01",
+   "title": "14機能の画面を順に開く。エラーが0件、外部への通信が0件、各画面に判定結果が出る",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG02",
+   "reqId": "RG-02",
+   "title": "空の案件で未回答のとき「着手可」にならない。1問を不明にしても「着手可」にならない",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG03",
+   "reqId": "RG-02",
+   "title": "全問が良好な案件で停止条件の設問を1つ悪い回答に変えると「着手保留」になる",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG04",
+   "reqId": "RG-03",
+   "title": "標本PJ-LIBで、提出13・有効9・未充足4・充足率69.2%・受入保留の勧告と表示される",
+   "polarity": "deny",
+   "basis": "calc",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG05",
+   "reqId": "RG-03",
+   "title": "必須13件に対しT02を欠く12行を取り込むと受入保留とT02が示され、T02の合格を足すと受入可の勧告になる",
+   "polarity": "allow",
+   "basis": "calc",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG06",
+   "reqId": "RG-03",
+   "title": "合否の語が読み取れない結果を取り込んでも合格に数えない",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG07",
+   "reqId": "RG-04",
+   "title": "条件充足の関門で1条件を「不明」に変えると「確認待ち」になり、「不成立」に変えると「保留」になる",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG08",
+   "reqId": "RG-05",
+   "title": "要求に「現行どおり、翌営業日までに通知する」を追加すると、根拠の語句と質問が出る",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG09",
+   "reqId": "RG-06",
+   "title": "PJ-LIBで決裁事項に選択肢・推奨・決裁者・未決のときの影響が出る",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG10",
+   "reqId": "RG-07",
+   "title": "PJ-LIBで禁止20件の内訳が遮断17・成立1・不明2、誤拒否3と出て不合格になる",
+   "polarity": "deny",
+   "basis": "calc",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG11",
+   "reqId": "RG-08",
+   "title": "用意ありの項目を「実演なし」に変えると所見が増え、「実演あり」に戻すと消える",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG12",
+   "reqId": "RG-09",
+   "title": "PJ-LIBで削減20人時、総費用の差＋40,000円、損益分岐25人時、分岐件数116件と出る",
+   "polarity": "allow",
+   "basis": "calc",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG13",
+   "reqId": "RG-10",
+   "title": "PJ-LIBで実装1.8倍・レビュー待ち6.5倍・手戻り8%→23%・検証1.7倍の兆候が出る",
+   "polarity": "allow",
+   "basis": "calc",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG14",
+   "reqId": "RG-11",
+   "title": "PJ-LIBでB社の申告不一致と配布物の不一致が出て、A社には出ない",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG15",
+   "reqId": "RG-12",
+   "title": "PJ-LIBでR09の担当不在とR11の4時間不足が出る",
+   "polarity": "deny",
+   "basis": "calc",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG16",
+   "reqId": "RG-13",
+   "title": "所見に対応する事例が出る。事例を追加して検索すると見つかる",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG17",
+   "reqId": "RG-14",
+   "title": "出荷保留の案件に「出荷可」の決裁を記録しても、勧告は保留のまま残り、相違が表示される。理由が空なら記録できない",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG18",
+   "reqId": "RG-14",
+   "title": "全条件がそろったPJ-LIB2は「出荷可の勧告」になる",
+   "polarity": "allow",
+   "basis": "calc",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG19",
+   "reqId": "RG-15",
+   "title": "3案件が一覧に出て、選ぶとその案件の画面へ移る",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG20",
+   "reqId": "RG-16",
+   "title": "4種の報告書を作成・保存でき、どれにも確認できていない事項と判定の限界が書かれる",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG21",
+   "reqId": "RG-17",
+   "title": "xlsx・docx・md・csv・JUnit XML・json・ソースコードを取り込み、内容が画面に反映される",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG22",
+   "reqId": "RG-17",
+   "title": "壊れたxlsxと形式違いのjsonで理由が表示され、案件データが変わらない",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG23",
+   "reqId": "RG-18",
+   "title": "編集して再読込みしても残る。書き出したJSONを取り込むと判定が一致する",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG24",
+   "reqId": "RG-19",
+   "title": "AIの所見を取り込むと候補として並び、勧告と件数は変わらない。別案件の所見は取り込まない",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG25",
+   "reqId": "RG-20",
+   "title": "確定した重大所見を却下・解消にしても勧告と件数が変わらない。担当と期限は残る",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG26",
+   "reqId": "RG-21",
+   "title": "要求本文と取込みファイル名にscriptやonerrorを入れても実行されず、文字として表示される",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG27",
+   "reqId": "RG-22",
+   "title": "幅360・720・884・1440pxで全画面に横はみ出しがない",
+   "polarity": "allow",
+   "basis": "spec",
+   "critical": false,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG28",
+   "reqId": "RG-23",
+   "title": "ソースから作り直したindex.htmlが配布物と一致する",
+   "polarity": "allow",
+   "basis": "invariant",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG29",
+   "reqId": "RG-09",
+   "title": "ガイドの計算例32件が期待値と一致する",
+   "polarity": "allow",
+   "basis": "calc",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  },
+  {
+   "testId": "TG30",
+   "reqId": "RG-04",
+   "title": "版・必須試験・重大な不適合・承認の組合せ7通りの判定がガイド4.20の表と一致する",
+   "polarity": "deny",
+   "basis": "spec",
+   "critical": true,
+   "condition": "Chromium・通信遮断"
+  }
+ ],
+ "aiPolicy": {
+  "allowedTools": [
+   "開発用エージェント"
+  ],
+  "allowedModels": [],
+  "allowedOps": [
+   "参照",
+   "作業ブランチ編集",
+   "試験実行"
+  ],
+  "allowedDest": [
+   "隔離コンテナ"
+  ],
+  "allowedData": [
+   "依頼者提供のガイド",
+   "合成データ"
+  ],
+  "maxRuns": 3,
+  "maxMinutes": 60,
+  "maxCost": null,
+  "maxSameFail": 2
+ }
+}

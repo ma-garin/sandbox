@@ -1,0 +1,384 @@
+{
+  "01_結合試験成績書.xlsx": {
+    "tables": [
+      {
+        "target": ""
+      },
+      {
+        "target": ""
+      },
+      {
+        "target": "testResults",
+        "columns": {
+          "testId": "項番",
+          "status": "実施結果 合否",
+          "at": "実施結果 実施日"
+        },
+        "count": 4,
+        "invalid": 0,
+        "items": [
+          {
+            "testId": "IT-001",
+            "status": "pass",
+            "at": "2026-12-03"
+          },
+          {
+            "testId": "IT-002",
+            "status": "fail"
+          },
+          {
+            "status": "unknown"
+          },
+          {
+            "status": "notrun"
+          }
+        ]
+      }
+    ]
+  },
+  "02_総合試験_小計あり.xlsx": {
+    "tables": [
+      {
+        "target": "testResults",
+        "columns": {
+          "testId": "試験番号",
+          "status": "結果",
+          "at": "実施日"
+        },
+        "count": 3,
+        "invalid": 0,
+        "items": [
+          {
+            "testId": "ST-001",
+            "at": "2026-12-05"
+          },
+          {
+            "status": "fail",
+            "at": "2026-12-05"
+          },
+          {
+            "at": "2026-12-06"
+          }
+        ]
+      }
+    ]
+  },
+  "03_課題と不具合_1シート.xlsx": {
+    "tables": [
+      {
+        "target": "issues",
+        "columns": {
+          "id": "課題番号",
+          "title": "課題",
+          "owner": "担当者",
+          "due": "期限",
+          "status": "状況"
+        },
+        "count": 2,
+        "invalid": 0,
+        "items": [
+          {
+            "due": "2027-01-15",
+            "status": "open"
+          },
+          {
+            "due": "2027-01-20",
+            "status": "closed"
+          }
+        ]
+      },
+      {
+        "target": "defects",
+        "columns": {
+          "id": "管理番号",
+          "title": "不具合内容",
+          "severity": "重大度",
+          "status": "状態"
+        },
+        "count": 3,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "B-01",
+            "severity": "Critical"
+          },
+          {
+            "severity": "Low",
+            "status": "closed"
+          },
+          {
+            "severity": "High"
+          }
+        ]
+      }
+    ]
+  },
+  "04_リスクと課題_横並び.xlsx": {
+    "tables": [
+      {
+        "target": "risks",
+        "columns": {
+          "id": "リスク番号",
+          "title": "リスク",
+          "probability": "発生確率",
+          "avoidable": "影響額（万円）"
+        },
+        "count": 2,
+        "invalid": 0,
+        "items": [
+          {
+            "probability": 30
+          }
+        ]
+      },
+      {
+        "target": "issues",
+        "columns": {
+          "id": "課題番号",
+          "title": "課題",
+          "owner": "担当者",
+          "due": "期限"
+        },
+        "count": 2,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "K-11",
+            "due": "2027-01-10"
+          }
+        ]
+      }
+    ]
+  },
+  "05_不具合_非表示あり.xlsx": {
+    "tables": [
+      {
+        "target": "defects",
+        "columns": {
+          "id": "不具合番号",
+          "title": "件名",
+          "severity": "重要度",
+          "status": "ステータス"
+        },
+        "count": 3,
+        "invalid": 0,
+        "items": [
+          {
+            "status": "closed"
+          },
+          {
+            "severity": "High",
+            "status": "open"
+          },
+          {
+            "closedAs": "却下"
+          }
+        ]
+      },
+      {
+        "target": ""
+      }
+    ]
+  },
+  "06_単体試験_月日だけ.xlsx": {
+    "tables": [
+      {
+        "target": "testResults",
+        "columns": {
+          "testId": "テストケースID",
+          "status": "テスト\n結果",
+          "at": "実施日"
+        },
+        "count": 3,
+        "invalid": 2,
+        "items": [
+          {
+            "status": "pass",
+            "at": ""
+          },
+          {
+            "status": "fail",
+            "at": ""
+          },
+          {
+            "at": "2026-12-29"
+          }
+        ]
+      }
+    ]
+  },
+  "07_再試験あり.xlsx": {
+    "tables": [
+      {
+        "target": "testResults",
+        "columns": {
+          "testId": "試験ID"
+        },
+        "count": 2,
+        "invalid": 0
+      }
+    ]
+  },
+  "08_機能要件一覧.xlsx": {
+    "tables": [
+      {
+        "target": "requirements",
+        "columns": {
+          "id": "要件ID",
+          "text": "要件内容",
+          "critical": "重要",
+          "approvedBy": "承認者",
+          "version": "版"
+        },
+        "count": 3,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "FR-01",
+            "critical": true
+          },
+          {
+            "critical": true
+          },
+          {
+            "critical": false
+          }
+        ]
+      }
+    ]
+  },
+  "09_変更管理台帳_見出しくり返し.xlsx": {
+    "tables": [
+      {
+        "target": "changes",
+        "columns": {
+          "id": "変更管理番号",
+          "title": "変更内容",
+          "author": "担当者",
+          "reviewer": "レビュー者",
+          "reqIds": "対応する要件ID"
+        },
+        "count": 3,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "CH-01"
+          },
+          {
+            "reqIds": [
+              "FR-02",
+              "FR-03"
+            ]
+          },
+          {
+            "id": "CH-03"
+          }
+        ]
+      }
+    ]
+  },
+  "10_試験項目書.xlsx": {
+    "tables": [
+      {
+        "target": "requiredTests",
+        "columns": {
+          "testId": "試験ID",
+          "title": "期待結果",
+          "reqId": "要件番号",
+          "critical": "重要度"
+        },
+        "count": 3,
+        "invalid": 0,
+        "items": [
+          {
+            "testId": "ST-11",
+            "critical": true
+          },
+          {
+            "critical": false
+          },
+          {
+            "reqId": "FR-03"
+          }
+        ]
+      }
+    ]
+  },
+  "11_判定の集計つき.xlsx": {
+    "tables": [
+      {
+        "target": "testResults",
+        "columns": {
+          "testId": "ケースID",
+          "condition": "条件",
+          "status": "判定",
+          "at": "実施日"
+        },
+        "count": 2,
+        "invalid": 0,
+        "items": [
+          {
+            "testId": "C-01",
+            "at": "2026-12-29"
+          },
+          {
+            "at": "2026-12-30"
+          }
+        ]
+      },
+      {
+        "target": ""
+      }
+    ]
+  },
+  "12_要件定義書.docx": {
+    "tables": [
+      {
+        "target": ""
+      },
+      {
+        "target": "requirements",
+        "columns": {
+          "id": "要件番号",
+          "text": "要件",
+          "approvedBy": "承認者"
+        },
+        "count": 2,
+        "invalid": 0,
+        "items": [
+          {
+            "id": "NFR-01"
+          },
+          {
+            "id": "NFR-02"
+          }
+        ]
+      }
+    ],
+    "candidates": 3
+  },
+  "13_試験報告書.docx": {
+    "tables": [
+      {
+        "target": ""
+      },
+      {
+        "target": "testResults",
+        "columns": {
+          "testId": "試験番号",
+          "status": "結果"
+        },
+        "count": 2,
+        "invalid": 0,
+        "items": [
+          {
+            "status": "pass"
+          },
+          {
+            "status": "fail"
+          }
+        ]
+      }
+    ]
+  }
+}

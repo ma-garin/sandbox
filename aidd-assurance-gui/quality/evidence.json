@@ -1,0 +1,3702 @@
+{
+  "project": {
+    "phase": "独立検証"
+  },
+  "changes": [
+    {
+      "id": "CHG-G1",
+      "title": "判定処理と判定規則",
+      "reqIds": [
+        "RG-02",
+        "RG-03",
+        "RG-04",
+        "RG-05",
+        "RG-06",
+        "RG-07",
+        "RG-08",
+        "RG-09",
+        "RG-10",
+        "RG-11",
+        "RG-12",
+        "RG-22"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G1"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G2",
+      "title": "画面・取込み・書出し・報告書",
+      "reqIds": [
+        "RG-01",
+        "RG-13",
+        "RG-14",
+        "RG-15",
+        "RG-16",
+        "RG-17",
+        "RG-18",
+        "RG-19",
+        "RG-20",
+        "RG-21",
+        "RG-22",
+        "RG-23"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G2"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G3",
+      "title": "必須試験・再発防止の試験・自己照合の処理",
+      "reqIds": [
+        "RG-01",
+        "RG-02",
+        "RG-03",
+        "RG-04",
+        "RG-05",
+        "RG-06",
+        "RG-07",
+        "RG-08",
+        "RG-09",
+        "RG-10",
+        "RG-11",
+        "RG-12",
+        "RG-13",
+        "RG-14",
+        "RG-15",
+        "RG-16",
+        "RG-17",
+        "RG-18",
+        "RG-19",
+        "RG-20",
+        "RG-21",
+        "RG-22",
+        "RG-23"
+      ],
+      "author": "AI（検証担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G3",
+        "AI-G4",
+        "AI-G5",
+        "AI-G6"
+      ],
+      "critical": true,
+      "controlChange": true,
+      "controlApprovedBy": ""
+    },
+    {
+      "id": "CHG-G4",
+      "title": "第2段: 追加した41の条件の判定処理",
+      "reqIds": [
+        "RG-24",
+        "RG-25",
+        "RG-26",
+        "RG-27",
+        "RG-28",
+        "RG-29",
+        "RG-30",
+        "RG-31",
+        "RG-32",
+        "RG-33",
+        "RG-34",
+        "RG-35",
+        "RG-36",
+        "RG-37",
+        "RG-38",
+        "RG-39",
+        "RG-40",
+        "RG-41",
+        "RG-42",
+        "RG-43",
+        "RG-44",
+        "RG-45",
+        "RG-46",
+        "RG-47",
+        "RG-48",
+        "RG-49",
+        "RG-50",
+        "RG-51",
+        "RG-52",
+        "RG-53",
+        "RG-54",
+        "RG-55",
+        "RG-56",
+        "RG-57",
+        "RG-58",
+        "RG-59",
+        "RG-60",
+        "RG-61",
+        "RG-62",
+        "RG-63",
+        "RG-64"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G7"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G5",
+      "title": "第2段: 画面、取込み、報告書",
+      "reqIds": [
+        "RG-65",
+        "RG-66",
+        "RG-67",
+        "RG-68",
+        "RG-69",
+        "RG-70",
+        "RG-71"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G8",
+        "AI-G9"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G6",
+      "title": "第2段: 必須試験、欠陥注入、端末側の操作の試験、自己照合",
+      "reqIds": [
+        "RG-24",
+        "RG-25",
+        "RG-26",
+        "RG-27",
+        "RG-28",
+        "RG-29",
+        "RG-30",
+        "RG-31",
+        "RG-32",
+        "RG-33",
+        "RG-34",
+        "RG-35",
+        "RG-36",
+        "RG-37",
+        "RG-38",
+        "RG-39",
+        "RG-40",
+        "RG-41",
+        "RG-42",
+        "RG-43",
+        "RG-44",
+        "RG-45",
+        "RG-46",
+        "RG-47",
+        "RG-48",
+        "RG-49",
+        "RG-50",
+        "RG-51",
+        "RG-52",
+        "RG-53",
+        "RG-54",
+        "RG-55",
+        "RG-56",
+        "RG-57",
+        "RG-58",
+        "RG-59",
+        "RG-60",
+        "RG-61",
+        "RG-62",
+        "RG-63",
+        "RG-64",
+        "RG-65",
+        "RG-66",
+        "RG-67",
+        "RG-68",
+        "RG-69",
+        "RG-70",
+        "RG-71"
+      ],
+      "author": "AI（検証担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G10"
+      ],
+      "critical": true,
+      "controlChange": true,
+      "controlApprovedBy": ""
+    },
+    {
+      "id": "CHG-G7",
+      "title": "丸めた上限での比較、損益分岐の空欄、印刷、大きな案件の速度の修正",
+      "reqIds": [
+        "RG-55",
+        "RG-60",
+        "RG-69"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G11"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G8",
+      "title": "独立審査の指摘による修正（判定処理）",
+      "reqIds": [
+        "RG-25",
+        "RG-30",
+        "RG-32",
+        "RG-37",
+        "RG-40",
+        "RG-41",
+        "RG-47"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G13"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G9",
+      "title": "独立審査の指摘による修正（取込みと報告書）",
+      "reqIds": [
+        "RG-69"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G14"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G10",
+      "title": "独立審査の指摘による修正（画面）",
+      "reqIds": [
+        "RG-66",
+        "RG-69"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G15"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G11",
+      "title": "全項目を1つずつ壊す点検で見つけた見落としの修正",
+      "reqIds": [
+        "RG-25",
+        "RG-26",
+        "RG-39",
+        "RG-40",
+        "RG-42",
+        "RG-43"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G16"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G12",
+      "title": "3回目の別担当の審査と、実際のPlaywright・gotestsumの出力で見つけた誤りの修正",
+      "reqIds": [
+        "RG-25",
+        "RG-26",
+        "RG-39",
+        "RG-40",
+        "RG-42",
+        "RG-43"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G17",
+        "AI-G18"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G13",
+      "title": "4回目の別担当の審査（報告書、各機能、安全性、エージェント）で見つけた誤りの修正",
+      "reqIds": [
+        "RG-25",
+        "RG-26",
+        "RG-39",
+        "RG-40",
+        "RG-42",
+        "RG-43"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G19",
+        "AI-G20",
+        "AI-G21"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G14",
+      "title": "5回目の別担当の確認（直した箇所の再確認、導入手順）で見つけた誤りの修正",
+      "reqIds": [
+        "RG-25",
+        "RG-26",
+        "RG-39",
+        "RG-43"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G22",
+        "AI-G23",
+        "AI-G24"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G15",
+      "title": "構想と照らして見つけた差10件（第3段）の判定・画面・報告書",
+      "reqIds": [
+        "RG-72",
+        "RG-73",
+        "RG-74",
+        "RG-75",
+        "RG-76",
+        "RG-77",
+        "RG-78",
+        "RG-79",
+        "RG-80",
+        "RG-81"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G25",
+        "AI-G26",
+        "AI-G27"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G16",
+      "title": "第3段の別担当の審査（判定規則、画面、Python版との一致）で見つけた誤りの修正",
+      "reqIds": [
+        "RG-72",
+        "RG-75",
+        "RG-77",
+        "RG-79",
+        "RG-81"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G28",
+        "AI-G29",
+        "AI-G30"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G17",
+      "title": "第3段の修正に対する別担当の審査（判定規則、画面、誤った出荷可の探索）で見つけた誤りの修正",
+      "reqIds": [
+        "RG-25",
+        "RG-43",
+        "RG-75",
+        "RG-77",
+        "RG-79"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G31",
+        "AI-G32",
+        "AI-G33",
+        "AI-G34"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G18",
+      "title": "8回目の別担当の審査（判定、画面、実務の表）で見つけた誤りの修正",
+      "reqIds": [
+        "RG-25",
+        "RG-43",
+        "RG-75",
+        "RG-77",
+        "RG-79"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G35",
+        "AI-G36",
+        "AI-G37",
+        "AI-G38"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G19",
+      "title": "9回目の別担当の審査（判定、取込みと画面、Python両版）で見つけた誤りの修正",
+      "reqIds": [
+        "RG-25",
+        "RG-43",
+        "RG-75",
+        "RG-77",
+        "RG-79"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G39",
+        "AI-G40",
+        "AI-G41",
+        "AI-G42"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G20",
+      "title": "10回目の別担当の審査（判定、取込みと画面、初めての利用者）で見つけた誤りの修正",
+      "reqIds": [
+        "RG-25",
+        "RG-43",
+        "RG-75",
+        "RG-77",
+        "RG-79"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G43",
+        "AI-G44",
+        "AI-G45",
+        "AI-G46"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G21",
+      "title": "11回目の別担当の審査（要求文の読み方、取込み）で見つけた誤りの修正",
+      "reqIds": [
+        "RG-25",
+        "RG-43",
+        "RG-75",
+        "RG-77",
+        "RG-79"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G47",
+        "AI-G48",
+        "AI-G49"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G22",
+      "title": "12回目の別担当の審査（要求文の読み方、取込み、初めての利用者）で見つけた誤りの修正。語や見出しを足す直し方をやめ、決められないものは人に確かめる方式に変えた",
+      "reqIds": [
+        "RG-25",
+        "RG-43",
+        "RG-75",
+        "RG-77",
+        "RG-79"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G50",
+        "AI-G51",
+        "AI-G52",
+        "AI-G53"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G23",
+      "title": "規則を確定する前の測定（別の担当が作った要求文300文と見出し101種）で見つけた誤りの修正",
+      "reqIds": [
+        "RG-25",
+        "RG-43",
+        "RG-75"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G54",
+        "AI-G55"
+      ],
+      "critical": true,
+      "controlChange": false
+    },
+    {
+      "id": "CHG-G24",
+      "title": "やること49件への対応と、その完了条件の照合で見つけた誤りの修正",
+      "reqIds": [
+        "RG-25",
+        "RG-43",
+        "RG-75"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G56",
+        "AI-G57",
+        "AI-G58",
+        "AI-G59"
+      ],
+      "critical": true,
+      "controlChange": false
+    }
+  ],
+  "aiRuns": [
+    {
+      "id": "AI-G1",
+      "changeId": "CHG-G1",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 20,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G2",
+      "changeId": "CHG-G2",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 40,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G3",
+      "changeId": "CHG-G3",
+      "company": "自社",
+      "user": "AI（検証担当1）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 19,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G4",
+      "changeId": "CHG-G3",
+      "company": "自社",
+      "user": "AI（検証担当2）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 7,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G5",
+      "changeId": "CHG-G3",
+      "company": "自社",
+      "user": "AI（検証担当3）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 4,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G6",
+      "changeId": "CHG-G3",
+      "company": "自社",
+      "user": "AI（審査担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 4.3,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G7",
+      "changeId": "CHG-G4",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 7,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G8",
+      "changeId": "CHG-G5",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 13,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G9",
+      "changeId": "CHG-G5",
+      "company": "自社",
+      "user": "AI（取込み担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 9,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G10",
+      "changeId": "CHG-G6",
+      "company": "自社",
+      "user": "AI（検証担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 11,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G11",
+      "changeId": "CHG-G7",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 12,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G12",
+      "changeId": "CHG-G7",
+      "company": "自社",
+      "user": "AI（審査担当・3担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "読取りと試験の実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 5,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G13",
+      "changeId": "CHG-G8",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 9,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G14",
+      "changeId": "CHG-G9",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 7,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G15",
+      "changeId": "CHG-G10",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 5,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G16",
+      "changeId": "CHG-G11",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 16,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G17",
+      "changeId": "CHG-G12",
+      "company": "自社",
+      "user": "AI（審査担当2名）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 6,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G18",
+      "changeId": "CHG-G12",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 16,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G19",
+      "changeId": "CHG-G13",
+      "company": "自社",
+      "user": "AI（審査担当4名）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 8,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G20",
+      "changeId": "CHG-G13",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 30,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G21",
+      "changeId": "CHG-G13",
+      "company": "自社",
+      "user": "AI（取込みの修正担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 6,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G22",
+      "changeId": "CHG-G14",
+      "company": "自社",
+      "user": "AI（修正の確認担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 20,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G23",
+      "changeId": "CHG-G14",
+      "company": "自社",
+      "user": "AI（導入手順の確認担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 20,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G24",
+      "changeId": "CHG-G14",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 25,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G25",
+      "changeId": "CHG-G15",
+      "company": "自社",
+      "user": "AI（構想との照合担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 15,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G26",
+      "changeId": "CHG-G15",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 40,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G27",
+      "changeId": "CHG-G15",
+      "company": "自社",
+      "user": "AI（画面の試験の作成担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 6,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G28",
+      "changeId": "CHG-G16",
+      "company": "自社",
+      "user": "AI（判定規則の審査担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 5,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G29",
+      "changeId": "CHG-G16",
+      "company": "自社",
+      "user": "AI（画面の審査担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 5,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G30",
+      "changeId": "CHG-G16",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 12,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G31",
+      "changeId": "CHG-G17",
+      "company": "自社",
+      "user": "AI（判定規則の審査担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 3,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G32",
+      "changeId": "CHG-G17",
+      "company": "自社",
+      "user": "AI（画面の審査担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 3,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G33",
+      "changeId": "CHG-G17",
+      "company": "自社",
+      "user": "AI（誤った出荷可を探す担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 3,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G34",
+      "changeId": "CHG-G17",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 45,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G35",
+      "changeId": "CHG-G18",
+      "company": "自社",
+      "user": "AI（判定規則の審査担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 6,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G36",
+      "changeId": "CHG-G18",
+      "company": "自社",
+      "user": "AI（画面の審査担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 3,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G37",
+      "changeId": "CHG-G18",
+      "company": "自社",
+      "user": "AI（実務の表の審査担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 3,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G38",
+      "changeId": "CHG-G18",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 15,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G39",
+      "changeId": "CHG-G19",
+      "company": "自社",
+      "user": "AI（判定規則の審査担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 5,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G40",
+      "changeId": "CHG-G19",
+      "company": "自社",
+      "user": "AI（取込みと画面の審査担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 3,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G41",
+      "changeId": "CHG-G19",
+      "company": "自社",
+      "user": "AI（Python両版の審査担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 11,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G42",
+      "changeId": "CHG-G19",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 15,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G43",
+      "changeId": "CHG-G20",
+      "company": "自社",
+      "user": "AI（判定規則の審査担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 8,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G44",
+      "changeId": "CHG-G20",
+      "company": "自社",
+      "user": "AI（取込みと画面の審査担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 4,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G45",
+      "changeId": "CHG-G20",
+      "company": "自社",
+      "user": "AI（初めての利用者の役の審査担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 4,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G46",
+      "changeId": "CHG-G20",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 12,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G47",
+      "changeId": "CHG-G21",
+      "company": "自社",
+      "user": "AI（要求文の審査担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 4,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G48",
+      "changeId": "CHG-G21",
+      "company": "自社",
+      "user": "AI（取込みの審査担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 4,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G49",
+      "changeId": "CHG-G21",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 10,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G50",
+      "changeId": "CHG-G22",
+      "company": "自社",
+      "user": "AI（要求文の審査担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 3,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G51",
+      "changeId": "CHG-G22",
+      "company": "自社",
+      "user": "AI（取込みの審査担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 3,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G52",
+      "changeId": "CHG-G22",
+      "company": "自社",
+      "user": "AI（初めての利用者の役の審査担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 3,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G53",
+      "changeId": "CHG-G22",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 25,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G54",
+      "changeId": "CHG-G23",
+      "company": "自社",
+      "user": "AI（測定の材料の作成担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 1,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G55",
+      "changeId": "CHG-G23",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": 5,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G56",
+      "changeId": "CHG-G24",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": null,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-29"
+    },
+    {
+      "id": "AI-G57",
+      "changeId": "CHG-G24",
+      "company": "自社",
+      "user": "AI（部品ごとの実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": null,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-29"
+    },
+    {
+      "id": "AI-G58",
+      "changeId": "CHG-G24",
+      "company": "自社",
+      "user": "AI（完了条件の照合担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": null,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-29"
+    },
+    {
+      "id": "AI-G59",
+      "changeId": "CHG-G24",
+      "company": "自社",
+      "user": "AI（照合の指摘の修正担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": null,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-29"
+    }
+  ],
+  "defects": [
+    {
+      "id": "DEF-01",
+      "title": "状態「未解決」「未完了」の不具合を、完了として取り込む",
+      "severity": "Critical",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-02",
+      "title": "重大度を読めない未解決の不具合があっても、関門を通す",
+      "severity": "Critical",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-03",
+      "title": "対象版も結果の版も空欄だと、一致とみなして受入可にする",
+      "severity": "Critical",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-04",
+      "title": "一覧に空の行がある案件データを取り込むと、次から画面が開かない",
+      "severity": "Critical",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-05",
+      "title": "Excelの百分率で書いた発生確率を、100分の1で取り込む",
+      "severity": "Critical",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-06",
+      "title": "時間単価が片方だけ空欄だと、費用が減ったと表示する",
+      "severity": "High",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-07",
+      "title": "配布物の識別値が空欄でも、協力会社を照合済みにする",
+      "severity": "High",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-08",
+      "title": "型の違う案件データを受け付け、一部の画面が表示できない",
+      "severity": "High",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-09",
+      "title": "対象版を変えても、前の版の決裁を現在の決裁として報告書に出す",
+      "severity": "High",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-10",
+      "title": "JUnitの試験名に「>」があると、結果が欠けて別の試験の合否が付く",
+      "severity": "High",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-11",
+      "title": "JUnitのコメント内にある試験を、合格に数える",
+      "severity": "Medium",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-12",
+      "title": "入力直後にボタンを押すと、1回目のクリックが効かない",
+      "severity": "Medium",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-13",
+      "title": "入力不足の警告が出ると、記入済みの内容が消える",
+      "severity": "Medium",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-14",
+      "title": "二つのタブで編集すると、先の編集が警告なく消える",
+      "severity": "Medium",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-15",
+      "title": "属性を単一引用符で書いたJUnitから、試験IDを読めない",
+      "severity": "Low",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-16",
+      "title": "出荷可の勧告に保留の決裁をしても、相違を示さない",
+      "severity": "Low",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-17",
+      "title": "次の欄へ移って打つと、元の値の前に文字が足される",
+      "severity": "Critical",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-18",
+      "title": "欠陥注入の計画件数を空欄にすると、重要な誤りの未検出が判定から消える",
+      "severity": "Critical",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-19",
+      "title": "残作業の費用を空欄にすると、0円とみなして「予算内」と示す",
+      "severity": "Critical",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-20",
+      "title": "要求レビューの画面で、指摘のある要求も「点検規則に該当なし」と示す",
+      "severity": "High",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-21",
+      "title": "診断の1問が「不明」でも、着手可と示す",
+      "severity": "High",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-22",
+      "title": "区切りの違う入力をすると、欄の内容が通知なく消える",
+      "severity": "High",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-23",
+      "title": "日付をキーボードで続けて打つと、違う日付を保存する",
+      "severity": "High",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-24",
+      "title": "投入と滞留が空欄でも、検証能力の危険を「低」と示す",
+      "severity": "High",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-25",
+      "title": "1件の決定を記録すると、ほかの決定の選択と記入が消える",
+      "severity": "Medium",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-26",
+      "title": "必要な時間が空欄の役割を、0時間で足りていると扱う",
+      "severity": "Medium",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-27",
+      "title": "強制の方法を変えると、キーボードの操作位置が外れる",
+      "severity": "Medium",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-28",
+      "title": "変更の作成者が空欄でも、独立レビューありとみなす",
+      "severity": "Critical",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-29",
+      "title": "AIの操作・送信先の記録や統制の記録がなくても、不一致なしとみなす",
+      "severity": "Critical",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-30",
+      "title": "契約・顧客承認が不成立でも、要求が未承認でも、出荷可と勧告する",
+      "severity": "Critical",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-31",
+      "title": "JUnitで実行していないと書かれた試験を、合格に数える",
+      "severity": "Critical",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-32",
+      "title": "画面で追加した必須試験は、期待値の根拠が未記入でも受入可になる",
+      "severity": "Critical",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-33",
+      "title": "会社名を入れただけの協力会社を、照合済みと示す",
+      "severity": "Critical",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-34",
+      "title": "全項目を対象外にすると、理由なしで着手可・利用可になる",
+      "severity": "Critical",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-35",
+      "title": "不明の領域があっても、破綻の兆候なし・役割は充足と示す",
+      "severity": "High",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-36",
+      "title": "試験IDか版が空欄の不合格を無視し、再実行の合格だけで受入可にする",
+      "severity": "High",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-37",
+      "title": "許可の一覧や遮断試験の記録が欠けていても、AI利用を確認済みとする",
+      "severity": "High",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-38",
+      "title": "残留リスクの受容期限が切れていても、受容済みとする",
+      "severity": "Medium",
+      "status": "closed"
+    },
+    {
+      "id": "DEF-39",
+      "title": "工程の見通しで、試験の枠を逃した遅れを納期の超過と表示する",
+      "severity": "Medium",
+      "status": "closed",
+      "reqId": "RG-56",
+      "changeId": "CHG-G5"
+    },
+    {
+      "id": "DEF-40",
+      "title": "必須一覧を確定した履歴を、案件ファイルの形式検査が拒否する",
+      "severity": "High",
+      "status": "closed",
+      "reqId": "RG-65",
+      "testId": "TG72",
+      "changeId": "CHG-G5"
+    },
+    {
+      "id": "DEF-41",
+      "title": "追加した項目を持つ案件ファイルを、前の形式検査が拒否する",
+      "severity": "High",
+      "status": "closed",
+      "reqId": "RG-70",
+      "testId": "TG77",
+      "changeId": "CHG-G5"
+    },
+    {
+      "id": "DEF-42",
+      "title": "Jestの未作成の試験を、合格として取り込む",
+      "severity": "Critical",
+      "status": "closed",
+      "changeId": "CHG-G5",
+      "reqId": "RG-03",
+      "testId": "TG06"
+    },
+    {
+      "id": "DEF-43",
+      "title": "複数のまとまりがあるJUnitで、実行日を先頭のまとまりから取る",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G5"
+    },
+    {
+      "id": "DEF-44",
+      "title": "要員の取込みの確認画面で、段階と確保時間が読めない文字になる",
+      "severity": "Low",
+      "status": "closed",
+      "reqId": "RG-70",
+      "testId": "TG77",
+      "changeId": "CHG-G5"
+    },
+    {
+      "id": "DEF-45",
+      "title": "標本の失敗の率の上限を丸めた値で比べ、許容をわずかに超えるものを見逃す",
+      "severity": "Medium",
+      "status": "closed",
+      "reqId": "RG-60",
+      "changeId": "CHG-G4"
+    },
+    {
+      "id": "DEF-46",
+      "title": "審査できる件数と期間の片方が空欄のとき、上限なしで損益を計算する",
+      "severity": "Medium",
+      "status": "closed",
+      "reqId": "RG-55",
+      "changeId": "CHG-G4"
+    },
+    {
+      "id": "DEF-47",
+      "title": "損益分岐の初期費用が空欄のとき、0円とみなす",
+      "severity": "Medium",
+      "status": "closed",
+      "reqId": "RG-55",
+      "changeId": "CHG-G1"
+    },
+    {
+      "id": "DEF-48",
+      "title": "報告書を印刷すると、表の列が狭くなり右端の罫線が切れる",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G2"
+    },
+    {
+      "id": "DEF-49",
+      "title": "保存に失敗した理由にかかわらず、取り消したと表示する",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G2"
+    },
+    {
+      "id": "DEF-50",
+      "title": "要求1,000件の案件で、報告書の画面が20秒以上応答しない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G2"
+    },
+    {
+      "id": "DEF-51",
+      "title": "印刷と読み上げの修正で、幅720pxと1280pxの画面に横はみ出しが出る",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G7"
+    },
+    {
+      "id": "DEF-52",
+      "title": "この開発の自己照合で、結果が不明の試験を合格に数える",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G3"
+    },
+    {
+      "id": "DEF-53",
+      "title": "条件や版の表記が違う不合格が無視され、出荷可になる",
+      "severity": "Critical",
+      "status": "closed",
+      "changeId": "CHG-G8"
+    },
+    {
+      "id": "DEF-54",
+      "title": "解決済みの不具合が、いまの不合格を起票済みにして出荷可になる",
+      "severity": "Critical",
+      "status": "closed",
+      "changeId": "CHG-G8"
+    },
+    {
+      "id": "DEF-55",
+      "title": "基準日が空欄だと、期限切れの承認と受容が有効になる",
+      "severity": "Critical",
+      "status": "closed",
+      "changeId": "CHG-G8"
+    },
+    {
+      "id": "DEF-56",
+      "title": "QAがいなくても、重要の印を外すと出荷可になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G8"
+    },
+    {
+      "id": "DEF-57",
+      "title": "試験の実行日が空欄だと、期待値の後付けの承認を見逃す",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G8"
+    },
+    {
+      "id": "DEF-58",
+      "title": "別の変更のAI実行記録でも、照合済みになる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G8"
+    },
+    {
+      "id": "DEF-59",
+      "title": "影響度「大」でも、専門審査を非該当にして出荷可になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G8"
+    },
+    {
+      "id": "DEF-60",
+      "title": "受入の速さが極端に小さいと、判定全体が止まる",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G8"
+    },
+    {
+      "id": "DEF-61",
+      "title": "根拠が空欄の「成立」の申告だけで、出荷可になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G8"
+    },
+    {
+      "id": "DEF-62",
+      "title": "結合セルの2行目以降にある不合格が捨てられ、出荷可になる",
+      "severity": "Critical",
+      "status": "closed",
+      "changeId": "CHG-G9"
+    },
+    {
+      "id": "DEF-63",
+      "title": "合否の列が2つある表で、新しいほうの不合格を読まない",
+      "severity": "Critical",
+      "status": "closed",
+      "changeId": "CHG-G9"
+    },
+    {
+      "id": "DEF-64",
+      "title": "「9万円」を9円と読み、費用の超過を見逃す",
+      "severity": "Critical",
+      "status": "closed",
+      "changeId": "CHG-G9"
+    },
+    {
+      "id": "DEF-65",
+      "title": "重要度「高」「●」を重要でないと読む",
+      "severity": "Critical",
+      "status": "closed",
+      "changeId": "CHG-G9"
+    },
+    {
+      "id": "DEF-66",
+      "title": "年のない日付や和暦を読めないまま取り込み、実行後の承認を見逃す",
+      "severity": "Critical",
+      "status": "closed",
+      "changeId": "CHG-G9"
+    },
+    {
+      "id": "DEF-67",
+      "title": "読めない期限の課題とリスクを、期限超過に数えず知らせない",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G9"
+    },
+    {
+      "id": "DEF-68",
+      "title": "報告書の結論が、不成立があると未確認の件数を書かない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G9"
+    },
+    {
+      "id": "DEF-69",
+      "title": "AIの文章の改行で、報告書に偽の見出しと勧告が入る",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G9"
+    },
+    {
+      "id": "DEF-70",
+      "title": "関門の根拠を書き直すだけで、前の版の申告が新しい版の確認になる",
+      "severity": "Critical",
+      "status": "closed",
+      "changeId": "CHG-G10"
+    },
+    {
+      "id": "DEF-71",
+      "title": "前の版で決めた事項が、新しい版でも決定済みと表示される",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G10"
+    },
+    {
+      "id": "DEF-72",
+      "title": "複製した案件に、人の決裁が引き継がれる",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G10"
+    },
+    {
+      "id": "DEF-73",
+      "title": "「元に戻す」が、開いていない案件の操作を断りなく取り消す",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G10"
+    },
+    {
+      "id": "DEF-74",
+      "title": "取込みの途中で案件を替えると、前の案件の対象版で記録される",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G10"
+    },
+    {
+      "id": "DEF-75",
+      "title": "別のタブで更新があると、削除していないのに削除したと表示される",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G10"
+    },
+    {
+      "id": "DEF-76",
+      "title": "決裁の書きかけが、ほかの画面を見ると消える",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G10"
+    },
+    {
+      "id": "DEF-77",
+      "title": "要求が台帳から抜けても、残った試験・変更の参照を見ずに「全件追跡可能」とする",
+      "severity": "Critical",
+      "status": "closed",
+      "changeId": "CHG-G11"
+    },
+    {
+      "id": "DEF-78",
+      "title": "重要かどうかの空欄を「重要でない」と扱い、重要の列がない表の取込みでも「重要でない」と登録する",
+      "severity": "Critical",
+      "status": "closed",
+      "changeId": "CHG-G11"
+    },
+    {
+      "id": "DEF-79",
+      "title": "必須一覧を確定した日の記録がなくても、確定済みとする",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G11"
+    },
+    {
+      "id": "DEF-80",
+      "title": "内容が空欄の残留リスクを、受容済みとする",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G11"
+    },
+    {
+      "id": "DEF-81",
+      "title": "AI実行の利用者・実行日・結果の空欄を示さない",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G11"
+    },
+    {
+      "id": "DEF-82",
+      "title": "負の費用・時間で、ほかの実行の上限超過が打ち消される",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G11"
+    },
+    {
+      "id": "DEF-83",
+      "title": "構成を変えた日の記録がなくても、遮断試験が変更後のものとみなす",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G11"
+    },
+    {
+      "id": "DEF-84",
+      "title": "読めない評価日、基準日より後の評価、再評価の期限の空欄を、有効な力量の評価に数える",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G11"
+    },
+    {
+      "id": "DEF-85",
+      "title": "台帳にない変更のAI実行があっても、確かめられない利用として示さない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G11"
+    },
+    {
+      "id": "DEF-86",
+      "title": "重大度の分からない走査の指摘を、軽い指摘として外す",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G11"
+    },
+    {
+      "id": "DEF-87",
+      "title": "必須でない試験の、対象版での結果不明を示さない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G11"
+    },
+    {
+      "id": "DEF-88",
+      "title": "遮断されたAI実行の「拒否」を、結果の空欄や実行済みの違反と扱う",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G11"
+    },
+    {
+      "id": "DEF-89",
+      "title": "解決した不具合の重大度が空欄なら、再現試験がなくても解決とみなす",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G11"
+    },
+    {
+      "id": "DEF-90",
+      "title": "確定した一覧の重要の印が空欄なら、重要の解除を示さない",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G11"
+    },
+    {
+      "id": "DEF-91",
+      "title": "許容しないリスクかどうかの空欄を、許容できるリスクと扱う",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G11"
+    },
+    {
+      "id": "DEF-92",
+      "title": "再委託先があるのに、契約の再委託条件の空欄を示さない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G11"
+    },
+    {
+      "id": "DEF-93",
+      "title": "反復試験・必要な役割の「重要」と、反復試験の計画回数の空欄を、良い側に読む",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G12"
+    },
+    {
+      "id": "DEF-94",
+      "title": "根拠の要求IDが空欄の変更を、出荷の判定に入れない",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G12"
+    },
+    {
+      "id": "DEF-95",
+      "title": "遮断したのに合格と書かれたAI実行と、重要な要求の試験がどれも重要でない食い違いを見ない",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G12"
+    },
+    {
+      "id": "DEF-96",
+      "title": "代行の期限・統制の確認日・保持期間が読めないとき、実行日が基準日より後のときに、確認済みと扱う",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G12"
+    },
+    {
+      "id": "DEF-97",
+      "title": "「-」「未承認」「未定」や日付、変更の作成者、AIの名前を、要求の承認者と認める",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G12"
+    },
+    {
+      "id": "DEF-98",
+      "title": "AI実行の結果「完了」「採用」を読めず、理由を「空欄」と示す",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G12"
+    },
+    {
+      "id": "DEF-99",
+      "title": "重複・却下で閉じた不具合にも、外しようのない再現試験を求める",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G12"
+    },
+    {
+      "id": "DEF-100",
+      "title": "取込みで、再委託先の「なし」を会社名と読み、リスクの「許容しない」の列を知らせずに捨てる",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G12"
+    },
+    {
+      "id": "DEF-101",
+      "title": "取込みで、「承認日」の列を承認者に対応付け、日付を承認者と読む",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G12"
+    },
+    {
+      "id": "DEF-102",
+      "title": "必須試験を一覧から外しても、監査の結論が「受入可の勧告」のまま",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G12"
+    },
+    {
+      "id": "DEF-103",
+      "title": "2段の見出しがあるExcelで、連番を試験IDと読み、見出しの下の段を結果に数える",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G12"
+    },
+    {
+      "id": "DEF-104",
+      "title": "残留リスクが無いことを申告する操作がなく、行を足して消すと申告したことになる",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G12"
+    },
+    {
+      "id": "DEF-105",
+      "title": "必要な役割の不足を「未登録」とだけ示し、どこを直すか分からない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G12"
+    },
+    {
+      "id": "DEF-106",
+      "title": "確認の手順書の言葉が、画面の表示と3か所合わない",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G12"
+    },
+    {
+      "id": "DEF-107",
+      "title": "Playwrightの既定の出力で、再実行して合格に変わった試験を、単なる合格と読む",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G12"
+    },
+    {
+      "id": "DEF-108",
+      "title": "Go・Javaの「TestT01」という試験名から、試験IDを読めない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G12"
+    },
+    {
+      "id": "DEF-109",
+      "title": "同じ試験IDに引数違いの試験があるとき、一部が実行エラーやスキップでも合格確定にする",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G12"
+    },
+    {
+      "id": "DEF-110",
+      "title": "引数違いの試験の一部が不合格のとき、「不合格」ではなく「結果の揺れ」「記録の矛盾」と示す",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G12"
+    },
+    {
+      "id": "DEF-111",
+      "title": "修正の途中で、基準日を直さずに必須一覧を確定し直すと成立しなくなった",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G12"
+    },
+    {
+      "id": "DEF-112",
+      "title": "AIを実行できていない空の所見データを取り込むと、人が採用した重大な所見が消え、勧告が「出荷可」に変わる",
+      "severity": "Critical",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-113",
+      "title": "重要な誤りの未検出が一覧でなく1つの値で書かれていると無視し、「出荷可の勧告」を出す",
+      "severity": "Critical",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-114",
+      "title": "ADK版の所見を取り込むと、AIの解釈と原因の仮説が失われる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-115",
+      "title": "セルの列番号が大きいだけの小さなExcelで、画面が47秒以上固まる",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-116",
+      "title": "閉じタグのない要素が並ぶExcel・Word・JUnitで、画面が12秒以上固まる",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-117",
+      "title": "保存データの事例に空の行が1つあると画面が開かず、退避も復旧もできない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-118",
+      "title": "展開後80MBの上限が、ファイルに書かれた大きさだけを見ており、偽の大きさで超えられる",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-119",
+      "title": "出荷保留の案件で、経営向け報告書とダッシュボードの品質リスクが「低」や「不明」になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-120",
+      "title": "出荷可の勧告が出て人の決裁が済んでいないのに、「決裁を求める事項はない」と書く",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-121",
+      "title": "経営向け報告書が決裁事項を3件で切り、省いたことを書かない",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-122",
+      "title": "同じ決裁者に、AI利用の「据え置き」と「停止」を同時に勧める",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-123",
+      "title": "レビュー待ちの件数が同じ報告書の中で食い違い、違う理由を書かない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-124",
+      "title": "工程表の日数と暦日の日数が、単位と起点の説明なしに並ぶ",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-125",
+      "title": "損益分岐の前提の単価と実績の単価が逆でも知らせない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-126",
+      "title": "PMO診断報告書が、軽い指摘の件数を書いた直後に「該当なし」と書く",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-127",
+      "title": "重大な不具合・AI利用の違反・納入物の不一致が残る変更を、分けて出荷する候補に挙げる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-128",
+      "title": "工程表が納期を超えているのに、「間に合う」「納期内の見込み」と示す",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-129",
+      "title": "納期が未入力でも「現在の受入速度なら間に合う」と答える",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-130",
+      "title": "滞留が未入力だと、「新規投入は週null件まで」と答える",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-131",
+      "title": "レビュー待ちの期首が空欄でも、0件として滞留を計算する",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-132",
+      "title": "発生済みのリスクが、助言にも指摘にも反映されない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-133",
+      "title": "効果を確認済みのリスクに、期限切れの指摘が残り続ける",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-134",
+      "title": "途中で切れた試験結果（JUnit）を、読める分だけで取り込み、切れた後の不合格を知らせない",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-135",
+      "title": "右端の列だけに値がある行が大量に並ぶExcelで、メモリを使いすぎる",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G13"
+    },
+    {
+      "id": "DEF-136",
+      "title": "試験の枠が取れない案件や、納期の稼働日が空欄の案件に、「納期に間に合う」と答える",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G14"
+    },
+    {
+      "id": "DEF-137",
+      "title": "変更側のAI実行IDだけで結び付いた違反を見ずに、その変更を「分けて出荷できる」候補に挙げる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G14"
+    },
+    {
+      "id": "DEF-138",
+      "title": "発生済みのリスクを課題に登録しても指摘が消えず、対策の効果を確かめる指摘も重ねて出る",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G14"
+    },
+    {
+      "id": "DEF-139",
+      "title": "Windowsで index.html を作り直す命令が、何もせずに正常終了する",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G14"
+    },
+    {
+      "id": "DEF-140",
+      "title": "レビュー待ちの期首が空欄なのに、滞留の増え方を High と決めつける",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G14"
+    },
+    {
+      "id": "DEF-141",
+      "title": "一部の分析が失敗した所見データを取り込むと、未判断の所見を消す",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G14"
+    },
+    {
+      "id": "DEF-142",
+      "title": "改行の違い（CRLF）だけで、配布物がソースと一致しないと表示する",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G14"
+    },
+    {
+      "id": "DEF-143",
+      "title": "書き出した事例のファイルを読み込むと、常に「ファイルが空」と断る",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G15"
+    },
+    {
+      "id": "DEF-144",
+      "title": "設計の一覧を取り込んだ後の画面の移り先がない",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G15"
+    },
+    {
+      "id": "DEF-145",
+      "title": "評価していない観点がある人を、評価済みの観点が低くても、登録した段階のまま有資格者に数える",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G16"
+    },
+    {
+      "id": "DEF-146",
+      "title": "設計の根拠を「R1・R2:v1」などと書くと、前の版を根拠にした設計を見逃す",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G16"
+    },
+    {
+      "id": "DEF-147",
+      "title": "「できません」「取り消せない」など、です・ます調や可能動詞の拒否の条件を読まない",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G16"
+    },
+    {
+      "id": "DEF-148",
+      "title": "投資対効果で、片方だけ空欄の「その他の費用」を0円とみなす",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G16"
+    },
+    {
+      "id": "DEF-149",
+      "title": "全角で書いた同じ版や「-」を、前の版を根拠にした設計とみなして止める",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G16"
+    },
+    {
+      "id": "DEF-150",
+      "title": "設計の番号が重複していると、1件の却下で別の設計の指摘まで処理済みになる",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G16"
+    },
+    {
+      "id": "DEF-151",
+      "title": "「エラーなく」「できない利用者」など、拒否の条件でない文を拒否の条件と断定して止める",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G16"
+    },
+    {
+      "id": "DEF-152",
+      "title": "「5 MB 以下」「5メガバイト以下」の境界を読まない",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G16"
+    },
+    {
+      "id": "DEF-153",
+      "title": "評価者と評価日を要員ごとに1つしか見ず、別の役割の評価を実演の記録として扱う",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G16"
+    },
+    {
+      "id": "DEF-154",
+      "title": "要員の一覧を取り込むと観点別の力量診断が消え、出荷保留が出荷可に変わる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G16"
+    },
+    {
+      "id": "DEF-155",
+      "title": "設計の点検が、前の版の要求を根拠にした設計を「なし」と示す",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G16"
+    },
+    {
+      "id": "DEF-156",
+      "title": "力量診断の途中で要員IDを直すと、残りの観点が先頭の要員に記録される",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G16"
+    },
+    {
+      "id": "DEF-157",
+      "title": "別のタブで要員が減ると、書きかけの評価者が別の要員に記録される",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G16"
+    },
+    {
+      "id": "DEF-158",
+      "title": "事例を消すと番号が再利用され、新しい事例が台帳に登録済みと表示される",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G16"
+    },
+    {
+      "id": "DEF-159",
+      "title": "「事例にする」が、書きかけの事例を知らせずに消す",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G16"
+    },
+    {
+      "id": "DEF-160",
+      "title": "番号に縦棒を含む事例を台帳に加えられない",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G16"
+    },
+    {
+      "id": "DEF-161",
+      "title": "「拒否しなくてはならない」を打消しと読み、許可の試験だけで出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-162",
+      "title": "「閲覧できない方式とする」を、できない人を指すだけの文と読み、拒否の条件を候補に下げる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-163",
+      "title": "「認めず」「申し込めない」「変えられません」など、活用した拒否の条件を読まない",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-164",
+      "title": "「待たせない」「失わせない」に拒否の条件の High が出て、出荷を止める",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-165",
+      "title": "「エラーを出さずに」「拒否せず」に拒否の条件の High が出て、出荷を止める",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-166",
+      "title": "根拠の版を空白や「/」で区切ると、現在の版と同じでも前の版が根拠とみなす",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-167",
+      "title": "要求ごとに書いた根拠の版の「-」「未記入」を、版の名前とみなす",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-168",
+      "title": "設計の番号が数値だと、重複した別の設計の指摘まで1件の却下で処理済みになる",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-169",
+      "title": "片方の試験だけでよい理由が「-」でも、理由ありとみなして出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-170",
+      "title": "識別値・期待値の出典・利用者などが「-」「不明」でも、記録ありとみなして出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-171",
+      "title": "作成者と審査者・承認者・評価者が、大文字小文字か全角の違いだけで別人とみなされる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-172",
+      "title": "同じ要員IDの行が2つあると、兼務と、2行目の「育成中」や低い段階を見逃す",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-173",
+      "title": "漢字で「出来ない」と書いた拒否の条件を読まない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-174",
+      "title": "実在しない日付（2026-06-31 など）を、有効な期限や実施日として受け付ける",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-175",
+      "title": "同じ統制の行が食い違うと、先頭の行だけを読んで「制御なし」を見逃す",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-176",
+      "title": "設計や要員の一覧を取り込むと、表にない列の不利な記録が消え、出荷保留が出荷可に変わる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-177",
+      "title": "入力中に別のタブで行が減ると、「削除」で選んだ行と違う行が消える",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-178",
+      "title": "決裁の記入中に別のタブで判定が変わっても、古い勧告のまま決裁を記録できる",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-179",
+      "title": "力量診断の途中で要員IDを空にすると、残りの観点が別の要員に記録される",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-180",
+      "title": "リスクの一覧を取り込むと、事例から写した対策と事例番号が消える",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-181",
+      "title": "台帳に登録した事例を消した後、同じ番号の別の事例を読み込むと、登録済みと表示される",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-182",
+      "title": "文書の取込みで外した要求の候補が、画面を移ると選択に戻る",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G17"
+    },
+    {
+      "id": "DEF-183",
+      "title": "「要確認」「承認待ち」「×」「済」を、承認者・受容者の名前とみなして出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G18"
+    },
+    {
+      "id": "DEF-184",
+      "title": "却下の理由と判断者が「要確認」でも、重大な不具合を正式に閉じたものとみなす",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G18"
+    },
+    {
+      "id": "DEF-185",
+      "title": "効果の確認者・期待値の承認者・課題の担当者が「要確認」「調整中」でも、確認済みとみなす",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G18"
+    },
+    {
+      "id": "DEF-186",
+      "title": "要員の「育成中」が「不明」のとき、育成中でないとみなして出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G18"
+    },
+    {
+      "id": "DEF-187",
+      "title": "「承認できない担当者として登録する」を、人を指すだけの文と読み、拒否の条件を候補に下げる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G18"
+    },
+    {
+      "id": "DEF-188",
+      "title": "「使えない端末がある場合は」など、物の状態を述べる文に拒否の条件の High が出て、出荷を止める",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G18"
+    },
+    {
+      "id": "DEF-189",
+      "title": "要員の「育成中」の列に「－」と書くと、育成中とみなす",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G18"
+    },
+    {
+      "id": "DEF-190",
+      "title": "必須試験の要求IDに「R1,R2」と書くと、1つの番号として扱い、理由を示さない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G18"
+    },
+    {
+      "id": "DEF-191",
+      "title": "期待値の根拠に「仕様書」と書くと、知らせずに空欄にする",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G18"
+    },
+    {
+      "id": "DEF-192",
+      "title": "変更の一覧を必須試験の一覧と推定し、変更を取り込めない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G18"
+    },
+    {
+      "id": "DEF-193",
+      "title": "表の欄に入力中に別のタブで行が減ると、続けて押した削除と決裁が古い画面のまま実行される",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G18"
+    },
+    {
+      "id": "DEF-194",
+      "title": "不具合とAI実行記録を同じ番号で更新すると、状態や結果から決まる項目が古い値のまま残る",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G18"
+    },
+    {
+      "id": "DEF-195",
+      "title": "遮断試験の結果を更新すると、前回の試験の「記録あり」と実施日を引き継ぐ",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G18"
+    },
+    {
+      "id": "DEF-196",
+      "title": "残留リスクの内容を変えて取り込んでも、前の内容への受容者と期限が残る",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G18"
+    },
+    {
+      "id": "DEF-197",
+      "title": "要求の版だけを上げて取り込むと、前の版の承認者が新しい版の承認として残る",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G18"
+    },
+    {
+      "id": "DEF-198",
+      "title": "番号の列がない表を続けて追加すると、先に取り込んだ行が別の内容に書き換わる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G18"
+    },
+    {
+      "id": "DEF-199",
+      "title": "関門の記録を入力中に別のタブで更新があると、入力した文が消える",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G18"
+    },
+    {
+      "id": "DEF-200",
+      "title": "重要かどうかの一括の選択が、同じ番号の行に反映されない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G18"
+    },
+    {
+      "id": "DEF-201",
+      "title": "変更の「制御の変更」「AI利用」が未記入でも「なし」とみなし、出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G19"
+    },
+    {
+      "id": "DEF-202",
+      "title": "「お断りとする」「お断りです」を拒否の条件と読まず、出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G19"
+    },
+    {
+      "id": "DEF-203",
+      "title": "「できない扱いとする」「できない決まりとする」を候補に下げ、出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G19"
+    },
+    {
+      "id": "DEF-204",
+      "title": "「患者が閲覧できない所見を医師だけに表示する」など、操作を禁じる対象を定めた文を候補に下げ、出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G19"
+    },
+    {
+      "id": "DEF-205",
+      "title": "姓が「Ng」の審査者・承認者を空欄とみなし、出荷を止める",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G19"
+    },
+    {
+      "id": "DEF-206",
+      "title": "承認者・出典などの欄の真偽値・0・空の配列を、記録ありとみなして出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G19"
+    },
+    {
+      "id": "DEF-207",
+      "title": "期待値の出典と関門の記録の「×」「対象外」を、記録ありとみなして出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G19"
+    },
+    {
+      "id": "DEF-208",
+      "title": "範囲の外の段階（30など）を、力量があるとみなす",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G19"
+    },
+    {
+      "id": "DEF-209",
+      "title": "AI実行の利用者の「×」と、再委託の条件の「要確認」を、記録ありとみなす",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G19"
+    },
+    {
+      "id": "DEF-210",
+      "title": "変更の一覧で「制御の変更」の列が空欄だと、登録済みの「はい」が消えて出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G19"
+    },
+    {
+      "id": "DEF-211",
+      "title": "変更IDとレビュー担当の列がある不具合の一覧を、変更の一覧と推定する",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G19"
+    },
+    {
+      "id": "DEF-212",
+      "title": "内容が変わらない不具合を取り込み直すと、閉じた理由と判断者が消える",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G19"
+    },
+    {
+      "id": "DEF-213",
+      "title": "会社名の表記を直した表を取り込むと、納入物と申告の記録が消える",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G19"
+    },
+    {
+      "id": "DEF-214",
+      "title": "番号の並び順だけが違う表で内容が変わったとみなし、承認と受容の記録を消す",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G19"
+    },
+    {
+      "id": "DEF-215",
+      "title": "「拒否」のAI実行記録に同じ内容の表を取り込むと、失敗理由が消える",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G19"
+    },
+    {
+      "id": "DEF-216",
+      "title": "「お断りの返信を送る」のように断ることを通知で書いた要求を、指摘なしで出荷可の勧告にする",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G20"
+    },
+    {
+      "id": "DEF-217",
+      "title": "「予約できない会員とみなす」「利用者に変更する」を、人を指すだけの文と読み、出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G20"
+    },
+    {
+      "id": "DEF-218",
+      "title": "語の途中で改行された「登録できない」を拒否の条件と読まず、出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G20"
+    },
+    {
+      "id": "DEF-219",
+      "title": "「受け取れなくても」「行を開けずに」を拒否の条件と言い切り、出荷を止める",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G20"
+    },
+    {
+      "id": "DEF-220",
+      "title": "「お断り状を印刷する」を拒否の条件と言い切り、出荷を止める",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G20"
+    },
+    {
+      "id": "DEF-221",
+      "title": "要求の本文、AIモデル名、残留リスク名が「×」「済」だけでも、記録ありとみなす",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G20"
+    },
+    {
+      "id": "DEF-222",
+      "title": "「No」「項番」の列が左にある変更の一覧を設計と推定し、変更を登録しないまま出荷可の勧告が残る",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G20"
+    },
+    {
+      "id": "DEF-223",
+      "title": "協力会社の「再委託先」が空欄の表を取り込むと、未承認の再委託先が知らせなしに消える",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G20"
+    },
+    {
+      "id": "DEF-224",
+      "title": "設計の「根拠にした要求の版」が空欄の表を取り込むと、古い版の記録が知らせなしに消える",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G20"
+    },
+    {
+      "id": "DEF-225",
+      "title": "要求IDの列がない表を取り込み直すと、「重要」の空欄が登録済みの「はい」を消す",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G20"
+    },
+    {
+      "id": "DEF-226",
+      "title": "要員の「担当する役割」が空欄の表を取り込むと、兼務できない役割の指摘が知らせなしに消える",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G20"
+    },
+    {
+      "id": "DEF-227",
+      "title": "設計の根拠にした要求の版が変わっても、前の版に基づく承認者が残る",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G20"
+    },
+    {
+      "id": "DEF-228",
+      "title": "空欄のセルが登録済みの値を消すことを、取込み前に知らせない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G20"
+    },
+    {
+      "id": "DEF-229",
+      "title": "設計の一覧を要求、不具合の一覧を必須試験と推定する",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G20"
+    },
+    {
+      "id": "DEF-230",
+      "title": "絵文字を含む要求の文で、指摘に示す語が文字化けする",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G20"
+    },
+    {
+      "id": "DEF-231",
+      "title": "「画面を開けずに終わる」を拒否の条件の候補に下げ、出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G21"
+    },
+    {
+      "id": "DEF-232",
+      "title": "「病棟に入れない」「予約を取れない」など可能の打消しを拒否の条件と読まず、出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G21"
+    },
+    {
+      "id": "DEF-233",
+      "title": "「予約できない会員に位置付ける」「会員へ変更する」など、区分を定める文を、人を指すだけの文と読む",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G21"
+    },
+    {
+      "id": "DEF-234",
+      "title": "「受け／付けない／利用者には」のように改行で折り返した拒否を、人を指すだけの文と読む",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G21"
+    },
+    {
+      "id": "DEF-235",
+      "title": "「通信できないときに変更した内容」のように場合を指すだけの文を、拒否の条件と言い切り、出荷を止める",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G21"
+    },
+    {
+      "id": "DEF-236",
+      "title": "「来館できない」の直後で折り返した文を、拒否の条件と言い切り、出荷を止める",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G21"
+    },
+    {
+      "id": "DEF-237",
+      "title": "「不可欠」が「不可／欠」で折り返されると、拒否の条件と読み、出荷を止める",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G21"
+    },
+    {
+      "id": "DEF-238",
+      "title": "「エラーがなければ」「拒否理由の統計」など、拒否を定めていない文で出荷を止める",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G21"
+    },
+    {
+      "id": "DEF-239",
+      "title": "課題管理ツールの書き出しにある不具合を課題と推定し、未解決のCriticalがあっても出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G21"
+    },
+    {
+      "id": "DEF-240",
+      "title": "変更IDが左にある試験結果の表を変更と推定し、不合格が消えて出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G21"
+    },
+    {
+      "id": "DEF-241",
+      "title": "変更IDとレビュー担当の列がある不具合の一覧を変更と推定し、登録済みの変更を書き換える",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G21"
+    },
+    {
+      "id": "DEF-242",
+      "title": "設計ID・不具合IDが試験IDより左にある追跡表を、設計や不具合と推定し、不合格の結果を残さない",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G21"
+    },
+    {
+      "id": "DEF-243",
+      "title": "左に関連番号がある不具合・AI実行記録・対象外の承認・要求・作業の一覧を、左の番号の一覧と推定する",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G21"
+    },
+    {
+      "id": "DEF-244",
+      "title": "同じ番号の設計が登録済みに2件あるとき、2件目の古い根拠の版が知らせなしに消え、出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G21"
+    },
+    {
+      "id": "DEF-245",
+      "title": "「受け付けない時間帯とする」のように場合や時間の区分を定める文を、場合を指すだけの文と読み、出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G22"
+    },
+    {
+      "id": "DEF-246",
+      "title": "「拒否しなければ不合格とする」「拒否しないわけにはいかない」を、拒否しない文と読み、出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G22"
+    },
+    {
+      "id": "DEF-247",
+      "title": "「保証人になれない」「共同購入に加われない」「泊まれない」を拒否の条件と読まず、出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G22"
+    },
+    {
+      "id": "DEF-248",
+      "title": "「申請できない者は、休職中の職員とする」のように中身を定める文を、人を指すだけの文と読み、出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G22"
+    },
+    {
+      "id": "DEF-249",
+      "title": "「できかねます」を拒否の条件と読まず、出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G22"
+    },
+    {
+      "id": "DEF-250",
+      "title": "「断ることなく」「禁止するものではない」を拒否の条件と言い切り、出荷を止める",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G22"
+    },
+    {
+      "id": "DEF-251",
+      "title": "「着信拒否の設定」「不可抗力」「エラーログ」を拒否の条件と言い切り、出荷を止める",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G22"
+    },
+    {
+      "id": "DEF-252",
+      "title": "「できないと連絡した会員」「できないおそれ」「忘れてはいけないので」を拒否の条件と言い切り、出荷を止める",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G22"
+    },
+    {
+      "id": "DEF-253",
+      "title": "工数・リスク・理由・テスト結果の列がある変更の一覧を、別の一覧と推定し、作成者と審査者の記録を落とす",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G22"
+    },
+    {
+      "id": "DEF-254",
+      "title": "理由や試験IDの列がある不具合の一覧を、対象外の承認や試験結果と推定し、未解決の不具合を落とす",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G22"
+    },
+    {
+      "id": "DEF-255",
+      "title": "要求IDと「仕様」の列がある設計の一覧を、要求の一覧と推定する",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G22"
+    },
+    {
+      "id": "DEF-256",
+      "title": "ツールやリスクの列がある試験結果の一覧を、AI実行記録やリスクと推定し、不合格の結果を残さない",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G22"
+    },
+    {
+      "id": "DEF-257",
+      "title": "英語の見出しのリスクと必須試験、遮断試験、要員の一覧を、別の一覧と推定する",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G22"
+    },
+    {
+      "id": "DEF-258",
+      "title": "同じ番号の変更が登録済みに2件あるとき、2件目の作成者とAI実行の番号が知らせなしに消え、自己審査の指摘がなくなる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G22"
+    },
+    {
+      "id": "DEF-259",
+      "title": "同じ番号の協力会社が登録済みに2件あるとき、2件目の納入物・実際の設定・申告が知らせなしに消える",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G22"
+    },
+    {
+      "id": "DEF-260",
+      "title": "同じ番号の要員や要求が登録済みに2件あるとき、2件目の稼働時間や対の要求が知らせなしに消える",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G22"
+    },
+    {
+      "id": "DEF-261",
+      "title": "別の端末の案件を読み込むと、番号が同じだけの無関係な事例を「登録済み」と示し、台帳に加えられない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G22"
+    },
+    {
+      "id": "DEF-262",
+      "title": "取込みで要求の文が変わると版も空欄に戻ることを、READMEと取込みの画面が説明していない",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G22"
+    },
+    {
+      "id": "DEF-263",
+      "title": "「却下する」「禁ずる」「謝絶とする」「本人以外には交付しない」と書いた要求を、拒否の条件かどうか確かめる対象にせず、出荷可の勧告になる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G23"
+    },
+    {
+      "id": "DEF-264",
+      "title": "手がかりのない見出しの表を、似た列の数だけで別の一覧と推定する。新しく作った見出し101種のうち32種で誤る",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G23"
+    },
+    {
+      "id": "DEF-265",
+      "title": "内容の同じ行が登録済みに2件あると、変わっていない行を取り込み直しただけで、承認の記録が空欄に戻る",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G23"
+    },
+    {
+      "id": "DEF-266",
+      "title": "別のタブに書きかけの入力があると、全データを消去した後に、消した案件が復活する",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-267",
+      "title": "Firefox で全データを消去しても、空ではない保存先（IndexedDB）が残る",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-268",
+      "title": "PDFで、ページをまたぐ表と次の表の列数が同じだと1つの表につながり、課題が不具合として取り込まれる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-269",
+      "title": "AI指針との対応表で、「-」「未定」の記録、AIの名前の確認者、前の版での確認を「充足」と数える",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-270",
+      "title": "2万行が複数の表に分かれる案件で、入力1件の反映に1.5〜2.9秒かかる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-271",
+      "title": "PDFの列の幅からはみ出した文字が、知らせなしに隣の列に入る",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-272",
+      "title": "Redmine の「解決」を完了と読み、未完了の不具合が完了になる",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-273",
+      "title": "前回とモデルの違う所見を取り込んでも警告が出ない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-274",
+      "title": "一括の控えから戻した直後と全消去の直後に、変更者名が前のまま使われる",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-275",
+      "title": "登録のないAIの製品名（Claude、ChatGPT など）を、該当なしの申告者として認める",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-276",
+      "title": "英語の報告書に、ツール側の固定の文が日本語で残る",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-277",
+      "title": "報告書・選択肢・ボタンにある用語は、1操作で説明を読めない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-278",
+      "title": "復旧手順のとおりに控えを取っても、大きいデータでは中身が入らない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-279",
+      "title": "網羅表で特性を保存すると、選択肢にない語が消える",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-280",
+      "title": "指摘が200件を超えると、一覧の冒頭の件数と表示した件数が食い違う",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-281",
+      "title": "macOS の Safari で、最初の Tab が「本文へ移動」に止まらない",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-282",
+      "title": "Firefox と WebKit で、2万行の案件の反映が0.3秒を超える（1か所の編集で画面全体を作り直す）",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-283",
+      "title": "大きい案件で、保存する内容がないまま保存処理が走ると、以後の保存が止まり、変更が失われる",
+      "severity": "Critical",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-284",
+      "title": "報告書の「表紙を付ける」が、続けて保存すると外れる",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-285",
+      "title": "前の欄の反映より先に次の欄へ入力すると、その入力が消える",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    }
+  ],
+  "gates": {},
+  "release": {
+    "reviewedHash": "",
+    "residualRisks": [
+      {
+        "id": "RR-1",
+        "title": "スマートフォンの実機とSafariの製品版では確認していない。同じ描画エンジンのWebKitGTK 2.52とFirefox 162では主要な操作を確認した",
+        "acceptedBy": "",
+        "due": ""
+      },
+      {
+        "id": "RR-2",
+        "title": "実案件のExcel・Wordでは確認していない。架空の資料を、openpyxl・python-docx・LibreOfficeで作って確認した",
+        "acceptedBy": "",
+        "due": ""
+      }
+    ]
+  },
+  "designs": [
+    {
+      "id": "DES-G2",
+      "title": "追加した記録の扱い（空欄は確認待ち、実データで示せる不足は不成立、前の形式の案件も開ける）",
+      "reqIds": [
+        "RG-24",
+        "RG-25",
+        "RG-26",
+        "RG-27",
+        "RG-28",
+        "RG-29",
+        "RG-30",
+        "RG-31",
+        "RG-32",
+        "RG-33",
+        "RG-34",
+        "RG-35",
+        "RG-36",
+        "RG-37",
+        "RG-38",
+        "RG-39",
+        "RG-40",
+        "RG-41",
+        "RG-42",
+        "RG-43",
+        "RG-44",
+        "RG-45",
+        "RG-46",
+        "RG-47",
+        "RG-48",
+        "RG-49",
+        "RG-50",
+        "RG-51",
+        "RG-52",
+        "RG-53",
+        "RG-54",
+        "RG-55",
+        "RG-56",
+        "RG-57",
+        "RG-58",
+        "RG-59",
+        "RG-60",
+        "RG-61",
+        "RG-62",
+        "RG-63",
+        "RG-64",
+        "RG-65",
+        "RG-66",
+        "RG-67",
+        "RG-68",
+        "RG-69",
+        "RG-70",
+        "RG-71"
+      ]
+    },
+    {
+      "id": "DES-G3",
+      "title": "第3段の規則と画面",
+      "reqIds": [
+        "RG-72",
+        "RG-73",
+        "RG-74",
+        "RG-75",
+        "RG-76",
+        "RG-77",
+        "RG-78",
+        "RG-79",
+        "RG-80",
+        "RG-81"
+      ],
+      "text": "新しい指摘は、実データで示せる不足を High か Medium、記録の空欄を「不明」とし、項目のない前の形式の案件は、出荷を止めずに指摘だけを出す。画面と報告書は判定処理の値だけを表示する。",
+      "version": "d1",
+      "approvedBy": "",
+      "reqVersion": "v1"
+    }
+  ]
+}

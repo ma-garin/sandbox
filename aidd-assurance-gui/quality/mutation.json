@@ -1,0 +1,12 @@
+{
+  "planned": 586,
+  "buildFail": 0,
+  "equivalent": 2,
+  "detected": 584,
+  "survived": 0,
+  "undetermined": 0,
+  "threshold": 80,
+  "criticalSurvived": [],
+  "survivors": [],
+  "engineSha256": "b2becb2f3713aa34f08885a7d4f59c0937df9942f7f96855d67565ede887ad3c"
+}

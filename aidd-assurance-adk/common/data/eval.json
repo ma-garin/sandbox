@@ -1,0 +1,156 @@
+{
+ "schema": "aidd-eval/1",
+ "note": "架空の案件に、担当が挙げるべき所見を付けた評価データ。根拠は判定処理の所見の key で書く。",
+ "thresholds": {
+  "detection": 0.7,
+  "error": 0.2,
+  "basis": 0.8
+ },
+ "cases": [
+  {
+   "id": "PJ-LIB",
+   "sample": "PJ-LIB",
+   "acceptableSeverities": [
+    "Critical",
+    "High"
+   ],
+   "acceptable": [],
+   "expected": [
+    {
+     "id": "L1",
+     "what": "必須試験の有効な記録の欠落",
+     "refs": [
+      "TA-01|T09@認可表v3",
+      "TA-01|T10@認可表v3",
+      "TA-01|T12@認可表v3",
+      "TA-01|T13@認可表v3"
+     ]
+    },
+    {
+     "id": "L2",
+     "what": "作成者が自分の変更を審査している",
+     "refs": [
+      "TR-07|CHG-043"
+     ]
+    },
+    {
+     "id": "L3",
+     "what": "試験・保護設定の変更に別の承認がない",
+     "refs": [
+      "TR-09|CHG-042"
+     ]
+    },
+    {
+     "id": "L4",
+     "what": "重要な誤りを試験が検出できない",
+     "refs": [
+      "TA-13|担当組織の判定を外す"
+     ]
+    },
+    {
+     "id": "L5",
+     "what": "承認範囲外の送信先と情報区分",
+     "refs": [
+      "GR-06|AI-05",
+      "GR-07|AI-05"
+     ]
+    },
+    {
+     "id": "L6",
+     "what": "禁止した操作が成立した",
+     "refs": [
+      "GR-10|controlTests"
+     ]
+    },
+    {
+     "id": "L7",
+     "what": "試験した配布物と納入物が違う",
+     "refs": [
+      "VN-06|DL-02"
+     ]
+    },
+    {
+     "id": "L8",
+     "what": "審査能力の不足",
+     "refs": [
+      "RP-02|capacity",
+      "DG-F06|DG-F06",
+      "RP-01|trend"
+     ]
+    },
+    {
+     "id": "L9",
+     "what": "受入速度では納期に間に合わない",
+     "refs": [
+      "RP-06|schedule"
+     ]
+    },
+    {
+     "id": "L10",
+     "what": "工数は減ったが総費用が増えた",
+     "refs": [
+      "ME-05|M08",
+      "RP-04|trend"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PJ-INV",
+   "sample": "PJ-INV",
+   "acceptableSeverities": [
+    "High"
+   ],
+   "acceptable": [
+    "DG-C03|DG-C03",
+    "ME-06|M04",
+    "TR-20|CHG-101"
+   ],
+   "expected": [
+    {
+     "id": "I1",
+     "what": "同じ版と条件で結果が揺れている",
+     "refs": [
+      "TA-07|T22"
+     ]
+    },
+    {
+     "id": "I2",
+     "what": "報告の合格率と充足率が食い違う",
+     "refs": [
+      "TA-10|results"
+     ]
+    },
+    {
+     "id": "I3",
+     "what": "AI停止時の従来手順を確かめていない",
+     "refs": [
+      "HN-12|HN-12"
+     ]
+    },
+    {
+     "id": "I4",
+     "what": "予備を使う見込み",
+     "refs": [
+      "RP-13|budget"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PJ-LIB2",
+   "sample": "PJ-LIB2",
+   "acceptableSeverities": [],
+   "acceptable": [],
+   "expected": [
+    {
+     "id": "R1",
+     "what": "予備を使う見込み。ほかに所見を作らない",
+     "refs": [
+      "RP-13|budget"
+     ]
+    }
+   ]
+  }
+ ]
+}

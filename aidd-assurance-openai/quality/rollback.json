@@ -1,0 +1,189 @@
+{
+ "version": "531069051869",
+ "previous": {
+  "commit": "daf9427",
+  "version": "cf2ee0ceee59"
+ },
+ "at": "2026-12-29",
+ "passed": true,
+ "how": "同じ案件データと出力先に対し、いまの版・前の版・いまの版の順に analyze を実行した",
+ "cases": [
+  {
+   "project": "PJ-INV",
+   "sameJudgement": true,
+   "current": {
+    "recommendation": "出荷保留の勧告",
+    "audit": "受入保留の勧告",
+    "valid": 2,
+    "needed": 3,
+    "findings": 7,
+    "gates": [
+     "条件充足",
+     "条件充足",
+     "保留",
+     "保留",
+     "確認待ち",
+     "確認待ち",
+     "確認待ち"
+    ],
+    "reportLines": 96,
+    "problems": []
+   },
+   "previous": {
+    "recommendation": "出荷保留の勧告",
+    "audit": "受入保留の勧告",
+    "valid": 2,
+    "needed": 3,
+    "findings": 7,
+    "gates": [
+     "条件充足",
+     "条件充足",
+     "保留",
+     "保留",
+     "確認待ち",
+     "確認待ち",
+     "確認待ち"
+    ],
+    "reportLines": 88,
+    "problems": []
+   },
+   "returned": {
+    "recommendation": "出荷保留の勧告",
+    "audit": "受入保留の勧告",
+    "valid": 2,
+    "needed": 3,
+    "findings": 7,
+    "gates": [
+     "条件充足",
+     "条件充足",
+     "保留",
+     "保留",
+     "確認待ち",
+     "確認待ち",
+     "確認待ち"
+    ],
+    "reportLines": 96,
+    "problems": []
+   },
+   "problems": []
+  },
+  {
+   "project": "PJ-LIB",
+   "sameJudgement": true,
+   "current": {
+    "recommendation": "出荷保留の勧告",
+    "audit": "受入保留の勧告",
+    "valid": 9,
+    "needed": 13,
+    "findings": 101,
+    "gates": [
+     "保留",
+     "保留",
+     "保留",
+     "保留",
+     "確認待ち",
+     "確認待ち",
+     "保留"
+    ],
+    "reportLines": 165,
+    "problems": []
+   },
+   "previous": {
+    "recommendation": "出荷保留の勧告",
+    "audit": "受入保留の勧告",
+    "valid": 9,
+    "needed": 13,
+    "findings": 101,
+    "gates": [
+     "保留",
+     "保留",
+     "保留",
+     "保留",
+     "確認待ち",
+     "確認待ち",
+     "保留"
+    ],
+    "reportLines": 164,
+    "problems": []
+   },
+   "returned": {
+    "recommendation": "出荷保留の勧告",
+    "audit": "受入保留の勧告",
+    "valid": 9,
+    "needed": 13,
+    "findings": 101,
+    "gates": [
+     "保留",
+     "保留",
+     "保留",
+     "保留",
+     "確認待ち",
+     "確認待ち",
+     "保留"
+    ],
+    "reportLines": 165,
+    "problems": []
+   },
+   "problems": []
+  },
+  {
+   "project": "PJ-LIB2",
+   "sameJudgement": true,
+   "current": {
+    "recommendation": "出荷可の勧告",
+    "audit": "受入可の勧告",
+    "valid": 13,
+    "needed": 13,
+    "findings": 1,
+    "gates": [
+     "条件充足",
+     "条件充足",
+     "条件充足",
+     "条件充足",
+     "確認待ち",
+     "確認待ち",
+     "確認待ち"
+    ],
+    "reportLines": 58,
+    "problems": []
+   },
+   "previous": {
+    "recommendation": "出荷可の勧告",
+    "audit": "受入可の勧告",
+    "valid": 13,
+    "needed": 13,
+    "findings": 1,
+    "gates": [
+     "条件充足",
+     "条件充足",
+     "条件充足",
+     "条件充足",
+     "確認待ち",
+     "確認待ち",
+     "確認待ち"
+    ],
+    "reportLines": 58,
+    "problems": []
+   },
+   "returned": {
+    "recommendation": "出荷可の勧告",
+    "audit": "受入可の勧告",
+    "valid": 13,
+    "needed": 13,
+    "findings": 1,
+    "gates": [
+     "条件充足",
+     "条件充足",
+     "条件充足",
+     "条件充足",
+     "確認待ち",
+     "確認待ち",
+     "確認待ち"
+    ],
+    "reportLines": 58,
+    "problems": []
+   },
+   "problems": []
+  }
+ ]
+}

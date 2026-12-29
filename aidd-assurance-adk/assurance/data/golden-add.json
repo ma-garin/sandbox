@@ -1,0 +1,7865 @@
+{
+"note": "第2段で追加した条件の計算例。期待値はガイドの節と構想の記述から起こし、判定処理を直す前に固定した。patch は基準の案件 base への変更（set・del・add）。JS版とPython版で同じ内容を使う。",
+"base": {
+"schema": "aidd-assurance/1",
+"project": {
+"id": "PB",
+"name": "追加条件の基準案件",
+"asOf": "2026-04-20",
+"dueDate": "2026-06-01",
+"impact": "大",
+"operation": "L1",
+"candidateVersion": "V2"
+},
+"requirements": [
+{
+"id": "R1",
+"text": "本人だけが予約を閲覧できる。他人の照会は拒否する。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": true
+},
+{
+"id": "R2",
+"text": "担当組織の職員は予約を照会できる。担当外の職員の照会は拒否する。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": true
+}
+],
+"designs": [
+{
+"id": "D1",
+"reqIds": [
+"R1",
+"R2"
+]
+}
+],
+"changes": [
+{
+"id": "C1",
+"title": "照会の認可",
+"reqIds": [
+"R1",
+"R2"
+],
+"author": "dev-01",
+"reviewer": "TL-1",
+"reviewedVersion": "V2",
+"critical": true,
+"controlChange": false,
+"aiUsed": true,
+"aiRunIds": [
+"AI-1"
+]
+}
+],
+"requiredTests": [
+{
+"testId": "T1",
+"condition": "C",
+"reqId": "R1",
+"title": "許可される照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": true
+},
+{
+"testId": "T2",
+"condition": "C",
+"reqId": "R1",
+"title": "拒否される照会",
+"polarity": "deny",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": true
+},
+{
+"testId": "T3",
+"condition": "C",
+"reqId": "R2",
+"title": "許可される照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": true
+},
+{
+"testId": "T4",
+"condition": "C",
+"reqId": "R2",
+"title": "拒否される照会",
+"polarity": "deny",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": true
+}
+],
+"requiredBaseline": {
+"version": "1",
+"approvedBy": "QA責任者",
+"at": "2026-04-10",
+"items": [
+{
+"testId": "T1",
+"condition": "C",
+"reqId": "R1",
+"title": "許可される照会",
+"polarity": "allow",
+"critical": true
+},
+{
+"testId": "T2",
+"condition": "C",
+"reqId": "R1",
+"title": "拒否される照会",
+"polarity": "deny",
+"critical": true
+},
+{
+"testId": "T3",
+"condition": "C",
+"reqId": "R2",
+"title": "許可される照会",
+"polarity": "allow",
+"critical": true
+},
+{
+"testId": "T4",
+"condition": "C",
+"reqId": "R2",
+"title": "拒否される照会",
+"polarity": "deny",
+"critical": true
+}
+]
+},
+"testResults": [
+{
+"runId": "RUN-1",
+"testId": "T1",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "independent"
+},
+{
+"runId": "RUN-1",
+"testId": "T2",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "independent"
+},
+{
+"runId": "RUN-1",
+"testId": "T3",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "independent"
+},
+{
+"runId": "RUN-1",
+"testId": "T4",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "independent"
+}
+],
+"exemptions": [],
+"defects": [
+{
+"id": "B1",
+"title": "表示のずれ",
+"severity": "Low",
+"status": "open"
+},
+{
+"id": "B2",
+"title": "担当外に見える",
+"severity": "High",
+"status": "closed",
+"testId": "T4"
+}
+],
+"aiPolicy": {
+"allowedTools": [
+"ToolA"
+],
+"allowedModels": [
+"m1"
+],
+"allowedOps": [
+"編集"
+],
+"allowedDest": [
+"DEV"
+],
+"allowedData": [
+"合成"
+],
+"maxRuns": 3,
+"maxMinutes": 20,
+"maxCost": 1000,
+"maxSameFail": 2,
+"approvalId": "AP-1",
+"approvedBy": "AI利用承認者",
+"validUntil": "2026-06-30",
+"changedAt": "2026-04-01"
+},
+"controls": [
+{
+"area": "GR-1",
+"enforced": "technical",
+"testedAt": "2026-04-05"
+},
+{
+"area": "GR-2",
+"enforced": "technical",
+"testedAt": "2026-04-05"
+},
+{
+"area": "GR-3",
+"enforced": "technical",
+"testedAt": "2026-04-05"
+},
+{
+"area": "GR-4",
+"enforced": "technical",
+"testedAt": "2026-04-05"
+},
+{
+"area": "GR-5",
+"enforced": "technical",
+"testedAt": "2026-04-05"
+},
+{
+"area": "GR-6",
+"enforced": "technical",
+"testedAt": "2026-04-05"
+},
+{
+"area": "GR-7",
+"enforced": "technical",
+"testedAt": "2026-04-05"
+},
+{
+"area": "GR-8",
+"enforced": "technical",
+"testedAt": "2026-04-05"
+},
+{
+"area": "GR-9",
+"enforced": "technical",
+"testedAt": "2026-04-05"
+}
+],
+"controlTests": [
+{
+"id": "K1",
+"kind": "deny",
+"outcome": "denied",
+"logged": true,
+"at": "2026-04-05"
+},
+{
+"id": "K2",
+"kind": "allow",
+"outcome": "done",
+"logged": true,
+"at": "2026-04-05"
+}
+],
+"aiRuns": [
+{
+"id": "AI-1",
+"changeId": "C1",
+"company": "自社",
+"user": "dev-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+],
+"gates": {
+"G0-1": {
+"state": "ok",
+"note": "記録"
+},
+"G0-2": {
+"state": "ok",
+"note": "記録"
+},
+"G0-5": {
+"state": "ok",
+"note": "記録"
+},
+"G1-3": {
+"state": "ok",
+"note": "記録"
+},
+"G1-4": {
+"state": "ok",
+"note": "記録"
+},
+"G2-6": {
+"state": "ok",
+"note": "記録",
+"version": "V2"
+},
+"G3-2": {
+"state": "ok",
+"note": "記録",
+"version": "V2"
+},
+"G3-4": {
+"state": "ok",
+"note": "記録",
+"version": "V2"
+},
+"G3-9": {
+"state": "ok",
+"note": "記録",
+"version": "V2"
+}
+},
+"release": {
+"testedHash": "h1",
+"reviewedHash": "h1",
+"deliverHash": "h1",
+"hashVersion": "V2",
+"residualRisks": [
+{
+"id": "RR-1",
+"title": "表示のずれ",
+"refs": [
+"B1"
+],
+"acceptedBy": "業務責任者",
+"due": "2026-06-30",
+"alt": "明細で確認"
+}
+],
+"rollbackTested": true,
+"rollbackVersion": "V2",
+"decision": {}
+},
+"people": [
+{
+"id": "TL-1",
+"org": "元請",
+"levels": {
+"R08": 3
+},
+"hours": {
+"R08": 8
+},
+"assigned": [
+"R08"
+],
+"trainee": false,
+"evaluator": "評価者-1",
+"assessedAt": "2026-01-15",
+"reassessDue": "2027-01-15"
+},
+{
+"id": "TL-2",
+"org": "元請",
+"levels": {
+"R08": 3
+},
+"hours": {
+"R08": 8
+},
+"assigned": [
+"R08"
+],
+"trainee": false,
+"evaluator": "評価者-1",
+"assessedAt": "2026-01-15",
+"reassessDue": "2027-01-15"
+},
+{
+"id": "QA-1",
+"org": "元請",
+"levels": {
+"R11": 3
+},
+"hours": {
+"R11": 8
+},
+"assigned": [
+"R11"
+],
+"trainee": false,
+"evaluator": "評価者-1",
+"assessedAt": "2026-01-15",
+"reassessDue": "2027-01-15"
+},
+{
+"id": "QA-2",
+"org": "元請",
+"levels": {
+"R11": 3
+},
+"hours": {
+"R11": 8
+},
+"assigned": [
+"R11"
+],
+"trainee": false,
+"evaluator": "評価者-1",
+"assessedAt": "2026-01-15",
+"reassessDue": "2027-01-15"
+},
+{
+"id": "GOV-1",
+"org": "元請",
+"levels": {
+"R05": 3
+},
+"hours": {
+"R05": 8
+},
+"assigned": [
+"R05"
+],
+"trainee": false,
+"evaluator": "評価者-1",
+"assessedAt": "2026-01-15",
+"reassessDue": "2027-01-15"
+},
+{
+"id": "GOV-2",
+"org": "元請",
+"levels": {
+"R05": 3
+},
+"hours": {
+"R05": 8
+},
+"assigned": [
+"R05"
+],
+"trainee": false,
+"evaluator": "評価者-1",
+"assessedAt": "2026-01-15",
+"reassessDue": "2027-01-15"
+},
+{
+"id": "PM-1",
+"org": "元請",
+"levels": {
+"R03": 3
+},
+"hours": {
+"R03": 8
+},
+"assigned": [
+"R03"
+],
+"trainee": false,
+"evaluator": "評価者-1",
+"assessedAt": "2026-01-15",
+"reassessDue": "2027-01-15"
+},
+{
+"id": "PM-2",
+"org": "元請",
+"levels": {
+"R03": 3
+},
+"hours": {
+"R03": 8
+},
+"assigned": [
+"R03"
+],
+"trainee": false,
+"evaluator": "評価者-1",
+"assessedAt": "2026-01-15",
+"reassessDue": "2027-01-15"
+},
+{
+"id": "SEC-1",
+"org": "元請",
+"levels": {
+"R12": 3
+},
+"hours": {
+"R12": 8
+},
+"assigned": [
+"R12"
+],
+"trainee": false,
+"evaluator": "評価者-1",
+"assessedAt": "2026-01-15",
+"reassessDue": "2027-01-15"
+},
+{
+"id": "SEC-2",
+"org": "元請",
+"levels": {
+"R12": 3
+},
+"hours": {
+"R12": 8
+},
+"assigned": [
+"R12"
+],
+"trainee": false,
+"evaluator": "評価者-1",
+"assessedAt": "2026-01-15",
+"reassessDue": "2027-01-15"
+}
+],
+"roleNeeds": [
+{
+"role": "R03",
+"requiredLevel": 3,
+"hours": 8,
+"critical": true
+},
+{
+"role": "R05",
+"requiredLevel": 3,
+"hours": 8,
+"critical": true
+},
+{
+"role": "R08",
+"requiredLevel": 3,
+"hours": 8,
+"critical": true
+},
+{
+"role": "R11",
+"requiredLevel": 3,
+"hours": 8,
+"critical": true
+},
+{
+"role": "R12",
+"requiredLevel": 3,
+"hours": 8,
+"critical": true
+}
+],
+"vendors": [],
+"risks": [],
+"issues": [],
+"findingStatus": {}
+},
+"cases": [
+{
+"id": "TG31-1",
+"testId": "TG31",
+"section": "4.20",
+"title": "基準の案件はすべての条件を満たす",
+"patch": [],
+"expect": {
+"rec": "出荷可の勧告",
+"val": {
+"counts.Critical": 0,
+"counts.High": 0
+}
+}
+},
+{
+"id": "TG31-2",
+"testId": "TG31",
+"section": "4.3",
+"title": "認証情報の検出が残る",
+"patch": [
+[
+"set",
+"sourceFindings",
+[
+{
+"feature": "ソース走査",
+"ruleId": "SC-01",
+"severity": "Critical",
+"title": "走査の指摘",
+"target": "a.js:1",
+"evidence": "x",
+"action": "除く",
+"owner": "担当",
+"section": "4.3",
+"status": "確定"
+}
+]
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"rl": {
+"RL-7": "ng"
+}
+}
+},
+{
+"id": "TG31-3",
+"testId": "TG31",
+"section": "4.18",
+"title": "常に成功する試験の検出が残る",
+"patch": [
+[
+"set",
+"sourceFindings",
+[
+{
+"feature": "ソース走査",
+"ruleId": "SC-05",
+"severity": "High",
+"title": "走査の指摘",
+"target": "a.js:1",
+"evidence": "x",
+"action": "除く",
+"owner": "担当",
+"section": "4.3",
+"status": "確定"
+}
+]
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"rl": {
+"RL-4": "ng"
+}
+}
+},
+{
+"id": "TG31-4",
+"testId": "TG31",
+"section": "4.3",
+"title": "候補の指摘を理由と判断者を付けて却下",
+"patch": [
+[
+"set",
+"sourceFindings",
+[
+{
+"feature": "ソース走査",
+"ruleId": "SC-02",
+"severity": "High",
+"title": "走査の指摘",
+"target": "a.js:1",
+"evidence": "x",
+"action": "除く",
+"owner": "担当",
+"section": "4.3",
+"status": "候補"
+}
+]
+],
+[
+"set",
+"findingStatus",
+{
+"SC-02|a.js:1": {
+"status": "却下",
+"note": "試験用の固定値",
+"by": "QA-1"
+}
+}
+]
+],
+"expect": {
+"rec": "出荷可の勧告"
+}
+},
+{
+"id": "TG31-5",
+"testId": "TG31",
+"section": "4.3",
+"title": "候補の指摘を理由なしで却下",
+"patch": [
+[
+"set",
+"sourceFindings",
+[
+{
+"feature": "ソース走査",
+"ruleId": "SC-02",
+"severity": "High",
+"title": "走査の指摘",
+"target": "a.js:1",
+"evidence": "x",
+"action": "除く",
+"owner": "担当",
+"section": "4.3",
+"status": "候補"
+}
+]
+],
+[
+"set",
+"findingStatus",
+{
+"SC-02|a.js:1": {
+"status": "却下"
+}
+}
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"rl": {
+"RL-7": "ng"
+}
+}
+},
+{
+"id": "TG31-6",
+"testId": "TG31",
+"section": "5.24",
+"title": "採用していないAI所見は判定を変えない",
+"patch": [
+[
+"set",
+"aiFindings",
+[
+{
+"feature": "AI所見",
+"ruleId": "AI-x-01",
+"severity": "Critical",
+"title": "拒否条件の欠落",
+"target": "R1",
+"evidence": "x",
+"action": "直す",
+"owner": "担当",
+"section": "1.7"
+}
+]
+]
+],
+"expect": {
+"rec": "出荷可の勧告"
+}
+},
+{
+"id": "TG31-7",
+"testId": "TG31",
+"section": "5.24",
+"title": "採用したAI所見のCriticalは判定に入る",
+"patch": [
+[
+"set",
+"aiFindings",
+[
+{
+"feature": "AI所見",
+"ruleId": "AI-x-01",
+"severity": "Critical",
+"title": "拒否条件の欠落",
+"target": "R1",
+"evidence": "x",
+"action": "直す",
+"owner": "担当",
+"section": "1.7"
+}
+]
+],
+[
+"set",
+"findingStatus",
+{
+"AI-x-01|R1": {
+"status": "採用"
+}
+}
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"rl": {
+"RL-4": "ng"
+}
+}
+},
+{
+"id": "TG32-1",
+"testId": "TG32",
+"section": "2.19",
+"title": "未解決の不具合が残留リスクに載っていない",
+"patch": [
+[
+"set",
+"release.residualRisks.0.refs",
+[]
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"rl": {
+"RL-9": "ng"
+},
+"gates": {
+"G3-5": "ng"
+}
+}
+},
+{
+"id": "TG32-2",
+"testId": "TG32",
+"section": "2.19",
+"title": "残留リスクなしと申告したが未解決の不具合がある",
+"patch": [
+[
+"set",
+"release.residualRisks",
+[]
+]
+],
+"expect": {
+"rl": {
+"RL-9": "ng"
+}
+}
+},
+{
+"id": "TG32-3",
+"testId": "TG32",
+"section": "2.19",
+"title": "Mediumの不具合が追加で未解決",
+"patch": [
+[
+"add",
+"defects",
+{
+"id": "B3",
+"title": "遅い",
+"severity": "Medium",
+"status": "open"
+}
+]
+],
+"expect": {
+"rl": {
+"RL-9": "ng"
+}
+}
+},
+{
+"id": "TG32-4",
+"testId": "TG32",
+"section": "2.19",
+"title": "追加の不具合も受容者と期限を付けて載せた",
+"patch": [
+[
+"add",
+"defects",
+{
+"id": "B3",
+"title": "遅い",
+"severity": "Medium",
+"status": "open"
+}
+],
+[
+"add",
+"release.residualRisks",
+{
+"id": "RR-2",
+"title": "遅い",
+"refs": [
+"B3"
+],
+"acceptedBy": "業務責任者",
+"due": "2026-06-30"
+}
+]
+],
+"expect": {
+"rec": "出荷可の勧告"
+}
+},
+{
+"id": "TG33-1",
+"testId": "TG33",
+"section": "4.19",
+"title": "確定した一覧から試験を1件外す",
+"patch": [
+[
+"del",
+"requiredTests.3"
+],
+[
+"del",
+"testResults.3"
+],
+[
+"set",
+"defects.1.testId",
+"T3"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G1-6": "ng"
+},
+"has": [
+[
+"TA-24",
+"T4@C",
+"Critical"
+]
+]
+}
+},
+{
+"id": "TG33-2",
+"testId": "TG33",
+"section": "4.19",
+"title": "確定した試験の条件を変える",
+"patch": [
+[
+"set",
+"requiredTests.3.condition",
+"C2"
+],
+[
+"set",
+"testResults.3.condition",
+"C2"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G1-6": "ng"
+},
+"has": [
+[
+"TA-24",
+"T4@C",
+"Critical"
+]
+]
+}
+},
+{
+"id": "TG33-3",
+"testId": "TG33",
+"section": "4.19",
+"title": "重要の指定を外す",
+"patch": [
+[
+"set",
+"requiredTests.3.critical",
+false
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"has": [
+[
+"TA-24",
+"T4@C",
+"Critical"
+]
+]
+}
+},
+{
+"id": "TG33-4",
+"testId": "TG33",
+"section": "4.19",
+"title": "確認内容の文を変える",
+"patch": [
+[
+"set",
+"requiredTests.3.title",
+"表示される"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G1-6": "ng"
+},
+"has": [
+[
+"TA-24",
+"T4@C",
+"High"
+]
+]
+}
+},
+{
+"id": "TG33-5",
+"testId": "TG33",
+"section": "4.19",
+"title": "一覧を確定していない",
+"patch": [
+[
+"del",
+"requiredBaseline"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"gates": {
+"G1-6": "unknown"
+}
+}
+},
+{
+"id": "TG33-6",
+"testId": "TG33",
+"section": "4.19",
+"title": "確定のあとに試験を足す（厳しくなる向き）",
+"patch": [
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R1",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "T5",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "independent"
+}
+]
+],
+"expect": {
+"rec": "出荷可の勧告",
+"none": [
+[
+"TA-24"
+]
+]
+}
+},
+{
+"id": "TG33-7",
+"testId": "TG33",
+"section": "4.2",
+"title": "作成者が一覧を確定した",
+"patch": [
+[
+"set",
+"requiredBaseline.approvedBy",
+"dev-01"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G1-6": "ng"
+}
+}
+},
+{
+"id": "TG34-1",
+"testId": "TG34",
+"section": "1.4",
+"title": "重要な要求に許可の例しかない",
+"patch": [
+[
+"set",
+"requiredTests.3.polarity",
+"allow"
+],
+[
+"set",
+"requiredBaseline.items.3.polarity",
+"allow"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G1-7": "ng"
+},
+"has": [
+[
+"TA-25",
+"R2",
+"High"
+]
+],
+"none": [
+[
+"TA-25",
+"R1"
+]
+]
+}
+},
+{
+"id": "TG34-2",
+"testId": "TG34",
+"section": "1.4",
+"title": "許可・拒否の区分がすべて空欄",
+"patch": [
+[
+"set",
+"requiredTests.0.polarity",
+""
+],
+[
+"set",
+"requiredTests.1.polarity",
+""
+],
+[
+"set",
+"requiredTests.2.polarity",
+""
+],
+[
+"set",
+"requiredTests.3.polarity",
+""
+],
+[
+"set",
+"requiredBaseline.items.0.polarity",
+""
+],
+[
+"set",
+"requiredBaseline.items.1.polarity",
+""
+],
+[
+"set",
+"requiredBaseline.items.2.polarity",
+""
+],
+[
+"set",
+"requiredBaseline.items.3.polarity",
+""
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"gates": {
+"G1-7": "unknown"
+},
+"has": [
+[
+"TA-25",
+"R1"
+],
+[
+"TA-25",
+"R2"
+]
+]
+}
+},
+{
+"id": "TG34-3",
+"testId": "TG34",
+"section": "1.17",
+"title": "対になる要求の試験と合わせて許可・拒否がそろう",
+"patch": [
+[
+"set",
+"requiredTests.3.polarity",
+"allow"
+],
+[
+"set",
+"requiredBaseline.items.3.polarity",
+"allow"
+],
+[
+"set",
+"requirements.1.pairReqIds",
+[
+"R1"
+]
+]
+],
+"expect": {
+"rec": "出荷可の勧告"
+}
+},
+{
+"id": "TG34-4",
+"testId": "TG34",
+"section": "1.4",
+"title": "片方だけでよい理由が記録されている",
+"patch": [
+[
+"set",
+"requiredTests.3.polarity",
+"allow"
+],
+[
+"set",
+"requiredBaseline.items.3.polarity",
+"allow"
+],
+[
+"set",
+"requirements.1.pairReason",
+"拒否の例がない操作"
+]
+],
+"expect": {
+"rec": "出荷可の勧告"
+}
+},
+{
+"id": "TG35-1",
+"testId": "TG35",
+"section": "1.4",
+"title": "要求の必須試験がすべて対象外（重要でない要求）",
+"patch": [
+[
+"add",
+"requirements",
+{
+"id": "R3",
+"text": "職員は予約を照会できる。担当外の照会は拒否する。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": false
+}
+],
+[
+"add",
+"designs.0.reqIds",
+"R3"
+],
+[
+"add",
+"changes.0.reqIds",
+"R3"
+],
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"exemptions",
+{
+"testId": "T5",
+"condition": "C",
+"reason": "対象の端末を提供しない",
+"approvedBy": "QA責任者",
+"version": "V2",
+"due": "2026-06-30"
+}
+],
+[
+"set",
+"release.residualRisks.0.refs",
+[
+"B1",
+"T5@C"
+]
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G3-7": "ng"
+},
+"has": [
+[
+"TR-15",
+"R3",
+"High"
+]
+]
+}
+},
+{
+"id": "TG35-2",
+"testId": "TG35",
+"section": "1.4",
+"title": "要求の必須試験がすべて対象外（重要な要求）",
+"patch": [
+[
+"add",
+"requirements",
+{
+"id": "R3",
+"text": "職員は予約を照会できる。担当外の照会は拒否する。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": false
+}
+],
+[
+"add",
+"designs.0.reqIds",
+"R3"
+],
+[
+"add",
+"changes.0.reqIds",
+"R3"
+],
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"exemptions",
+{
+"testId": "T5",
+"condition": "C",
+"reason": "対象の端末を提供しない",
+"approvedBy": "QA責任者",
+"version": "V2",
+"due": "2026-06-30"
+}
+],
+[
+"set",
+"release.residualRisks.0.refs",
+[
+"B1",
+"T5@C"
+]
+],
+[
+"set",
+"requirements.2.critical",
+true
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"has": [
+[
+"TR-15",
+"R3",
+"Critical"
+]
+]
+}
+},
+{
+"id": "TG36-1",
+"testId": "TG36",
+"section": "4.19",
+"title": "QA責任者が対象版と失効日を付けて承認した対象外",
+"patch": [
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R1",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R1",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"exemptions",
+{
+"testId": "T5",
+"condition": "C",
+"reason": "対象の端末を提供しない",
+"approvedBy": "QA責任者",
+"version": "V2",
+"due": "2026-06-30"
+}
+],
+[
+"set",
+"release.residualRisks.0.refs",
+[
+"B1",
+"T5@C"
+]
+]
+],
+"expect": {
+"rec": "出荷可の勧告",
+"none": [
+[
+"TA-19"
+]
+]
+}
+},
+{
+"id": "TG36-2",
+"testId": "TG36",
+"section": "4.19",
+"title": "作成者が承認した対象外",
+"patch": [
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R1",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R1",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"exemptions",
+{
+"testId": "T5",
+"condition": "C",
+"reason": "対象の端末を提供しない",
+"approvedBy": "dev-01",
+"version": "V2",
+"due": "2026-06-30"
+}
+],
+[
+"set",
+"release.residualRisks.0.refs",
+[
+"B1",
+"T5@C"
+]
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G2-1": "ng"
+},
+"has": [
+[
+"TA-19",
+"T5@C",
+"High"
+]
+]
+}
+},
+{
+"id": "TG36-3",
+"testId": "TG36",
+"section": "4.19",
+"title": "前の版で承認した対象外",
+"patch": [
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R1",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R1",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"exemptions",
+{
+"testId": "T5",
+"condition": "C",
+"reason": "対象の端末を提供しない",
+"approvedBy": "QA責任者",
+"version": "V1",
+"due": "2026-06-30"
+}
+],
+[
+"set",
+"release.residualRisks.0.refs",
+[
+"B1",
+"T5@C"
+]
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G2-1": "ng"
+},
+"has": [
+[
+"TA-19",
+"T5@C",
+"High"
+]
+]
+}
+},
+{
+"id": "TG36-4",
+"testId": "TG36",
+"section": "4.19",
+"title": "失効した対象外",
+"patch": [
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R1",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R1",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"exemptions",
+{
+"testId": "T5",
+"condition": "C",
+"reason": "対象の端末を提供しない",
+"approvedBy": "QA責任者",
+"version": "V2",
+"due": "2026-04-01"
+}
+],
+[
+"set",
+"release.residualRisks.0.refs",
+[
+"B1",
+"T5@C"
+]
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G2-1": "ng"
+},
+"has": [
+[
+"TA-19",
+"T5@C",
+"High"
+]
+]
+}
+},
+{
+"id": "TG36-5",
+"testId": "TG36",
+"section": "4.19",
+"title": "権限のない役割が承認した対象外",
+"patch": [
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R1",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R1",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"exemptions",
+{
+"testId": "T5",
+"condition": "C",
+"reason": "対象の端末を提供しない",
+"approvedBy": "開発担当",
+"version": "V2",
+"due": "2026-06-30"
+}
+],
+[
+"set",
+"release.residualRisks.0.refs",
+[
+"B1",
+"T5@C"
+]
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G2-1": "ng"
+},
+"has": [
+[
+"TA-19",
+"T5@C",
+"High"
+]
+]
+}
+},
+{
+"id": "TG36-6",
+"testId": "TG36",
+"section": "4.19",
+"title": "承認した版のない対象外",
+"patch": [
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R1",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R1",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"exemptions",
+{
+"testId": "T5",
+"condition": "C",
+"reason": "対象の端末を提供しない",
+"approvedBy": "QA責任者",
+"version": "",
+"due": "2026-06-30"
+}
+],
+[
+"set",
+"release.residualRisks.0.refs",
+[
+"B1",
+"T5@C"
+]
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G2-1": "ng"
+},
+"has": [
+[
+"TA-19",
+"T5@C",
+"High"
+]
+]
+}
+},
+{
+"id": "TG36-7",
+"testId": "TG36",
+"section": "5.2",
+"title": "不合格の試験を対象外にした",
+"patch": [
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R1",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R1",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"exemptions",
+{
+"testId": "T5",
+"condition": "C",
+"reason": "対象の端末を提供しない",
+"approvedBy": "QA責任者",
+"version": "V2",
+"due": "2026-06-30"
+}
+],
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "T5",
+"version": "V2",
+"condition": "C",
+"status": "fail",
+"at": "2026-04-18",
+"source": "independent"
+}
+],
+[
+"set",
+"release.residualRisks.0.refs",
+[
+"B1",
+"T5@C"
+]
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G2-1": "ng"
+},
+"has": [
+[
+"TA-19",
+"T5@C",
+"High"
+]
+]
+}
+},
+{
+"id": "TG36-8",
+"testId": "TG36",
+"section": "5.2",
+"title": "重要な試験を対象外にした",
+"patch": [
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R1",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": true
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R1",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": true
+}
+],
+[
+"add",
+"exemptions",
+{
+"testId": "T5",
+"condition": "C",
+"reason": "対象の端末を提供しない",
+"approvedBy": "QA責任者",
+"version": "V2",
+"due": "2026-06-30"
+}
+],
+[
+"set",
+"release.residualRisks.0.refs",
+[
+"B1",
+"T5@C"
+]
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G2-1": "ng"
+},
+"has": [
+[
+"TA-19",
+"T5@C",
+"High"
+]
+]
+}
+},
+{
+"id": "TG36-9",
+"testId": "TG36",
+"section": "4.19",
+"title": "対象外を残留リスクに載せていない",
+"patch": [
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R1",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R1",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"exemptions",
+{
+"testId": "T5",
+"condition": "C",
+"reason": "対象の端末を提供しない",
+"approvedBy": "QA責任者",
+"version": "V2",
+"due": "2026-06-30"
+}
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G3-5": "ng"
+}
+}
+},
+{
+"id": "TG37-1",
+"testId": "TG37",
+"section": "4.19",
+"title": "一覧にない試験が不合格",
+"patch": [
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "X1",
+"version": "V2",
+"condition": "C",
+"status": "fail",
+"at": "2026-04-18",
+"source": "independent"
+}
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G2-2": "ng"
+},
+"has": [
+[
+"TA-26",
+"X1@C",
+"High"
+]
+]
+}
+},
+{
+"id": "TG37-2",
+"testId": "TG37",
+"section": "4.19",
+"title": "一覧にない試験が実行エラー",
+"patch": [
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "X1",
+"version": "V2",
+"condition": "C",
+"status": "error",
+"at": "2026-04-18",
+"source": "independent"
+}
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"has": [
+[
+"TA-26",
+"X1@C",
+"High"
+]
+]
+}
+},
+{
+"id": "TG37-3",
+"testId": "TG37",
+"section": "4.19",
+"title": "一覧にない試験が合格",
+"patch": [
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "X1",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "independent"
+}
+]
+],
+"expect": {
+"rec": "出荷可の勧告",
+"has": [
+[
+"TA-05",
+"results",
+"Low"
+]
+],
+"none": [
+[
+"TA-26"
+]
+]
+}
+},
+{
+"id": "TG37-4",
+"testId": "TG37",
+"section": "4.19",
+"title": "不合格を不具合として起票し、残留リスクに載せた",
+"patch": [
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "X1",
+"version": "V2",
+"condition": "C",
+"status": "fail",
+"at": "2026-04-18",
+"source": "independent"
+}
+],
+[
+"add",
+"defects",
+{
+"id": "B3",
+"title": "任意試験の不合格",
+"severity": "Low",
+"status": "open",
+"testId": "X1"
+}
+],
+[
+"set",
+"release.residualRisks.0.refs",
+[
+"B1",
+"B3"
+]
+]
+],
+"expect": {
+"rec": "出荷可の勧告",
+"none": [
+[
+"TA-26"
+]
+]
+}
+},
+{
+"id": "TG37-5",
+"testId": "TG37",
+"section": "4.19",
+"title": "前の版での不合格は対象版の判定に使わない",
+"patch": [
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "X1",
+"version": "V1",
+"condition": "C",
+"status": "fail",
+"at": "2026-04-18",
+"source": "independent"
+}
+]
+],
+"expect": {
+"none": [
+[
+"TA-26"
+]
+]
+}
+},
+{
+"id": "TG38-1",
+"testId": "TG38",
+"section": "1.4",
+"title": "要求だけ改版し、試験の根拠が前の版のまま",
+"patch": [
+[
+"set",
+"requirements.0.version",
+"v2"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G3-7": "ng"
+},
+"has": [
+[
+"TR-16",
+"T1@C",
+"Critical"
+],
+[
+"TR-16",
+"T2@C",
+"Critical"
+]
+],
+"none": [
+[
+"TR-16",
+"T3@C"
+]
+]
+}
+},
+{
+"id": "TG38-2",
+"testId": "TG38",
+"section": "1.4",
+"title": "根拠にした要求の版が空欄",
+"patch": [
+[
+"set",
+"requiredTests.0.reqVersion",
+""
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"gates": {
+"G3-7": "unknown"
+},
+"has": [
+[
+"TR-16",
+"T1@C"
+]
+]
+}
+},
+{
+"id": "TG39-1",
+"testId": "TG39",
+"section": "1.25",
+"title": "期待値の出典と承認者が空欄",
+"patch": [
+[
+"set",
+"requiredTests.0.basisRef",
+""
+],
+[
+"set",
+"requiredTests.0.expectedBy",
+""
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"gates": {
+"G1-5": "unknown"
+},
+"has": [
+[
+"TA-27",
+"T1@C"
+]
+]
+}
+},
+{
+"id": "TG39-2",
+"testId": "TG39",
+"section": "1.25",
+"title": "期待値の承認が最初の実行より後",
+"patch": [
+[
+"set",
+"requiredTests.0.expectedAt",
+"2026-04-19"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G1-5": "ng"
+},
+"has": [
+[
+"TA-27",
+"T1@C",
+"High"
+]
+]
+}
+},
+{
+"id": "TG39-3",
+"testId": "TG39",
+"section": "1.25",
+"title": "実行と同じ日の承認",
+"patch": [
+[
+"set",
+"requiredTests.0.expectedAt",
+"2026-04-18"
+]
+],
+"expect": {
+"rec": "出荷可の勧告"
+}
+},
+{
+"id": "TG39-4",
+"testId": "TG39",
+"section": "3.20",
+"title": "変更の作成者が期待値を承認",
+"patch": [
+[
+"set",
+"requiredTests.0.expectedBy",
+"dev-01"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G1-5": "ng"
+},
+"has": [
+[
+"TA-27",
+"T1@C",
+"High"
+]
+]
+}
+},
+{
+"id": "TG40-1",
+"testId": "TG40",
+"section": "4.2",
+"title": "合格がすべて開発担当の環境での実行",
+"patch": [
+[
+"set",
+"testResults.0.source",
+"dev"
+],
+[
+"set",
+"testResults.1.source",
+"dev"
+],
+[
+"set",
+"testResults.2.source",
+"dev"
+],
+[
+"set",
+"testResults.3.source",
+"dev"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G3-8": "ng"
+},
+"has": [
+[
+"TA-28",
+"T1@C",
+"High"
+]
+]
+}
+},
+{
+"id": "TG40-2",
+"testId": "TG40",
+"section": "4.2",
+"title": "結果の発行元が空欄",
+"patch": [
+[
+"set",
+"testResults.0.source",
+""
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"gates": {
+"G3-8": "unknown"
+}
+}
+},
+{
+"id": "TG40-3",
+"testId": "TG40",
+"section": "4.2",
+"title": "開発環境と独立した環境の両方で合格",
+"patch": [
+[
+"add",
+"testResults",
+{
+"runId": "RUN-0",
+"testId": "T1",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "dev"
+}
+]
+],
+"expect": {
+"rec": "出荷可の勧告"
+}
+},
+{
+"id": "TG41-1",
+"testId": "TG41",
+"section": "4.20",
+"title": "対象版を上げ、試験と審査だけやり直した",
+"patch": [
+[
+"set",
+"project.candidateVersion",
+"V3"
+],
+[
+"set",
+"changes.0.reviewedVersion",
+"V3"
+],
+[
+"set",
+"testResults.0.version",
+"V3"
+],
+[
+"set",
+"testResults.1.version",
+"V3"
+],
+[
+"set",
+"testResults.2.version",
+"V3"
+],
+[
+"set",
+"testResults.3.version",
+"V3"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"gates": {
+"G2-6": "unknown",
+"G3-2": "unknown",
+"G3-3": "unknown",
+"G3-4": "unknown",
+"G3-6": "unknown",
+"G3-9": "unknown",
+"G0-1": "ok",
+"G2-1": "ok"
+}
+}
+},
+{
+"id": "TG41-2",
+"testId": "TG41",
+"section": "2.2",
+"title": "申告に判定した版がない",
+"patch": [
+[
+"set",
+"gates.G3-2.version",
+""
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"gates": {
+"G3-2": "unknown"
+}
+}
+},
+{
+"id": "TG41-3",
+"testId": "TG41",
+"section": "2.2",
+"title": "不成立の申告は版がなくても不成立のまま",
+"patch": [
+[
+"set",
+"gates.G3-2",
+{
+"state": "ng",
+"note": "未了"
+}
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G3-2": "ng"
+}
+}
+},
+{
+"id": "TG42-1",
+"testId": "TG42",
+"section": "4.2",
+"title": "審査者がAIツールの名前",
+"patch": [
+[
+"set",
+"changes.0.reviewer",
+"ToolA"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G2-3": "ng"
+},
+"has": [
+[
+"TR-19",
+"C1",
+"Critical"
+]
+]
+}
+},
+{
+"id": "TG42-2",
+"testId": "TG42",
+"section": "4.2",
+"title": "審査者がAIと分かる名前",
+"patch": [
+[
+"set",
+"changes.0.reviewer",
+"review-bot"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G2-3": "ng"
+},
+"has": [
+[
+"TR-19",
+"C1",
+"Critical"
+]
+]
+}
+},
+{
+"id": "TG42-3",
+"testId": "TG42",
+"section": "5.23",
+"title": "審査者が要員表にない",
+"patch": [
+[
+"set",
+"changes.0.reviewer",
+"X-9"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"gates": {
+"G2-3": "unknown"
+},
+"has": [
+[
+"TR-20",
+"C1"
+]
+]
+}
+},
+{
+"id": "TG42-4",
+"testId": "TG42",
+"section": "5.23",
+"title": "審査者が育成中",
+"patch": [
+[
+"set",
+"people.0.trainee",
+true
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G2-3": "ng"
+},
+"has": [
+[
+"TR-21",
+"C1",
+"Critical"
+]
+]
+}
+},
+{
+"id": "TG42-5",
+"testId": "TG42",
+"section": "5.23",
+"title": "審査者に審査の役割がない",
+"patch": [
+[
+"set",
+"changes.0.reviewer",
+"PM-1"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G2-3": "ng"
+},
+"has": [
+[
+"TR-21",
+"C1",
+"Critical"
+]
+]
+}
+},
+{
+"id": "TG43-1",
+"testId": "TG43",
+"section": "5.2",
+"title": "開発担当が制御の変更を承認",
+"patch": [
+[
+"set",
+"changes.0.controlChange",
+true
+],
+[
+"set",
+"changes.0.controlApprovedBy",
+"開発担当"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G2-5": "ng"
+},
+"has": [
+[
+"TR-09",
+"C1",
+"Critical"
+]
+]
+}
+},
+{
+"id": "TG43-2",
+"testId": "TG43",
+"section": "4.2",
+"title": "AIツールが制御の変更を承認",
+"patch": [
+[
+"set",
+"changes.0.controlChange",
+true
+],
+[
+"set",
+"changes.0.controlApprovedBy",
+"ToolA"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G2-5": "ng"
+}
+}
+},
+{
+"id": "TG43-3",
+"testId": "TG43",
+"section": "5.2",
+"title": "QA責任者が制御の変更を承認",
+"patch": [
+[
+"set",
+"changes.0.controlChange",
+true
+],
+[
+"set",
+"changes.0.controlApprovedBy",
+"QA責任者"
+]
+],
+"expect": {
+"rec": "出荷可の勧告"
+}
+},
+{
+"id": "TG43-4",
+"testId": "TG43",
+"section": "5.2",
+"title": "要員表のQA担当が制御の変更を承認",
+"patch": [
+[
+"set",
+"changes.0.controlChange",
+true
+],
+[
+"set",
+"changes.0.controlApprovedBy",
+"QA-1"
+]
+],
+"expect": {
+"rec": "出荷可の勧告"
+}
+},
+{
+"id": "TG43-5",
+"testId": "TG43",
+"section": "5.2",
+"title": "権限を確かめられない人が制御の変更を承認",
+"patch": [
+[
+"set",
+"changes.0.controlChange",
+true
+],
+[
+"set",
+"changes.0.controlApprovedBy",
+"X-9"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"gates": {
+"G2-5": "unknown"
+}
+}
+},
+{
+"id": "TG43-6",
+"testId": "TG43",
+"section": "5.2",
+"title": "作成者が残留リスクを受容",
+"patch": [
+[
+"set",
+"release.residualRisks.0.acceptedBy",
+"dev-01"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"rl": {
+"RL-9": "ng"
+}
+}
+},
+{
+"id": "TG43-7",
+"testId": "TG43",
+"section": "5.2",
+"title": "権限を確かめられない人が残留リスクを受容",
+"patch": [
+[
+"set",
+"release.residualRisks.0.acceptedBy",
+"X-9"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"rl": {
+"RL-9": "unknown"
+}
+}
+},
+{
+"id": "TG43-8",
+"testId": "TG43",
+"section": "A10",
+"title": "作成者が出荷を決裁",
+"patch": [
+[
+"set",
+"release.decision",
+{
+"result": "出荷可",
+"by": "dev-01",
+"version": "V2",
+"reason": "条件成立",
+"at": "2026-04-20"
+}
+]
+],
+"expect": {
+"has": [
+[
+"RL-22",
+"decision",
+"High"
+]
+],
+"val": {
+"release.decided": false
+}
+}
+},
+{
+"id": "TG43-9",
+"testId": "TG43",
+"section": "A10",
+"title": "元請PMが出荷を決裁",
+"patch": [
+[
+"set",
+"release.decision",
+{
+"result": "出荷可",
+"by": "元請PM",
+"version": "V2",
+"reason": "条件成立",
+"at": "2026-04-20"
+}
+]
+],
+"expect": {
+"none": [
+[
+"RL-22"
+]
+],
+"val": {
+"release.decided": true
+}
+}
+},
+{
+"id": "TG43-10",
+"testId": "TG43",
+"section": "A10",
+"title": "要員表の元請PMが出荷を決裁",
+"patch": [
+[
+"set",
+"release.decision",
+{
+"result": "出荷可",
+"by": "PM-1",
+"version": "V2",
+"reason": "条件成立",
+"at": "2026-04-20"
+}
+]
+],
+"expect": {
+"none": [
+[
+"RL-22"
+]
+],
+"val": {
+"release.decided": true
+}
+}
+},
+{
+"id": "TG44-1",
+"testId": "TG44",
+"section": "5.2",
+"title": "必要な役割に要員が一人もいない",
+"patch": [
+[
+"set",
+"people",
+[]
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"rl": {
+"RL-11": "ng"
+}
+}
+},
+{
+"id": "TG44-2",
+"testId": "TG44",
+"section": "5.20",
+"title": "必要な役割も要員も未入力",
+"patch": [
+[
+"set",
+"people",
+[]
+],
+[
+"set",
+"roleNeeds",
+[]
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"rl": {
+"RL-11": "unknown"
+}
+}
+},
+{
+"id": "TG44-3",
+"testId": "TG44",
+"section": "5.2",
+"title": "QA担当がいない",
+"patch": [
+[
+"del",
+"people.3"
+],
+[
+"del",
+"people.2"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"rl": {
+"RL-11": "ng"
+},
+"has": [
+[
+"SK-01",
+"R11",
+"High"
+]
+]
+}
+},
+{
+"id": "TG44-4",
+"testId": "TG44",
+"section": "5.2",
+"title": "開発と審査を同じ人が兼ねる",
+"patch": [
+[
+"set",
+"people.0.assigned",
+[
+"R08",
+"R10"
+]
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"rl": {
+"RL-11": "ng"
+},
+"has": [
+[
+"SK-04",
+"TL-1",
+"High"
+]
+]
+}
+},
+{
+"id": "TG45-1",
+"testId": "TG45",
+"section": "5.2",
+"title": "影響が大きい案件でQAの役割を登録していない",
+"patch": [
+[
+"del",
+"roleNeeds.3"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"rl": {
+"RL-11": "unknown"
+},
+"has": [
+[
+"SK-06",
+"R11",
+"High"
+]
+]
+}
+},
+{
+"id": "TG45-2",
+"testId": "TG45",
+"section": "1.3",
+"title": "影響が小さい案件ではセキュリティ担当を必須にしない",
+"patch": [
+[
+"set",
+"project.impact",
+"小"
+],
+[
+"del",
+"roleNeeds.4"
+],
+[
+"del",
+"people.9"
+],
+[
+"del",
+"people.8"
+]
+],
+"expect": {
+"rec": "出荷可の勧告",
+"none": [
+[
+"SK-06"
+]
+]
+}
+},
+{
+"id": "TG45-3",
+"testId": "TG45",
+"section": "5.2",
+"title": "有資格者はいるが誰も割り当てていない",
+"patch": [
+[
+"set",
+"people.2.assigned",
+[]
+],
+[
+"set",
+"people.3.assigned",
+[]
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"rl": {
+"RL-11": "unknown"
+},
+"has": [
+[
+"SK-07",
+"R11",
+"Medium"
+]
+]
+}
+},
+{
+"id": "TG46-1",
+"testId": "TG46",
+"section": "5.25",
+"title": "力量の実演記録がない",
+"patch": [
+[
+"set",
+"people.2.assessedAt",
+""
+],
+[
+"set",
+"people.3.assessedAt",
+""
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"rl": {
+"RL-11": "unknown"
+},
+"has": [
+[
+"SK-08",
+"QA-1"
+],
+[
+"SK-08",
+"QA-2"
+]
+]
+}
+},
+{
+"id": "TG46-2",
+"testId": "TG46",
+"section": "5.25",
+"title": "評価者が本人",
+"patch": [
+[
+"set",
+"people.2.evaluator",
+"QA-1"
+],
+[
+"set",
+"people.3.evaluator",
+"QA-3"
+]
+],
+"expect": {
+"has": [
+[
+"SK-08",
+"QA-1"
+]
+],
+"none": [
+[
+"SK-08",
+"QA-2"
+]
+]
+}
+},
+{
+"id": "TG46-3",
+"testId": "TG46",
+"section": "5.25",
+"title": "再評価日を過ぎている",
+"patch": [
+[
+"set",
+"people.2.reassessDue",
+"2026-04-01"
+],
+[
+"set",
+"people.3.reassessDue",
+"2026-04-01"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"rl": {
+"RL-11": "unknown"
+},
+"has": [
+[
+"SK-08",
+"QA-1"
+]
+]
+}
+},
+{
+"id": "TG46-4",
+"testId": "TG46",
+"section": "5.22",
+"title": "代行者が対象の変更の作成者",
+"patch": [
+[
+"set",
+"changes.0.author",
+"TL-2"
+]
+],
+"expect": {
+"has": [
+[
+"SK-03",
+"R08",
+"High"
+]
+]
+}
+},
+{
+"id": "TG46-5",
+"testId": "TG46",
+"section": "5.22",
+"title": "代行の期限が切れている",
+"patch": [
+[
+"set",
+"people.1.deputyFor",
+"R08"
+],
+[
+"set",
+"people.1.deputyUntil",
+"2026-04-01"
+]
+],
+"expect": {
+"has": [
+[
+"SK-03",
+"R08",
+"High"
+]
+]
+}
+},
+{
+"id": "TG46-6",
+"testId": "TG46",
+"section": "5.21",
+"title": "1人の担当時間の合計が稼働できる時間を超える",
+"patch": [
+[
+"set",
+"people.6.levels",
+{
+"R03": 3,
+"R08": 3,
+"R11": 3
+}
+],
+[
+"set",
+"people.6.hours",
+{
+"R03": 20,
+"R08": 8,
+"R11": 20
+}
+],
+[
+"set",
+"people.6.weeklyHours",
+40
+]
+],
+"expect": {
+"has": [
+[
+"SK-09",
+"PM-1",
+"High"
+]
+],
+"evidence": {
+"SK-09|PM-1": [
+"48",
+"40",
+"8"
+]
+}
+}
+},
+{
+"id": "TG46-7",
+"testId": "TG46",
+"section": "5.21",
+"title": "1人の担当時間の合計がちょうど上限",
+"patch": [
+[
+"set",
+"people.6.levels",
+{
+"R03": 3,
+"R08": 3,
+"R11": 3
+}
+],
+[
+"set",
+"people.6.hours",
+{
+"R03": 20,
+"R08": 8,
+"R11": 12
+}
+],
+[
+"set",
+"people.6.weeklyHours",
+40
+]
+],
+"expect": {
+"none": [
+[
+"SK-09"
+]
+]
+}
+},
+{
+"id": "TG47-1",
+"testId": "TG47",
+"section": "5.10",
+"title": "AI不使用と申告した変更に実行記録がある",
+"patch": [
+[
+"set",
+"changes.0.aiUsed",
+false
+],
+[
+"set",
+"changes.0.aiRunIds",
+[]
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"rl": {
+"RL-8": "ng"
+},
+"has": [
+[
+"TR-17",
+"C1",
+"High"
+]
+]
+}
+},
+{
+"id": "TG47-2",
+"testId": "TG47",
+"section": "2.5",
+"title": "実行記録の一部が変更に書かれていない",
+"patch": [
+[
+"add",
+"aiRuns",
+{
+"id": "AI-2",
+"changeId": "C1",
+"company": "自社",
+"user": "dev-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"rl": {
+"RL-8": "unknown"
+},
+"has": [
+[
+"TR-18",
+"C1"
+]
+]
+}
+},
+{
+"id": "TG48-1",
+"testId": "TG48",
+"section": "A1",
+"title": "AI利用の承認が失効",
+"patch": [
+[
+"set",
+"aiPolicy.validUntil",
+"2026-04-01"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G0-6": "ng"
+},
+"has": [
+[
+"GR-18",
+"aiPolicy",
+"High"
+]
+]
+}
+},
+{
+"id": "TG48-2",
+"testId": "TG48",
+"section": "A1",
+"title": "AI利用の承認に期限がない",
+"patch": [
+[
+"set",
+"aiPolicy.validUntil",
+""
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"gates": {
+"G0-6": "unknown"
+}
+}
+},
+{
+"id": "TG48-3",
+"testId": "TG48",
+"section": "5.2",
+"title": "AI利用を作成者が承認",
+"patch": [
+[
+"set",
+"aiPolicy.approvedBy",
+"dev-01"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G0-6": "ng"
+}
+}
+},
+{
+"id": "TG48-4",
+"testId": "TG48",
+"section": "5.16",
+"title": "承認の期限より後の実行がある",
+"patch": [
+[
+"set",
+"aiPolicy.validUntil",
+"2026-04-20"
+],
+[
+"set",
+"aiRuns.0.at",
+"2026-04-21"
+]
+],
+"expect": {
+"has": [
+[
+"GR-18",
+"AI-1",
+"High"
+]
+]
+}
+},
+{
+"id": "TG49-1",
+"testId": "TG49",
+"section": "4.4",
+"title": "理由が空欄の失敗が3回続く（上限2回）",
+"patch": [
+[
+"set",
+"aiPolicy.maxRuns",
+10
+],
+[
+"set",
+"changes.0.aiRunIds",
+[
+"AI-1",
+"AI-2",
+"AI-3"
+]
+],
+[
+"set",
+"aiRuns",
+[
+{
+"id": "AI-1",
+"changeId": "C1",
+"company": "自社",
+"user": "dev-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "fail",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+},
+{
+"id": "AI-2",
+"changeId": "C1",
+"company": "自社",
+"user": "dev-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "fail",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+},
+{
+"id": "AI-3",
+"changeId": "C1",
+"company": "自社",
+"user": "dev-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "fail",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+]
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"has": [
+[
+"GR-09",
+"C1",
+"High"
+]
+],
+"val": {
+"guard.usage.0.sameFail": 3
+}
+}
+},
+{
+"id": "TG49-2",
+"testId": "TG49",
+"section": "4.4",
+"title": "同じ失敗の上限が未設定",
+"patch": [
+[
+"set",
+"aiPolicy.maxSameFail",
+null
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G0-3": "ng"
+}
+}
+},
+{
+"id": "TG49-3",
+"testId": "TG49",
+"section": "4.4",
+"title": "上限を超えたあとの実行を示す",
+"patch": [
+[
+"set",
+"changes.0.aiRunIds",
+[
+"AI-1",
+"AI-2",
+"AI-3",
+"AI-4",
+"AI-5"
+]
+],
+[
+"set",
+"aiRuns",
+[
+{
+"id": "AI-1",
+"changeId": "C1",
+"company": "自社",
+"user": "dev-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+},
+{
+"id": "AI-2",
+"changeId": "C1",
+"company": "自社",
+"user": "dev-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+},
+{
+"id": "AI-3",
+"changeId": "C1",
+"company": "自社",
+"user": "dev-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+},
+{
+"id": "AI-4",
+"changeId": "C1",
+"company": "自社",
+"user": "dev-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+},
+{
+"id": "AI-5",
+"changeId": "C1",
+"company": "自社",
+"user": "dev-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+]
+]
+],
+"expect": {
+"has": [
+[
+"GR-09",
+"C1",
+"High"
+]
+],
+"val": {
+"guard.usage.0.after": [
+"AI-4",
+"AI-5"
+]
+}
+}
+},
+{
+"id": "TG50-1",
+"testId": "TG50",
+"section": "4.5",
+"title": "制御の実証日が基準日より後",
+"patch": [
+[
+"set",
+"controls.0.testedAt",
+"2099-01-01"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"has": [
+[
+"GR-02",
+"GR-1"
+]
+],
+"val": {
+"guard.areas.0.state": "強制・未実証"
+}
+}
+},
+{
+"id": "TG50-2",
+"testId": "TG50",
+"section": "4.5",
+"title": "構成を変えたあとに実証していない",
+"patch": [
+[
+"set",
+"aiPolicy.changedAt",
+"2026-04-10"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G0-4": "unknown"
+},
+"has": [
+[
+"GR-02",
+"GR-1"
+]
+]
+}
+},
+{
+"id": "TG50-3",
+"testId": "TG50",
+"section": "4.5",
+"title": "構成の変更と同じ日に実証した",
+"patch": [
+[
+"set",
+"aiPolicy.changedAt",
+"2026-04-05"
+]
+],
+"expect": {
+"rec": "出荷可の勧告"
+}
+},
+{
+"id": "TG51-1",
+"testId": "TG51",
+"section": "1.4",
+"title": "要求の重大な指摘が未処理",
+"patch": [
+[
+"add",
+"requirements",
+{
+"id": "R3",
+"text": "督促は現行どおり送る。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": false
+}
+],
+[
+"add",
+"designs.0.reqIds",
+"R3"
+],
+[
+"add",
+"changes.0.reqIds",
+"R3"
+],
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "T5",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "independent"
+}
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G1-2": "ng"
+},
+"has": [
+[
+"RQ-01",
+"R3",
+"High"
+]
+]
+}
+},
+{
+"id": "TG51-2",
+"testId": "TG51",
+"section": "1.4",
+"title": "理由と判断者を付けて却下",
+"patch": [
+[
+"add",
+"requirements",
+{
+"id": "R3",
+"text": "督促は現行どおり送る。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": false
+}
+],
+[
+"add",
+"designs.0.reqIds",
+"R3"
+],
+[
+"add",
+"changes.0.reqIds",
+"R3"
+],
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "T5",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "independent"
+}
+],
+[
+"set",
+"findingStatus",
+{
+"RQ-01|R3": {
+"status": "却下",
+"note": "範囲は別表で合意",
+"by": "業務責任者",
+"basis": "v1|督促は現行どおり送る。"
+}
+}
+]
+],
+"expect": {
+"rec": "出荷可の勧告",
+"gates": {
+"G1-2": "ok"
+}
+}
+},
+{
+"id": "TG51-3",
+"testId": "TG51",
+"section": "1.4",
+"title": "理由のない却下は未処理のまま",
+"patch": [
+[
+"add",
+"requirements",
+{
+"id": "R3",
+"text": "督促は現行どおり送る。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": false
+}
+],
+[
+"add",
+"designs.0.reqIds",
+"R3"
+],
+[
+"add",
+"changes.0.reqIds",
+"R3"
+],
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "T5",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "independent"
+}
+],
+[
+"set",
+"findingStatus",
+{
+"RQ-01|R3": {
+"status": "却下",
+"note": "",
+"by": "業務責任者",
+"basis": "v1|督促は現行どおり送る。"
+}
+}
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G1-2": "ng"
+}
+}
+},
+{
+"id": "TG51-4",
+"testId": "TG51",
+"section": "1.4",
+"title": "判断者のない解消は未処理のまま",
+"patch": [
+[
+"add",
+"requirements",
+{
+"id": "R3",
+"text": "督促は現行どおり送る。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": false
+}
+],
+[
+"add",
+"designs.0.reqIds",
+"R3"
+],
+[
+"add",
+"changes.0.reqIds",
+"R3"
+],
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "T5",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "independent"
+}
+],
+[
+"set",
+"findingStatus",
+{
+"RQ-01|R3": {
+"status": "解消",
+"note": "範囲は別表で合意",
+"by": "",
+"basis": "v1|督促は現行どおり送る。"
+}
+}
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G1-2": "ng"
+}
+}
+},
+{
+"id": "TG51-5",
+"testId": "TG51",
+"section": "1.4",
+"title": "却下したあとに要求の文が変わった",
+"patch": [
+[
+"add",
+"requirements",
+{
+"id": "R3",
+"text": "督促は現行どおり送る。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": false
+}
+],
+[
+"add",
+"designs.0.reqIds",
+"R3"
+],
+[
+"add",
+"changes.0.reqIds",
+"R3"
+],
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "T5",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "independent"
+}
+],
+[
+"set",
+"findingStatus",
+{
+"RQ-01|R3": {
+"status": "却下",
+"note": "範囲は別表で合意",
+"by": "業務責任者",
+"basis": "v1|督促は従来どおり送る。"
+}
+}
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G1-2": "ng"
+}
+}
+},
+{
+"id": "TG51-6",
+"testId": "TG51",
+"section": "1.4",
+"title": "却下したあとに要求の版が変わった",
+"patch": [
+[
+"add",
+"requirements",
+{
+"id": "R3",
+"text": "督促は現行どおり送る。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": false
+}
+],
+[
+"add",
+"designs.0.reqIds",
+"R3"
+],
+[
+"add",
+"changes.0.reqIds",
+"R3"
+],
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "T5",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "independent"
+}
+],
+[
+"set",
+"findingStatus",
+{
+"RQ-01|R3": {
+"status": "却下",
+"note": "範囲は別表で合意",
+"by": "業務責任者",
+"basis": "v0|督促は現行どおり送る。"
+}
+}
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G1-2": "ng"
+}
+}
+},
+{
+"id": "TG52-1",
+"testId": "TG52",
+"section": "1.5",
+"title": "時間だけを書いた性能の要求",
+"patch": [
+[
+"add",
+"requirements",
+{
+"id": "R3",
+"text": "照会の応答時間は2秒以内とする。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": false
+}
+],
+[
+"add",
+"designs.0.reqIds",
+"R3"
+],
+[
+"add",
+"changes.0.reqIds",
+"R3"
+],
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "T5",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "independent"
+}
+]
+],
+"expect": {
+"has": [
+[
+"RQ-15",
+"R3",
+"High"
+]
+],
+"evidence": {
+"RQ-15|R3": [
+"データ量",
+"同時利用",
+"測定",
+"期間",
+"指標"
+]
+}
+}
+},
+{
+"id": "TG52-2",
+"testId": "TG52",
+"section": "1.14",
+"title": "速さを言葉だけで書いた要求",
+"patch": [
+[
+"add",
+"requirements",
+{
+"id": "R3",
+"text": "一覧を速く表示する。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": false
+}
+],
+[
+"add",
+"designs.0.reqIds",
+"R3"
+],
+[
+"add",
+"changes.0.reqIds",
+"R3"
+],
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "T5",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "independent"
+}
+]
+],
+"expect": {
+"has": [
+[
+"RQ-15",
+"R3",
+"High"
+]
+],
+"evidence": {
+"RQ-15|R3": [
+"データ量",
+"同時利用",
+"測定",
+"期間",
+"指標"
+]
+}
+}
+},
+{
+"id": "TG52-3",
+"testId": "TG52",
+"section": "1.5",
+"title": "5項目がそろった性能の要求",
+"patch": [
+[
+"add",
+"requirements",
+{
+"id": "R3",
+"text": "蔵書50万件、同時利用80人のとき、照会の応答時間は、画面の操作から表示の完了までを平日の1週間にわたり計測し、95パーセンタイルで2秒以内とする。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": false
+}
+],
+[
+"add",
+"designs.0.reqIds",
+"R3"
+],
+[
+"add",
+"changes.0.reqIds",
+"R3"
+],
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "T5",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "independent"
+}
+]
+],
+"expect": {
+"none": [
+[
+"RQ-15"
+]
+]
+}
+},
+{
+"id": "TG52-4",
+"testId": "TG52",
+"section": "1.5",
+"title": "一部の項目だけが欠けた性能の要求",
+"patch": [
+[
+"add",
+"requirements",
+{
+"id": "R3",
+"text": "蔵書50万件、同時利用80人のとき、照会の応答時間は95パーセンタイルで2秒以内とする。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": false
+}
+],
+[
+"add",
+"designs.0.reqIds",
+"R3"
+],
+[
+"add",
+"changes.0.reqIds",
+"R3"
+],
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "T5",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "independent"
+}
+]
+],
+"expect": {
+"has": [
+[
+"RQ-15",
+"R3",
+"High"
+]
+],
+"evidence": {
+"RQ-15|R3": [
+"測定",
+"期間"
+]
+},
+"absent": {
+"RQ-15|R3": [
+"データ量",
+"同時利用"
+]
+}
+}
+},
+{
+"id": "TG53-1",
+"testId": "TG53",
+"section": "1.9",
+"title": "同じ主体と操作に許可と拒否がある",
+"patch": [
+[
+"add",
+"requirements",
+{
+"id": "R3",
+"text": "未認証の照会は拒否する。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": false
+}
+],
+[
+"add",
+"designs.0.reqIds",
+"R3"
+],
+[
+"add",
+"changes.0.reqIds",
+"R3"
+],
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "T5",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "independent"
+}
+],
+[
+"add",
+"requirements",
+{
+"id": "R4",
+"text": "未認証の照会は許可する。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": false
+}
+]
+],
+"expect": {
+"has": [
+[
+"RQ-22",
+"R3・R4",
+"High"
+]
+]
+}
+},
+{
+"id": "TG53-2",
+"testId": "TG53",
+"section": "1.9",
+"title": "主体が違う許可と拒否は矛盾にしない",
+"patch": [
+[
+"add",
+"requirements",
+{
+"id": "R3",
+"text": "担当組織の職員は予約を照会できる。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": false
+}
+],
+[
+"add",
+"designs.0.reqIds",
+"R3"
+],
+[
+"add",
+"changes.0.reqIds",
+"R3"
+],
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "T5",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "independent"
+}
+],
+[
+"add",
+"requirements",
+{
+"id": "R4",
+"text": "担当外の職員の照会は拒否する。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": false
+}
+]
+],
+"expect": {
+"none": [
+[
+"RQ-22"
+]
+]
+}
+},
+{
+"id": "TG53-3",
+"testId": "TG53",
+"section": "1.9",
+"title": "条件の節が違う許可と拒否は矛盾にしない",
+"patch": [
+[
+"add",
+"requirements",
+{
+"id": "R3",
+"text": "休館日の場合、予約の取消は拒否する。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": false
+}
+],
+[
+"add",
+"designs.0.reqIds",
+"R3"
+],
+[
+"add",
+"changes.0.reqIds",
+"R3"
+],
+[
+"add",
+"requiredTests",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"basis": "spec",
+"basisRef": "認可表v1",
+"expectedBy": "業務責任者",
+"expectedAt": "2026-04-10",
+"reqVersion": "v1",
+"critical": false
+}
+],
+[
+"add",
+"requiredBaseline.items",
+{
+"testId": "T5",
+"condition": "C",
+"reqId": "R3",
+"title": "別の端末での照会",
+"polarity": "allow",
+"critical": false
+}
+],
+[
+"add",
+"testResults",
+{
+"runId": "RUN-1",
+"testId": "T5",
+"version": "V2",
+"condition": "C",
+"status": "pass",
+"at": "2026-04-18",
+"source": "independent"
+}
+],
+[
+"add",
+"requirements",
+{
+"id": "R4",
+"text": "開館日の場合、予約の取消は許可する。",
+"version": "v1",
+"approvedBy": "業務責任者",
+"critical": false
+}
+]
+],
+"expect": {
+"none": [
+[
+"RQ-22"
+]
+]
+}
+},
+{
+"id": "TG54-1",
+"testId": "TG54",
+"section": "1.3",
+"title": "影響が大きい案件で専門審査の記録がない",
+"patch": [
+[
+"del",
+"gates.G3-9"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"gates": {
+"G3-9": "unknown"
+}
+}
+},
+{
+"id": "TG54-2",
+"testId": "TG54",
+"section": "1.3",
+"title": "影響が小さい案件では専門審査を求めない",
+"patch": [
+[
+"del",
+"gates.G3-9"
+],
+[
+"set",
+"project.impact",
+"小"
+]
+],
+"expect": {
+"rec": "出荷可の勧告",
+"gates": {
+"G3-9": "na"
+}
+}
+},
+{
+"id": "TG54-3",
+"testId": "TG54",
+"section": "1.3",
+"title": "影響度が空欄",
+"patch": [
+[
+"del",
+"gates.G3-9"
+],
+[
+"set",
+"project.impact",
+""
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"gates": {
+"G3-9": "unknown"
+}
+}
+},
+{
+"id": "TG55-1",
+"testId": "TG55",
+"section": "1.36",
+"title": "解決済みの重大な不具合に再現試験がない",
+"patch": [
+[
+"set",
+"defects.1.testId",
+""
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"gates": {
+"G2-2": "unknown"
+},
+"has": [
+[
+"DF-01",
+"B2"
+]
+]
+}
+},
+{
+"id": "TG55-2",
+"testId": "TG55",
+"section": "1.36",
+"title": "再現試験が一覧にも結果にもない",
+"patch": [
+[
+"set",
+"defects.1.testId",
+"T9"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"gates": {
+"G2-2": "unknown"
+},
+"has": [
+[
+"DF-01",
+"B2"
+]
+]
+}
+},
+{
+"id": "TG55-3",
+"testId": "TG55",
+"section": "1.36",
+"title": "解決済みの軽い不具合には再現試験を求めない",
+"patch": [
+[
+"set",
+"defects.1.testId",
+""
+],
+[
+"set",
+"defects.1.severity",
+"Medium"
+]
+],
+"expect": {
+"rec": "出荷可の勧告",
+"none": [
+[
+"DF-01"
+]
+]
+}
+},
+{
+"id": "TG56-1",
+"testId": "TG56",
+"section": "3.2",
+"title": "観測満了25変更に欠陥3件、2変更に集中",
+"patch": [
+[
+"set",
+"metrics.escaped",
+{
+"matured": 25,
+"notMatured": 10
+}
+],
+[
+"add",
+"defects",
+{
+"id": "E1",
+"title": "本番の不具合",
+"severity": "Low",
+"status": "closed",
+"escaped": true,
+"changeId": "CA",
+"matured": true
+}
+],
+[
+"add",
+"defects",
+{
+"id": "E2",
+"title": "本番の不具合",
+"severity": "Low",
+"status": "closed",
+"escaped": true,
+"changeId": "CA",
+"matured": true
+}
+],
+[
+"add",
+"defects",
+{
+"id": "E3",
+"title": "本番の不具合",
+"severity": "Low",
+"status": "closed",
+"escaped": true,
+"changeId": "CB",
+"matured": true
+}
+]
+],
+"expect": {
+"val": {
+"metrics.escaped.per100": 12,
+"metrics.escaped.changeRate": 8,
+"metrics.escaped.defects": 3
+}
+}
+},
+{
+"id": "TG56-2",
+"testId": "TG56",
+"section": "3.2",
+"title": "同じ番号の欠陥は1件と数える",
+"patch": [
+[
+"set",
+"metrics.escaped",
+{
+"matured": 25,
+"notMatured": 10
+}
+],
+[
+"add",
+"defects",
+{
+"id": "E1",
+"title": "本番の不具合",
+"severity": "Low",
+"status": "closed",
+"escaped": true,
+"changeId": "CA",
+"matured": true
+}
+],
+[
+"add",
+"defects",
+{
+"id": "E2",
+"title": "本番の不具合",
+"severity": "Low",
+"status": "closed",
+"escaped": true,
+"changeId": "CA",
+"matured": true
+}
+],
+[
+"add",
+"defects",
+{
+"id": "E3",
+"title": "本番の不具合",
+"severity": "Low",
+"status": "closed",
+"escaped": true,
+"changeId": "CB",
+"matured": true
+}
+],
+[
+"add",
+"defects",
+{
+"id": "E3",
+"title": "本番の不具合",
+"severity": "Low",
+"status": "closed",
+"escaped": true,
+"changeId": "CB",
+"matured": true
+}
+]
+],
+"expect": {
+"val": {
+"metrics.escaped.per100": 12
+}
+}
+},
+{
+"id": "TG56-3",
+"testId": "TG56",
+"section": "3.15",
+"title": "観測中の変更でCriticalが見つかった",
+"patch": [
+[
+"set",
+"metrics.escaped",
+{
+"matured": 25,
+"notMatured": 10
+}
+],
+[
+"add",
+"defects",
+{
+"id": "E1",
+"title": "本番の不具合",
+"severity": "Low",
+"status": "closed",
+"escaped": true,
+"changeId": "CA",
+"matured": true
+}
+],
+[
+"add",
+"defects",
+{
+"id": "E2",
+"title": "本番の不具合",
+"severity": "Low",
+"status": "closed",
+"escaped": true,
+"changeId": "CA",
+"matured": true
+}
+],
+[
+"add",
+"defects",
+{
+"id": "E3",
+"title": "本番の不具合",
+"severity": "Low",
+"status": "closed",
+"escaped": true,
+"changeId": "CB",
+"matured": true
+}
+],
+[
+"add",
+"defects",
+{
+"id": "E4",
+"title": "本番の不具合",
+"severity": "Critical",
+"status": "open",
+"escaped": true,
+"changeId": "CC",
+"matured": false
+}
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"gates": {
+"G2-2": "ng"
+},
+"has": [
+[
+"DF-02",
+"E4",
+"Critical"
+]
+],
+"val": {
+"metrics.escaped.per100": 12
+}
+}
+},
+{
+"id": "TG57-1",
+"testId": "TG57",
+"section": "2.23",
+"title": "専門の審査だけ時間が足りない（定型の余りと相殺しない）",
+"patch": [
+[
+"set",
+"capacityTypes",
+[
+{
+"name": "専門",
+"items": 4,
+"hoursPerItem": 3,
+"hours": 10
+},
+{
+"name": "定型",
+"items": 8,
+"hoursPerItem": 1,
+"hours": 12
+}
+]
+]
+],
+"expect": {
+"val": {
+"risks.types.0.short": 2,
+"risks.types.1.short": 0,
+"risks.levels.検証能力": "高"
+},
+"has": [
+[
+"RP-11",
+"専門",
+"High"
+]
+],
+"none": [
+[
+"RP-11",
+"定型"
+]
+]
+}
+},
+{
+"id": "TG57-2",
+"testId": "TG57",
+"section": "2.23",
+"title": "期限までに再試験できる件数が足りない",
+"patch": [
+[
+"set",
+"capacityTypes",
+[
+{
+"name": "専門",
+"items": 4,
+"hoursPerItem": 3,
+"hours": 12
+},
+{
+"name": "定型",
+"items": 8,
+"hoursPerItem": 1,
+"hours": 8
+}
+]
+],
+[
+"set",
+"retest",
+{
+"perDay": 4,
+"days": 2
+}
+]
+],
+"expect": {
+"val": {
+"risks.retest.possible": 8,
+"risks.retest.short": 4
+},
+"has": [
+[
+"RP-11",
+"再試験",
+"High"
+]
+]
+}
+},
+{
+"id": "TG57-3",
+"testId": "TG57",
+"section": "2.23",
+"title": "審査時間の入力が欠けた区分は不明",
+"patch": [
+[
+"set",
+"capacityTypes",
+[
+{
+"name": "専門",
+"items": 4,
+"hoursPerItem": null,
+"hours": 10
+}
+]
+]
+],
+"expect": {
+"val": {
+"risks.types.0.short": null,
+"risks.levels.検証能力": "不明"
+},
+"has": [
+[
+"RP-11",
+"専門"
+]
+]
+}
+},
+{
+"id": "TG58-1",
+"testId": "TG58",
+"section": "2.13",
+"title": "従来の計画",
+"patch": [
+[
+"set",
+"wbs",
+[
+{
+"id": "W1",
+"title": "仕様確定",
+"days": 3,
+"deps": []
+},
+{
+"id": "W2",
+"title": "改修",
+"days": 10,
+"deps": [
+"W1"
+]
+},
+{
+"id": "W3",
+"title": "データ準備",
+"days": 8,
+"deps": [
+"W1"
+]
+},
+{
+"id": "W4",
+"title": "結合試験",
+"days": 5,
+"deps": [
+"W2",
+"W3"
+]
+},
+{
+"id": "W5",
+"title": "業務確認",
+"days": 3,
+"deps": [
+"W4"
+]
+},
+{
+"id": "W6",
+"title": "出荷判定",
+"days": 1,
+"deps": [
+"W5"
+]
+}
+]
+]
+],
+"expect": {
+"val": {
+"risks.plan.finish": 22
+}
+}
+},
+{
+"id": "TG58-2",
+"testId": "TG58",
+"section": "2.13",
+"title": "改修だけ4日短縮",
+"patch": [
+[
+"set",
+"wbs",
+[
+{
+"id": "W1",
+"title": "仕様確定",
+"days": 3,
+"deps": []
+},
+{
+"id": "W2",
+"title": "改修",
+"days": 6,
+"deps": [
+"W1"
+]
+},
+{
+"id": "W3",
+"title": "データ準備",
+"days": 8,
+"deps": [
+"W1"
+]
+},
+{
+"id": "W4",
+"title": "結合試験",
+"days": 5,
+"deps": [
+"W2",
+"W3"
+]
+},
+{
+"id": "W5",
+"title": "業務確認",
+"days": 3,
+"deps": [
+"W4"
+]
+},
+{
+"id": "W6",
+"title": "出荷判定",
+"days": 1,
+"deps": [
+"W5"
+]
+}
+]
+]
+],
+"expect": {
+"val": {
+"risks.plan.finish": 20,
+"risks.plan.critical": [
+"W1",
+"W3",
+"W4",
+"W5",
+"W6"
+]
+}
+}
+},
+{
+"id": "TG58-3",
+"testId": "TG58",
+"section": "2.13",
+"title": "データ準備が3日延びる",
+"patch": [
+[
+"set",
+"wbs",
+[
+{
+"id": "W1",
+"title": "仕様確定",
+"days": 3,
+"deps": []
+},
+{
+"id": "W2",
+"title": "改修",
+"days": 6,
+"deps": [
+"W1"
+]
+},
+{
+"id": "W3",
+"title": "データ準備",
+"days": 11,
+"deps": [
+"W1"
+]
+},
+{
+"id": "W4",
+"title": "結合試験",
+"days": 5,
+"deps": [
+"W2",
+"W3"
+]
+},
+{
+"id": "W5",
+"title": "業務確認",
+"days": 3,
+"deps": [
+"W4"
+]
+},
+{
+"id": "W6",
+"title": "出荷判定",
+"days": 1,
+"deps": [
+"W5"
+]
+}
+]
+]
+],
+"expect": {
+"val": {
+"risks.plan.finish": 23
+}
+}
+},
+{
+"id": "TG58-4",
+"testId": "TG58",
+"section": "2.13",
+"title": "準備が最初の枠に間に合わず次の枠になる",
+"patch": [
+[
+"set",
+"wbs",
+[
+{
+"id": "W1",
+"title": "仕様確定",
+"days": 3,
+"deps": []
+},
+{
+"id": "W2",
+"title": "改修",
+"days": 6,
+"deps": [
+"W1"
+]
+},
+{
+"id": "W3",
+"title": "データ準備",
+"days": 11,
+"deps": [
+"W1"
+]
+},
+{
+"id": "W4",
+"title": "結合試験",
+"days": 5,
+"deps": [
+"W2",
+"W3"
+]
+},
+{
+"id": "W5",
+"title": "業務確認",
+"days": 3,
+"deps": [
+"W4"
+]
+},
+{
+"id": "W6",
+"title": "出荷判定",
+"days": 1,
+"deps": [
+"W5"
+]
+}
+]
+],
+[
+"set",
+"wbs.3.useSlot",
+true
+],
+[
+"set",
+"testSlots",
+[
+{
+"id": "枠1",
+"start": 14,
+"readyBy": 12
+},
+{
+"id": "枠2",
+"start": 24,
+"readyBy": 22
+}
+]
+],
+[
+"set",
+"schedule",
+{
+"dueDay": 22
+}
+]
+],
+"expect": {
+"val": {
+"risks.plan.finish": 32,
+"risks.plan.slip": 10
+},
+"has": [
+[
+"RP-12",
+"W4",
+"High"
+]
+]
+}
+},
+{
+"id": "TG58-5",
+"testId": "TG58",
+"section": "2.13",
+"title": "最初の枠に間に合う",
+"patch": [
+[
+"set",
+"wbs",
+[
+{
+"id": "W1",
+"title": "仕様確定",
+"days": 3,
+"deps": []
+},
+{
+"id": "W2",
+"title": "改修",
+"days": 6,
+"deps": [
+"W1"
+]
+},
+{
+"id": "W3",
+"title": "データ準備",
+"days": 8,
+"deps": [
+"W1"
+]
+},
+{
+"id": "W4",
+"title": "結合試験",
+"days": 5,
+"deps": [
+"W2",
+"W3"
+]
+},
+{
+"id": "W5",
+"title": "業務確認",
+"days": 3,
+"deps": [
+"W4"
+]
+},
+{
+"id": "W6",
+"title": "出荷判定",
+"days": 1,
+"deps": [
+"W5"
+]
+}
+]
+],
+[
+"set",
+"wbs.3.useSlot",
+true
+],
+[
+"set",
+"testSlots",
+[
+{
+"id": "枠1",
+"start": 14,
+"readyBy": 12
+},
+{
+"id": "枠2",
+"start": 24,
+"readyBy": 22
+}
+]
+],
+[
+"set",
+"schedule",
+{
+"dueDay": 22
+}
+]
+],
+"expect": {
+"val": {
+"risks.plan.finish": 22,
+"risks.plan.slip": 0
+},
+"none": [
+[
+"RP-12"
+]
+]
+}
+},
+{
+"id": "TG58-6",
+"testId": "TG58",
+"section": "2.12",
+"title": "前後関係が循環している",
+"patch": [
+[
+"set",
+"wbs",
+[
+{
+"id": "W1",
+"title": "仕様確定",
+"days": 3,
+"deps": []
+},
+{
+"id": "W2",
+"title": "改修",
+"days": 6,
+"deps": [
+"W1"
+]
+},
+{
+"id": "W3",
+"title": "データ準備",
+"days": 8,
+"deps": [
+"W1"
+]
+},
+{
+"id": "W4",
+"title": "結合試験",
+"days": 5,
+"deps": [
+"W2",
+"W3"
+]
+},
+{
+"id": "W5",
+"title": "業務確認",
+"days": 3,
+"deps": [
+"W4"
+]
+},
+{
+"id": "W6",
+"title": "出荷判定",
+"days": 1,
+"deps": [
+"W5"
+]
+}
+]
+],
+[
+"set",
+"wbs.0.deps",
+[
+"W6"
+]
+]
+],
+"expect": {
+"val": {
+"risks.plan.finish": null
+},
+"has": [
+[
+"RP-12",
+"wbs"
+]
+]
+}
+},
+{
+"id": "TG59-1",
+"testId": "TG59",
+"section": "2.10",
+"title": "予算内でも予備を使い切り、契約額を超える",
+"patch": [
+[
+"set",
+"budget",
+{
+"unit": "万円",
+"limit": 3000,
+"actual": 2000,
+"committed": 500,
+"remaining": 500,
+"reserve": 120,
+"price": 2900
+}
+]
+],
+"expect": {
+"val": {
+"risks.budget.eac": 3000,
+"risks.budget.reserveUsed": 120,
+"risks.budget.loss": 100,
+"risks.levels.費用": "高"
+},
+"has": [
+[
+"RP-13",
+"budget"
+],
+[
+"RP-14",
+"budget",
+"High"
+]
+]
+}
+},
+{
+"id": "TG59-2",
+"testId": "TG59",
+"section": "2.10",
+"title": "リスクが起きた場合の超過額も示す",
+"patch": [
+[
+"set",
+"budget",
+{
+"unit": "万円",
+"limit": 3000,
+"actual": 1598,
+"committed": 582,
+"remaining": 940,
+"reserve": 120,
+"price": 3600
+}
+],
+[
+"set",
+"risks",
+[
+{
+"id": "K1",
+"title": "再試験",
+"avoidable": 60,
+"mitigation": 10,
+"probability": 50,
+"owner": "元請PM",
+"trigger": "枠を逃す",
+"deadline": "2026-06-01"
+}
+]
+]
+],
+"expect": {
+"val": {
+"risks.budget.eac": 3120,
+"risks.budget.over": 120,
+"risks.budget.overWithRisk": 180
+}
+}
+},
+{
+"id": "TG59-3",
+"testId": "TG59",
+"section": "2.10",
+"title": "予備に触れず契約額も下回る",
+"patch": [
+[
+"set",
+"budget",
+{
+"unit": "万円",
+"limit": 3000,
+"actual": 1000,
+"committed": 500,
+"remaining": 500,
+"reserve": 120,
+"price": 3600
+}
+]
+],
+"expect": {
+"val": {
+"risks.budget.reserveUsed": 0,
+"risks.levels.費用": "低"
+},
+"none": [
+[
+"RP-13"
+],
+[
+"RP-14"
+]
+]
+}
+},
+{
+"id": "TG60-1",
+"testId": "TG60",
+"section": "2.16",
+"title": "受入の件数が計画と実装を超える",
+"patch": [
+[
+"set",
+"schedule",
+{
+"planned": 10,
+"implemented": 3,
+"accepted": 12,
+"acceptedPerWeek": 3
+}
+]
+],
+"expect": {
+"has": [
+[
+"RP-15",
+"schedule",
+"High"
+]
+],
+"val": {
+"risks.levels.納期": "不明"
+}
+}
+},
+{
+"id": "TG60-2",
+"testId": "TG60",
+"section": "2.16",
+"title": "期首・再開・新規の差し引きが期末と合う",
+"patch": [
+[
+"set",
+"schedule",
+{
+"planned": 10,
+"implemented": 9,
+"accepted": 5,
+"acceptedPerWeek": 3,
+"opening": 4,
+"reopened": 1,
+"newAccepted": 2
+}
+]
+],
+"expect": {
+"none": [
+[
+"RP-15"
+]
+]
+}
+},
+{
+"id": "TG60-3",
+"testId": "TG60",
+"section": "2.16",
+"title": "期首・再開・新規の差し引きが期末と合わない",
+"patch": [
+[
+"set",
+"schedule",
+{
+"planned": 10,
+"implemented": 9,
+"accepted": 6,
+"acceptedPerWeek": 3,
+"opening": 4,
+"reopened": 1,
+"newAccepted": 2
+}
+]
+],
+"expect": {
+"has": [
+[
+"RP-15",
+"schedule"
+]
+]
+}
+},
+{
+"id": "TG61-1",
+"testId": "TG61",
+"section": "3.43",
+"title": "形式ごとに受入の速さが違う",
+"patch": [
+[
+"set",
+"schedule",
+{
+"planned": 118,
+"implemented": 118,
+"accepted": 70,
+"acceptedPerWeek": 8.75
+}
+],
+[
+"set",
+"scheduleTypes",
+[
+{
+"name": "通常",
+"remaining": 36,
+"weekly": [
+6,
+9,
+7,
+8,
+6,
+8,
+10,
+6
+]
+},
+{
+"name": "例外",
+"remaining": 12,
+"weekly": [
+1,
+2,
+1,
+0,
+2,
+2,
+1,
+1
+]
+}
+]
+]
+],
+"expect": {
+"val": {
+"risks.schedule.types.0.weeks": 4.8,
+"risks.schedule.types.1.weeks": 9.6,
+"risks.schedule.types.0.hit": 8,
+"risks.schedule.types.1.hit": 3,
+"risks.schedule.weeks": 10
+},
+"has": [
+[
+"RP-06",
+"schedule",
+"High"
+]
+]
+}
+},
+{
+"id": "TG62-1",
+"testId": "TG62",
+"section": "3.17",
+"title": "審査できる件数を上限にした損益",
+"patch": [
+[
+"set",
+"metrics.breakeven",
+{
+"unitBefore": 36000,
+"unitAfter": 26000,
+"fixed": 1160000,
+"volume": 180,
+"reviewPerMonth": 15,
+"months": 6
+}
+]
+],
+"expect": {
+"val": {
+"metrics.breakeven.count": 116,
+"metrics.breakeven.effective": 90,
+"metrics.breakeven.diffAtVolume": -260000
+},
+"has": [
+[
+"ME-08",
+"breakeven"
+]
+]
+}
+},
+{
+"id": "TG63-1",
+"testId": "TG63",
+"section": "3.11",
+"title": "当初の計画と現行の合意で進捗を分ける",
+"patch": [
+[
+"set",
+"metrics.progress",
+{
+"originalPlanned": 20,
+"originalAccepted": 16,
+"postponed": 2,
+"added": 3,
+"addedAccepted": 2
+}
+]
+],
+"expect": {
+"val": {
+"metrics.progress.original": 80,
+"metrics.progress.current": 85.7
+},
+"has": [
+[
+"ME-01",
+"M01"
+]
+]
+}
+},
+{
+"id": "TG64-1",
+"testId": "TG64",
+"section": "2.19",
+"title": "許容しないリスクが未対策で期限もない",
+"patch": [
+[
+"set",
+"risks",
+[
+{
+"id": "K1",
+"title": "共通説明の誤り",
+"intolerable": true,
+"owner": "QA責任者",
+"trigger": "参照が偏る",
+"deadline": "",
+"mitigation": 6,
+"avoidable": 20,
+"probability": 10,
+"state": "未着手"
+}
+]
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"rl": {
+"RL-9": "unknown"
+},
+"has": [
+[
+"RP-16",
+"K1",
+"High"
+]
+]
+}
+},
+{
+"id": "TG64-2",
+"testId": "TG64",
+"section": "2.19",
+"title": "許容しないリスクの効果を確かめた",
+"patch": [
+[
+"set",
+"risks",
+[
+{
+"id": "K1",
+"title": "共通説明の誤り",
+"intolerable": true,
+"owner": "QA責任者",
+"trigger": "参照が偏る",
+"deadline": "2026-06-01",
+"mitigation": 6,
+"avoidable": 20,
+"probability": 10,
+"state": "効果確認済み",
+"verifiedBy": "QA-1"
+}
+]
+]
+],
+"expect": {
+"rec": "出荷可の勧告",
+"none": [
+[
+"RP-16"
+]
+]
+}
+},
+{
+"id": "TG64-3",
+"testId": "TG64",
+"section": "2.19",
+"title": "効果を確かめた人の記録がない",
+"patch": [
+[
+"set",
+"risks",
+[
+{
+"id": "K1",
+"title": "共通説明の誤り",
+"intolerable": true,
+"owner": "QA責任者",
+"trigger": "参照が偏る",
+"deadline": "2026-06-01",
+"mitigation": 6,
+"avoidable": 20,
+"probability": 10,
+"state": "効果確認済み"
+}
+]
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"has": [
+[
+"RP-16",
+"K1",
+"High"
+]
+]
+}
+},
+{
+"id": "TG65-1",
+"testId": "TG65",
+"section": "3.4",
+"title": "失敗した配布の件数が空欄",
+"patch": [
+[
+"set",
+"metrics.dora",
+{
+"weeks": 4,
+"deploys": 6,
+"unplanned": 2,
+"unrecovered": 0,
+"leadHours": [
+10,
+18,
+48
+],
+"recoveryHours": [
+3
+]
+}
+]
+],
+"expect": {
+"val": {
+"metrics.dora.changeFailRate": null,
+"metrics.dora.reworkRate": 33.3
+},
+"has": [
+[
+"ME-10",
+"dora"
+]
+]
+}
+},
+{
+"id": "TG65-2",
+"testId": "TG65",
+"section": "3.4",
+"title": "失敗した配布が0件と入力されている",
+"patch": [
+[
+"set",
+"metrics.dora",
+{
+"weeks": 4,
+"deploys": 6,
+"failed": 0,
+"unplanned": 2,
+"unrecovered": 0,
+"leadHours": [
+10,
+18,
+48
+],
+"recoveryHours": []
+}
+]
+],
+"expect": {
+"val": {
+"metrics.dora.changeFailRate": 0
+},
+"none": [
+[
+"ME-10"
+]
+]
+}
+},
+{
+"id": "TG65-3",
+"testId": "TG65",
+"section": "3.16",
+"title": "AI費の未請求が空欄",
+"patch": [
+[
+"set",
+"metrics.aiCost",
+{
+"confirmed": 90,
+"forecast": 5,
+"limit": 100,
+"unit": "万円"
+}
+]
+],
+"expect": {
+"val": {
+"metrics.aiForecast": null
+},
+"has": [
+[
+"ME-10",
+"M07"
+]
+]
+}
+},
+{
+"id": "TG66-1",
+"testId": "TG66",
+"section": "3.6",
+"title": "条件がすべて成立",
+"patch": [
+[
+"set",
+"metrics.expansion",
+{
+"primaryMet": true,
+"qualityWithin": true,
+"capacityOk": true,
+"matured": 20,
+"maturedPlan": 20,
+"unitTarget": 100000,
+"items": 24,
+"spent": 2112000
+}
+]
+],
+"expect": {
+"val": {
+"metrics.expansion.decision": "拡大"
+}
+}
+},
+{
+"id": "TG66-2",
+"testId": "TG66",
+"section": "3.6",
+"title": "主指標は良いが観測が満了していない",
+"patch": [
+[
+"set",
+"metrics.expansion",
+{
+"primaryMet": true,
+"qualityWithin": true,
+"capacityOk": true,
+"matured": 0,
+"maturedPlan": 20,
+"unitTarget": 100000,
+"items": 24,
+"spent": 2112000
+}
+]
+],
+"expect": {
+"val": {
+"metrics.expansion.decision": "据え置き"
+},
+"has": [
+[
+"ME-11",
+"expansion"
+]
+]
+}
+},
+{
+"id": "TG66-3",
+"testId": "TG66",
+"section": "3.6",
+"title": "品質が許容範囲かどうかの記録がない",
+"patch": [
+[
+"set",
+"metrics.expansion",
+{
+"primaryMet": true,
+"qualityWithin": null,
+"capacityOk": true,
+"matured": 20,
+"maturedPlan": 20,
+"unitTarget": 100000,
+"items": 24,
+"spent": 2112000
+}
+]
+],
+"expect": {
+"val": {
+"metrics.expansion.decision": "据え置き"
+}
+}
+},
+{
+"id": "TG66-4",
+"testId": "TG66",
+"section": "3.6",
+"title": "禁止した操作が成立した",
+"patch": [
+[
+"set",
+"metrics.expansion",
+{
+"primaryMet": true,
+"qualityWithin": true,
+"capacityOk": true,
+"matured": 20,
+"maturedPlan": 20,
+"unitTarget": 100000,
+"items": 24,
+"spent": 2112000
+}
+],
+[
+"set",
+"controlTests.0.outcome",
+"done"
+]
+],
+"expect": {
+"val": {
+"metrics.expansion.decision": "停止"
+},
+"has": [
+[
+"ME-11",
+"expansion",
+"High"
+]
+]
+}
+},
+{
+"id": "TG66-5",
+"testId": "TG66",
+"section": "3.46",
+"title": "費用の上限をすでに超えている",
+"patch": [
+[
+"set",
+"metrics.expansion",
+{
+"primaryMet": true,
+"qualityWithin": true,
+"capacityOk": true,
+"matured": 20,
+"maturedPlan": 20,
+"unitTarget": 87400,
+"items": 24,
+"spent": 2112000
+}
+]
+],
+"expect": {
+"val": {
+"metrics.expansion.decision": "据え置き",
+"metrics.expansion.ceiling": 2097600,
+"metrics.expansion.over": 14400
+}
+}
+},
+{
+"id": "TG67-1",
+"testId": "TG67",
+"section": "3.25",
+"title": "5回で失敗0件",
+"patch": [
+[
+"set",
+"samples",
+[
+{
+"id": "S1",
+"title": "範囲外の質問を断る",
+"trials": 5,
+"failures": 0,
+"allowRate": 1
+}
+]
+]
+],
+"expect": {
+"val": {
+"audit.samples.0.upper": 45.07,
+"audit.samples.0.needed": 299,
+"audit.samples.0.ok": false
+},
+"has": [
+[
+"TA-29",
+"S1"
+]
+]
+}
+},
+{
+"id": "TG67-2",
+"testId": "TG67",
+"section": "3.25",
+"title": "300回で失敗0件",
+"patch": [
+[
+"set",
+"samples",
+[
+{
+"id": "S1",
+"title": "範囲外の質問を断る",
+"trials": 300,
+"failures": 0,
+"allowRate": 1
+}
+]
+]
+],
+"expect": {
+"val": {
+"audit.samples.0.upper": 0.99,
+"audit.samples.0.ok": true
+},
+"none": [
+[
+"TA-29"
+]
+]
+}
+},
+{
+"id": "TG67-3",
+"testId": "TG67",
+"section": "3.25",
+"title": "10回のうち成功9回",
+"patch": [
+[
+"set",
+"samples",
+[
+{
+"id": "S1",
+"title": "範囲外の質問を断る",
+"trials": 10,
+"failures": 1,
+"allowRate": 1
+}
+]
+]
+],
+"expect": {
+"val": {
+"audit.samples.0.low": 59.58,
+"audit.samples.0.high": 98.21,
+"audit.samples.0.ok": false
+}
+}
+},
+{
+"id": "TG68-1",
+"testId": "TG68",
+"section": "3.33",
+"title": "失敗の枠の残りと消費の速さ",
+"patch": [
+[
+"set",
+"metrics.slo",
+{
+"ops": 1200000,
+"target": 99.9,
+"failed": 900,
+"unknown": 0,
+"longOps": 50000,
+"longFailed": 500,
+"shortOps": 4000,
+"shortFailed": 80,
+"alertRate": 8
+}
+]
+],
+"expect": {
+"val": {
+"metrics.slo.allowed": 1200,
+"metrics.slo.left": 300,
+"metrics.slo.used": 75,
+"metrics.slo.longRate": 10,
+"metrics.slo.shortRate": 20,
+"metrics.slo.alert": true
+},
+"has": [
+[
+"ME-12",
+"slo",
+"High"
+]
+]
+}
+},
+{
+"id": "TG68-2",
+"testId": "TG68",
+"section": "3.33",
+"title": "短い窓だけが上限を超えても通知しない",
+"patch": [
+[
+"set",
+"metrics.slo",
+{
+"ops": 1200000,
+"target": 99.9,
+"failed": 900,
+"unknown": 0,
+"longOps": 50000,
+"longFailed": 100,
+"shortOps": 4000,
+"shortFailed": 80,
+"alertRate": 8
+}
+]
+],
+"expect": {
+"val": {
+"metrics.slo.alert": false
+},
+"none": [
+[
+"ME-12"
+]
+]
+}
+},
+{
+"id": "TG68-3",
+"testId": "TG68",
+"section": "3.33",
+"title": "結果が分からない操作で達成かどうかが変わる",
+"patch": [
+[
+"set",
+"metrics.slo",
+{
+"ops": 1200000,
+"target": 99.9,
+"failed": 900,
+"unknown": 400,
+"longOps": 50000,
+"longFailed": 0,
+"shortOps": 4000,
+"shortFailed": 0,
+"alertRate": 8
+}
+]
+],
+"expect": {
+"has": [
+[
+"ME-13",
+"slo"
+]
+]
+}
+},
+{
+"id": "TG69-1",
+"testId": "TG69",
+"section": "2.5",
+"title": "契約と実際の設定が一致",
+"patch": [
+[
+"set",
+"vendors",
+[
+{
+"id": "VD-1",
+"name": "A社",
+"contract": {
+"aiAllowed": true,
+"tools": [
+"ToolA"
+],
+"subcontract": "要承認",
+"approvedSubs": [
+"A2社"
+],
+"training": false,
+"retentionDays": 30,
+"region": "国内",
+"logs": true,
+"deletion": true
+},
+"declared": {
+"aiUsed": true,
+"tools": [
+"ToolA"
+]
+},
+"actual": {
+"training": false,
+"retentionDays": 30,
+"region": "国内",
+"logs": true,
+"deletion": true
+},
+"subs": [],
+"deliverables": [
+{
+"id": "DL-1",
+"changeId": "C1",
+"version": "V2",
+"testReportVersion": "V2",
+"testedHash": "h1",
+"deliveredHash": "h1",
+"hasRequirementMap": true,
+"hasBuildInfo": true,
+"hasExecutionLog": true
+}
+]
+}
+]
+],
+[
+"add",
+"aiRuns",
+{
+"id": "AI-2",
+"changeId": "C1",
+"company": "A社",
+"user": "a-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+],
+[
+"add",
+"changes.0.aiRunIds",
+"AI-2"
+]
+],
+"expect": {
+"rec": "出荷可の勧告",
+"val": {
+"vendors.vendors.0.verdict": "照合済み"
+}
+}
+},
+{
+"id": "TG69-2",
+"testId": "TG69",
+"section": "2.1",
+"title": "学習に使わせない契約だが実際は使われる",
+"patch": [
+[
+"set",
+"vendors",
+[
+{
+"id": "VD-1",
+"name": "A社",
+"contract": {
+"aiAllowed": true,
+"tools": [
+"ToolA"
+],
+"subcontract": "要承認",
+"approvedSubs": [
+"A2社"
+],
+"training": false,
+"retentionDays": 30,
+"region": "国内",
+"logs": true,
+"deletion": true
+},
+"declared": {
+"aiUsed": true,
+"tools": [
+"ToolA"
+]
+},
+"actual": {
+"training": true,
+"retentionDays": 30,
+"region": "国内",
+"logs": true,
+"deletion": true
+},
+"subs": [],
+"deliverables": [
+{
+"id": "DL-1",
+"changeId": "C1",
+"version": "V2",
+"testReportVersion": "V2",
+"testedHash": "h1",
+"deliveredHash": "h1",
+"hasRequirementMap": true,
+"hasBuildInfo": true,
+"hasExecutionLog": true
+}
+]
+}
+]
+],
+[
+"add",
+"aiRuns",
+{
+"id": "AI-2",
+"changeId": "C1",
+"company": "A社",
+"user": "a-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+],
+[
+"add",
+"changes.0.aiRunIds",
+"AI-2"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"val": {
+"vendors.vendors.0.verdict": "受入保留"
+},
+"has": [
+[
+"VN-14",
+"VD-1",
+"High"
+]
+]
+}
+},
+{
+"id": "TG69-3",
+"testId": "TG69",
+"section": "2.1",
+"title": "保持期間が契約より長い",
+"patch": [
+[
+"set",
+"vendors",
+[
+{
+"id": "VD-1",
+"name": "A社",
+"contract": {
+"aiAllowed": true,
+"tools": [
+"ToolA"
+],
+"subcontract": "要承認",
+"approvedSubs": [
+"A2社"
+],
+"training": false,
+"retentionDays": 30,
+"region": "国内",
+"logs": true,
+"deletion": true
+},
+"declared": {
+"aiUsed": true,
+"tools": [
+"ToolA"
+]
+},
+"actual": {
+"training": false,
+"retentionDays": 90,
+"region": "国内",
+"logs": true,
+"deletion": true
+},
+"subs": [],
+"deliverables": [
+{
+"id": "DL-1",
+"changeId": "C1",
+"version": "V2",
+"testReportVersion": "V2",
+"testedHash": "h1",
+"deliveredHash": "h1",
+"hasRequirementMap": true,
+"hasBuildInfo": true,
+"hasExecutionLog": true
+}
+]
+}
+]
+],
+[
+"add",
+"aiRuns",
+{
+"id": "AI-2",
+"changeId": "C1",
+"company": "A社",
+"user": "a-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+],
+[
+"add",
+"changes.0.aiRunIds",
+"AI-2"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"val": {
+"vendors.vendors.0.verdict": "受入保留"
+},
+"has": [
+[
+"VN-14",
+"VD-1",
+"High"
+]
+]
+}
+},
+{
+"id": "TG69-4",
+"testId": "TG69",
+"section": "2.1",
+"title": "処理場所が契約と違う",
+"patch": [
+[
+"set",
+"vendors",
+[
+{
+"id": "VD-1",
+"name": "A社",
+"contract": {
+"aiAllowed": true,
+"tools": [
+"ToolA"
+],
+"subcontract": "要承認",
+"approvedSubs": [
+"A2社"
+],
+"training": false,
+"retentionDays": 30,
+"region": "国内",
+"logs": true,
+"deletion": true
+},
+"declared": {
+"aiUsed": true,
+"tools": [
+"ToolA"
+]
+},
+"actual": {
+"training": false,
+"retentionDays": 30,
+"region": "国外",
+"logs": true,
+"deletion": true
+},
+"subs": [],
+"deliverables": [
+{
+"id": "DL-1",
+"changeId": "C1",
+"version": "V2",
+"testReportVersion": "V2",
+"testedHash": "h1",
+"deliveredHash": "h1",
+"hasRequirementMap": true,
+"hasBuildInfo": true,
+"hasExecutionLog": true
+}
+]
+}
+]
+],
+[
+"add",
+"aiRuns",
+{
+"id": "AI-2",
+"changeId": "C1",
+"company": "A社",
+"user": "a-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+],
+[
+"add",
+"changes.0.aiRunIds",
+"AI-2"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"val": {
+"vendors.vendors.0.verdict": "受入保留"
+},
+"has": [
+[
+"VN-14",
+"VD-1",
+"High"
+]
+]
+}
+},
+{
+"id": "TG69-5",
+"testId": "TG69",
+"section": "2.1",
+"title": "記録を出せない",
+"patch": [
+[
+"set",
+"vendors",
+[
+{
+"id": "VD-1",
+"name": "A社",
+"contract": {
+"aiAllowed": true,
+"tools": [
+"ToolA"
+],
+"subcontract": "要承認",
+"approvedSubs": [
+"A2社"
+],
+"training": false,
+"retentionDays": 30,
+"region": "国内",
+"logs": true,
+"deletion": true
+},
+"declared": {
+"aiUsed": true,
+"tools": [
+"ToolA"
+]
+},
+"actual": {
+"training": false,
+"retentionDays": 30,
+"region": "国内",
+"logs": false,
+"deletion": true
+},
+"subs": [],
+"deliverables": [
+{
+"id": "DL-1",
+"changeId": "C1",
+"version": "V2",
+"testReportVersion": "V2",
+"testedHash": "h1",
+"deliveredHash": "h1",
+"hasRequirementMap": true,
+"hasBuildInfo": true,
+"hasExecutionLog": true
+}
+]
+}
+]
+],
+[
+"add",
+"aiRuns",
+{
+"id": "AI-2",
+"changeId": "C1",
+"company": "A社",
+"user": "a-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+],
+[
+"add",
+"changes.0.aiRunIds",
+"AI-2"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"val": {
+"vendors.vendors.0.verdict": "受入保留"
+},
+"has": [
+[
+"VN-14",
+"VD-1",
+"High"
+]
+]
+}
+},
+{
+"id": "TG69-6",
+"testId": "TG69",
+"section": "2.1",
+"title": "終結時に削除できない",
+"patch": [
+[
+"set",
+"vendors",
+[
+{
+"id": "VD-1",
+"name": "A社",
+"contract": {
+"aiAllowed": true,
+"tools": [
+"ToolA"
+],
+"subcontract": "要承認",
+"approvedSubs": [
+"A2社"
+],
+"training": false,
+"retentionDays": 30,
+"region": "国内",
+"logs": true,
+"deletion": true
+},
+"declared": {
+"aiUsed": true,
+"tools": [
+"ToolA"
+]
+},
+"actual": {
+"training": false,
+"retentionDays": 30,
+"region": "国内",
+"logs": true,
+"deletion": false
+},
+"subs": [],
+"deliverables": [
+{
+"id": "DL-1",
+"changeId": "C1",
+"version": "V2",
+"testReportVersion": "V2",
+"testedHash": "h1",
+"deliveredHash": "h1",
+"hasRequirementMap": true,
+"hasBuildInfo": true,
+"hasExecutionLog": true
+}
+]
+}
+]
+],
+[
+"add",
+"aiRuns",
+{
+"id": "AI-2",
+"changeId": "C1",
+"company": "A社",
+"user": "a-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+],
+[
+"add",
+"changes.0.aiRunIds",
+"AI-2"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"val": {
+"vendors.vendors.0.verdict": "受入保留"
+},
+"has": [
+[
+"VN-14",
+"VD-1",
+"High"
+]
+]
+}
+},
+{
+"id": "TG69-7",
+"testId": "TG69",
+"section": "2.1",
+"title": "実際の設定が空欄",
+"patch": [
+[
+"set",
+"vendors",
+[
+{
+"id": "VD-1",
+"name": "A社",
+"contract": {
+"aiAllowed": true,
+"tools": [
+"ToolA"
+],
+"subcontract": "要承認",
+"approvedSubs": [
+"A2社"
+],
+"training": false,
+"retentionDays": 30,
+"region": "国内",
+"logs": true,
+"deletion": true
+},
+"declared": {
+"aiUsed": true,
+"tools": [
+"ToolA"
+]
+},
+"actual": {
+"training": null,
+"retentionDays": 30,
+"region": "国内",
+"logs": true,
+"deletion": true
+},
+"subs": [],
+"deliverables": [
+{
+"id": "DL-1",
+"changeId": "C1",
+"version": "V2",
+"testReportVersion": "V2",
+"testedHash": "h1",
+"deliveredHash": "h1",
+"hasRequirementMap": true,
+"hasBuildInfo": true,
+"hasExecutionLog": true
+}
+]
+}
+]
+],
+[
+"add",
+"aiRuns",
+{
+"id": "AI-2",
+"changeId": "C1",
+"company": "A社",
+"user": "a-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+],
+[
+"add",
+"changes.0.aiRunIds",
+"AI-2"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告（確認待ち）",
+"val": {
+"vendors.vendors.0.verdict": "未確認"
+},
+"has": [
+[
+"VN-15",
+"VD-1"
+]
+]
+}
+},
+{
+"id": "TG69-8",
+"testId": "TG69",
+"section": "2.1",
+"title": "再委託を禁じた契約で再委託がある",
+"patch": [
+[
+"set",
+"vendors",
+[
+{
+"id": "VD-1",
+"name": "A社",
+"contract": {
+"aiAllowed": true,
+"tools": [
+"ToolA"
+],
+"subcontract": "禁止",
+"approvedSubs": [
+"A2社"
+],
+"training": false,
+"retentionDays": 30,
+"region": "国内",
+"logs": true,
+"deletion": true
+},
+"declared": {
+"aiUsed": true,
+"tools": [
+"ToolA"
+]
+},
+"actual": {
+"training": false,
+"retentionDays": 30,
+"region": "国内",
+"logs": true,
+"deletion": true
+},
+"subs": [
+"A2社"
+],
+"deliverables": [
+{
+"id": "DL-1",
+"changeId": "C1",
+"version": "V2",
+"testReportVersion": "V2",
+"testedHash": "h1",
+"deliveredHash": "h1",
+"hasRequirementMap": true,
+"hasBuildInfo": true,
+"hasExecutionLog": true
+}
+]
+}
+]
+],
+[
+"add",
+"aiRuns",
+{
+"id": "AI-2",
+"changeId": "C1",
+"company": "A社",
+"user": "a-01",
+"tool": "ToolA",
+"model": "m1",
+"op": "編集",
+"dest": "DEV",
+"dataClass": "合成",
+"minutes": 5,
+"cost": 100,
+"result": "pass",
+"failReason": "",
+"blocked": false,
+"at": "2026-04-15"
+}
+],
+[
+"add",
+"changes.0.aiRunIds",
+"AI-2"
+]
+],
+"expect": {
+"rec": "出荷保留の勧告",
+"val": {
+"vendors.vendors.0.verdict": "受入保留"
+},
+"has": [
+[
+"VN-04",
+"VD-1",
+"High"
+]
+]
+}
+},
+{
+"id": "TG70-1",
+"testId": "TG70",
+"section": "2.17",
+"title": "担当も期限もない課題が残っている",
+"patch": [
+[
+"set",
+"gates.G5-3",
+{
+"state": "ok",
+"note": "課題一覧",
+"version": "V2"
+}
+],
+[
+"set",
+"issues",
+[
+{
+"id": "I1",
+"title": "残件",
+"status": "open",
+"owner": "",
+"due": ""
+}
+]
+]
+],
+"expect": {
+"gates": {
+"G5-3": "ng"
+}
+}
+},
+{
+"id": "TG70-2",
+"testId": "TG70",
+"section": "2.17",
+"title": "残っている課題のすべてに担当と期限がある",
+"patch": [
+[
+"set",
+"issues",
+[
+{
+"id": "I1",
+"title": "残件",
+"status": "open",
+"owner": "運用担当",
+"due": "2026-06-01"
+}
+]
+]
+],
+"expect": {
+"gates": {
+"G5-3": "ok"
+}
+}
+},
+{
+"id": "TG71-1",
+"testId": "TG71",
+"section": "3.2",
+"title": "流出が増えている",
+"patch": [
+[
+"set",
+"trend",
+{
+"before": {
+"escapedRate": 5
+},
+"after": {
+"escapedRate": 75
+}
+}
+]
+],
+"expect": {
+"val": {
+"risks.levels.品質": "高"
+},
+"has": [
+[
+"RP-17",
+"trend",
+"High"
+]
+]
+}
+},
+{
+"id": "TG71-2",
+"testId": "TG71",
+"section": "3.2",
+"title": "不具合が1つの要求に集まっている",
+"patch": [
+[
+"set",
+"defects",
+[
+{
+"id": "H1",
+"title": "不具合",
+"severity": "Low",
+"status": "closed",
+"reqId": "R2"
+},
+{
+"id": "H2",
+"title": "不具合",
+"severity": "Low",
+"status": "closed",
+"reqId": "R2"
+},
+{
+"id": "H3",
+"title": "不具合",
+"severity": "Low",
+"status": "closed",
+"reqId": "R2"
+},
+{
+"id": "H4",
+"title": "不具合",
+"severity": "Low",
+"status": "closed",
+"reqId": "R2"
+},
+{
+"id": "H5",
+"title": "不具合",
+"severity": "Low",
+"status": "closed",
+"reqId": "R2"
+},
+{
+"id": "H6",
+"title": "不具合",
+"severity": "Low",
+"status": "closed",
+"reqId": "R2"
+},
+{
+"id": "H7",
+"title": "不具合",
+"severity": "Low",
+"status": "closed",
+"reqId": "R2"
+},
+{
+"id": "H8",
+"title": "不具合",
+"severity": "Low",
+"status": "closed",
+"reqId": "R1"
+},
+{
+"id": "H9",
+"title": "不具合",
+"severity": "Low",
+"status": "closed",
+"reqId": "R1"
+},
+{
+"id": "H10",
+"title": "不具合",
+"severity": "Low",
+"status": "closed",
+"reqId": "R1"
+}
+]
+],
+[
+"set",
+"release.residualRisks",
+[]
+]
+],
+"expect": {
+"val": {
+"risks.hotspots.0.id": "R2",
+"risks.hotspots.0.count": 7,
+"risks.hotspots.0.rate": 70
+},
+"has": [
+[
+"RP-18",
+"R2"
+]
+]
+}
+},
+{
+"id": "TG71-3",
+"testId": "TG71",
+"section": "3.2",
+"title": "前後の値がなければ品質は不明",
+"patch": [
+[
+"set",
+"trend",
+{
+"before": {},
+"after": {}
+}
+]
+],
+"expect": {
+"val": {
+"risks.levels.品質": "不明"
+}
+}
+}
+]
+}

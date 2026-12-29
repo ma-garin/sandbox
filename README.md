@@ -36,6 +36,9 @@ NNN-short-description/
 | フォルダ / ファイル | 内容 |
 |---|---|
 | `_template/` | 新規フォルダのひな形 |
+| `aidd-assurance-gui/` | AI開発の品質保証・PMO支援ツール（単一HTML、APIキー不要） |
+| `aidd-assurance-openai/` | 同じ判定規則で所見と報告書を作るAIエージェント（OpenAI Agents SDK） |
+| `aidd-assurance-adk/` | 同じ判定規則で所見と報告書を作るAIエージェント（Google ADK） |
 | `AI2DocFrendry/` | 社内ナレッジを生成AI（RAG）向けに変換・診断するローカル完結型システム |
 | `omikuji/` | おみくじ帳 PWA（引いたおみくじと参拝の記録・閲覧）。[GitHub Pages で公開](https://ma-garin.github.io/sandbox/) |
 | `QA-knowledge/` | QAナレッジのリバースドキュメント生成（Streamlit） |

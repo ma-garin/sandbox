@@ -1,0 +1,186 @@
+{
+ "version": "cb3edd92e579",
+ "previous": {
+  "commit": "daf9427",
+  "version": "69d730e75eab"
+ },
+ "at": "2026-12-29",
+ "passed": true,
+ "how": "いまの版の画面で編集して書き出した案件ファイルを、前の版の画面で読んで編集し、書き出したものをいまの版の画面で読み直した",
+ "cases": [
+  {
+   "project": "PJ-LIB",
+   "differs": [
+    "報告書「PMO診断報告書」",
+    "報告書「経営向け報告書」",
+    "報告書「顧客向け監査報告書」",
+    "報告書「週次報告書」"
+   ],
+   "current": {
+    "verdict": "出荷保留の勧告",
+    "conditions": 11,
+    "findings": [
+     "Critical 15",
+     "High 51",
+     "Medium 31",
+     "Low 4"
+    ],
+    "reports": [
+     "PMO診断報告書",
+     "経営向け報告書",
+     "顧客向け監査報告書",
+     "週次報告書"
+    ]
+   },
+   "previous": {
+    "verdict": "出荷保留の勧告",
+    "conditions": 11,
+    "findings": [
+     "Critical 15",
+     "High 51",
+     "Medium 31",
+     "Low 4"
+    ],
+    "reports": [
+     "PMO診断報告書",
+     "経営向け報告書",
+     "顧客向け監査報告書",
+     "週次報告書"
+    ]
+   },
+   "returned": {
+    "verdict": "出荷保留の勧告",
+    "conditions": 11,
+    "findings": [
+     "Critical 15",
+     "High 51",
+     "Medium 31",
+     "Low 4"
+    ],
+    "reports": [
+     "PMO診断報告書",
+     "経営向け報告書",
+     "顧客向け監査報告書",
+     "週次報告書"
+    ]
+   },
+   "problems": []
+  },
+  {
+   "project": "PJ-LIB2",
+   "differs": [
+    "報告書「PMO診断報告書」",
+    "報告書「経営向け報告書」",
+    "報告書「顧客向け監査報告書」",
+    "報告書「週次報告書」"
+   ],
+   "current": {
+    "verdict": "出荷可の勧告",
+    "conditions": 11,
+    "findings": [
+     "Critical 0",
+     "High 0",
+     "Medium 1",
+     "Low 0"
+    ],
+    "reports": [
+     "PMO診断報告書",
+     "経営向け報告書",
+     "顧客向け監査報告書",
+     "週次報告書"
+    ]
+   },
+   "previous": {
+    "verdict": "出荷可の勧告",
+    "conditions": 11,
+    "findings": [
+     "Critical 0",
+     "High 0",
+     "Medium 1",
+     "Low 0"
+    ],
+    "reports": [
+     "PMO診断報告書",
+     "経営向け報告書",
+     "顧客向け監査報告書",
+     "週次報告書"
+    ]
+   },
+   "returned": {
+    "verdict": "出荷可の勧告",
+    "conditions": 11,
+    "findings": [
+     "Critical 0",
+     "High 0",
+     "Medium 1",
+     "Low 0"
+    ],
+    "reports": [
+     "PMO診断報告書",
+     "経営向け報告書",
+     "顧客向け監査報告書",
+     "週次報告書"
+    ]
+   },
+   "problems": []
+  },
+  {
+   "project": "PJ-INV",
+   "differs": [
+    "報告書「PMO診断報告書」",
+    "報告書「経営向け報告書」",
+    "報告書「顧客向け監査報告書」",
+    "報告書「週次報告書」"
+   ],
+   "current": {
+    "verdict": "出荷保留の勧告",
+    "conditions": 11,
+    "findings": [
+     "Critical 0",
+     "High 2",
+     "Medium 5",
+     "Low 0"
+    ],
+    "reports": [
+     "PMO診断報告書",
+     "経営向け報告書",
+     "顧客向け監査報告書",
+     "週次報告書"
+    ]
+   },
+   "previous": {
+    "verdict": "出荷保留の勧告",
+    "conditions": 11,
+    "findings": [
+     "Critical 0",
+     "High 2",
+     "Medium 5",
+     "Low 0"
+    ],
+    "reports": [
+     "PMO診断報告書",
+     "経営向け報告書",
+     "顧客向け監査報告書",
+     "週次報告書"
+    ]
+   },
+   "returned": {
+    "verdict": "出荷保留の勧告",
+    "conditions": 11,
+    "findings": [
+     "Critical 0",
+     "High 2",
+     "Medium 5",
+     "Low 0"
+    ],
+    "reports": [
+     "PMO診断報告書",
+     "経営向け報告書",
+     "顧客向け監査報告書",
+     "週次報告書"
+    ]
+   },
+   "problems": []
+  }
+ ]
+}

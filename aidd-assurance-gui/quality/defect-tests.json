@@ -1,0 +1,2320 @@
+{
+ "note": "閉じた Critical・High の不具合と、その再現試験の対応。confirmed は quality/defect-check.mjs の実行結果。",
+ "defects": {
+  "DEF-01": {
+   "tests": [
+    {
+     "file": "io.test.mjs",
+     "name": "不具合の取込み: 「未解決」「未完了」「Unresolved」を完了にしない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "7adb417",
+   "confirmed": {
+    "by": "実行",
+    "against": "84db1b3",
+    "failure": "未解決 'closed' !== 'open'"
+   }
+  },
+  "DEF-02": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-02 再現: 重大度を読めない未解決の不具合があれば、関門を通さない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "7adb417",
+   "confirmed": {
+    "by": "実行",
+    "against": "84db1b3",
+    "failure": "[[\"add\",\"defects\",{\"id\":\"B9\",\"title\":\"x\",\"severity\":\"不明\",\"status\":\"open\"}]]"
+   }
+  },
+  "DEF-03": {
+   "tests": [
+    {
+     "file": "engine.test.mjs",
+     "name": "対象版が未入力で結果の版も空欄なら、版を照合できないので受入可にしない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "7adb417",
+   "confirmed": {
+    "by": "実行",
+    "against": "84db1b3",
+    "failure": "Expected values to be strictly equal: + actual - expected + '受入可の勧告'"
+   }
+  },
+  "DEF-04": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-04 再現: 一覧に空の行がある案件データを受け付けない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "mutate": {
+    "file": "src/io.js",
+    "from": "if (!isObj(x) || Array.isArray(x)) bad(`の ${i + 1}行目が空か、形式が違う。`);",
+    "to": "if (!isObj(x)) return;"
+   },
+   "confirmed": {
+    "by": "実行",
+    "against": "誤りを戻した写し",
+    "failure": "Missing expected exception (ImportError): {\"metrics\":{\"queue\":[null]}}"
+   }
+  },
+  "DEF-05": {
+   "tests": [
+    {
+     "file": "io.test.mjs",
+     "name": "Excelの百分率と、0〜1で書いた発生確率を、同じ30%として読む"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "7adb417",
+   "confirmed": {
+    "by": "実行",
+    "against": "84db1b3",
+    "failure": "Expected values to be strictly equal: 0.3 !== 30"
+   }
+  },
+  "DEF-06": {
+   "tests": [
+    {
+     "file": "engine.test.mjs",
+     "name": "時間単価が片方だけ未入力なら、総費用の差を出さないか不明にする"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "7adb417",
+   "confirmed": {
+    "by": "実行",
+    "against": "84db1b3",
+    "failure": "工数が2倍なのに総費用の差 -800000円"
+   }
+  },
+  "DEF-07": {
+   "tests": [
+    {
+     "file": "engine.test.mjs",
+     "name": "納入物の試験した識別値が空欄なら、照合済みにしない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "7adb417",
+   "confirmed": {
+    "by": "実行",
+    "against": "84db1b3",
+    "failure": "Expected \"actual\" to be strictly unequal to: '照合済み'"
+   }
+  },
+  "DEF-08": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-08 再現: 型の違う案件データを受け付けない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "mutate": {
+    "file": "src/io.js",
+    "from": "if (!Array.isArray(v)) bad('が一覧の形式になっていない。');",
+    "to": "if (!Array.isArray(v)) return;"
+   },
+   "confirmed": {
+    "by": "実行",
+    "against": "誤りを戻した写し",
+    "failure": "Missing expected exception (ImportError): {\"metrics\":{\"queue\":\"abc\"}}"
+   }
+  },
+  "DEF-09": {
+   "tests": [
+    {
+     "file": "regress.test.mjs",
+     "name": "対象版を変えると、前の版の決裁を現在の決裁として扱わない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "7adb417",
+   "confirmed": {
+    "by": "実行",
+    "against": "84db1b3",
+    "failure": "The input did not match the regular expression /人の決裁\\s+未決裁/. Input: '報告書\\n' +   '\\n' +"
+   }
+  },
+  "DEF-10": {
+   "tests": [
+    {
+     "file": "io.test.mjs",
+     "name": "JUnit: 属性値に \">\" を含んでも次の試験の失敗を失わない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "7adb417",
+   "confirmed": {
+    "by": "実行",
+    "against": "84db1b3",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected   ["
+   }
+  },
+  "DEF-17": {
+   "tests": [
+    {
+     "file": "regress-input.test.mjs",
+     "name": "Tabで次の欄へ移って打つと、元の値が置き換わる"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "c35b052",
+   "confirmed": {
+    "by": "実行",
+    "against": "d8c950f",
+    "failure": "Expected values to be strictly equal: '100582' !== '100'"
+   }
+  },
+  "DEF-18": {
+   "tests": [
+    {
+     "file": "engine.test.mjs",
+     "name": "欠陥注入の計画件数が空欄でも、重要な誤りの未検出で受入保留にする"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "c35b052",
+   "confirmed": {
+    "by": "実行",
+    "against": "d8c950f",
+    "failure": "Expected values to be strictly equal: + actual - expected + '受入可の勧告'"
+   }
+  },
+  "DEF-19": {
+   "tests": [
+    {
+     "file": "engine.test.mjs",
+     "name": "費用のどれかが空欄なら、完了見込みと費用の水準を不明にする"
+    },
+    {
+     "file": "regress-input.test.mjs",
+     "name": "残作業が空欄なら、完了見込みを不明とし、予算内と示さない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "c35b052",
+   "confirmed": {
+    "by": "実行",
+    "against": "d8c950f",
+    "failure": "actual 1682 !== null"
+   }
+  },
+  "DEF-20": {
+   "tests": [
+    {
+     "file": "n-j-screens.test.mjs",
+     "name": "DEF-20 再現: 要求レビューの画面で、指摘のある要求を「点検規則に該当なし」と示さない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "c35b052",
+   "confirmed": {
+    "by": "実行",
+    "against": "d8c950f",
+    "failure": "Expected values to be strictly equal: 0 !== 3"
+   }
+  },
+  "DEF-21": {
+   "tests": [
+    {
+     "file": "engine.test.mjs",
+     "name": "診断の20問が良好でも、1問が不明なら着手可にしない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "c35b052",
+   "confirmed": {
+    "by": "実行",
+    "against": "d8c950f",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected + ["
+   }
+  },
+  "DEF-22": {
+   "tests": [
+    {
+     "file": "regress-input.test.mjs",
+     "name": "読み取れない入力では元の値を残し、全角の区切りは読み取る"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "c35b052",
+   "confirmed": {
+    "by": "実行",
+    "against": "d8c950f",
+    "failure": "Expected values to be strictly equal: + actual - expected + '10'"
+   }
+  },
+  "DEF-23": {
+   "tests": [
+    {
+     "file": "regress-input.test.mjs",
+     "name": "日付欄をキーボードで続けて入力できる"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "c35b052",
+   "confirmed": {
+    "by": "実行",
+    "against": "d8c950f",
+    "failure": "Expected values to be strictly equal: + actual - expected + '2026-07-06'"
+   }
+  },
+  "DEF-24": {
+   "tests": [
+    {
+     "file": "engine.test.mjs",
+     "name": "投入と滞留が空欄なら、検証能力を低とせず不明にする"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "c35b052",
+   "confirmed": {
+    "by": "実行",
+    "against": "d8c950f",
+    "failure": "Expected values to be strictly equal: '低' !== '不明'"
+   }
+  },
+  "DEF-28": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-28 再現: 変更の作成者が空欄なら、独立レビューありとみなさない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "677754c",
+   "confirmed": {
+    "by": "実行",
+    "against": "14ffa87",
+    "failure": "[[\"set\",\"…\",\"\"]]"
+   }
+  },
+  "DEF-29": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-29 再現: AIの操作・送信先の記録や統制の記録がなければ、不一致なしとみなさない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "677754c",
+   "confirmed": {
+    "by": "実行",
+    "against": "14ffa87",
+    "failure": "[[\"set\",\"aiRuns.0.op\",\"\"],[\"set\",\"aiRuns.0.dest\",\"\"],[\"set\",\"…\",\"\"]]"
+   }
+  },
+  "DEF-30": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-30 再現: 契約・顧客承認が不成立か、要求が未承認なら、出荷可と勧告しない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "677754c",
+   "confirmed": {
+    "by": "実行",
+    "against": "14ffa87",
+    "failure": "[[\"set\",\"gates.G0-1\",{\"state\":\"ng\",\"note\":\"未承認\"}]]"
+   }
+  },
+  "DEF-31": {
+   "tests": [
+    {
+     "file": "io.test.mjs",
+     "name": "JUnit: 実行していない試験と、知らない状態の試験を合格に数えない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "677754c",
+   "confirmed": {
+    "by": "実行",
+    "against": "14ffa87",
+    "failure": "status=\"notrun\" result=\"suppressed\" + actual - expected   ["
+   }
+  },
+  "DEF-32": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-32 再現: 期待値の根拠が未記入の必須試験があれば、受入可にしない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "677754c",
+   "confirmed": {
+    "by": "実行",
+    "against": "14ffa87",
+    "failure": "[[\"del\",\"…\"]] + actual - expected + '受入可の勧告'"
+   }
+  },
+  "DEF-33": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-33 再現: 会社名を入れただけの協力会社を、照合済みと示さない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "677754c",
+   "confirmed": {
+    "by": "実行",
+    "against": "14ffa87",
+    "failure": "[[\"set\",\"vendors\",[{\"id\":\"V\",\"name\":\"Z社\",\"contract\":{},\"declared\":{},\"subs\":[],\"deliverables\":[]}]]] '照合済み' !== '未確認'"
+   }
+  },
+  "DEF-34": {
+   "tests": [
+    {
+     "file": "engine.test.mjs",
+     "name": "全項目を対象外にしても、着手可・利用可にしない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "677754c",
+   "confirmed": {
+    "by": "実行",
+    "against": "14ffa87",
+    "failure": "Expected values to be strictly equal: '着手可' !== '着手保留'"
+   }
+  },
+  "DEF-35": {
+   "tests": [
+    {
+     "file": "n-j-screens.test.mjs",
+     "name": "DEF-35 再現: 不明の領域があるとき、破綻の兆候なしとも、必要な役割は充足とも示さない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "677754c",
+   "confirmed": {
+    "by": "実行",
+    "against": "14ffa87",
+    "failure": "The input was expected to not match the regular expression /兆候なし/. Input: '?兆候なし\\n\\n納期 不明　品質 不明　費用 不明　検証能力 不明'"
+   }
+  },
+  "DEF-36": {
+   "tests": [
+    {
+     "file": "engine.test.mjs",
+     "name": "不合格の試験ID・版・合否を空欄にしても、合格した再実行だけで受入可にしない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "677754c",
+   "confirmed": {
+    "by": "実行",
+    "against": "14ffa87",
+    "failure": "{\"testId\":\"\"} + actual - expected + '受入可の勧告'"
+   }
+  },
+  "DEF-37": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-37 再現: 許可の一覧や遮断試験の記録が欠けていれば、AI利用を確認済みとしない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "677754c",
+   "confirmed": {
+    "by": "実行",
+    "against": "14ffa87",
+    "failure": "[[\"set\",\"…\",null]]"
+   }
+  },
+  "DEF-40": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-40 再現: 必須一覧を確定した履歴のある案件ファイルを受け付ける"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "mutate": {
+    "file": "src/io.js",
+    "from": "  'requiredBaseline.log.*.changes',\n",
+    "to": ""
+   },
+   "confirmed": {
+    "by": "実行",
+    "against": "誤りを戻した写し",
+    "failure": "Got unwanted exception. Actual message: \"案件データの … 1行目の changes は1つの値で書く。\""
+   }
+  },
+  "DEF-41": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-41 再現: 追加した項目を持つ案件ファイルを受け付ける"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "36e70d1",
+   "confirmed": {
+    "by": "実行",
+    "against": "8807ba1",
+    "failure": "Got unwanted exception: requirements Actual message: \"案件データの requirements 1行目の pairReqIds は1つの値で書く。\""
+   }
+  },
+  "DEF-42": {
+   "tests": [
+    {
+     "file": "regress-input.test.mjs",
+     "name": "TG06 JUnit: 件数の申告より多い、中身も時間もない試験（未作成の試験）は合格に数えない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "mutate": {
+    "file": "src/io.js",
+    "from": "&& !b.trim() && !(Number(a.time) > 0)\n            ? 'unknown'",
+    "to": "&& !b.trim() && !(Number(a.time) > 0)\n            ? 'pass'"
+   },
+   "confirmed": {
+    "by": "実行",
+    "against": "誤りを戻した写し",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected   {"
+   }
+  },
+  "DEF-52": {
+   "tests": [
+    {
+     "file": "n-j-collect.test.mjs",
+     "name": "DEF-52 再現: この開発の自己照合で、結果が不明の試験を合格に数えない"
+    }
+   ],
+   "basis": "自己照合の処理を collect-lib.mjs に分け、不明・未実行の結果を与える試験を書いた",
+   "mutate": {
+    "file": "quality/collect-lib.mjs",
+    "from": " || l.find((s) => s !== 'pass') || 'pass' : 'unknown'",
+    "to": " || 'pass' : 'pass'"
+   },
+   "confirmed": {
+    "by": "実行",
+    "against": "誤りを戻した写し",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected   ["
+   }
+  },
+  "DEF-53": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-53 再現: 条件や版の表記が違う不合格を無視しない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "46403f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "0444357",
+    "failure": "[[\"add\",\"testResults\",{\"runId\":\"RUN-2\",\"testId\":\"T2\",\"version\":\"V2\",\"condition\":\"D\",\"status\":\"fail\",\"at\":\"2026-04-19\",\"source\":\"independent\"}]]"
+   }
+  },
+  "DEF-54": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-54 再現: 解決済みの不具合を、いまの不合格の起票に数えない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "46403f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "0444357",
+    "failure": "[[\"add\",\"testResults\",{\"runId\":\"RUN-2\",\"testId\":\"T9\",\"version\":\"V2\",\"condition\":\"C\",\"status\":\"fail\",\"at\":\"2026-04-19\",\"source\":\"independent\"}],[\"add\",\"defects\",{\"id\":\"B9\",\"title\":\"昔の表示ずれ\",\"severity\":\""
+   }
+  },
+  "DEF-55": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-55 再現: 基準日が空欄なら、期限切れの承認と受容を有効とみなさない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "46403f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "0444357",
+    "failure": "[[\"set\",\"project.asOf\",\"\"]]"
+   }
+  },
+  "DEF-56": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-56 再現: QAがいなければ、重要の印を外しても出荷可にしない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "46403f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "0444357",
+    "failure": "[[\"set\",\"people\",[{\"id\":\"TL-1\",\"org\":\"元請\",\"levels\":{\"R08\":3},\"hours\":{\"R08\":8},\"assigned\":[\"R08\"],\"trainee\":false,\"evaluator\":\"評価者-1\",\"assessedAt\":\"2026-01-15\",\"reassessDue\":\"2027-01-15\"},{\"id\":\"TL-2\""
+   }
+  },
+  "DEF-57": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-57 再現: 試験の実行日が空欄なら、期待値の承認が先だったとみなさない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "46403f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "0444357",
+    "failure": "[[\"set\",\"testResults\",[{\"runId\":\"RUN-1\",\"testId\":\"T1\",\"version\":\"V2\",\"condition\":\"C\",\"status\":\"pass\",\"at\":\"\",\"source\":\"independent\"},{\"runId\":\"RUN-1\",\"testId\":\"T2\",\"version\":\"V2\",\"condition\":\"C\",\"stat"
+   }
+  },
+  "DEF-58": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-58 再現: 別の変更のAI実行記録で、照合済みにしない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "46403f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "0444357",
+    "failure": "[[\"add\",\"changes\",{\"id\":\"C2\",\"title\":\"別の変更\",\"reqIds\":[\"R1\",\"R2\"],\"author\":\"dev-01\",\"reviewer\":\"TL-1\",\"reviewedVersion\":\"V2\",\"critical\":true,\"controlChange\":false,\"aiUsed\":true,\"aiRunIds\":[\"AI-1\"]}],[\""
+   }
+  },
+  "DEF-59": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-59 再現: 影響度「大」の案件で、専門審査を非該当にして出荷可にしない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "46403f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "0444357",
+    "failure": "[[\"set\",\"gates.G3-9\",{\"state\":\"na\",\"note\":\"時間がないため\",\"version\":\"V2\"}]]"
+   }
+  },
+  "DEF-61": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-61 再現: 根拠が空欄の「成立」の申告だけで、出荷可にしない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "46403f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "0444357",
+    "failure": "[[\"set\",\"gates.G0-1\",{\"state\":\"ok\",\"note\":\"\",\"version\":\"V2\"}]]"
+   }
+  },
+  "DEF-62": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-62 再現: 結合セルの2行目以降にある不合格を捨てない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "46403f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "0444357",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected   ["
+   }
+  },
+  "DEF-63": {
+   "tests": [
+    {
+     "file": "review-2.test.mjs",
+     "name": "取込み: 合否の列が2つある表では、どちらを使うか選ぶまで結果の列を決めない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "46403f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "0444357",
+    "failure": "1回目 結果 1 !== undefined"
+   }
+  },
+  "DEF-64": {
+   "tests": [
+    {
+     "file": "review-2.test.mjs",
+     "name": "取込み: 「9万円」や見出しの単位を読み、上限の超過を見逃さない。読めない金額は知らせる"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "46403f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "0444357",
+    "failure": "9万円 9 !== 90000"
+   }
+  },
+  "DEF-65": {
+   "tests": [
+    {
+     "file": "review-2.test.mjs",
+     "name": "取込み: 重要かどうかは「高」「●」なども読み、読めない値は重要として知らせる"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "46403f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "0444357",
+    "failure": "高 false !== true"
+   }
+  },
+  "DEF-66": {
+   "tests": [
+    {
+     "file": "review-2.test.mjs",
+     "name": "取込み: 和暦と8桁の日付を読む。年のない日付は読めない値として知らせ、前後の判断に使わない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "46403f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "0444357",
+    "failure": "令和8年4月6日 + actual - expected + '令和8-4-6'"
+   }
+  },
+  "DEF-67": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-67 再現: 読めない期限の課題を、期限を確かめられないものとして数える"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "46403f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "0444357",
+    "failure": "[[\"set\",\"issues\",[{\"id\":\"I1\",\"title\":\"x\",\"owner\":\"a\",\"due\":\"4/6\",\"status\":\"open\"}]]] + actual - expected + '未完了1件、期限超過0件、担当なし0件'"
+   }
+  },
+  "DEF-70": {
+   "tests": [
+    {
+     "file": "e2e-e.test.mjs",
+     "name": "関門の根拠を書き直しても消しても、前の版の申告が新しい版の確認にならない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "46403f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "0444357",
+    "failure": "Expected values to be strictly equal: 'V3' !== 'V2'"
+   }
+  },
+  "DEF-77": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-77 再現: 要求が台帳から抜けて参照だけが残れば、全件追跡可能としない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "10143db",
+   "confirmed": {
+    "by": "実行",
+    "against": "46403f2",
+    "failure": "[[\"del\",\"requirements.0\"]]"
+   }
+  },
+  "DEF-78": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-78 再現: 重要かどうかの空欄を「重要でない」と扱わない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "10143db",
+   "confirmed": {
+    "by": "実行",
+    "against": "46403f2",
+    "failure": "[[\"set\",\"…\",\"\"]]"
+   }
+  },
+  "DEF-81": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-81 再現: AI実行の利用者・実行日・結果の空欄を示す"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "10143db",
+   "confirmed": {
+    "by": "実行",
+    "against": "46403f2",
+    "failure": "[[\"set\",\"aiRuns.0.user\",\"\"]]"
+   }
+  },
+  "DEF-82": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-82 再現: 負の費用・時間で、ほかの実行の上限超過を打ち消させない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "10143db",
+   "confirmed": {
+    "by": "実行",
+    "against": "46403f2",
+    "failure": "[[\"set\",\"aiRuns.0.cost\",-100]]"
+   }
+  },
+  "DEF-83": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-83 再現: 構成を変えた日の記録がなければ、遮断試験を変更後のものとみなさない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "10143db",
+   "confirmed": {
+    "by": "実行",
+    "against": "46403f2",
+    "failure": "[[\"set\",\"…\",\"\"]]"
+   }
+  },
+  "DEF-84": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-84 再現: 読めない評価日、基準日より後の評価、再評価の期限の空欄を、有効な力量の評価に数えない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "10143db",
+   "confirmed": {
+    "by": "実行",
+    "against": "46403f2",
+    "failure": "[[\"set\",\"…\",\"昨年\"],[\"set\",\"…\",\"昨年\"]]"
+   }
+  },
+  "DEF-86": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-86 再現: 重大度の分からない走査の指摘を、軽い指摘として外さない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "10143db",
+   "confirmed": {
+    "by": "実行",
+    "against": "46403f2",
+    "failure": "[[\"set\",\"sourceFindings\",[{\"feature\":\"ソース走査\",\"ruleId\":\"SC-02\",\"severity\":\"\",\"title\":\"走査の指摘\",\"target\":\"a.js:1\",\"evidence\":\"x\",\"action\":\"除く\",\"owner\":\"担当\",\"section\":\"4.3\"}]]]"
+   }
+  },
+  "DEF-89": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-89 再現: 解決した不具合の重大度が空欄なら、再現試験がないまま解決とみなさない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "10143db",
+   "confirmed": {
+    "by": "実行",
+    "against": "46403f2",
+    "failure": "[[\"add\",\"defects\",{\"id\":\"B9\",\"title\":\"予約が二重になる\",\"severity\":\"\",\"status\":\"closed\",\"testId\":\"\"}]]"
+   }
+  },
+  "DEF-90": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-90 再現: 確定した一覧の重要の印が空欄なら、重要の解除を確かめる対象として示す"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "10143db",
+   "confirmed": {
+    "by": "実行",
+    "against": "46403f2",
+    "failure": "[[\"set\",\"…\",false],[\"set\",\"…\",\"\"]]"
+   }
+  },
+  "DEF-91": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-91 再現: 許容しないリスクかどうかの空欄を、許容できるリスクと扱わない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "10143db",
+   "confirmed": {
+    "by": "実行",
+    "against": "46403f2",
+    "failure": "[[\"set\",\"risks\",[{\"id\":\"K1\",\"title\":\"共通説明の誤り\",\"owner\":\"QA責任者\",\"trigger\":\"参照が偏る\",\"deadline\":\"2026-06-01\",\"mitigation\":6,\"avoidable\":20,\"probability\":10,\"state\":\"未着手\",\"intolerable\":\"\"}]]]"
+   }
+  },
+  "DEF-93": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-93 再現: 反復試験・必要な役割の「重要」と、反復試験の計画回数の空欄を、良い側に読まない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "ced0c70",
+   "confirmed": {
+    "by": "実行",
+    "against": "827a0a3",
+    "failure": "[[\"set\",\"repeats\",[{\"caseId\":\"X\",\"planned\":3,\"results\":[\"pass\",\"fail\",\"pass\"]}]]]"
+   }
+  },
+  "DEF-94": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-94 再現: 根拠の要求IDが空欄の変更を、出荷の判定に入れる"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "ced0c70",
+   "confirmed": {
+    "by": "実行",
+    "against": "827a0a3",
+    "failure": "[[\"add\",\"changes\",{\"id\":\"C2\",\"reqIds\":[],\"author\":\"dev-01\",\"reviewer\":\"TL-1\",\"reviewedVersion\":\"V2\",\"critical\":true,\"controlChange\":false,\"aiUsed\":false}]]"
+   }
+  },
+  "DEF-95": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-95 再現: 遮断したのに合格と書かれたAI実行と、重要な要求の試験がどれも重要でない食い違いを示す"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "ced0c70",
+   "confirmed": {
+    "by": "実行",
+    "against": "827a0a3",
+    "failure": "[[\"set\",\"aiRuns.0.dest\",\"PROD\"],[\"set\",\"…\",true],[\"set\",\"aiRuns.0.result\",\"pass\"]]"
+   }
+  },
+  "DEF-96": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-96 再現: 代行の期限・統制の確認日が読めないとき、実行日が基準日より後のときに、確認済みと扱わない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "ced0c70",
+   "confirmed": {
+    "by": "実行",
+    "against": "827a0a3",
+    "failure": "[[\"set\",\"…\",\"R08\"],[\"set\",\"…\",\"来月\"],[\"del\",\"people.1\"]]"
+   }
+  },
+  "DEF-97": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-97 再現: 「-」「未承認」「未定」や日付、変更の作成者、AIの名前を、要求の承認者と認めない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "ced0c70",
+   "confirmed": {
+    "by": "実行",
+    "against": "827a0a3",
+    "failure": "[[\"set\",\"…\",\"-\"]]"
+   }
+  },
+  "DEF-101": {
+   "tests": [
+    {
+     "file": "review-3.test.mjs",
+     "name": "取込み: 承認日の列を承認者に対応付けない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "ced0c70",
+   "confirmed": {
+    "by": "実行",
+    "against": "827a0a3",
+    "failure": "Expected values to be strictly equal: 3 !== undefined"
+   }
+  },
+  "DEF-107": {
+   "tests": [
+    {
+     "file": "review-3.test.mjs",
+     "name": "JUnit: Playwright で再実行して合格に変わった試験は、不合格の記録も残す"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "ced0c70",
+   "confirmed": {
+    "by": "実行",
+    "against": "827a0a3",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected   ["
+   }
+  },
+  "DEF-109": {
+   "tests": [
+    {
+     "file": "review-3.test.mjs",
+     "name": "監査: 1つの試験IDに引数違いの試験があるときは、最も悪い試験の状態を採る"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "ced0c70",
+   "confirmed": {
+    "by": "実行",
+    "against": "827a0a3",
+    "failure": "Expected values to be strictly equal: '結果不安定' !== '不合格'"
+   }
+  },
+  "DEF-112": {
+   "tests": [
+    {
+     "file": "n-j-screens.test.mjs",
+     "name": "DEF-112 再現: AIを実行できていない空の所見データを取り込んでも、採用した重大な所見が消えず、勧告が出荷可に変わらない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "0043366",
+   "confirmed": {
+    "by": "実行",
+    "against": "ffff0af",
+    "failure": "Expected values to be strictly equal: + actual - expected + '出荷可の勧告'"
+   }
+  },
+  "DEF-113": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-113 再現: 重要な誤りの未検出が1つの値で書かれていても、無視しない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "0043366",
+   "confirmed": {
+    "by": "実行",
+    "against": "ffff0af",
+    "failure": "[[\"set\",\"mutation\",{\"planned\":10,\"buildFail\":0,\"equivalent\":0,\"detected\":9,\"survived\":1,\"undetermined\":0,\"threshold\":75,\"…\":\"認可条件の反転\"}]]"
+   }
+  },
+  "DEF-114": {
+   "tests": [
+    {
+     "file": "e2e-g.test.mjs",
+     "name": "AIの解釈と原因の仮説を、根拠と並べて示す"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "0043366",
+   "confirmed": {
+    "by": "実行",
+    "against": "ffff0af",
+    "failure": "The input did not match the regular expression /根拠A／AIの解釈: 認可の条件が抜けている／AIが考えた原因（仮説）: 要求の対象者が書かれていない/. Input: '指摘一覧\\n' +   '\\n' +"
+   }
+  },
+  "DEF-119": {
+   "tests": [
+    {
+     "file": "review-4.test.mjs",
+     "name": "品質のリスクは、どの報告書と画面でも同じ値になる。必須試験に不合格があれば「高」"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "0043366",
+   "confirmed": {
+    "by": "実行",
+    "against": "ffff0af",
+    "failure": "Expected values to be strictly equal: '高' !== '低'"
+   }
+  },
+  "DEF-120": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-120 再現: 出荷可の勧告で人の決裁が未了なら、「決裁を求める事項はない」と書かない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "0043366",
+   "confirmed": {
+    "by": "実行",
+    "against": "ffff0af",
+    "failure": "The input was expected to not match the regular expression /決裁を求める事項はない/. Input: '# 経営向け報告書\\n' +   '\\n' +"
+   }
+  },
+  "DEF-121": {
+   "tests": [
+    {
+     "file": "review-4.test.mjs",
+     "name": "経営向け報告書: 事業責任者の決裁事項をすべて載せ、省いた件名と件数を示す"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "0043366",
+   "confirmed": {
+    "by": "実行",
+    "against": "ffff0af",
+    "failure": "新規実装の投入を審査能力の範囲に抑えるか"
+   }
+  },
+  "DEF-127": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-127 再現: 重大な不具合・AI利用の違反・納入物の不一致が残る変更を、分けて出荷する候補に挙げない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "0043366",
+   "confirmed": {
+    "by": "実行",
+    "against": "ffff0af",
+    "failure": "… C9 [[\"add\",\"requirements\",{\"id\":\"R9\",\"text\":\"本人だけが履歴を閲覧できる。\",\"version\":\"v1\",\"approvedBy\":\"業務責任者\",\"critical\":true}],[\"add\",\"changes\",{\"id\":\"C8\",\"reqIds\":[\"R9\"],\"author\":\"dev-01"
+   }
+  },
+  "DEF-128": {
+   "tests": [
+    {
+     "file": "review-4.test.mjs",
+     "name": "納期: 工程表の超過と納期の未入力を「間に合う」と答えない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "0043366",
+   "confirmed": {
+    "by": "実行",
+    "against": "ffff0af",
+    "failure": "The input did not match the regular expression /間に合わない/. Input: '完了見込みは 2026-05-04、納期は 2026-05-30。現在の受入速度なら間に合う。\\n計画 20件のうち受入済み 10件、残り 10件。'"
+   }
+  },
+  "DEF-129": {
+   "tests": [
+    {
+     "file": "review-4.test.mjs",
+     "name": "納期: 工程表の超過と納期の未入力を「間に合う」と答えない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "0043366",
+   "confirmed": {
+    "by": "実行",
+    "against": "ffff0af",
+    "failure": "The input did not match the regular expression /間に合わない/. Input: '完了見込みは 2026-05-04、納期は 2026-05-30。現在の受入速度なら間に合う。\\n計画 20件のうち受入済み 10件、残り 10件。'"
+   }
+  },
+  "DEF-134": {
+   "tests": [
+    {
+     "file": "io-safety.test.mjs",
+     "name": "JUnit: 途中で切れた試験結果を、読める分だけで取り込まない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "mutate": {
+    "file": "src/io.js",
+    "from": "if (!close) throw torn();",
+    "to": "if (!close) continue;"
+   },
+   "confirmed": {
+    "by": "実行",
+    "against": "誤りを戻した写し",
+    "failure": "Missing expected exception: <testcase name=\"T02\"><failure message=\"不合格\">"
+   }
+  },
+  "DEF-136": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-136 再現: 試験の枠が取れない案件と、納期の稼働日が空欄の案件を、納期内と扱わない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "23861ac",
+   "confirmed": {
+    "by": "実行",
+    "against": "39328c0",
+    "failure": "[[\"set\",\"project.dueDate\",\"2026-05-30\"],[\"set\",\"schedule\",{\"planned\":20,\"implemented\":12,\"accepted\":10,\"acceptedPerWeek\":5,\"dueDay\":10}],[\"set\",\"wbs\",[{\"id\":\"W1\",\"title\":\"実装\",\"days\":5,\"deps\":[]},{\"id\""
+   }
+  },
+  "DEF-137": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-137 再現: 変更側のAI実行IDだけで結び付いた違反がある変更を、分けて出荷する候補に挙げない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "23861ac",
+   "confirmed": {
+    "by": "実行",
+    "against": "39328c0",
+    "failure": "… C9 [[\"add\",\"requirements\",{\"id\":\"R9\",\"text\":\"本人だけが履歴を閲覧できる。\",\"version\":\"v1\",\"approvedBy\":\"業務責任者\",\"critical\":true}],[\"add\",\"changes\",{\"id\":\"C8\",\"reqIds\":[\"R9\"],\"author\":\"dev-01"
+   }
+  },
+  "DEF-145": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-145 再現: 評価していない観点がある人を、評価済みの観点が低いのに有資格者に数えない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "02ec977",
+   "confirmed": {
+    "by": "実行",
+    "against": "3ea7fcb",
+    "failure": "[[\"set\",\"…\",{\"premise\":\"支援付き\",\"verify\":\"支援付き\",\"authority\":\"支援付き\",\"incident\":\"未評価\",\"handover\":\"支援付き\",\"evaluator\":\"評価者-1\",\"assessedAt\":\"2026-01-15\"}],[\"set\",\"…\",{\"pre"
+   }
+  },
+  "DEF-146": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-146 再現: 設計の根拠を「R1・R2:v1」などとまとめて書いても、前の版を根拠にした設計を見逃さない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "02ec977",
+   "confirmed": {
+    "by": "実行",
+    "against": "3ea7fcb",
+    "failure": "TR-22 [[\"set\",\"…\",\"v2\"],[\"set\",\"…\",\"v2\"],[\"set\",\"…\",\"v2\"],[\"set\",\"…\",\"v2\"],[\"set\",\"…"
+   }
+  },
+  "DEF-147": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-147 再現: です・ます調や可能動詞の拒否の条件を読む"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "02ec977",
+   "confirmed": {
+    "by": "実行",
+    "against": "3ea7fcb",
+    "failure": "貸出停止中の会員は延長を申込みできません。"
+   }
+  },
+  "DEF-153": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-153 再現: 別の役割の評価を、実演の記録として扱わない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "02ec977",
+   "confirmed": {
+    "by": "実行",
+    "against": "3ea7fcb",
+    "failure": "[[\"set\",\"…\",{\"premise\":\"審査\",\"verify\":\"審査\",\"authority\":\"審査\",\"incident\":\"審査\",\"handover\":\"審査\",\"evaluator\":\"\",\"assessedAt\":\"\"}],[\"set\",\"…\",{\"premise\":\"審査\",\"verify\":\"審査\""
+   }
+  },
+  "DEF-154": {
+   "tests": [
+    {
+     "file": "e2e-i.test.mjs",
+     "name": "要員の一覧を取り込んでも、観点別の力量診断は残り、判定は変わらない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "02ec977",
+   "confirmed": {
+    "by": "実行",
+    "against": "3ea7fcb",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected   ["
+   }
+  },
+  "DEF-155": {
+   "tests": [
+    {
+     "file": "e2e-i.test.mjs",
+     "name": "設計の点検は、前の版の要求を根拠にした設計を Critical と示し、上部でも知らせる"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "02ec977",
+   "confirmed": {
+    "by": "実行",
+    "against": "3ea7fcb",
+    "failure": "The input did not match the regular expression /Critical[\\s\\S]*前の版の要求を根拠にした設計がある/. Input: 'D1\\n件名なし\\n\\tR1、R2\\td1\\n設計責任者\\n\\tR1:v0、R2:v0\\t\\n✓\\nなし'"
+   }
+  },
+  "DEF-161": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-161 再現: 「拒否しなくてはならない」を打消しと読まない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "ce113fb",
+   "confirmed": {
+    "by": "実行",
+    "against": "d23d139",
+    "failure": "他人の照会は拒否しなくてはならない。"
+   }
+  },
+  "DEF-162": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-162 再現: 「閲覧できない方式とする」を、人を指すだけの文と読まない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "ce113fb",
+   "confirmed": {
+    "by": "実行",
+    "against": "d23d139",
+    "failure": "本人以外は予約の内容を閲覧できない方式とする。"
+   }
+  },
+  "DEF-163": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-163 再現: 「認めず」「申し込めない」「変えられません」など、活用した拒否の条件を読む"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "ce113fb",
+   "confirmed": {
+    "by": "実行",
+    "against": "d23d139",
+    "failure": "延滞者の予約は認めず、窓口へ案内する。"
+   }
+  },
+  "DEF-169": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-169 再現: 片方の試験だけでよい理由が「-」なら、理由ありとみなさない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "ce113fb",
+   "confirmed": {
+    "by": "実行",
+    "against": "d23d139",
+    "failure": "[[\"add\",\"requirements\",{\"id\":\"R3\",\"text\":\"他人の照会は拒否する。\",\"version\":\"v1\",\"approvedBy\":\"業務責任者\",\"critical\":false,\"pairReason\":\"-\"}],[\"add\",\"…\",\"R3\"],[\"add\",\"…\",\"R3\"],[\"add\",\"r"
+   }
+  },
+  "DEF-170": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-170 再現: 識別値・期待値の出典・利用者が「-」「不明」なら、記録ありとみなさない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "ce113fb",
+   "confirmed": {
+    "by": "実行",
+    "against": "d23d139",
+    "failure": "[[\"set\",\"…\",\"-\"],[\"set\",\"…\",\"-\"],[\"set\",\"…\",\"-\"]]"
+   }
+  },
+  "DEF-171": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-171 再現: 大文字小文字か全角の違いだけなら、作成者と審査者・承認者・評価者を別人とみなさない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "ce113fb",
+   "confirmed": {
+    "by": "実行",
+    "against": "d23d139",
+    "failure": "[[\"set\",\"…\",\"tl-1\"]]"
+   }
+  },
+  "DEF-172": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-172 再現: 同じ要員IDの行が2つあるとき、2行目の兼務・育成中・低い段階を見逃さない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "ce113fb",
+   "confirmed": {
+    "by": "実行",
+    "against": "d23d139",
+    "failure": "[[\"add\",\"people\",{\"id\":\"TL-1\",\"org\":\"元請\",\"levels\":{\"R10\":3},\"hours\":{\"R08\":8},\"assigned\":[\"R10\"],\"trainee\":false,\"evaluator\":\"評価者-1\",\"assessedAt\":\"2026-01-15\",\"reassessDue\":\"2027-01-15\"}]]"
+   }
+  },
+  "DEF-176": {
+   "tests": [
+    {
+     "file": "e2e-j.test.mjs",
+     "name": "設計の一覧を取り込んでも、表にない根拠の版は残り、出荷可に変わらない"
+    },
+    {
+     "file": "e2e-j.test.mjs",
+     "name": "要員の一覧を取り込んでも、表にない「育成中」は残り、出荷可に変わらない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "ce113fb",
+   "confirmed": {
+    "by": "実行",
+    "against": "d23d139",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected   ["
+   }
+  },
+  "DEF-177": {
+   "tests": [
+    {
+     "file": "e2e-j.test.mjs",
+     "name": "入力中に別のタブで行が減ったら、古い画面の「削除」は実行せず、表示を新しくする"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "ce113fb",
+   "confirmed": {
+    "by": "実行",
+    "against": "d23d139",
+    "failure": "The input did not match the regular expression /いまの表示は更新前のもの/. Input: ''"
+   }
+  },
+  "DEF-183": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-183 再現: 「要確認」「承認待ち」「×」「済」を、承認者・受容者の名前とみなさない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "868b82b",
+   "confirmed": {
+    "by": "実行",
+    "against": "cce2e22",
+    "failure": "[[\"set\",\"…\",\"要確認\"]]"
+   }
+  },
+  "DEF-184": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-184 再現: 却下の理由か判断者が「要確認」なら、重大な不具合を正式に閉じたものとみなさない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "868b82b",
+   "confirmed": {
+    "by": "実行",
+    "against": "cce2e22",
+    "failure": "[[\"add\",\"defects\",{\"id\":\"B9\",\"title\":\"担当外に見える\",\"severity\":\"High\",\"status\":\"closed\",\"closedAs\":\"却下\",\"closeReason\":\"要確認\",\"closedBy\":\"業務責任者\"}]]"
+   }
+  },
+  "DEF-185": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-185 再現: 効果の確認者・期待値の承認者・課題の担当者が「要確認」「調整中」なら、確認済みとみなさない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "868b82b",
+   "confirmed": {
+    "by": "実行",
+    "against": "cce2e22",
+    "failure": "[[\"set\",\"risks\",[{\"id\":\"K1\",\"title\":\"共通説明の誤り\",\"owner\":\"QA責任者\",\"trigger\":\"参照が偏る\",\"deadline\":\"2026-06-01\",\"mitigation\":6,\"avoidable\":20,\"probability\":10,\"state\":\"効果確認済み\",\"intolerable\":true,\"verifiedBy\":"
+   }
+  },
+  "DEF-186": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-186 再現: 要員の「育成中」が「不明」なら、育成中でないとみなさない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "868b82b",
+   "confirmed": {
+    "by": "実行",
+    "against": "cce2e22",
+    "failure": "[[\"set\",\"…\",\"不明\"]]"
+   }
+  },
+  "DEF-187": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-187 再現: 「承認できない担当者として登録する」を、人を指すだけの文と読まない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "868b82b",
+   "confirmed": {
+    "by": "実行",
+    "against": "cce2e22",
+    "failure": "兼務の職員は、自分が起票した伝票を承認できない担当者として登録する。"
+   }
+  },
+  "DEF-193": {
+   "tests": [
+    {
+     "file": "n-j-screens.test.mjs",
+     "name": "DEF-193 再現: 表の欄に入力中に別のタブで行が減ったら、続けて押した削除で別の行を消さない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "868b82b",
+   "confirmed": {
+    "by": "実行",
+    "against": "cce2e22",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected   ["
+   }
+  },
+  "DEF-194": {
+   "tests": [
+    {
+     "file": "review-8.test.mjs",
+     "name": "取込み: 状態や結果から決まる項目も、表の値に合わせて変わる"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "mutate": {
+    "file": "src/io.js",
+    "from": "if (mapped.includes(from) && (has(row[k]) || differs(from)))",
+    "to": "if (false)"
+   },
+   "confirmed": {
+    "by": "実行",
+    "against": "誤りを戻した写し",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected   ["
+   }
+  },
+  "DEF-195": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-195 再現: 遮断試験の結果を更新したら、前回の「記録あり」と実施日を引き継がない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "mutate": {
+    "file": "src/io.js",
+    "from": "      ['kind', 'outcome', 'at'],\n      ['logged', 'at'],",
+    "to": "      ['kind', 'outcome', 'at'],\n      [],"
+   },
+   "confirmed": {
+    "by": "実行",
+    "against": "誤りを戻した写し",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected   ["
+   }
+  },
+  "DEF-196": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-196 再現: 残留リスクの内容を変えて取り込んだら、前の内容への受容者と期限を残さない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "mutate": {
+    "file": "src/io.js",
+    "from": "      ['acceptedBy', 'due', 'alt'],",
+    "to": "      ['alt'],"
+   },
+   "confirmed": {
+    "by": "実行",
+    "against": "誤りを戻した写し",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected   ["
+   }
+  },
+  "DEF-197": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-197 再現: 要求の版だけを上げて取り込んだら、前の版の承認者を新しい版の承認として残さない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "mutate": {
+    "file": "src/io.js",
+    "from": "      ['text', 'version'],\n      ['approvedBy', 'pairReason'],",
+    "to": "      ['text'],\n      ['approvedBy', 'pairReason'],"
+   },
+   "confirmed": {
+    "by": "実行",
+    "against": "誤りを戻した写し",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected   ["
+   }
+  },
+  "DEF-198": {
+   "tests": [
+    {
+     "file": "e2e-k.test.mjs",
+     "name": "番号の列がない表を続けて追加しても、先に取り込んだ行は残る"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "868b82b",
+   "confirmed": {
+    "by": "実行",
+    "against": "cce2e22",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected   ["
+   }
+  },
+  "DEF-201": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-201 再現: 変更の「制御の変更」「AI利用」が未記入なら、「なし」とみなさない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "21807b2",
+   "confirmed": {
+    "by": "実行",
+    "against": "b27315a",
+    "failure": "[[\"set\",\"…\",\"\"]]"
+   }
+  },
+  "DEF-202": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-202 再現: 「お断りとする」「お断りです」を拒否の条件と読む"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "21807b2",
+   "confirmed": {
+    "by": "実行",
+    "against": "b27315a",
+    "failure": "営業時間外の来店予約はお断りとする。"
+   }
+  },
+  "DEF-203": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-203 再現: 「できない扱いとする」「できない決まりとする」を候補に下げない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "21807b2",
+   "confirmed": {
+    "by": "実行",
+    "against": "b27315a",
+    "failure": "同意書のない手術は予約できない扱いとする。"
+   }
+  },
+  "DEF-204": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-204 再現: 操作を禁じる対象を定めた文を、候補に下げない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "21807b2",
+   "confirmed": {
+    "by": "実行",
+    "against": "b27315a",
+    "failure": "患者が閲覧できない所見を医師だけに表示する。"
+   }
+  },
+  "DEF-206": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-206 再現: 承認者・出典などの欄の真偽値・0・空の配列を、記録ありとみなさない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "21807b2",
+   "confirmed": {
+    "by": "実行",
+    "against": "b27315a",
+    "failure": "[[\"set\",\"…\",true]]"
+   }
+  },
+  "DEF-207": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-207 再現: 期待値の出典と関門の記録の「×」「対象外」を、記録ありとみなさない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "21807b2",
+   "confirmed": {
+    "by": "実行",
+    "against": "b27315a",
+    "failure": "[[\"set\",\"…\",\"×\"]]"
+   }
+  },
+  "DEF-210": {
+   "tests": [
+    {
+     "file": "review-9.test.mjs",
+     "name": "取込み: 「○」の列の空欄は、登録済みの「はい」を消さず、行番号つきで知らせる"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "mutate": {
+    "file": "src/io.js",
+    "from": "const marked = MARKED.includes(k) && was === true;",
+    "to": "const marked = false;"
+   },
+   "confirmed": {
+    "by": "実行",
+    "against": "誤りを戻した写し",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected   ["
+   }
+  },
+  "DEF-211": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-211 再現: 変更IDとレビュー担当の列がある不具合の一覧を、変更の一覧と推定しない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "21807b2",
+   "confirmed": {
+    "by": "実行",
+    "against": "b27315a",
+    "failure": "不具合ID,件名,重大度,状態,要求ID,変更ID,担当者,レビュー担当 + actual - expected + 'changes'"
+   }
+  },
+  "DEF-212": {
+   "tests": [
+    {
+     "file": "review-9.test.mjs",
+     "name": "取込み: 内容が変わらない行の記録は消さない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "mutate": {
+    "file": "src/io.js",
+    "from": "(differs(c) || derived.some",
+    "to": "(true || derived.some"
+   },
+   "confirmed": {
+    "by": "実行",
+    "against": "誤りを戻した写し",
+    "failure": "クローズ + actual - expected   ["
+   }
+  },
+  "DEF-213": {
+   "tests": [
+    {
+     "file": "review-9.test.mjs",
+     "name": "取込み: 会社名の表記を直しても、納入物・申告・「不可」の契約は残し、前の会社への許可だけを空欄に戻す"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "mutate": {
+    "file": "src/io.js",
+    "from": "['contract.aiAllowed', 'contract.approvedSubs']]]",
+    "to": "['contract.aiAllowed', 'contract.approvedSubs', 'deliverables', 'declared.aiUsed']]]"
+   },
+   "confirmed": {
+    "by": "実行",
+    "against": "誤りを戻した写し",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected   ["
+   }
+  },
+  "DEF-216": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-216 再現: 断ることを通知で書いた要求を、指摘なしで通さない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "5a017f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "5ff44f0",
+    "failure": "定員に達した講座の申込みには、お断りの返信を送る。"
+   }
+  },
+  "DEF-217": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-217 再現: 「予約できない会員とみなす」「利用者に変更する」を、人を指すだけの文と読まない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "5a017f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "5ff44f0",
+    "failure": "担当外の職員は、カルテを閲覧できない職員とみなす。"
+   }
+  },
+  "DEF-218": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-218 再現: 語の途中で改行された「登録できない」を拒否の条件と読む"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "5a017f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "5ff44f0",
+    "failure": "期限後の申請は登録でき ない。"
+   }
+  },
+  "DEF-222": {
+   "tests": [
+    {
+     "file": "review-10.test.mjs",
+     "name": "取込み先は、種類の分かる番号のうち、いちばん左の列で決める"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "5a017f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "5ff44f0",
+    "failure": "No,変更ID,件名,要求ID,作成者,審査者,審査した版 + actual - expected + 'designs'"
+   }
+  },
+  "DEF-223": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-223 再現: 協力会社の「再委託先」が空欄の表を取り込んでも、未承認の再委託先を消さない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "5a017f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "5ff44f0",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected   ["
+   }
+  },
+  "DEF-224": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-224 再現: 設計の「根拠にした要求の版」が空欄の表を取り込んでも、古い版の記録を消さない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "5a017f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "5ff44f0",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected   ["
+   }
+  },
+  "DEF-225": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-225 再現: 要求IDの列がない表を取り込み直しても、「重要」の空欄で登録済みの「はい」を消さない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "5a017f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "5ff44f0",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected   ["
+   }
+  },
+  "DEF-226": {
+   "tests": [
+    {
+     "file": "review-10.test.mjs",
+     "name": "要員の「担当する役割」の空欄は、登録済みの割当てを残す"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "5a017f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "5ff44f0",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected   ["
+   }
+  },
+  "DEF-231": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-231 再現: 「画面を開けずに終わる」を拒否の条件の候補に下げない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "b4a2db9",
+   "confirmed": {
+    "by": "実行",
+    "against": "eb9b05f",
+    "failure": "権限のない職員は、カルテの画面を開けずに終わる。"
+   }
+  },
+  "DEF-232": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-232 再現: 「病棟に入れない」「予約を取れない」など、可能の打消しを拒否の条件と読む"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "b4a2db9",
+   "confirmed": {
+    "by": "実行",
+    "against": "eb9b05f",
+    "failure": "面会時間外は病棟に入れない。"
+   }
+  },
+  "DEF-233": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-233 再現: 区分を定める文を、人を指すだけの文と読まない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "b4a2db9",
+   "confirmed": {
+    "by": "実行",
+    "against": "eb9b05f",
+    "failure": "利用停止中の会員は、予約できない会員に位置付ける。"
+   }
+  },
+  "DEF-234": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-234 再現: 改行で折り返した拒否を、人を指すだけの文と読まない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "b4a2db9",
+   "confirmed": {
+    "by": "実行",
+    "against": "eb9b05f",
+    "failure": "期限後は申込みを受け 付けない 利用者には、電話で案内する。"
+   }
+  },
+  "DEF-239": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-239 再現: 課題管理ツールの書き出しにある不具合を、課題と推定しない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "b4a2db9",
+   "confirmed": {
+    "by": "実行",
+    "against": "eb9b05f",
+    "failure": "課題キー,要約,優先度,ステータス,担当者 PRJ-1,二重に請求される,Highest,進行中,dev-01 + actual - expected"
+   }
+  },
+  "DEF-240": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-240 再現: 変更IDが左にある試験結果の表を、変更と推定しない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "b4a2db9",
+   "confirmed": {
+    "by": "実行",
+    "against": "eb9b05f",
+    "failure": "変更ID,試験ID,結果,対象版,実施日,レビュー担当 + actual - expected + 'changes'"
+   }
+  },
+  "DEF-241": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-241 再現: 変更IDとレビュー担当の列がある不具合の一覧を、変更と推定しない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "b4a2db9",
+   "confirmed": {
+    "by": "実行",
+    "against": "eb9b05f",
+    "failure": "No,件名,重大度,状態,変更ID,レビュー担当 + actual - expected + 'changes'"
+   }
+  },
+  "DEF-242": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-242 再現: 設計ID・不具合IDが試験IDより左にある追跡表を、設計や不具合と推定しない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "b4a2db9",
+   "confirmed": {
+    "by": "実行",
+    "against": "eb9b05f",
+    "failure": "設計ID,試験ID,要求ID,結果,実施日 + actual - expected + 'designs'"
+   }
+  },
+  "DEF-244": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-244 再現: 同じ番号の設計が2件あるとき、2件目の古い根拠の版を消さない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "b4a2db9",
+   "confirmed": {
+    "by": "実行",
+    "against": "eb9b05f",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected ... Skipped lines"
+   }
+  },
+  "DEF-245": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-245 再現: 場合や時間の区分を定める文を、場合を指すだけの文と読まない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "cdcadfd",
+   "confirmed": {
+    "by": "実行",
+    "against": "e9a243d",
+    "failure": "[[\"add\",\"requirements\",{\"id\":\"R3\",\"text\":\"深夜帯は、送金できない時間帯に当たる。\",\"version\":\"v1\",\"approvedBy\":\"業務責任者\",\"critical\":false}],[\"add\",\"…\",\"R3\"],[\"add\",\"…\",\"R3\"],[\"add\",\"requiredTe"
+   }
+  },
+  "DEF-246": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-246 再現: 「拒否しなければ不合格とする」「拒否しないわけにはいかない」を、拒否しない文と読まない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "cdcadfd",
+   "confirmed": {
+    "by": "実行",
+    "against": "e9a243d",
+    "failure": "他人の照会を拒否しなければ不合格とする。"
+   }
+  },
+  "DEF-247": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-247 再現: 「保証人になれない」「共同購入に加われない」「泊まれない」を拒否の条件と読む"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "cdcadfd",
+   "confirmed": {
+    "by": "実行",
+    "against": "e9a243d",
+    "failure": "退会者は、保証人になれない。"
+   }
+  },
+  "DEF-248": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-248 再現: 「申請できない者は、休職中の職員とする」のように中身を定める文を、人を指すだけの文と読まない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "cdcadfd",
+   "confirmed": {
+    "by": "実行",
+    "against": "e9a243d",
+    "failure": "経費を申請できない者は、休職中の職員とする。"
+   }
+  },
+  "DEF-249": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-249 再現: 「できかねます」を拒否の条件と読む"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "cdcadfd",
+   "confirmed": {
+    "by": "実行",
+    "against": "e9a243d",
+    "failure": "締切後の申請はお受けできかねます。"
+   }
+  },
+  "DEF-253": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-253 再現: 工数・リスク・理由・テスト結果の列がある変更の一覧を、別の一覧と推定しない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "cdcadfd",
+   "confirmed": {
+    "by": "実行",
+    "against": "e9a243d",
+    "failure": "変更ID,件名,要求ID,作成者,審査者,工数日数 'wbs' !== 'changes'"
+   }
+  },
+  "DEF-254": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-254 再現: 理由や試験IDの列がある不具合の一覧を、対象外の承認や試験結果と推定しない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "cdcadfd",
+   "confirmed": {
+    "by": "実行",
+    "against": "e9a243d",
+    "failure": "不具合ID,件名,重大度,状態,理由,試験ID + actual - expected + 'exemptions'"
+   }
+  },
+  "DEF-255": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-255 再現: 要求IDと「仕様」の列がある設計の一覧を、要求の一覧と推定しない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "cdcadfd",
+   "confirmed": {
+    "by": "実行",
+    "against": "e9a243d",
+    "failure": "設計ID,要求ID,仕様,版 + actual - expected + 'requirements'"
+   }
+  },
+  "DEF-256": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-256 再現: ツールやリスクの列がある試験結果の一覧を、AI実行記録やリスクと推定しない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "cdcadfd",
+   "confirmed": {
+    "by": "実行",
+    "against": "e9a243d",
+    "failure": "試験ID,ツール,結果,対象版,実施日 + actual - expected + 'aiRuns'"
+   }
+  },
+  "DEF-258": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-258 再現: 同じ番号の変更が2件あるとき、2件目の作成者とAI実行の番号を消さない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "cdcadfd",
+   "confirmed": {
+    "by": "実行",
+    "against": "e9a243d",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected ... Skipped lines"
+   }
+  },
+  "DEF-259": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-259 再現: 同じ番号の協力会社が2件あるとき、2件目の納入物・実際の設定・申告を消さない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "cdcadfd",
+   "confirmed": {
+    "by": "実行",
+    "against": "e9a243d",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected ... Skipped lines"
+   }
+  },
+  "DEF-260": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-260 再現: 同じ番号の要員や要求が2件あるとき、2件目の稼働時間や対の要求を消さない"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "cdcadfd",
+   "confirmed": {
+    "by": "実行",
+    "against": "e9a243d",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected ... Skipped lines"
+   }
+  },
+  "DEF-263": {
+   "tests": [
+    {
+     "file": "n-j-repro.test.mjs",
+     "name": "DEF-263 再現: 「却下する」「禁ずる」「謝絶とする」「本人以外には交付しない」を、拒否の条件かどうか確かめる対象にする"
+    }
+   ],
+   "basis": "件名の入力をそのまま与え、誤った結果にならないことを確かめる試験を書いた",
+   "fixedIn": "67256f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "534ec0e",
+    "failure": "前提科目を修得していない学生の登録は却下する。"
+   }
+  },
+  "DEF-264": {
+   "tests": [
+    {
+     "file": "review-12.test.mjs",
+     "name": "取込み先の推定: 手がかりが1つの一覧を指さない表は、似た列の数だけで決めない"
+    }
+   ],
+   "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
+   "fixedIn": "67256f2",
+   "confirmed": {
+    "by": "実行",
+    "against": "534ec0e",
+    "failure": "Pull Request,Title,Author,Reviewers,Labels,Base Branch,Merged At"
+   }
+  },
+  "DEF-266": {
+   "tests": [
+    {
+     "file": "n-t-store.test.mjs",
+     "name": "N49: 別のタブに「書きかけの文」があっても、全消去の後に古いデータが戻らない（小さいデータ）"
+    }
+   ],
+   "basis": "別のタブに書きかけの文がある場面を作り、全消去の後に保存先が空のままであることを確かめる",
+   "fixedIn": "0c7f86d",
+   "confirmed": {
+    "by": "実行",
+    "against": "5a49680",
+    "failure": "The input was expected to not match the regular expression /消すはず/. Input: '{\"aiddAssurance:state\":\"{\\\\\"v\\\\\":2,\\\\\"current\\\\\":\\\\\"PJ-LIB\\\\\",\\\\\"cases\\\\\":[],\\\\\"rev\\\\\":1798516573097,\\\\\"projects\\\\\":[{\\\\\"sche"
+   }
+  },
+  "DEF-267": {
+   "tests": [
+    {
+     "file": "n-t-wipe-db.test.mjs",
+     "name": "N49: 全消去の後、使用量を表示し直しても、空の保存先を作り直さない（小さいデータ）"
+    }
+   ],
+   "basis": "全消去の後に使用量を表示し直し、保存先の一覧が空であることを確かめる",
+   "fixedIn": "eceae4f",
+   "confirmed": {
+    "by": "実行",
+    "against": "209a5d4",
+    "failure": "Expected values to be strictly deep-equal: + actual - expected + ["
+   }
+  },
+  "DEF-268": {
+   "tests": [
+    {
+     "file": "n-q-pdf.test.mjs",
+     "name": "N11: PDF で、列の数と位置が同じ別のシートの表をつながず、課題の行を不具合に入れない"
+    }
+   ],
+   "basis": "件名の形のPDFを読み、課題の行が不具合に入らないことを確かめる",
+   "fixedIn": "6771ac2",
+   "confirmed": {
+    "by": "実行",
+    "against": "5a49680",
+    "failure": "two-sheets + actual - expected ... Skipped lines"
+   }
+  },
+  "DEF-269": {
+   "tests": [
+    {
+     "file": "n-F-report.test.mjs",
+     "name": "N21: 指針10項目とEU AI Actの項目ごとに充足・未確認・対象外が出る。記録がなければ未確認"
+    }
+   ],
+   "basis": "件名の記録を1つずつ与え、充足と数えないことを確かめる",
+   "fixedIn": "8be0e69",
+   "confirmed": {
+    "by": "実行",
+    "against": "f3312af",
+    "failure": "{\"note\":\"-\"} '充足' !== '未確認'"
+   }
+  },
+  "DEF-270": {
+   "tests": [
+    {
+     "file": "n-r-memo.test.mjs",
+     "name": "N43: 変えていない案件の判定は、計算し直さずに同じ結果を返す"
+    }
+   ],
+   "basis": "遅さの原因だった、変わっていない計算のやり直しが戻っていないことを確かめる。時間は test/speed で測る",
+   "fixedIn": "21625dd",
+   "confirmed": {
+    "by": "実行",
+    "against": "5a49680",
+    "failure": "Values have same structure but are not reference-equal: ... Skipped lines {"
+   }
+  },
+  "DEF-283": {
+   "tests": [
+    {
+     "file": "n-a-redraw.test.mjs",
+     "name": "N43: 画面に出る前に保存が済んでも、続けて変えても、その後の変更が保存される（大きいデータ）"
+    }
+   ],
+   "basis": "画面に出る前に保存が済む場面を作り、その後の変更が、開き直した画面に残ることを確かめる",
+   "fixedIn": "62120bf",
+   "confirmed": {
+    "by": "実行",
+    "against": "b79a2eb",
+    "failure": "Expected values to be strictly equal: '裏へ' !== '最後の変更'"
+   }
+  }
+ },
+ "summary": {
+  "対象": 150,
+  "実行して確かめた": 150,
+  "未確認": 0
+ }
+}

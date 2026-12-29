@@ -35,6 +35,8 @@ function render() {
     ui.impAt = state.current;
     ui.imp = ui.imp.map(({ base, ...x }) => x);
   }
+  // 開閉の通知は少し遅れて届くので、届く前に描き直すときは、いまの開閉を先に覚える
+  root.querySelectorAll('details[id]').forEach((d) => d.open !== render.open?.get(d) && ui.open[d.open ? 'add' : 'delete'](d.id));
   const a = document.activeElement;
   const key =
     a && a !== document.body
@@ -69,6 +71,7 @@ function render() {
   <nav id="nav" class="${ui.nav ? 'open' : ''}" aria-label="機能">${NAV.map(([g, l]) => html`<h2>${g}</h2>${l.map(([k, t]) => html`<a href="#${k}" ${ui.view === k ? new Raw('aria-current="page"') : ''}>${t}${k === 'findings' && res.counts.Critical ? html`<b>${res.counts.Critical}</b>` : ''}</a>`)}`)}</nav>${ui.nav ? html`<div class="scrim" data-act="nav"></div>` : ''}
   <main id="main" tabindex="-1"><div class="head"><h1>${titleOf(ui.view)}</h1>${ui.view === 'dash' ? '' : html`<p>${p.project.name}　対象版 ${p.project.candidateVersion || '未入力'}　基準日 ${p.project.asOf || '未入力'}</p>`}</div>${storageOk ? '' : html`<p class="error" role="alert">ブラウザに保存できない。閉じる前に案件データを書き出す。</p>`}${body}</main>
   <div class="toast ${notice ? `on ${notice.t}` : ''}" role="status">${notice?.text || ''}</div>`.s;
+  render.open = new Map([...root.querySelectorAll('details[id]')].map((d) => [d, d.open]));
   for (const [id, v] of keep[0]) {
     const e = document.getElementById(id);
     if (e && has(v)) e.value = v;

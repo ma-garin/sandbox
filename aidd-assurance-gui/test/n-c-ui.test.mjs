@@ -2,7 +2,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { open, closeBrowser } from './browser.mjs';
+import { open, closeBrowser, allowClipboard } from './browser.mjs';
 
 after(closeBrowser);
 const { base } = JSON.parse(readFileSync(new URL('../data/golden-add.json', import.meta.url)));
@@ -176,7 +176,7 @@ test('N20: 指摘・必須試験・関門の3か所から証跡を付け、中�
 test('N23: 担当別の催促文をコピーでき、会議の決定が次の週次報告書に載る', () =>
   withState(make({ issues: [{ id: 'IS-01', title: '課題1', owner: '開発1', due: '2026-04-10', status: 'open' }, { id: 'IS-02', title: '課題2', owner: '開発2', due: '2026-04-19', status: 'open' }] }), async (app) => {
     const { page, go, main, mine, context } = app;
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await allowClipboard(context);
     await go('meeting');
     await page.locator('#mt-date').fill('2026-04-17');
     await page.locator('#mt-attendees').fill('PM、QA');

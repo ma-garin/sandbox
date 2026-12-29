@@ -30,7 +30,7 @@ test('N35: 案件データのハッシュが Python版と一致する', () => {
   const root = fileURLToPath(new URL('../../aidd-assurance-openai/', import.meta.url));
   const code = 'import json,sys\nfrom common.handoff import input_hash\nsys.stdin.reconfigure(encoding="utf-8")\nprint(input_hash(json.load(sys.stdin)))';
   for (const p of [...makeSamples(CAT), { b: -0.000025, a: [1e-7, 1.5, 1e21, 0.1 + 0.2, 12345678901234], z: 'a\n"\\\u007f😀', aiFindings: [1] }])
-    assert.equal(execFileSync(process.env.PYTHON || 'python3', ['-c', code], { cwd: root, input: JSON.stringify(p), encoding: 'utf8' }).trim(), AI.inputHash(p));
+    assert.equal(execFileSync(process.env.PYTHON || 'python3', ['-c', code], { cwd: root, input: JSON.stringify(p), encoding: 'utf8', env: { ...process.env, PYTHONUTF8: '1' } }).trim(), AI.inputHash(p));
 });
 
 test('N35: 版・入力・モデル・指示文の違いをそれぞれ警告する', () => {
@@ -104,7 +104,7 @@ test('N41: 記録は書き出して取り込み直しても残り、記録のな
   assert.equal(AI.handoff(next).text, AI.handoff(p).text);
   const root = fileURLToPath(new URL('../../aidd-assurance-openai/', import.meta.url));
   const code = 'import json,sys,tempfile,pathlib\nfrom assurance import analyze,load_catalog,load_project\nsys.stdin.reconfigure(encoding="utf-8")\nq=pathlib.Path(tempfile.mkdtemp())/"p.json"\nq.write_text(sys.stdin.read(),encoding="utf-8")\nprint(analyze(load_project(q),load_catalog())["release"]["recommendation"].encode("utf-8").hex())';
-  const said = execFileSync(process.env.PYTHON || 'python3', ['-c', code], { cwd: root, input: JSON.stringify(next), encoding: 'utf8' }).trim();
+  const said = execFileSync(process.env.PYTHON || 'python3', ['-c', code], { cwd: root, input: JSON.stringify(next), encoding: 'utf8', env: { ...process.env, PYTHONUTF8: '1' } }).trim();
   assert.equal(Buffer.from(said, 'hex').toString('utf8'), '出荷保留の勧告');
   await withPage(async (app) => {
     const broken = { ...p, aiReports: { openai: null, adk: { warnings: 'x', models: 3, usage: { agents: [null, { agent: '<b>' }] }, report: 5 } } };

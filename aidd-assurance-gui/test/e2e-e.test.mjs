@@ -26,7 +26,7 @@ test('関門の根拠を書き直しても消しても、前の版の申告が�
   await go('gates'); const note = page.locator('input[data-gate="G3-9"]'); const row = main.locator('tr').filter({ hasText: 'G3-9　' });
   for (const v of ['書き直した根拠', '']) { await retype(note, v); await page.waitForFunction(([k, x]) => JSON.parse(localStorage.getItem(k)).projects[0].gates['G3-9'].note === x, [KEY, v]); assert.equal((await saved()).projects[0].gates['G3-9'].version, 'V2'); assert.doesNotMatch(await row.innerText(), /V3 で確認/); }
   // 根拠を書いてから、ボタンで新しい版でも確かめたことを記録する
-  assert.equal(await row.getByRole('button').count(), 0, '根拠が空なら記録できない'); await retype(note, '審査票 9'); await row.getByRole('button', { name: 'V3 でも確かめた' }).click(); await row.getByText('V3 で確認').waitFor();
+  await row.getByRole('button').waitFor({ state: 'detached' }); assert.equal(await row.getByRole('button').count(), 0, '根拠が空なら記録できない'); await retype(note, '審査票 9'); await row.getByRole('button', { name: 'V3 でも確かめた' }).click(); await row.getByText('V3 で確認').waitFor();
 }));
 test('根拠を書かずに「成立」を選んだだけでは、出荷可の勧告にならない', () => withCases([make('PB', '案件A', 'V2', { gates: {} })], async ({ page, go, verdict }) => {
   await go('gates'); for (const id of Object.keys(base.gates)) await page.locator(`select[data-gate="${id}"]`).selectOption('ok');

@@ -252,6 +252,6 @@ for (const [name, dir] of [['OpenAI API版', '../../aidd-assurance-openai/'], ['
     writeFileSync(join(d, 'p.json'), JSON.stringify(p));
     writeFileSync(join(d, 'b.json'), JSON.stringify(bare));
     const code = 'import sys\nfrom assurance import analyze, load_catalog, load_project\nc = load_catalog()\na, b = (analyze(load_project(f), c) for f in sys.argv[1:])\nassert a == b\nprint(a["release"]["recommendation"])';
-    const out = execFileSync(process.env.PYTHON || 'python3', ['-c', code, join(d, 'p.json'), join(d, 'b.json')], { cwd: new URL(dir, import.meta.url), encoding: 'utf8' });
+    const out = execFileSync(process.env.PYTHON || 'python3', ['-c', code, join(d, 'p.json'), join(d, 'b.json')], { cwd: new URL(dir, import.meta.url), encoding: 'utf8', env: { ...process.env, PYTHONUTF8: '1' } });
     assert.equal(out.trim(), run(p).release.recommendation);
   });

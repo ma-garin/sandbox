@@ -25,7 +25,9 @@ aidd-assurance-openai/
 │   ├── runner.py         実行、上限、失敗の扱い
 │   ├── verify.py         AIの出力と判定結果の照合
 │   ├── report.py         報告書と所見データ
+│   ├── evaluate.py       eval コマンド。所見の採点と注入の評価
 │   └── preview.py        --show-input の表示
+├── common/               ADK版と同じ内容の部品。使い方は common/__init__.py。変えるときは両方をそろえる
 ├── tests/                test_required.py が必須試験、mock_openai.py が模擬サーバー
 └── quality/              plan.json が必須試験の一覧、RESULT.md が直近の結果、DEVELOPMENT.md が開発の記録
 ```

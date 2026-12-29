@@ -1,5 +1,7 @@
 // ファイルの読込みと書出し。外部ライブラリを使わず、ブラウザと Node.js の両方で動く。
 import { notName } from './engine.js';
+import { productTables } from './lib/products.js';
+import { PRESETS, readPresets } from './lib/presets.js';
 const has = (v) => v !== undefined && v !== null && String(v).trim() !== '';
 const unesc = (s) =>
   s
@@ -245,7 +247,8 @@ function* elements(xml, start, close) {
 
 // ---- 表の読込み ----
 export function parseCsv(text) {
-  const sep = (text.split('\n', 1)[0].match(/\t/g) || []).length > (text.split('\n', 1)[0].match(/,/g) || []).length ? '\t' : ',';
+  const first = text.split('\n', 1)[0];
+  const sep = [',', '\t', ';'].reduce((a, b) => (first.split(b).length > first.split(a).length ? b : a));
   const rows = [];
   let row = [];
   let cell = '';
@@ -316,6 +319,7 @@ export async function parseXlsx(bytes) {
       const xml = plain(z.get(target.startsWith('/') ? target.slice(1) : `xl/${target}`) || '');
       const rows = [];
       const at = new Map();
+      const hiddenRows = [];
       let no = 0;
       let size = 0;
       for (const r of elements(xml, /<row\b/, '</row>')) {
@@ -323,6 +327,7 @@ export async function parseXlsx(bytes) {
         let next = 0;
         no = Number(r.attr.match(/\br="(\d+)"/)?.[1]) || no + 1;
         at.set(no, rows.length);
+        if (/\bhidden="(?:1|true)"/.test(r.attr)) hiddenRows.push(no);
         for (const c of elements(r.body || '', /<c\b/, '</c>')) {
           const ref = c.attr.match(/\br="([A-Z]+)\d+"/)?.[1];
           const i = ref ? colNo(ref) : next;
@@ -364,7 +369,19 @@ export async function parseXlsx(bytes) {
               if (!has(rows[i][j])) rows[i][j] = v;
             }
       }
-      return { name, rows: rows.filter((r) => r.some(has)) };
+      const nos = [...at.keys()].filter((n) => rows[at.get(n)].some(has));
+      const hiddenCols = [...tags(xml, /<col\b/)]
+        .filter((c) => /\bhidden="(?:1|true)"/.test(c))
+        .flatMap((c) => {
+          const [a, b] = [Number(c.match(/\bmin="(\d+)"/)?.[1]), Number(c.match(/\bmax="(\d+)"/)?.[1])];
+          return Array.from({ length: Math.max(0, Math.min(b, MAX_COLS) - a + 1) }, (_, i) => a - 1 + i);
+        });
+      return {
+        name: /\bstate="(?:hidden|veryHidden)"/.test(t) ? `${name}（非表示のシート）` : name,
+        rows: nos.map((n) => rows[at.get(n)]),
+        nos,
+        hidden: { rows: hiddenRows.filter((n) => nos.includes(n)), cols: hiddenCols.filter((j) => rows.some((x) => has(x[j]))) },
+      };
     })
     .filter((s) => s.rows.length);
 }
@@ -469,7 +486,7 @@ const STATUS = [
   ['error', /^(error(ed)?|broken|実行エラー|エラー|異常終了|timeout|timed ?out|時間切れ)$/i],
   ['skipped', /^(skip(ped)?|disabled|ignored|スキップ|省略|除外|対象外)$/i],
   ['neutral', /^(neutral|中立)$/i],
-  ['notrun', /^(not ?run|no ?run|untested|pending|blocked|未実行|未実施|未着手|未|保留|-|－|ー)$/i],
+  ['notrun', /^(not ?run|no ?run|untested|retest|pending|blocked|未実行|未実施|未着手|未テスト|再テスト|ブロック|未|保留|-|－|ー)$/i],
 ];
 // AI実行の記録で、実行の制御が操作を止めたことを表す語
 const DENIED = /^(denied|blocked|rejected|拒否|遮断|ブロック)$/i;
@@ -742,10 +759,11 @@ export const IMPORTS = {
       changeId: ['変更ID', '変更番号', 'change'],
       escaped: ['本番で見つかった', '本番検出', '本番流出', '流出'],
       matured: ['観測が満了', '観測の満了', '観測満了'],
+      closedAs: ['閉じ方', 'resolution'],
       closeReason: ['閉じた理由', '却下の理由', '却下理由', '対応しない理由'],
       closedBy: ['判断者', '閉じた人', '決めた人'],
     },
-    types: { escaped: 'bool', matured: 'bool' },
+    types: { escaped: 'bool', matured: 'bool', closedAs: 'closing' },
     weak: { testId: '再現', reqId: '再現', changeId: '再現' },
   },
   changes: {
@@ -833,7 +851,7 @@ export const IMPORTS = {
     label: 'リスク',
     key: ['title'],
     cols: {
-      id: ['リスクID', 'id', 'no'],
+      id: ['リスクID', 'リスク番号', 'id', 'no'],
       title: ['リスク', '内容', '件名', 'title', 'risk', 'description'],
       probability: ['発生確率', '確率', 'probability'],
       avoidable: ['回避できる損失', '影響額', '損失', 'impact'],
@@ -1081,7 +1099,12 @@ export function guessColumns(rows, headerRow, target) {
   if (target !== 'testResults') return { mapping };
   const { status, ...rest } = mapping;
   const choices = resultColumns(rows, headerRow, mapping);
-  return choices.length > 1 ? { mapping: rest, choices } : { mapping: choices.length ? { ...rest, status: choices[0] } : mapping };
+  // 回ごとに実施日の列があるときは、どの回の日付かも人が選ぶ
+  const { at: _, ...undated } = rest;
+  const dates = (rows[headerRow] || []).filter((h) => /(?:実施|実行)日|日時/.test(norm(h))).length;
+  return choices.length > 1
+    ? { mapping: dates > 1 ? undated : rest, choices }
+    : { mapping: choices.length ? { ...rest, status: choices[0] } : mapping };
 }
 /** 2段の見出し（横に結合した上の段と、その内訳の下の段）を1段にまとめる。行番号を変えないよう、上の段は空の行として残す。 */
 export function joinHeader(rows) {
@@ -1148,6 +1171,8 @@ const SIGNS = [
       !has(/操作の区分|許可.?禁止/) &&
       has(/(?:試験|テスト|ケース|test|case).*(?:id|番号|no\.?)$/),
   ],
+  // 番号の見出しが「項番」だけでも、試験の項目と合否が並ぶ表は試験の結果
+  ['testResults', (has) => has(/合否$|(?:試験|テスト)結果$/) && has(/^(?:試験|テスト)(?:項目|内容|名)/) && !has(/操作の区分|許可.?禁止/)],
   ['exemptions', (has) => has(/^(?:(?:対象外|除外)の?)?理由$/) && has(/承認|失効|期限|対象外|除外/)],
   ['requirements', (has) => has(/^(?:要求|要件)(?:内容|本文)$|^仕様$/)],
   ['defects', (has) => has(/重大度|深刻度|severity|不具合内容/)],
@@ -1217,9 +1242,9 @@ export function guessTable(rows) {
   return found.rivals ? { ...found, target: '', mapping: {} } : { ...found, ...guessColumns(rows, found.headerRow, found.target) };
 }
 const SEVERITY = [
-  ['Critical', /critical|致命|重大|blocker|^s$|最高|highest/i],
+  ['Critical', /critical|致命|重大|blocker|^s$|最高|highest|^(immediate|urgent|今すぐ|急いで)$/i],
   ['High', /high|高|major|^a$/i],
-  ['Medium', /medium|中|normal|^b$/i],
+  ['Medium', /medium|中|normal|^通常$|^b$/i],
   ['Low', /low|低|軽微|minor|trivial|^c$/i],
 ];
 // 「未解決」「修正済み（確認待ち）」などを完了と読まないよう、語全体が一致したときだけ完了とする
@@ -1252,16 +1277,30 @@ const closedAsOf = (v) => {
             : '';
   return how ? { closedAs: how } : {};
 };
+// 課題管理ツールの「解決状況」などに書かれた閉じ方
+const CLOSINGS = [
+  ['修正', /^(修正(済み?)?|完了|解決(済み?)?|対応済み?|done|fixed|resolved|completed?)$/],
+  ['重複', /^(重複|duplicated?)$/],
+  [
+    '却下',
+    /^(却下|対応不要|対応しない|修正しない|再現(不可|不能|できず|しない)|仕様(どおり|通り)|不完全|無効|won'?t ?(fix|do)|rejected|declined|cannot reproduce|incomplete|invalid|not a bug|works as designed|by design|known error|cancell?ed)$/,
+  ],
+  ['', /^(未解決|未定|unresolved)$/],
+];
+const closingOf = (v) => {
+  const x = nfkc(v).toLowerCase().replace(/’/g, "'");
+  return CLOSINGS.find(([, re]) => re.test(x))?.[0] ?? null;
+};
 // 重要かどうか。読めない値は空文字ではなく null を返し、取込みでは重要な側に置いて知らせる
 const critOf = (v) => {
   const x = nfkc(v)
     .toLowerCase()
     .replace(/^(重要度?|重大度|優先度|priority|severity)\s*[:=]\s*/, '');
-  return /^(true|yes|y|1|○|〇|◯|◎|●|★|☆|✓|✔|✅|☑|レ|はい|有|あり|該当|必須|(最)?重要|重大|致命的?|最?高い?|最優先|critical|blocker|highest|high|major|s|a)$/.test(
+  return /^(true|yes|y|1|○|〇|◯|◎|●|★|☆|✓|✔|✅|☑|レ|はい|有|あり|該当|必須|(最)?重要|重大|致命的?|最?高い?|高め|今すぐ|急いで|最優先|immediate|urgent|critical|blocker|highest|high|major|s|a)$/.test(
     x,
   )
     ? true
-    : /^(false|no|n|0|×|✕|✗|-|ー|―|—|なし|無|無し|いいえ|非該当|任意|重要で(は)?ない|中位?|低い?|普通|通常|一般|軽微|medium|normal|low|lowest|minor|trivial|b|c|d)$/.test(
+    : /^(false|no|n|0|×|✕|✗|-|ー|―|—|なし|無|無し|いいえ|非該当|任意|重要で(は)?ない|中位?|最?低い?|低め|普通|通常|一般|軽微|medium|normal|low|lowest|minor|trivial|b|c|d)$/.test(
           x,
         )
       ? false
@@ -1422,6 +1461,7 @@ const READ = {
   run: [runOf, 'unknown'],
   trainee: [dashNo, undefined, true],
   strict: [dashNo, '', true],
+  closing: [closingOf, ''],
   list: [listOf, []],
   nums: [numsOf, []],
   map: [mapOf, {}],
@@ -1573,8 +1613,35 @@ const NAMES = [
   'acceptedBy',
   'owner',
 ];
+// 閉じ方の列と状態の列が食い違えば、直さずに閉じたと書かれた側を残す
+const closingFrom = (o) => {
+  if (closedOf(o.status) !== 'closed') return 'closedAs' in o ? { closedAs: '' } : {};
+  const said = closedAsOf(o.status);
+  return has(o.closedAs) && !['重複', '却下'].includes(said.closedAs) ? { closedAs: o.closedAs } : said;
+};
+// 集計の行、表の途中の見出しの行。1件の記録ではないので取り込まず、何行目かを知らせる
+// 全角で書かれた番号は、ほかの一覧の番号と照合できるように半角にそろえる
+const idText = (k, v) => (['id', 'testId', 'reqId', 'changeId', 'riskId'].includes(k) && /[０-９Ａ-Ｚａ-ｚ]/.test(v) ? nfkc(v) : v);
+const TOTAL = /(?:^|[^ァ-ヶa-z])(?:小計|合計|総計|計|sub ?total|(?:grand )?total)(?:[:(].*)?$/;
+const HEADLINE = /^[■□●◆◇▼▽【≪《]/;
+const notRecord = (r, header) => {
+  const l = r.map(nfkc).filter(Boolean);
+  if (!l.length) return '';
+  const rest = l.slice(1).filter((x) => x !== l[0]);
+  if (
+    TOTAL.test(l[0].toLowerCase()) &&
+    !testIdOf(l[0]) &&
+    rest.length &&
+    rest.every((x) => /^(?:[-ー―]|[^\d]{0,8}[\d,.]+\s*[^\d]{0,4})$/.test(x))
+  )
+    return '集計';
+  if (!rest.length && (l.length >= 3 || HEADLINE.test(l[0])) && normalizeStatus(l[0]) === 'unknown' && !/^[\d,.]+$/.test(l[0]))
+    return '区切り';
+  const h = (header || []).map(norm);
+  return l.length >= 2 && h.length && r.every((x, j) => norm(x) === (h[j] ?? '')) ? '見出し' : '';
+};
 const shown = (v) => (v === true ? 'はい' : Array.isArray(v) ? v.join('、') : String(v));
-/** 表の行を案件データの形にする。invalid は読めなかった値、cleared は空欄の列が消す登録済みの値、twins は登録済みに同じ番号で内容の違う行があり取り込まない行。row は表の行番号（base.headerRow は見出し行の位置）。 */
+/** 表の行を案件データの形にする。invalid は読めなかった値、cleared は空欄の列が消す登録済みの値、twins は登録済みに同じ番号で内容の違う行があり取り込まない行。row は表の行番号（base.headerRow は見出し行の位置、base.nos は元の表の行番号）。breaks は集計や区切りの行。 */
 export function mapRows(rows, target, mapping, base = {}) {
   const out = [];
   let skipped = 0;
@@ -1582,6 +1649,7 @@ export function mapRows(rows, target, mapping, base = {}) {
   const cleared = [];
   const twins = [];
   const dropped = [];
+  const breaks = [];
   const spec = IMPORTS[target];
   const pc = mapping.probability;
   const probs =
@@ -1598,7 +1666,7 @@ export function mapRows(rows, target, mapping, base = {}) {
     probs.length > 0 && probs.every((v) => Number(v) >= 0 && Number(v) <= 1) && probs.some((v) => Number(v) > 0 && Number(v) < 1);
   // 番号のない行には、今の一覧にない仮の番号を付ける。前に同じ内容で取り込んだ行は、その番号を使う
   const olds = base.olds || [];
-  const taken = new Set([...olds.map((x) => x?.id), ...rows.map((r) => String(r[mapping.id] ?? '').trim())].filter(has));
+  const taken = new Set([...olds.map((x) => x?.id), ...rows.map((r) => idText('id', String(r[mapping.id] ?? '').trim()))].filter(has));
   const reused = new Set();
   const tempId = (prefix, x) => {
     const own = Object.entries(x).filter(([k]) => k !== 'id');
@@ -1616,10 +1684,15 @@ export function mapRows(rows, target, mapping, base = {}) {
     return id;
   };
   rows.forEach((r, n) => {
+    const kind = notRecord(r, base.header);
+    if (kind) {
+      breaks.push({ row: base.nos?.[n] ?? (base.headerRow || 0) + n + 2, kind, text: String(r.find(has)).trim().slice(0, 40) });
+      return;
+    }
     const o = {};
-    for (const [k, i] of Object.entries(mapping)) if (i !== undefined && i !== '' && i >= 0) o[k] = String(r[i] ?? '').trim();
+    for (const [k, i] of Object.entries(mapping)) if (i !== undefined && i !== '' && i >= 0) o[k] = idText(k, String(r[i] ?? '').trim());
     // 番号が空でも、不合格と書かれた行と、番号か重大度のある不具合は残す。残せない行は、書かれた内容を知らせる
-    const row = (base.headerRow || 0) + n + 2;
+    const row = base.nos?.[n] ?? (base.headerRow || 0) + n + 2;
     const lone = target === 'testResults' && !has(o.testId) && ['fail', 'error'].includes(normalizeStatus(o.status));
     if (lone)
       invalid.push({
@@ -1705,7 +1778,7 @@ export function mapRows(rows, target, mapping, base = {}) {
           )?.[0] || '',
         raw: o.severity || '',
         status: closedOf(o.status),
-        ...closedAsOf(o.status),
+        ...closingFrom(o),
         ...more('testId', 'reqId', 'changeId', 'escaped', 'matured', 'closeReason', 'closedBy'),
       });
     else if (spec.base) {
@@ -1763,6 +1836,7 @@ export function mapRows(rows, target, mapping, base = {}) {
     items: out,
     skipped,
     dropped,
+    breaks,
     ratio,
     invalid,
     cleared,
@@ -1788,21 +1862,76 @@ export function extractRequirements(lines, source, from = 1) {
       };
     });
 }
+const starts = (nos) => nos.map((n, i) => (i > 0 && n - nos[i - 1] > 1 ? i : 0)).filter(Boolean);
+// 集計などの小さな表は、前の表の見出しと同じ語で始まる
+const smallHead = (row, head) => {
+  const l = row.map(norm).filter(Boolean);
+  const h = head.map(norm).filter(Boolean);
+  return l.length >= 2 && l.length < h.length && h.includes(l[0]) && l.every((x) => !/^[\d.,%]+$/.test(x));
+};
+const guessed = (rows, near = 15) => {
+  const g = guessTable(joinHeader(rows));
+  return g && g.headerRow < near && (g.target || g.rivals.length) ? g : null;
+};
+/** 1つのシートに縦や横に並んだ表を分ける。分けるのは、空行・空列の先に、別の表と分かる見出しがあるときだけ。 */
+export function splitTables({ rows, nos }) {
+  const cuts = [0];
+  for (const [i, s] of starts(nos).entries()) {
+    const end = starts(nos)[i + 1] ?? rows.length;
+    const own = joinHeader(rows.slice(cuts.at(-1), s));
+    const before = guessed(own);
+    if (before && end - s > 1 && (guessed(rows.slice(s, end), 3) || smallHead(rows[s], own[before.headerRow]))) cuts.push(s);
+  }
+  const down = cuts.map((s, i) => ({ rows: rows.slice(s, cuts[i + 1]), nos: nos.slice(s, cuts[i + 1]) }));
+  return down.flatMap((b) => {
+    const from = guessTable(joinHeader(b.rows))?.headerRow ?? 0;
+    const width = Math.max(...b.rows.map((r) => r.length));
+    const used = Array.from({ length: width }, (_, j) => b.rows.slice(from).some((r) => has(r[j])));
+    const spans2 = [];
+    used.forEach((u, j) => {
+      if (u && !used[j - 1]) spans2.push([j, j + 1]);
+      else if (u) spans2[spans2.length - 1] = [spans2.at(-1)[0], j + 1];
+    });
+    if (spans2.length < 2) return [b];
+    const parts = spans2.map(([x, y]) => {
+      const l = b.rows.map((r, i) => [r.slice(x, y), b.nos[i]]).filter(([r]) => r.some(has));
+      return { rows: l.map(([r]) => r), nos: l.map(([, n]) => n), left: x };
+    });
+    return parts.every((x) => x.rows.length > 1 && guessed(x.rows)) ? parts : [b];
+  });
+}
 const CODE = /\.(js|mjs|cjs|ts|tsx|jsx|py|java|kt|go|rb|php|cs|c|cc|cpp|h|rs|swift|sql|sh|yml|yaml|vue)$/i;
+const tab = (label, all, more = {}) => {
+  const rows = joinHeader(all);
+  return { label, rows, guess: guessTable(rows), ...more };
+};
+// 製品の書出しは種別ごとの表に分ける
+const byProduct = (label, rows, nos) => productTables(rows, nos)?.map(({ part, ...t }) => ({ label: `${label}（${part}）`, part, ...t }));
+const sheetTabs = ({ name, rows, nos, hidden }) => {
+  const made = byProduct(name, rows, nos);
+  if (made) return made;
+  const parts = splitTables({ rows, nos });
+  return parts.map((b, i) => {
+    const t = tab(parts.length > 1 ? `${name}（${i + 1}つ目の表）` : name, b.rows, { nos: b.nos });
+    const left = b.left || 0;
+    const head = t.rows[t.guess?.headerRow ?? 0] || [];
+    const note = {
+      rows: hidden.rows.filter((n) => b.nos.includes(n)),
+      cols: hidden.cols.filter((j) => j >= left && j < left + head.length).map((j) => String(head[j - left] || `${j + 1}列目`)),
+    };
+    return note.rows.length || note.cols.length ? { ...t, hidden: note } : t;
+  });
+};
 /** ファイルを読み、取込み候補を返す。案件データは変更しない。 */
 export async function readFile(name, bytes) {
   if (bytes.length > MAX_BYTES) throw new ImportError('20MBを超えるファイルは読み込めない。');
   if (!bytes.length) throw new ImportError('ファイルが空。');
   const ext = name.toLowerCase().match(/\.[a-z0-9]+$/)?.[0] || '';
-  const tab = (label, all) => {
-    const rows = joinHeader(all);
-    return { label, rows, guess: guessTable(rows) };
-  };
   if (['.xls', '.doc'].includes(ext)) throw new ImportError(`旧形式の${ext}は読み込めない。${ext}x形式で保存し直す。`);
   if (ext === '.xlsx' || ext === '.xlsm') {
     const s = await parseXlsx(bytes);
     if (!s.length) throw new ImportError('値の入ったシートがない。');
-    return { kind: 'table', name, tables: s.map((x) => tab(x.name, x.rows)) };
+    return { kind: 'table', name, tables: s.flatMap(sheetTabs) };
   }
   if (ext === '.docx') {
     const d = await parseDocx(bytes);
@@ -1813,10 +1942,6 @@ export async function readFile(name, bytes) {
   return readText(name, text, ext);
 }
 export function readText(name, text, ext = '') {
-  const tab = (label, all) => {
-    const rows = joinHeader(all);
-    return { label, rows, guess: guessTable(rows) };
-  };
   if (CODE.test(name)) return { kind: 'source', name, text };
   if (ext === '.json' || (!ext && /^\s*[[{]/.test(text))) return readJson(name, text);
   if (ext === '.xml' || (!ext && /^\s*<\?xml|^\s*<testsuite/.test(text))) {
@@ -1826,11 +1951,13 @@ export function readText(name, text, ext = '') {
   if (ext === '.csv' || ext === '.tsv') {
     const rows = parseCsv(text);
     if (rows.length < 2) throw new ImportError('見出し行とデータ行が必要。');
-    return { kind: 'table', name, tables: [tab(name, rows)] };
+    return { kind: 'table', name, tables: byProduct(name, rows) || [tab(name, rows)] };
   }
   if (['.md', '.markdown', '.txt', ''].includes(ext)) {
     if (!ext) {
       const rows = parseCsv(text);
+      const made = rows.length > 1 && byProduct(name, rows);
+      if (made) return { kind: 'table', name, tables: made };
       const g = rows.length > 1 && guessTable(rows);
       if (g) return { kind: 'table', name, tables: [{ label: name, rows, guess: g }] };
     }
@@ -2060,6 +2187,7 @@ function readJson(name, text) {
       throw new ImportError('AI所見データに件名か重大度のない所見がある。');
     return { kind: 'findings', name, data: j };
   }
+  if (j?.schema === PRESETS) return { kind: 'maps', name, ...readPresets(j, IMPORTS) };
   if (j?.schema === CASES) return { kind: 'cases', name, ...checkCases(j) };
   if (j?.schema === 'aidd-assurance/1') return { kind: 'project', name, projects: [checkProject(j, true)] };
   if (Array.isArray(j) && j.length && j.every((x) => x?.schema === 'aidd-assurance/1'))

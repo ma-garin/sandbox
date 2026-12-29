@@ -1,0 +1,23 @@
+Summary,Issue key,Issue id,Issue Type,Status,Project key,Project name,Project type,Project lead,Project lead id,Project description,Priority,Resolution,Assignee,Assignee Id,Reporter,Reporter Id,Creator,Creator Id,Created,Updated,Last Viewed,Resolved,Due date,Votes,Labels,Description,Environment,Watchers,Watchers Id,Original estimate,Remaining Estimate,Time Spent,Work Ratio,Σ Original Estimate,Σ Remaining Estimate,Σ Time Spent,Security Level,Custom field (Development),Custom field (Issue color),Custom field (Rank),Sprint,Sprint,Custom field (Start date),Custom field (Story point estimate),Custom field (Team),Parent,Parent key,Parent summary,Status category,Status category changed
+Sample item 1,KAN-1,10000,Epic,Idea,x,x,x,Taro Kaku,x,,Medium,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 7:51 PM,08/Dec/26 8:30 PM,,,0,,x,,x,x,,,,,,,,,x,,x,,,,,,,,,To Do,x
+Sample item 2,KAN-2,10001,Epic,Idea,x,x,x,Taro Kaku,x,,Medium,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 7:51 PM,,,,0,,x,,x,x,,,,,,,,,x,,x,,,,,,,,,To Do,x
+Sample item 3,KAN-3,10002,Epic,Idea,x,x,x,Taro Kaku,x,,Medium,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 7:51 PM,,,,0,,x,,x,x,,,,,,,,,x,,x,,,,,,,,,To Do,x
+Sample item 4,KAN-4,10003,Epic,Idea,x,x,x,Taro Kaku,x,,Medium,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 7:51 PM,,,,0,,x,,x,x,,,,,,,,,x,,x,,,,,,,,,To Do,x
+Sample item 5,KAN-5,10004,Epic,Idea,x,x,x,Taro Kaku,x,,Medium,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 7:51 PM,,,,0,,x,,x,x,,,,,,,,,x,,x,,,,,,,,,To Do,x
+Sample item 6,KAN-6,10005,Story,Idea,x,x,x,Taro Kaku,x,,Highest,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 9:05 PM,08/Dec/26 9:04 PM,,,0,x,x,,x,x,,,,,,,,,x,,x,x,x,,,,10000,x,x,To Do,x
+Sample item 7,KAN-7,10006,Story,Idea,x,x,x,Taro Kaku,x,,Highest,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 9:05 PM,08/Dec/26 9:03 PM,,,0,x,x,,x,x,,,,,,,,,x,,x,x,x,,,,10000,x,x,To Do,x
+Sample item 8,KAN-8,10007,Story,Idea,x,x,x,Taro Kaku,x,,Highest,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 9:05 PM,,,,0,x,x,,x,x,,,,,,,,,x,,x,x,x,,,,10001,x,x,To Do,x
+Sample item 9,KAN-9,10008,Story,Idea,x,x,x,Taro Kaku,x,,Highest,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 9:05 PM,,,,0,x,x,,x,x,,,,,,,,,x,,x,x,x,,,,10001,x,x,To Do,x
+Sample item 10,KAN-10,10009,Story,Idea,x,x,x,Taro Kaku,x,,Highest,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 9:05 PM,,,,0,x,x,,x,x,,,,,,,,,x,,x,x,x,,,,10002,x,x,To Do,x
+Sample item 11,KAN-11,10010,Story,Idea,x,x,x,Taro Kaku,x,,Highest,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 9:05 PM,08/Dec/26 8:54 PM,,,0,x,x,,x,x,,,,,,,,,x,,x,x,x,,,,10002,x,x,To Do,x
+Sample item 12,KAN-12,10011,Story,Idea,x,x,x,Taro Kaku,x,,Medium,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 9:05 PM,,,,0,x,x,,x,x,,,,,,,,,x,,x,x,x,,,,10003,x,x,To Do,x
+Sample item 13,KAN-13,10012,Story,Idea,x,x,x,Taro Kaku,x,,Medium,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 9:05 PM,,,,0,x,x,,x,x,,,,,,,,,x,,x,x,x,,,,10003,x,x,To Do,x
+Sample item 14,KAN-14,10013,Story,Idea,x,x,x,Taro Kaku,x,,Medium,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 9:05 PM,,,,0,x,x,,x,x,,,,,,,,,x,,x,x,x,,,,10004,x,x,To Do,x
+Sample item 15,KAN-15,10014,Story,Idea,x,x,x,Taro Kaku,x,,Low,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 9:05 PM,,,,0,x,x,,x,x,,,,,,,,,x,,x,x,x,,,,10001,x,x,To Do,x
+Sample item 16,KAN-16,10015,Task,Idea,x,x,x,Taro Kaku,x,,Medium,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 7:51 PM,08/Dec/26 7:56 PM,,,0,x,x,,x,x,,,,,,,,,x,,x,,,,,,,,,To Do,x
+Sample item 17,KAN-17,10016,Task,Idea,x,x,x,Taro Kaku,x,,Medium,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 7:51 PM,,,,0,x,x,,x,x,,,,,,,,,x,,x,,,,,,,,,To Do,x
+Sample item 18,KAN-18,10017,Task,Idea,x,x,x,Taro Kaku,x,,Medium,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 7:51 PM,,,,0,x,x,,x,x,,,,,,,,,x,,x,,,,,,,,,To Do,x
+Sample item 19,KAN-19,10018,Task,Idea,x,x,x,Taro Kaku,x,,Medium,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 7:51 PM,,,,0,x,x,,x,x,,,,,,,,,x,,x,,,,,,,,,To Do,x
+Sample item 20,KAN-20,10019,Task,Idea,x,x,x,Taro Kaku,x,,Medium,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 7:51 PM,,,,0,x,x,,x,x,,,,,,,,,x,,x,,,,,,,,,To Do,x
+Sample item 21,KAN-21,10020,Task,Idea,x,x,x,Taro Kaku,x,,Medium,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 7:51 PM,,,,0,x,x,,x,x,,,,,,,,,x,,x,,,,,,,,,To Do,x
+Sample item 22,KAN-22,10021,Task,Idea,x,x,x,Taro Kaku,x,,Medium,,,,Taro Kaku,x,Taro Kaku,x,08/Dec/26 7:51 PM,08/Dec/26 7:51 PM,,,,0,x,x,,x,x,,,,,,,,,x,,x,,,,,,,,,To Do,x

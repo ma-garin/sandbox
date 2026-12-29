@@ -1,0 +1,8 @@
+{
+  "説明": "Jira と TestRail は、公開されている実物の書出しから、個人名・本文・URL を架空の値に置き換えたもの。見出し、番号、種別、状態、優先度、日付の書式は実物のまま。Redmine は 6.0.5 を手元で動かし、架空の案件を画面と同じ経路（/issues.csv）で書き出したもの（redmine_seed.rb）。",
+  "redmine-*.csv": "https://github.com/redmine/redmine/tree/6.0.5",
+  "jira-bug-task-done.csv": "GitHub の公開リポジトリにある利用者の書出し（コミット 27ae38db8ae6f926cef868f5101f1e04458f6081）。所在の URL は人名を含むため書かない",
+  "jira-story-task-epic.csv": "GitHub の公開リポジトリにある利用者の書出し（コミット 657f312b3fa085ae490cd2c5783d4e1efb885312）。所在の URL は人名を含むため書かない",
+  "testrail-run.csv": "GitHub の公開リポジトリにある利用者の書出し（コミット 67e03188f6b3bc3d077dffe5c45cab0e9951088a）。所在の URL は人名を含むため書かない",
+  "testrail-cases.csv": "GitHub の公開リポジトリにある利用者の書出し（コミット 7650ea6daa09e16e3ff3c735a074e44298c6f6cb）。所在の URL は人名を含むため書かない"
+}

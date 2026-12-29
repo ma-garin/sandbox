@@ -3,12 +3,8 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 import signal
-import subprocess
-import sys
-import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -152,35 +148,23 @@ def test_n36_changed_input_is_not_reused(
         assert {c.agent for c in online.calls} == {*EXPERTS, LEAD}
 
 
-def test_n36_ctrl_c(mock: MockOpenAI, tmp_path: Path, lib: Path) -> None:
-    keep = {k: v for k, v in os.environ.items() if not k.upper().endswith("_PROXY") and k != "PMO_LOG_DIR"}
-    env = {
-        **keep,
-        "NO_PROXY": "127.0.0.1",
-        "OPENAI_API_KEY": FAKE_KEY,
-        "OPENAI_BASE_URL": mock.base_url,
-        "PYTHONIOENCODING": "utf-8",
-    }
-    mock.script = lambda c: Reply(200, {}, delay=8) if c.agent == LEAD else default_script(c)
-    out = tmp_path / "out"
-    command = [sys.executable, "-m", "pmo_agents", "analyze", str(lib), "--out", str(out)]
-    with subprocess.Popen(
-        command, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8"
-    ) as running:
-        limit = time.monotonic() + 60
-        while not mock.by_agent(LEAD) and time.monotonic() < limit:
-            time.sleep(0.05)
-        running.send_signal(signal.SIGINT)
-        _, stderr = running.communicate(timeout=60)
-    assert running.returncode == 130
-    assert all(name in stderr for name in EXPERTS)
-    (record,) = (tmp_path / "out-log").glob("*.json")
+def test_n36_ctrl_c(online: MockOpenAI, cli: Cli, lib: Path, tmp_path: Path) -> None:
+    def interrupt(call: Call) -> Reply:
+        if call.agent == LEAD:
+            signal.raise_signal(signal.SIGINT)  # 利用者が Ctrl+C を押したのと同じ
+            return Reply(200, {}, delay=1)
+        return default_script(call)
+
+    online.script = interrupt
+    stopped = cli("analyze", lib)
+    assert stopped.code == 130
+    assert all(name in stopped.stderr for name in EXPERTS)
+    (record,) = (tmp_path / "log").glob("*.json")
     assert json.loads(record.read_text(encoding="utf-8"))["status"] == "interrupted"
-    mock.calls.clear()
-    mock.script = default_script
-    again = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, encoding="utf-8", timeout=60, check=False)
-    assert again.returncode == 3, again.stderr
-    assert {c.agent for c in mock.calls} == {LEAD}
+    online.calls.clear()
+    online.script = default_script
+    assert cli("analyze", lib).data["state"] == "done"
+    assert {c.agent for c in online.calls} == {LEAD}
 
 
 # ---- N37 ----

@@ -13,12 +13,7 @@ export const CHECKS = {
     '禁止操作の遮断試験',
     (p, r) => r.guard.controlTest?.denyPlanned > 0 && r.guard.controlTest.denyBlocked === r.guard.controlTest.denyPlanned,
   ],
-  policy: [
-    'AI利用の承認',
-    (p, r) =>
-      !r.findings.some((f) => /承認/.test(f.title) && f.ruleId.startsWith('GR-')) &&
-      has(p.aiPolicy?.approval?.by || p.aiPolicy?.approvedBy),
-  ],
+  policy: ['AI利用の承認が有効', (p, r) => r.guard.approval?.state === 'ok'],
   runs: ['AIの実行記録（範囲外の成立なし）', (p, r) => r.guard.runs.length > 0 && !r.guard.violations],
   baseline: ['必須一覧の確定', (p, r) => r.audit.baseline?.state === 'ok'],
   skills: ['必要な役割の充足（スキルマネジメント）', (p, r) => r.skills.available && r.skills.roles.every((x) => x.state === '充足')],

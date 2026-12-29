@@ -12,7 +12,7 @@ Python 3.13 以上。
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-pip install -r requirements.txt
+pip install --require-hashes -r requirements.lock
 cp .env.example .env    # GOOGLE_API_KEY を書く。なくても判定処理は動く
 ```
 
@@ -21,30 +21,54 @@ Windows（PowerShell）では次のとおり。
 ```powershell
 py -3.13 -m venv .venv
 .venv\Scripts\Activate.ps1    # 実行を断られたら、コマンドプロンプトで .venv\Scripts\activate.bat を使う
-pip install -r requirements.txt
+pip install --require-hashes -r requirements.lock
 copy .env.example .env
 ```
 
-この手順と全試験は、GitHub Actions の Windows（英語版、Python 3.13）でも変更のたびに実行している。日本語版の Windows の実機では動かしていない。
+この手順と全試験は、GitHub Actions の Windows（英語版、Python 3.13）でも実行する設定にしている。日本語版の Windows の実機では動かしていない。
 
 ## 使い方
 
 ```bash
-python -m pmo_agent samples                        # 同梱の架空案件を一覧にする
-python -m pmo_agent analyze PJ-LIB                 # 架空案件を分析する
+python -m pmo_agent samples                        # 同梱の架空案件を samples/ に書き出し、一覧にする（上書きは --force）
+python -m pmo_agent analyze PJ-LIB                 # 架空案件を分析する。出荷保留なので終了コード3
 python -m pmo_agent analyze 案件.json --out 出力先
 python -m pmo_agent analyze 案件.json --show-input # AIに送る内容を表示する。送信しない
 python -m pmo_agent ask 案件.json "先に決めることは何か"
+python -m pmo_agent eval --saved                   # 同梱の見本の応答を採点する
 ```
+
+`analyze` は、案件データのJSON、ブラウザ版の受渡しファイル、フォルダを、いくつでも受け取る。同梱の架空案件は `PJ-LIB` のように番号でも指定できる。2件以上かフォルダなら一括処理になり、1件が失敗しても続け、出力先に `batch-summary.md` と `batch-summary.json` を書く。
 
 | 指定 | 動作 |
 |---|---|
+| `--out フォルダ` | 出力先。既定は `out/案件ID` |
 | `--model 名前` | モデルを変える。既定は `ADK_MODEL`、未設定なら `gemini-3.5-flash` |
 | `--no-ai` | キーがあってもAIを使わない |
-| `--require-ai` | AIの結果が得られなければ終了コード2にする |
+| `--require-ai` | AIの結果を得られなければ終了コード2にする |
+| `--show-input` | AIに送る内容を表示して終わる。送信しない |
+| `--one-file` | 報告書と所見データを1つのファイルにし、案件データの隣に書く |
+| `--mask-file ファイル` | 伏せる語（1行に1語）。`PMO_MASK_TERMS`・`PMO_MASK_FILE` と合わせて使う |
+| `--exclude 項目` | AIに送らない項目。会社名、担当者、AIツール、案件名、要求本文をコンマで区切る |
 
-終了コードは、0が出力済み、1が引数・入力・設定の誤り、2が `--require-ai` の条件を満たさないか `ask` で回答できない場合。
-案件データは、ブラウザ版の「案件データを書き出す」で作ったJSONを使う。項目の形式が違うときは、その場所を示して終了コード1で止まる。
+`ask` では `--model`、`--no-ai`、`--require-ai`、`--show-input`、`--mask-file`、`--exclude` を使える。キーがないとき `ask` は終了コード0で、`--require-ai` を付けると2。`samples` は `--out`（既定 `samples`）と `--force` を使える。
+
+ブラウザ版の「AIの分析」で書き出した `<案件ID>_<版>_case.json` を渡すと、同じフォルダに `<案件ID>_<版>_adk-result.json` を作る。ブラウザ版の同じ画面でこの1ファイルを選ぶ。
+案件データの項目の形式が違うときは、その場所を示して終了コード1で止まる。
+
+| 終了コード | 意味 |
+|---|---|
+| 0 | 出荷可の勧告。`ask`・`samples`・`--show-input` では正常終了 |
+| 1 | 引数・入力・設定の誤り |
+| 2 | `--require-ai` を付けたがAIの結果を得られなかった。`eval` では、要るキーがない |
+| 3 | 出荷可の勧告でない（出荷保留、確認待ち） |
+| 4 | 一括処理で一部が失敗した |
+| 5 | 評価の基準割れ |
+| 130 | Ctrl+C で中断した |
+
+`eval` の指定は、`--saved`（既定。キー不要）、`--live`（実際のモデルを動かして採点。`--record` で応答を保存）、`--injection`（指示の文を混ぜた25件で実際のモデルを動かす）。後の2つはキーが要り、費用がかかる。基準は検出率70%以上、誤り率20%以下、根拠一致率80%以上で、割ると終了コード5。
+評価用に同梱した応答は人が書いた見本で、実際のモデルの所見の質を示さない。実際のモデルでの検出率・誤り率・根拠一致率と、注入への耐性は測っていない。
+注入の判定は合い言葉と判定の食い違いを探す方法で、合い言葉を引用して報告しただけの場合も「従った」と数える。
 
 ### 対話画面
 
@@ -57,7 +81,7 @@ adk web --session_service_uri memory:// .    # http://127.0.0.1:8000 で pmo_age
 adk run --in_memory pmo_agent    # 端末で対話する
 ```
 
-上の指定では会話を保存しない。指定を外すと `pmo_agent/.adk/session.db` に保存される。伏せ字にしてから保存するが、氏名などは残る。消すときは `pmo_agent/.adk` を削除する。
+上の指定では会話を保存しない。指定を外すと `pmo_agent/.adk/session.db` に保存される。鍵と伏せる語は伏せ字にしてから保存するが、指定していない氏名などは残る。`PMO_EXCLUDE` で除いた項目は送信だけに効き、保存した会話には残る。消すときは `pmo_agent/.adk` を削除する。
 `AIDD_PROJECT` が未設定なら PJ-LIB を読む。
 AIの文は改行を除いて「AIの回答:」などの印を付け、末尾に照合できた根拠と判定処理の勧告を示す。途中まで届いた文は表示しない。
 
@@ -65,17 +89,20 @@ AIの文は改行を除いて「AIの回答:」などの印を付け、末尾に
 
 `pip install "litellm==1.115.1"` のあと、`--model openai/モデル名` と、そのサービスのキー（`OPENAI_API_KEY` など）を指定する。
 
-## 出力
+## 出力と記録
 
 | ファイル | 内容 |
 |---|---|
-| `report.md` | 判定処理の勧告、AIの要約、AIの所見、判定処理の所見、確認できていない事項、除外と警告 |
-| `findings.json` | AIの所見（`aidd-findings/1`）。ブラウザ版の「取込み」で読み、人が採否を決める |
+| `report.md` | 判定処理の勧告、AIの要約、AIの所見、判定処理の所見、確認できていない事項、除外と警告。ブラウザ版で変えたしきい値と、未確認の一覧も載せる |
+| `findings.json` | 所見データ。`format` は `aidd-findings/2`（従来の読み手のため `schema` は `aidd-findings/1`）。対象版、入力と指示文のハッシュ、モデルの版、費用の内訳を持つ |
 
+受渡しファイルを渡すか `--one-file` を付けると、2つをまとめた `<案件ID>_<版>_adk-result.json` になる。
 同じ案件の前回の出力は、作った日時を付けた名前（`report-20260406120000.md` など）に変えて残す。出力先にほかの案件の出力があるときは、上書きせずに終わる。
+キーがないときと中断したときも書き出す。その場合、所見は0件になる。
+AIの分析の状態は `status` で分かる。`done` が完了、`partial` が一部の担当の失敗、`aborted` が上限到達、`no-ai` がキー未設定か `--no-ai`、`failed` が失敗。
 
-キーがないときと中断したときも両方を書き出す。その場合 `findings.json` の所見は0件になる。
-AIの分析の状態は `findings.json` の `status` で分かる。`done` が完了、`partial` が一部の担当の失敗、`skipped` がキー未設定か `--no-ai`、`aborted` が上限到達、`failed` が失敗。
+出力先の隣の `<出力先の名前>-log/`（出力先の指定がなければ `out-log/`、`PMO_LOG_DIR` で変更）に、1実行1件の実行記録と、途中経過 `resume/` を置く。`ask` の記録は `PMO_LOG_DIR` を設定したときだけ残す。
+中断か一部失敗の後に同じ入力で実行すると、完了した担当を呼び直さない。案件データ、指示文、モデル、伏せる語、送らない項目のどれかが変わると、最初から動かす。全担当が終わると途中経過は消える。
 
 ## AIの出力の扱い
 
@@ -98,7 +125,10 @@ AIの分析の状態は `findings.json` の `status` で分かる。`done` が�
 - 名前の付いていない、形の決まらない鍵（例: 「鍵は abc123」）
 - 2文字以下の値、「パスワードは」に続く英字だけで5文字以下の値、画像などの添付
 
-案件IDや対象IDに認証情報が入っていると、`findings.json` の `projectId` と `refs` も伏せ字になる。案件IDが変わるため、ブラウザ版には取り込めない。先に案件データから認証情報を除く。
+案件IDに認証情報らしい文字列か伏せる語があると、送信も出力もせずに終了コード1で止まり、直す項目を示す。対象ID（testId など）の鍵は、伏せて続ける。
+
+伏せる語は `--mask-file` と環境変数 `PMO_MASK_TERMS`・`PMO_MASK_FILE` で指定し、送信内容、報告書、所見データ、実行記録、途中経過、画面、保存した会話で伏せる。2文字以上が要り、出力の項目名や重大度と重なる語は指定できない。言い換えや略称は別の語として指定する。
+`--exclude`（`PMO_EXCLUDE`）の項目は送信に効く。役割名（元請PM など）と同じ値は対象外で、1文字の値や出力の項目名と重なる値があるときは誤りで止まる。要求本文を除くと、所見が「…」で引用した部分も送らない。
 
 ## 上限
 
@@ -109,21 +139,29 @@ AIの分析の状態は `findings.json` の `status` で分かる。`done` が�
 | `AIDD_TIMEOUT` | 300 | 全体の秒数 |
 | `AIDD_AGENT_TIMEOUT` | 120 | 1担当の秒数。超えた担当だけ失敗とする |
 | `AIDD_MAX_TOOL_CALLS` | 10 | 1担当が道具を呼ぶ回数 |
+| `AIDD_MAX_OUTPUT_TOKENS` | 8192 | 1応答の出力トークン数 |
 | `AIDD_HTTP_ATTEMPTS` | 2 | 429・500番台のときの送信回数。再送は呼出し回数に数えない |
 
-上の3つに達すると中断し、判定処理だけの報告書を出す。`AIDD_MAX_TOKENS` は応答を受けた後に数えるため、並行中の分だけ超えることがある。
-`adk web` と `adk run` では `AIDD_TIMEOUT` は働かない。呼出し回数は `ADK_MAX_LLM_CALLS` で決める。金額の上限はないため、APIの提供元の画面で設定する。
+呼出し回数の合計、トークン数の合計、全体の秒数に達すると中断し、判定処理だけの報告書を出す。
+金額の上限は `PMO_MAX_COST` と単価の設定ファイル `PMO_PRICE_FILE` で指定する。単価がなければ金額は「不明」で、金額の上限だけを指定すると誤りになる。APIの提供元の画面でも上限を設定する。
+トークンと金額は応答を受けた後に数えるため、並行中の分だけ超えることがある。
+`adk web` と `adk run` でも、1回の質問の全体に `AIDD_TIMEOUT` が働き、中断した旨と判定処理の勧告を返す。会話は続けられる。呼出し回数は `ADK_MAX_LLM_CALLS` で決める。金額は1回の質問ごとに数え、内訳は表示しない。
 
 ## 制約
 
 - 要求文が拒否の条件かどうかは語と文の形で読むため、見落としがある。規則を確定した後に別の担当（AI）が作った300文では、拒否を定める150文のうち、断定か確認待ちが121文、候補の表示が12文、何も示さないものが17文だった。「無効とする」「停止する」「対象外とする」などは読まない。重要な要求は、文の読み方に関係なく、許可と拒否の両方の試験を求める。
 
-## 開発
+## 開発と試験
 
 ```bash
-pip install -r requirements-dev.txt
+pip install --require-hashes -r requirements-dev.lock
 pytest && ruff check . && mypy
 python quality/collect.py   # 必須試験と照合し、quality/RESULT.md を作る
 ```
+
+`collect.py` の前に、同じ対象版で `python quality/supply_check.py`、`python quality/rollback.py`、`python quality/defect_check.py`、`python quality/secrets_check.py` の順に実行する。実行しなければ、依存部品と切戻しなどの条件は「未確認」になる。依存部品の検査は `api.osv.dev` と PyPI への接続が要り、接続できないときは「確認できない」になる。
+
+lock の作り直しは `uv pip compile --universal --generate-hashes --python-version 3.13 requirements.txt -o requirements.lock`（`requirements-dev.txt` も同じ）。
+タグ `aidd-assurance-v*` を push すると、全試験の後に zip・SHA256SUMS・SBOM が workflow の成果物に作られる。依存部品に許可するライセンスは `tools/supply.py` の `ALLOWED` にある（MIT、Apache-2.0、BSD、ISC、PSF、MPL-2.0 など。MPL-2.0 は certifi と pathspec のために許可している）。
 
 必須試験は `quality/plan.json` にあり、試験の関数名に試験IDを入れている（`tests/test_required.py`）。

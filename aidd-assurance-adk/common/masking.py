@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections.abc import Callable, Iterable, Mapping
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -27,7 +28,7 @@ _RESERVED = (
     "critical", "high", "medium", "low", "schema", "status", "findings", "brief", "severity", "title", "target", "evidence",
     "action", "owner", "question", "refs", "headline", "decisions", "unknowns", "options", "recommend", "decider",
     "projectid", "generatedby", "generatedat", "usage", "models", "report", "warnings", "excluded", "failures", "format", "state",
-    "aidd-findings/1", "aidd-findings/2",
+    "aidd-findings/1", "aidd-findings/2", "ok", "ng", "unknown", "na", "done", "partial", "aborted", "no-ai", "failed",
 )
 _HALF_MARKS = "\u3099\u309a\uff9e\uff9f"
 
@@ -42,6 +43,13 @@ class Term(str):
     __slots__ = ()
 
 
+@lru_cache(maxsize=20_000)
+def _fold(cluster: str) -> str:
+    """1文字（濁点などを含む）の比べるための形。空白と見えない文字は空になる。"""
+    folded = unicodedata.normalize("NFKC", unicodedata.normalize("NFKC", cluster).casefold())
+    return "".join(c for c in folded if not c.isspace() and unicodedata.category(c) not in ("Cf", "Cc"))
+
+
 def _normalize(text: str) -> tuple[str, list[int], list[int]]:
     """比べるための形と、その各文字の元の位置（始め、終わり）。空白と見えない文字は除く。"""
     out: list[str] = []
@@ -52,10 +60,7 @@ def _normalize(text: str) -> tuple[str, list[int], list[int]]:
         j = i + 1
         while j < len(text) and (text[j] in _HALF_MARKS or unicodedata.combining(text[j])):
             j += 1
-        folded = unicodedata.normalize("NFKC", unicodedata.normalize("NFKC", text[i:j]).casefold())
-        for c in folded:
-            if c.isspace() or unicodedata.category(c) in ("Cf", "Cc"):
-                continue
+        for c in _fold(text[i:j]):
             out.append(c)
             starts.append(i)
             ends.append(j)
@@ -69,9 +74,17 @@ def normalize(text: str) -> str:
 
 def mask(text: str, terms: Iterable[str], label: str = MASK) -> str:
     """text の中の伏せる語を置き換える。全角半角、大文字小文字、空白の違いは同じ語とみなす。"""
-    wanted = [n for n in {normalize(t) for t in terms} if n]
-    if not wanted or not text:
-        return text
+    wanted = _wanted(tuple(terms))
+    return _mask(text, wanted, label) if wanted and text else text
+
+
+@lru_cache(maxsize=64)
+def _wanted(terms: tuple[str, ...]) -> tuple[str, ...]:
+    return tuple(sorted({normalize(t) for t in terms} - {""}))
+
+
+@lru_cache(maxsize=8_192)
+def _mask(text: str, wanted: tuple[str, ...], label: str) -> str:
     plain, starts, ends = _normalize(text)
     spans: list[tuple[int, int]] = []
     for term in wanted:

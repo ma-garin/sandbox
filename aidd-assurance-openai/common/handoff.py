@@ -6,7 +6,8 @@ import hashlib
 import json
 import math
 import re
-from collections.abc import Mapping
+import tempfile
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -85,6 +86,16 @@ def open_input(path: Path) -> Opened:
     if handoff and not isinstance(project, dict):
         raise ValueError(f"受渡しファイルに案件データがありません: {path}")
     return Opened(project, input_hash(project) if isinstance(project, dict) else "", handoff)
+
+
+def load_with[T](opened: Opened, path: Path, load: Callable[[Path], T]) -> T:
+    """場所を受け取る読込み処理（load_project）に、受渡しファイルの中の案件データを渡す。"""
+    if not opened.handoff:
+        return load(path)
+    with tempfile.TemporaryDirectory() as folder:
+        inner = Path(folder) / "project.json"
+        inner.write_text(json.dumps(opened.data, ensure_ascii=False), encoding="utf-8", errors="surrogatepass")
+        return load(inner)
 
 
 def safe_name(value: Any, empty: str) -> str:

@@ -10,7 +10,7 @@
  "cases": [
   {
    "project": "PJ-LIB",
-   "sameJudgement": true,
+   "differs": [],
    "current": {
     "verdict": "出荷保留の勧告",
     "conditions": 11,
@@ -63,7 +63,7 @@
   },
   {
    "project": "PJ-LIB2",
-   "sameJudgement": true,
+   "differs": [],
    "current": {
     "verdict": "出荷可の勧告",
     "conditions": 11,
@@ -116,7 +116,7 @@
   },
   {
    "project": "PJ-INV",
-   "sameJudgement": true,
+   "differs": [],
    "current": {
     "verdict": "出荷保留の勧告",
     "conditions": 11,

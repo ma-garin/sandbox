@@ -58,7 +58,8 @@ async function look({ page, go }) {
   for (const b of await page.locator('main [data-act="rep"]').all()) {
     const name = (await b.innerText()).trim();
     await b.click();
-    reports[name] = await page.locator('.paper').innerText();
+    // 作成日時は開いた時刻なので、比べる前に除く
+    reports[name] = (await page.locator('.paper').innerText()).replace(/作成日時\s[^\n]*/, '作成日時');
   }
   return { verdict: verdict.replace(/^[✓✕!?–]\s*/, ''), conditions, findings, reports };
 }
@@ -86,6 +87,12 @@ const usable = (s, name) => [
   ...(Object.keys(s.reports).length ? [] : ['報告書が出ない']),
   ...Object.entries(s.reports).filter(([, t]) => !t.includes(name) || /undefined|NaN|\[object/.test(t)).map(([k]) => `報告書「${k}」が壊れている`),
 ];
+
+/** 前の版で表示が変わった所。判定の規則や報告書の書き方の違いなので、不合格にはせず記録に残す */
+const changed = (a, b) => (a && b ? [
+  ...['verdict', 'conditions', 'findings'].filter((k) => !isDeepStrictEqual(a[k], b[k])).map((k) => ({ verdict: '勧告', conditions: '出荷条件', findings: '所見の件数' })[k]),
+  ...Object.keys({ ...a.reports, ...b.reports }).filter((k) => a.reports[k] !== b.reports[k]).map((k) => `報告書「${k}」`),
+] : ['比べられない']);
 
 const catalog = JSON.parse(readFileSync(join(root, 'data/catalog.json'), 'utf8'));
 const cases = [];
@@ -119,7 +126,7 @@ try {
       if (!isDeepStrictEqual(JSON.parse(again.file), JSON.parse(made.file))) problems.push('戻した後の案件データが、切り戻す前と違う');
     }
     const brief = (x) => x && { verdict: x.seen.verdict, conditions: x.seen.conditions.length, findings: x.seen.findings.map((t) => t.replace(/\s+/g, ' ')), reports: Object.keys(x.seen.reports) };
-    cases.push({ project: project.id, sameJudgement: isDeepStrictEqual(back?.seen, made?.seen), current: brief(made), previous: brief(back), returned: brief(again), problems });
+    cases.push({ project: project.id, differs: changed(made?.seen, back?.seen), current: brief(made), previous: brief(back), returned: brief(again), problems });
   }
 } finally {
   await browser.close();
@@ -130,5 +137,5 @@ const passed = cases.length > 0 && cases.every((c) => !c.problems.length && c.re
 const how = 'いまの版の画面で編集して書き出した案件ファイルを、前の版の画面で読んで編集し、書き出したものをいまの版の画面で読み直した';
 writeFileSync(join(root, 'quality/rollback.json'), `${JSON.stringify({ version, previous: { commit: revision, version: digest(oldHtml) }, at: new Date().toISOString().slice(0, 10), passed, how, cases }, null, 1)}\n`);
 console.log(`対象版 ${version}、前の版 ${digest(oldHtml)}（${revision}）: ${passed ? '合格' : '不合格'}`);
-for (const c of cases) console.log(`  ${c.project} 前の版の勧告 ${c.previous?.verdict}、同じ判定 ${c.sameJudgement} ${c.problems.join('／')}`);
+for (const c of cases) console.log(`  ${c.project} 前の版の勧告 ${c.previous?.verdict}、表示の違い ${c.differs.join('、') || 'なし'} ${c.problems.join('／')}`);
 process.exit(passed ? 0 : 1);

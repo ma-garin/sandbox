@@ -64,7 +64,7 @@ def run(tree: Path, tests: list[dict[str, str]]) -> list[tuple[str, str, bool, s
         failure = c.find("failure")
         broken = failure if failure is not None else c.find("error")
         # 長い英数字は、試験用の鍵の形をした文字や一時フォルダの名前なので残さない
-        text = "合格した" if broken is None else re.sub(r"[A-Za-z0-9_.-]{16,}|/tmp/\\S+", "…", " ".join(broken.get("message", "").split()))[:200]
+        text = "合格した" if broken is None else re.sub(r"[A-Za-z0-9_.-]{16,}|/tmp/\S+", "…", " ".join(broken.get("message", "").split()))[:200]
         missed = failure is not None and text.startswith(("AssertionError", "assert "))
         rows.append((c.get("classname", "").rsplit(".", 1)[-1] + ".py", c.get("name", ""), missed, text))
     return rows

@@ -2233,7 +2233,7 @@
    "confirmed": {
     "by": "実行",
     "against": "5a49680",
-    "failure": "The input was expected to not match the regular expression /消すはず/. Input: '{\"aiddAssurance:state\":\"{\\\\\"v\\\\\":2,\\\\\"current\\\\\":\\\\\"PJ-LIB\\\\\",\\\\\"cases\\\\\":[],\\\\\"rev\\\\\":1798512499840,\\\\\"projects\\\\\":[{\\\\\"sche"
+    "failure": "The input was expected to not match the regular expression /消すはず/. Input: '{\"aiddAssurance:state\":\"{\\\\\"v\\\\\":2,\\\\\"current\\\\\":\\\\\"PJ-LIB\\\\\",\\\\\"cases\\\\\":[],\\\\\"rev\\\\\":1798516573097,\\\\\"projects\\\\\":[{\\\\\"sche"
    }
   },
   "DEF-267": {
@@ -2304,12 +2304,17 @@
     }
    ],
    "basis": "画面に出る前に保存が済む場面を作り、その後の変更が、開き直した画面に残ることを確かめる",
-   "fixedIn": "62120bf"
+   "fixedIn": "62120bf",
+   "confirmed": {
+    "by": "実行",
+    "against": "b79a2eb",
+    "failure": "Expected values to be strictly equal: '裏へ' !== '最後の変更'"
+   }
   }
  },
  "summary": {
-  "対象": 149,
-  "実行して確かめた": 149,
+  "対象": 150,
+  "実行して確かめた": 150,
   "未確認": 0
  }
 }

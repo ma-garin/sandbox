@@ -9,7 +9,7 @@
   "dueDate": "2026-12-28",
   "impact": "中",
   "operation": "L1",
-  "candidateVersion": "a169caeb9bf7"
+  "candidateVersion": "cb3edd92e579"
  },
  "requirements": [
   {
@@ -6276,13 +6276,42 @@
    "severity": "Low",
    "status": "closed",
    "changeId": "CHG-G24"
+  },
+  {
+   "id": "DEF-282",
+   "title": "Firefox と WebKit で、2万行の案件の反映が0.3秒を超える（1か所の編集で画面全体を作り直す）",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-G24"
+  },
+  {
+   "id": "DEF-283",
+   "title": "大きい案件で、保存する内容がないまま保存処理が走ると、以後の保存が止まり、変更が失われる",
+   "severity": "Critical",
+   "status": "closed",
+   "changeId": "CHG-G24",
+   "testId": "RT-DEF-283"
+  },
+  {
+   "id": "DEF-284",
+   "title": "報告書の「表紙を付ける」が、続けて保存すると外れる",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-G24"
+  },
+  {
+   "id": "DEF-285",
+   "title": "前の欄の反映より先に次の欄へ入力すると、その入力が消える",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-G24"
   }
  ],
  "gates": {
   "G2-6": {
    "state": "ok",
-   "note": "quality/supply.json（2026-12-29）と quality/secrets.json（2026-12-29、260ファイル）",
-   "version": "a169caeb9bf7"
+   "note": "quality/supply.json（2026-12-29）と quality/secrets.json（2026-12-29、261ファイル）",
+   "version": "cb3edd92e579"
   }
  },
  "release": {
@@ -6301,17 +6330,17 @@
     "due": ""
    }
   ],
-  "testedHash": "a169caeb9bf7",
-  "deliverHash": "a169caeb9bf7",
-  "hashVersion": "a169caeb9bf7",
+  "testedHash": "cb3edd92e579",
+  "deliverHash": "cb3edd92e579",
+  "hashVersion": "cb3edd92e579",
   "rollbackTested": true,
-  "rollbackVersion": "a169caeb9bf7"
+  "rollbackVersion": "cb3edd92e579"
  },
  "testResults": [
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG01",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6319,9 +6348,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG02",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6329,9 +6358,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG03",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6339,9 +6368,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG04",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6349,9 +6378,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG05",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6359,9 +6388,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG06",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6369,9 +6398,9 @@
    "checks": 2
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG07",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6379,9 +6408,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG08",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6389,9 +6418,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG09",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6399,9 +6428,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG10",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6409,9 +6438,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG11",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6419,9 +6448,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG12",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6429,9 +6458,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG13",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6439,9 +6468,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG14",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6449,9 +6478,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG15",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6459,9 +6488,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG16",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6469,9 +6498,9 @@
    "checks": 2
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG17",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6479,9 +6508,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG18",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6489,9 +6518,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG19",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6499,9 +6528,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG20",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6509,9 +6538,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG21",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6519,9 +6548,9 @@
    "checks": 9
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG22",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6529,9 +6558,9 @@
    "checks": 6
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG23",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6539,9 +6568,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG24",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6549,9 +6578,9 @@
    "checks": 2
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG25",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6559,9 +6588,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG26",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6569,9 +6598,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG27",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6579,9 +6608,9 @@
    "checks": 4
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG28",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6589,9 +6618,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG29",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6599,9 +6628,9 @@
    "checks": 33
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG30",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6609,9 +6638,9 @@
    "checks": 14
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG31",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6619,9 +6648,9 @@
    "checks": 7
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG32",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6629,9 +6658,9 @@
    "checks": 4
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG33",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6639,9 +6668,9 @@
    "checks": 7
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG34",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6649,9 +6678,9 @@
    "checks": 4
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG35",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6659,9 +6688,9 @@
    "checks": 2
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG36",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6669,9 +6698,9 @@
    "checks": 9
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG37",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6679,9 +6708,9 @@
    "checks": 5
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG38",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6689,9 +6718,9 @@
    "checks": 2
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG39",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6699,9 +6728,9 @@
    "checks": 4
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG40",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6709,9 +6738,9 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG41",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6719,9 +6748,9 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG42",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6729,9 +6758,9 @@
    "checks": 5
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG43",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6739,9 +6768,9 @@
    "checks": 10
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG44",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6749,9 +6778,9 @@
    "checks": 4
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG45",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6759,9 +6788,9 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG46",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6769,9 +6798,9 @@
    "checks": 7
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG47",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6779,9 +6808,9 @@
    "checks": 2
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG48",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6789,9 +6818,9 @@
    "checks": 4
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG49",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6799,9 +6828,9 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG50",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6809,9 +6838,9 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG51",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6819,9 +6848,9 @@
    "checks": 6
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG52",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6829,9 +6858,9 @@
    "checks": 4
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG53",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6839,9 +6868,9 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG54",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6849,9 +6878,9 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG55",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6859,9 +6888,9 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG56",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6869,9 +6898,9 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG57",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6879,9 +6908,9 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG58",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6889,9 +6918,9 @@
    "checks": 6
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG59",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6899,9 +6928,9 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG60",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6909,9 +6938,9 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG61",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6919,9 +6948,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG62",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6929,9 +6958,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG63",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6939,9 +6968,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG64",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6949,9 +6978,9 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG65",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6959,9 +6988,9 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG66",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6969,9 +6998,9 @@
    "checks": 5
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG67",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6979,9 +7008,9 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG68",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6989,9 +7018,9 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG69",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -6999,9 +7028,9 @@
    "checks": 8
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG70",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -7009,9 +7038,9 @@
    "checks": 2
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG71",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -7019,9 +7048,9 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG72",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -7029,9 +7058,9 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG73",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -7039,9 +7068,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG74",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -7049,9 +7078,9 @@
    "checks": 3
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG75",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -7059,9 +7088,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG76",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -7069,9 +7098,9 @@
    "checks": 4
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG77",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -7079,9 +7108,9 @@
    "checks": 16
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG78",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -7089,9 +7118,9 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG79",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -7099,9 +7128,9 @@
    "checks": 21
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG80",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -7109,9 +7138,9 @@
    "checks": 9
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG81",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -7119,9 +7148,9 @@
    "checks": 4
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG82",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -7129,9 +7158,9 @@
    "checks": 12
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG83",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -7139,9 +7168,9 @@
    "checks": 12
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG84",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -7149,9 +7178,9 @@
    "checks": 14
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG85",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -7159,9 +7188,9 @@
    "checks": 9
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG86",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -7169,9 +7198,9 @@
    "checks": 17
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG87",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -7179,9 +7208,9 @@
    "checks": 2
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
    "testId": "TG88",
-   "version": "a169caeb9bf7",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "status": "pass",
    "at": "2026-12-29",
@@ -7189,8 +7218,8 @@
    "checks": 2
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7199,8 +7228,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7209,8 +7238,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7219,8 +7248,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7229,8 +7258,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7239,8 +7268,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7249,8 +7278,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7259,8 +7288,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7269,8 +7298,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7279,8 +7308,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7289,8 +7318,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7299,8 +7328,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7309,8 +7338,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7319,8 +7348,8 @@
    "checks": 2
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7329,8 +7358,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7339,8 +7368,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7349,8 +7378,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7359,8 +7388,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7369,8 +7398,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7379,8 +7408,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7389,8 +7418,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7399,8 +7428,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7409,8 +7438,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7419,8 +7448,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7429,8 +7458,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7439,8 +7468,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7449,8 +7478,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7459,8 +7488,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7469,8 +7498,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7479,8 +7508,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7489,8 +7518,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7499,8 +7528,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7509,8 +7538,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7519,8 +7548,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7529,8 +7558,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7539,8 +7568,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7549,8 +7578,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7559,8 +7588,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7569,8 +7598,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7579,8 +7608,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7589,8 +7618,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7599,8 +7628,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7609,8 +7638,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7619,8 +7648,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7629,8 +7658,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7639,8 +7668,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7649,8 +7678,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7659,8 +7688,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7669,8 +7698,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7679,8 +7708,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7689,8 +7718,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7699,8 +7728,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7709,8 +7738,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7719,8 +7748,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7729,8 +7758,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7739,8 +7768,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7749,8 +7778,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7759,8 +7788,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7769,8 +7798,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7779,8 +7808,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7789,8 +7818,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7799,8 +7828,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7809,8 +7838,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7819,8 +7848,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7829,8 +7858,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7839,8 +7868,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7849,8 +7878,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7859,8 +7888,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7869,8 +7898,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7879,8 +7908,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7889,8 +7918,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7899,8 +7928,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7909,8 +7938,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7919,8 +7948,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7929,8 +7958,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7939,8 +7968,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7949,8 +7978,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7959,8 +7988,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7969,8 +7998,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7979,8 +8008,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7989,8 +8018,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -7999,8 +8028,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8009,8 +8038,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8019,8 +8048,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8029,8 +8058,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8039,8 +8068,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8049,8 +8078,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8059,8 +8088,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8069,8 +8098,8 @@
    "checks": 2
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8079,8 +8108,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8089,8 +8118,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8099,8 +8128,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8109,8 +8138,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8119,8 +8148,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8129,8 +8158,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8139,8 +8168,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8149,8 +8178,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8159,8 +8188,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8169,8 +8198,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8179,8 +8208,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8189,8 +8218,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8199,8 +8228,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8209,8 +8238,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8219,8 +8248,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8229,8 +8258,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8239,8 +8268,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8249,8 +8278,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8259,8 +8288,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8269,8 +8298,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8279,8 +8308,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8289,8 +8318,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8299,8 +8328,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8309,8 +8338,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8319,8 +8348,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8329,8 +8358,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8339,8 +8368,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8349,8 +8378,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8359,8 +8388,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8369,8 +8398,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8379,8 +8408,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8389,8 +8418,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8399,8 +8428,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8409,8 +8438,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8419,8 +8448,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8429,8 +8458,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8439,8 +8468,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8449,8 +8478,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8459,8 +8488,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8469,8 +8498,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8479,8 +8508,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8489,8 +8518,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8499,8 +8528,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8509,8 +8538,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8519,8 +8548,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8529,8 +8558,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8539,8 +8568,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8549,8 +8578,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8559,8 +8588,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8569,8 +8598,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8579,8 +8608,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8589,8 +8618,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8599,8 +8628,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8609,8 +8638,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8619,8 +8648,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8629,8 +8658,8 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
@@ -8639,27 +8668,37 @@
    "checks": 1
   },
   {
-   "runId": "RUN-20261229-a169caeb9bf7",
-   "version": "a169caeb9bf7",
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
    "testId": "RT-DEF-270",
    "status": "pass",
    "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cb3edd92e579",
+   "version": "cb3edd92e579",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-283",
+   "status": "pass",
+   "checks": 1
   }
  ],
  "sourceFindings": [],
  "mutation": {
-  "planned": 576,
+  "planned": 586,
   "buildFail": 0,
   "equivalent": 2,
-  "detected": 574,
+  "detected": 584,
   "survived": 0,
   "undetermined": 0,
   "threshold": 80,
   "criticalSurvived": [],
   "survivors": [],
-  "engineSha256": "d11c1f52bd4172d8790d50db28dece09a6a74e2e5a62382995c0cfe2309213a9"
+  "engineSha256": "b2becb2f3713aa34f08885a7d4f59c0937df9942f7f96855d67565ede887ad3c"
  }
 }

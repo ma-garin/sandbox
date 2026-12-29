@@ -27,7 +27,7 @@ const withMaps = (d) => {
     ...d,
     tables: d.tables.map((t) => {
       const p = PM.findPreset(list, t.rows, t.part);
-      if (!p) return t;
+      if (!p || t.split === 'rows') return t; // 補った見出しでは、取込み先を決めない
       const { choices } = IO.guessColumns(t.rows, p.headerRow, p.target);
       return {
         ...t,

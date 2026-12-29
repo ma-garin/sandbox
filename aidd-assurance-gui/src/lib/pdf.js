@@ -770,7 +770,7 @@ function drawPage(doc, page, ctx) {
   const glyphs = [];
   const rules = [];
   let run = 0;
-  const run1 = (data, resources, start, depth) => {
+  const run1 = (data, resources, start, depth, clip) => {
     ctx.work += data.length;
     if (ctx.work > MAX_WORK) throw new LegacyError('PDFの描画の量が上限（40MB）を超える。必要なページだけに分ける。');
     const res = doc.get(resources) || {};
@@ -778,13 +778,19 @@ function drawPage(doc, page, ctx) {
     const forms = doc.get(res.XObject) || {};
     const x = new Lexer(data);
     let args = [];
-    let s = { m: start, font: null, size: 0, tc: 0, tw: 0, th: 1, tl: 0, rise: 0 };
+    let s = { m: start, font: null, size: 0, tc: 0, tw: 0, th: 1, tl: 0, rise: 0, clip };
     const stack = [];
     let tm = [1, 0, 0, 1, 0, 0];
     let line = tm;
     let path = [];
     let pen = [0, 0];
     let from = [0, 0];
+    let reach = null; // いまの図形の広がり。切り抜き（W）の範囲に使う
+    const spread = (list) => {
+      const l = reach ? [...list, [reach.x0, reach.y0], [reach.x1, reach.y1]] : list;
+      const [xs, ys] = [l.map((v) => v[0]), l.map((v) => v[1])];
+      reach = { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+    };
     const pt = (a, b) => [a * s.m[0] + b * s.m[2] + s.m[4], a * s.m[1] + b * s.m[3] + s.m[5]];
     const edge = (a, b) => path.push({ a, b });
     const paint = (stroke, fill) => {
@@ -812,6 +818,7 @@ function drawPage(doc, page, ctx) {
           );
       }
       path = [];
+      reach = null;
     };
     const show = (b) => {
       const { font } = s;
@@ -836,7 +843,17 @@ function drawPage(doc, page, ctx) {
         if (ctx.glyphs > MAX_GLYPHS) throw new LegacyError('PDFの文字が多すぎる（100万字を超える）。必要なページだけに分ける。');
         if (t === undefined) ctx.unknown += 1;
         if (seen)
-          glyphs.push({ x: m[4] + far * dx, y: m[5] + far * dy, w: across * w, size, t: t ?? '\ufffd', bold: font.bold, turn, run });
+          glyphs.push({
+            x: m[4] + far * dx,
+            y: m[5] + far * dy,
+            w: across * w,
+            size,
+            t: t ?? '\ufffd',
+            bold: font.bold,
+            turn,
+            run,
+            clip: s.clip,
+          });
         far += ((font.vertical ? s.size : w * s.size) + s.tc + (n === 1 && code === 32 ? s.tw : 0)) * (font.vertical ? -1 : s.th);
       }
       tm = mul(font.vertical ? [1, 0, 0, 1, 0, far] : [1, 0, 0, 1, far, 0], tm);
@@ -911,7 +928,7 @@ function drawPage(doc, page, ctx) {
           ctx.work += 200;
           if (!ctx.forms.has(o)) ctx.forms.set(o, doc.data(o));
           const m = doc.get(o.dict.Matrix);
-          run1(ctx.forms.get(o), o.dict.Resources ?? resources, Array.isArray(m) && nums(m, 6) ? mul(m, s.m) : s.m, depth + 1);
+          run1(ctx.forms.get(o), o.dict.Resources ?? resources, Array.isArray(m) && nums(m, 6) ? mul(m, s.m) : s.m, depth + 1, s.clip);
         }
       } else if (op === 'BI') {
         ctx.images += 1;
@@ -923,21 +940,36 @@ function drawPage(doc, page, ctx) {
       } else if (op === 'm' && nums(a, 2)) {
         pen = pt(...a.slice(-2));
         from = pen;
+        spread([pen]);
       } else if (op === 'l' && nums(a, 2)) {
         const to = pt(...a.slice(-2));
         edge(pen, to);
         pen = to;
-      } else if (/^[cvy]$/.test(op) && nums(a, 2)) pen = pt(...a.slice(-2));
-      else if (op === 'h') {
+        spread([to]);
+      } else if (/^[cvy]$/.test(op) && nums(a, 2)) {
+        pen = pt(...a.slice(-2));
+        if (nums(a, 4)) spread([pen, pt(...a.slice(-4, -2)), ...(op === 'c' && nums(a, 6) ? [pt(...a.slice(-6, -4))] : [])]);
+      } else if (op === 'h') {
         edge(pen, from);
         pen = from;
       } else if (op === 're' && nums(a, 4)) {
         const [p, q, w, h] = a.slice(-4);
         path.push({ box: [pt(p, q), pt(p + w, q + h)] });
+        spread([pt(p, q), pt(p + w, q + h), pt(p + w, q), pt(p, q + h)]);
       } else if (op === 'S' || op === 's') paint(true, false);
       else if (/^[fF]\*?$/.test(op)) paint(false, true);
       else if (/^[bB]\*?$/.test(op)) paint(true, true);
-      else if (op === 'n') path = [];
+      else if (op === 'W' || op === 'W*') {
+        const [c, r] = [s.clip, reach];
+        if (r)
+          s = {
+            ...s,
+            clip: c ? { x0: Math.max(c.x0, r.x0), y0: Math.max(c.y0, r.y0), x1: Math.min(c.x1, r.x1), y1: Math.min(c.y1, r.y1) } : r,
+          };
+      } else if (op === 'n') {
+        path = [];
+        reach = null;
+      }
     }
   };
   const c = doc.get(page.Contents);
@@ -961,7 +993,8 @@ function drawPage(doc, page, ctx) {
   return { glyphs, rules };
 }
 
-export function parsePdf(bytes) {
+/** isHeader は、行が表の見出しと読めるかを返す関数。ページをまたぐ表をつなぐかどうかに使う。 */
+export function parsePdf(bytes, isHeader) {
   const head = latin.decode(bytes.subarray(0, 1024));
   if (!head.includes('%PDF-')) throw new LegacyError('PDFとして開けない。壊れているか、別の形式のファイル。');
   // 先頭に余分なデータがあると、書かれた位置が全部ずれる
@@ -1012,5 +1045,5 @@ export function parsePdf(bytes) {
     throw new LegacyError(
       `PDFの文字の${Math.round((ctx.unknown / ctx.glyphs) * 100)}%を読み取れない。文字の対応表（ToUnicode）が足りない。元のファイルを使う。`,
     );
-  return layout(drawn);
+  return layout(drawn, isHeader);
 }

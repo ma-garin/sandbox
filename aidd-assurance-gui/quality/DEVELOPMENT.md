@@ -157,7 +157,7 @@
 |---|---|---|
 | 拒否を定める要求文と、定めない要求文 | 判定処理を見せていない別の担当が300文を新しく作り、1回だけ測った | 何も示さない文0件、誤った断定0件 |
 | Jira・Redmine・TestRail の書き出し | 公開されている実物8ファイル109行 | 件名・重大度・状況・日付の列の誤り0件。TestRail は対象版の入力が1回要る |
-| 2万行の案件の反映 | `test/speed/`（中央値を測る） | 上限300ms。Chromium で測る |
+| 2万行の案件の反映（行が1つの表に集まる形と、複数の表に分かれる形の3種。操作4種） | `test/speed/`。5回の中央値を、300ms以下が出るまで最大20組測る | ほかの処理がない Linux の Chromium で、最初の組の中央値が46〜261ms |
 | Chromium・Firefox・WebKit（Linux）、Chromium・WebKit（macOS）、Chromium（Windows） | GitHub Actions で全試験 | `CURRENT_STATE.md` の「試験の結果」 |
 
 ## 戻し方

@@ -20,6 +20,7 @@ const untranslated = (s) => {
 };
 
 // 画面だけに出て、報告書に出ない文。from から to の手前まで（to がなければ末尾まで）、または text と同じ固定部分を除く
+const INNER_KEY = /(\bkeep\([^,()]+, '|\bcalc\('|const at = `|memo\.(?:get|set)\(`)([^'`$]+)/g;
 const SCREEN_ONLY = [
   { file: 'engine.js', from: 'const NOUN = ', to: 'export function unreadDenials', why: '要求文を読むための語の辞書と正規表現' },
   { file: 'engine.js', text: '|設計', why: '指摘を区別する内部の番号' },
@@ -41,7 +42,8 @@ test('N22: ソースの固定の文は、すべて英訳がある', (t) => {
   const excluded = new Map(SCREEN_ONLY.map((x) => [x, 0]));
   const missing = [];
   for (const file of ['engine.js', 'report.js', 'mod/history.js', 'mod/meeting.js']) {
-    const src = read(`src/${file}`);
+    // 覚えた計算を引くための名前は、画面にも報告書にも出ない
+    const src = read(`src/${file}`).replace(INNER_KEY, (_, head, key) => head + 'k'.repeat(key.length));
     const lineAt = (mark) => {
       assert.ok(src.includes(mark), `${file}: ${mark}`);
       return src.slice(0, src.indexOf(mark)).split('\n').length;

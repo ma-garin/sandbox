@@ -141,4 +141,4 @@ def test_n12_a_missing_item_never_shows_as_undefined(path: tuple[Any, ...]) -> N
                                  "aiRuns", "risks", "issues", "people", "wbs", "controlTests", "exemptions"])
 def test_n12_a_row_without_a_value_is_read_as_a_blank_row(key: str) -> None:
     shown = json.dumps(run(**{key: [None]})["findings"], ensure_ascii=False)
-    assert "undefined" not in shown and "None" not in shown
+    assert [w for w in ("undefined", "None") if w in shown] == []

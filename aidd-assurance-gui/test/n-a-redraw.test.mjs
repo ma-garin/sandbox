@@ -52,3 +52,14 @@ test('N43: 変わらない部品は入れ替えず、確定していない入力
   });
   assert.deepEqual(r, { replaced: true, client: '新しい顧客', kept: true, scroll: true, back: true });
 }));
+
+test('N43: 1つ目の欄の反映より先に次の欄へ入力しても、その入力が消えず、確定できる', () => withPage(async ({ page }) => {
+  await go(page, 'data');
+  const r = await page.evaluate(async () => {
+    const at = (p) => document.querySelector(`[data-path="${p}"]`); const wait = () => new Promise((ok) => { setTimeout(ok, 100); }); const say = (e, t) => e.dispatchEvent(new Event(t, { bubbles: true }));
+    const [client, next] = [at('project.client'), at('project.phase') || at('project.name')]; client.value = '新しい顧客'; say(client, 'input'); say(client, 'change');
+    next.focus(); next.value = '続けて入力'; say(next, 'input'); await wait(); const kept = next.isConnected && next.value === '続けて入力' && document.activeElement === next;
+    say(next, 'change'); await wait(); return { kept, client: at('project.client').value, saved: at(next.dataset.path).value };
+  });
+  assert.deepEqual(r, { kept: true, client: '新しい顧客', saved: '続けて入力' });
+}));

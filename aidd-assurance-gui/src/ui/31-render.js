@@ -26,13 +26,17 @@ const UNIT = 'select,label,.paper'; // 中を分けずに、まとめて入れ�
 const bare = (e) => [...e.childNodes].every((n) => n.nodeType === 1 || (n.nodeType === 3 && !n.nodeValue.trim()));
 const partsOf = (e) => [...e.children].filter((c) => !c.classList.contains('termhelp'));
 const copyOf = (e) => document.importNode(e, true);
-// 変わっていない部品も、作り直したときと同じく、確定していない入力と開閉を描いた内容に戻す
+// 変わっていない部品も、作り直したときと同じく、確定していない入力と開閉を描いた内容に戻す。いま入力している欄だけは、消さずに残す
 const FIELDS = 'input,textarea,select,details';
+let typed = null;
+root.addEventListener('input', (e) => (typed = e.target), true);
+root.addEventListener('change', () => (typed = null), true);
 const settle = (live, next) => {
   const pairs = [live, ...live.querySelectorAll(FIELDS)].filter((e) => e.matches(FIELDS));
   const to = [next, ...next.querySelectorAll(FIELDS)].filter((e) => e.matches(FIELDS));
   pairs.forEach((e, i) => {
     const n = to[i];
+    if (e === typed && e === document.activeElement) return;
     if (e.tagName === 'DETAILS') {
       if (e.open !== n.open) e.open = n.open;
     } else if (e.tagName === 'SELECT') {

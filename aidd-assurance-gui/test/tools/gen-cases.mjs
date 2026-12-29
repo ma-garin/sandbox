@@ -99,8 +99,11 @@ const singles = [];
 const seen = new Set();
 bases.forEach((base, b) => {
   for (const path of paths[b]) {
-    if (b >= samples.length && !isAdded(path)) continue; // 元からある項目は標本のほうで変えている
-    const shape = `${b}/${path.map((k) => (typeof k === 'number' ? '*' : k)).join('.')}`;
+    // 足した項目は、足した案件をまとめて1回だけ変える。空の一覧への申告は、一覧が空の案件で変える
+    const extra = b >= samples.length;
+    if (extra && !isAdded(path)) continue;
+    if (path[0] === 'declarations' && b !== bases.length - 1) continue;
+    const shape = `${extra ? '+' : b}/${path.map((k) => (typeof k === 'number' ? '*' : k)).join('.')}`;
     if (seen.has(shape)) continue;
     seen.add(shape);
     for (const to of variants(at(base, path), keyOf(path))) singles.push([`one:${b}:${path.join('.')}:${singles.length}`, b, path, to]);

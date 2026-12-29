@@ -72,11 +72,13 @@ test('N42: 大きいデータの書込みが終わる前に閉じようとする
   assert.equal(blocked, true); await settled(page); await reload(page); assert.equal(await page.locator('[data-path="project.client"]').inputValue(), '書込み中');
 }));
 
+const sameButLog = ({ history, ...got }, want) => { assert.deepEqual(history.log.map((e) => [e.op, e.path]), [['追加', ['案件']]]); assert.deepEqual(got, want); };
 test('N43: 50案件×2,000行を保存でき、再読込み後も一括の控えで全件一致する', { timeout: 600000 }, () => withPage(async (app) => {
   const { page } = app; page.setDefaultTimeout(180000); const list = Array.from({ length: 50 }, (_, k) => big(k, 2000)); assert.ok(JSON.stringify(list).length > 14e6);
   await take(app, list); await settled(page); assert.equal(await page.locator('main .error').count(), 0); await reload(page);
   const s = (await backup(app)).json.body.state; assert.equal(s.projects.length, 53);
-  for (const p of list) assert.deepEqual(s.projects.find((x) => x.project.id === p.project.id), p);
+  // 取り込んだことは変更履歴に1件残る。それ以外は1字も変わらない
+  for (const p of list) sameButLog(s.projects.find((x) => x.project.id === p.project.id), p);
   await setClient(page, '大量の中の1件'); await settled(page); await reload(page); assert.equal((await backup(app)).json.body.state.projects.filter((p) => p.project.client === '大量の中の1件').length, 1);
 }));
 
@@ -142,7 +144,7 @@ test('N44: 旧い保存形式の大きいデータも移し、読めない案件
 }));
 
 test('N44: 案件の取込みファイル aidd-assurance/1 を引き続き読める', () => withPage(async (app) => {
-  const p = { ...big(1, 13), schema: 'aidd-assurance/1' }; await take(app, p); assert.deepEqual((await backup(app)).json.body.state.projects.at(-1), p);
+  const p = { ...big(1, 13), schema: 'aidd-assurance/1' }; await take(app, p); sameButLog((await backup(app)).json.body.state.projects.at(-1), p);
 }));
 
 test('N44: 画面と報告書（表示・Markdown）に、版と配布物の識別値が出る', () => withPage(async ({ page, go }) => {

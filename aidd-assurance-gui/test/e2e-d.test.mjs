@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { open, closeBrowser } from './browser.mjs';
+import { open, closeBrowser, allowClipboard, readClipboard, printedBytes } from './browser.mjs';
 
 after(closeBrowser);
 const withPage = async (fn, opts) => { const app = await open(opts); app.page.setDefaultTimeout(8000); try { await fn(app); assert.deepEqual(app.errors, [], '画面の例外がない'); assert.deepEqual(app.network, [], '外部への通信がない'); } finally { await app.close(); } };
@@ -42,8 +42,9 @@ test('保存容量が足りないと警告が出て、画面の入力は残り�
 }));
 
 test('報告書のコピーは、許可されればそのまま写し、拒否されれば選択できる欄を開く', () => withPage(async ({ page, context, go }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']); await go('report'); await page.getByRole('button', { name: 'コピー' }).click();
-  await page.locator('.toast', { hasText: 'コピーした' }).waitFor(); const copied = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n'); // Windows のクリップボードは改行を CRLF に変える assert.match(copied, /^# PMO診断報告書/);
+  await allowClipboard(context); await go('report'); await page.getByRole('button', { name: 'コピー' }).click();
+  await page.locator('.toast', { hasText: 'コピーした' }).waitFor(); const copied = (await readClipboard(page)).replace(/\r\n/g, '\n'); // Windows のクリップボードは改行を CRLF に変える
+  assert.match(copied, /^# PMO診断報告書/);
   await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('denied')); }); await page.getByRole('button', { name: 'コピー' }).click();
   await page.locator('#dialog textarea').waitFor(); assert.equal(await page.locator('#dialog textarea').inputValue(), copied);
 }));
@@ -53,7 +54,7 @@ test('4種類の報告書は、A4に印刷しても表が用紙からはみ出�
   for (let i = 0; i < count; i += 1) {
     await page.emulateMedia({ media: 'screen' }); await tabs.nth(i).click(); await page.setViewportSize({ width: 680, height: 960 }); await page.emulateMedia({ media: 'print' }); // 余白を除いたA4の幅
     const r = await page.evaluate(() => { const p = document.querySelector('#paper').getBoundingClientRect(); return { over: [...document.querySelectorAll('#paper table')].filter((t) => t.getBoundingClientRect().right > p.right - 0.5).length, tables: document.querySelectorAll('#paper table').length, tools: [...document.querySelectorAll('.top, nav, .noprint')].filter((e) => e.offsetParent).length }; });
-    assert.ok(r.tables > 0); assert.deepEqual([r.over, r.tools], [0, 0], `報告書${i + 1}`); assert.ok((await page.pdf({ format: 'A4' })).length > 10000); await page.setViewportSize({ width: 1440, height: 900 });
+    assert.ok(r.tables > 0); assert.deepEqual([r.over, r.tools], [0, 0], `報告書${i + 1}`); assert.ok((await printedBytes(page)) > 10000); await page.setViewportSize({ width: 1440, height: 900 });
   }
 }));
 

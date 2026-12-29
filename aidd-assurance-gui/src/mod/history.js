@@ -150,7 +150,7 @@ const entry = (op, path, from, to) => {
   const [a, b] = clip(plain(from), plain(to));
   return { op, path: path.map(String), from: a, to: b };
 };
-const isRows = (a, b) => [a, b].every((x) => x === undefined || x === null || Array.isArray(x)) && [...(a || []), ...(b || [])].some(isObj);
+const isRows = (a, b) => [a, b].every((x) => x === undefined || x === null || Array.isArray(x)) && [a, b].some((x) => (x || []).some(isObj));
 const alike = (x, y) => {
   const k = isObj(x) && isObj(y) ? Object.keys(x) : [];
   return k.length > 1 && k.filter((i) => JSON.stringify(x[i]) === JSON.stringify(y[i])).length * 2 >= k.length;
@@ -161,21 +161,56 @@ const hint = (x) => {
   for (const k of ID_KEYS) if (typeof x[k] === 'string' && has(x[k])) return `${k} ${x[k]}`;
   return '';
 };
-function diffRows(a, b, path) {
-  // 同じ行（差し替えていない行）しかない印は、差がないので調べない
+// 印ごとに調べるかどうかを引ける形にする。行ごとに文字列を作らない
+const hinted = (rows) => {
+  const [marks, byKey] = [new Set(), new Map(ID_KEYS.map((k) => [k, new Set()]))];
+  for (const x of rows) {
+    const k = isObj(x) ? ID_KEYS.find((i) => typeof x[i] === 'string' && has(x[i])) : undefined;
+    if (k) byKey.get(k).add(x[k]);
+    else marks.add(hint(x));
+  }
+  return (x) => {
+    if (isObj(x)) for (const k of ID_KEYS) if (typeof x[k] === 'string' && has(x[k])) return byKey.get(k).has(x[k]);
+    return marks.has(hint(x));
+  };
+};
+const FEW = 20;
+// 行数が同じで、同じ位置の行がほとんど差し替わっていないときの、差のある行。同じ行が2か所にあるなど、位置だけで決められなければ null
+const movedRows = (a, b) => {
+  if (a.length !== b.length) return null;
+  const at = [];
+  for (let i = 0; i < a.length; i += 1)
+    if (a[i] !== b[i]) {
+      if (at.length === FEW) return null;
+      at.push(i);
+    }
+  const once = (l) => at.every((i) => isObj(l[i]) && l.indexOf(l[i]) === i && l.indexOf(l[i], i + 1) < 0);
+  return once(a) && once(b) ? [...at.map((i) => a[i]).filter((x) => !b.includes(x)), ...at.map((i) => b[i]).filter((x) => !a.includes(x))] : null;
+};
+// 比べる必要のある行だけを残す関数。差し替えていない行しかない印は、差がないので調べない
+const nearOf = (a, b) => {
+  const moved = movedRows(a, b);
+  if (moved) {
+    const ask = hinted(moved);
+    return (l) => l.filter(ask);
+  }
   const [inA, inB] = [new Set(a), new Set(b)];
-  const doubt = new Set([...a.filter((x) => !isObj(x) || !inB.has(x)), ...b.filter((x) => !isObj(x) || !inA.has(x))].map(hint));
-  const twice = inA.size !== a.length || inB.size !== b.length;
-  const near = (l) => (twice ? l : l.filter((x) => doubt.has(hint(x))));
+  if (inA.size !== a.length || inB.size !== b.length) return (l) => l;
+  const ask = hinted([...a.filter((x) => !isObj(x) || !inB.has(x)), ...b.filter((x) => !isObj(x) || !inA.has(x))]);
+  return (l) => l.filter(ask);
+};
+function diffRows(a, b, path) {
+  const near = nearOf(a, b);
+  const [nearA, nearB] = [near(a), near(b)];
   const left = new Map();
-  for (const x of near(a)) left.set(JSON.stringify(x), (left.get(JSON.stringify(x)) || 0) + 1);
-  const fresh = near(b).filter((x) => {
+  for (const x of nearA) left.set(JSON.stringify(x), (left.get(JSON.stringify(x)) || 0) + 1);
+  const fresh = nearB.filter((x) => {
     const k = JSON.stringify(x);
     if (!left.get(k)) return true;
     left.set(k, left.get(k) - 1);
     return false;
   });
-  const lost = [...near(a)].reverse().filter((x) => {
+  const lost = [...nearA].reverse().filter((x) => {
     const k = JSON.stringify(x);
     if (!left.get(k)) return false;
     left.set(k, left.get(k) - 1);

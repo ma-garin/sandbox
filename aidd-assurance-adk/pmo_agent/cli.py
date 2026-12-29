@@ -72,19 +72,32 @@ def _find(source: str) -> Path:
     return path
 
 
+def _is_handoff(path: Path) -> bool:
+    """ブラウザ版の受渡しファイルか。読めないファイルの理由は、案件データとして読むときに示す。"""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError, RecursionError):
+        return False
+    return isinstance(data, dict) and data.get("schema") == handoff.HANDOFF
+
+
 def _load(path: Path, settings: Settings) -> Source:
     """案件データか、ブラウザ版の受渡しファイルを読む。"""
-    opened = handoff.open_input(path)
-    if opened.handoff:
-        with TemporaryDirectory() as folder:  # 検査は load_project に任せる。中身だけを渡す
-            inner = Path(folder) / "project.json"
-            dump_json(opened.data, inner)
-            project = load_project(inner)
+    is_handoff = _is_handoff(path)
+    if is_handoff:
+        try:
+            opened = handoff.open_input(path)
+            with TemporaryDirectory() as folder:  # 検査は load_project に任せる。中身だけを渡す
+                inner = Path(folder) / "project.json"
+                dump_json(opened.data, inner)
+                project = load_project(inner)
+        except RecursionError:
+            raise ValueError(f"JSON の入れ子が深すぎる: {path}") from None
     else:
         project = load_project(path)
     if note := secret_id_note(project):
         raise SecretIdError(note)
-    return Source(Case(project, exclude=settings.exclude), path, opened.handoff)
+    return Source(Case(project, exclude=settings.exclude), path, is_handoff)
 
 
 class Parser(argparse.ArgumentParser):

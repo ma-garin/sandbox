@@ -246,6 +246,16 @@ def test_n34_same_id_and_missing_file_do_not_lose_outputs(tmp_path: Path, capsys
     assert SECRETS["github"] not in shown + table + json.dumps(summary)
 
 
+def test_n39_deep_handoff_is_refused(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """N39: 受渡しファイルの入れ子が深すぎるときも、案件データと同じく1行の誤りで止まる。"""
+    source = tmp_path / "handoff.json"
+    source.write_text('{"schema": "aidd-handoff/1", "project": {"x": ' + "[" * 700 + "]" * 700 + "}}", encoding="utf-8")
+    assert main(["analyze", str(source), "--no-ai"]) == 1
+    err = capsys.readouterr().err
+    assert "入れ子が深すぎる" in err
+    assert err.count("\n") == 1
+
+
 # ---- 8 伏せる語、40 送らない項目 ----
 
 def test_n08_saved_session_has_no_masked_terms(server: GeminiServer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

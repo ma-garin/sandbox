@@ -925,7 +925,7 @@ function drawPage(doc, page, ctx) {
         const o = isName(a.at(-1)) ? doc.get(forms[a.at(-1).slice(1)]) : undefined;
         if (o?.dict?.Subtype === '/Image') ctx.images += 1;
         else if (o?.dict?.Subtype === '/Form' && depth < 12) {
-          ctx.work += 200;
+          ctx.work += 1000; // 部品を1回呼ぶ手間。部品が部品を何重にも呼ぶファイルを早く断る（呼出し約4万回まで）
           if (!ctx.forms.has(o)) ctx.forms.set(o, doc.data(o));
           const m = doc.get(o.dict.Matrix);
           run1(ctx.forms.get(o), o.dict.Resources ?? resources, Array.isArray(m) && nums(m, 6) ? mul(m, s.m) : s.m, depth + 1, s.clip);

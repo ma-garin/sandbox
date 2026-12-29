@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import os
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from importlib import import_module
 from pathlib import Path
 from types import ModuleType
 
-from common.masking import EXCLUDE_ENV, load_terms, parse_exclude
+from common.limits import LimitError, read_number, read_whole
+from common.masking import load_exclude, load_terms
 from common.usage import COST_ENV, PRICE_ENV, Ledger, Price, load_prices
 
 DEFAULT_MODEL = "gemini-3.5-flash"
@@ -46,16 +47,12 @@ class Settings:
         return "/" in self.model and not self.model.startswith("projects/")
 
 
-_NUMBERS: dict[str, tuple[str, type[int] | type[float]]] = {
-    "max_llm_calls": ("AIDD_MAX_LLM_CALLS", int),
-    "max_tool_calls": ("AIDD_MAX_TOOL_CALLS", int),
-    "max_tokens": ("AIDD_MAX_TOKENS", int),
-    "max_output_tokens": ("AIDD_MAX_OUTPUT_TOKENS", int),
-    "timeout": ("AIDD_TIMEOUT", float),
-    "agent_timeout": ("AIDD_AGENT_TIMEOUT", float),
-    "http_attempts": ("AIDD_HTTP_ATTEMPTS", int),
-    "max_cost": (COST_ENV, float),
+# 項目ごとの環境変数の名前と、受け付ける最小の値
+_WHOLE = {
+    "max_llm_calls": ("AIDD_MAX_LLM_CALLS", 1), "max_tool_calls": ("AIDD_MAX_TOOL_CALLS", 1), "max_tokens": ("AIDD_MAX_TOKENS", 1),
+    "max_output_tokens": ("AIDD_MAX_OUTPUT_TOKENS", 16), "http_attempts": ("AIDD_HTTP_ATTEMPTS", 1),
 }
+_SECONDS = {"timeout": "AIDD_TIMEOUT", "agent_timeout": "AIDD_AGENT_TIMEOUT"}
 
 
 def load_dotenv_file() -> None:
@@ -69,26 +66,23 @@ def load_dotenv_file() -> None:
         load_dotenv(path, override=False)
 
 
-def _positive(name: str, raw: str, kind: type[int] | type[float]) -> int | float:
-    try:
-        value = kind(raw)
-    except ValueError as e:
-        raise SettingsError(f"{name} は数値にしてください: {raw}") from e
-    if not 0 < value < 1e9:
-        raise SettingsError(f"{name} は0より大きい値にしてください: {raw}")
-    return value
-
-
 def load_settings(env: Mapping[str, str] | None = None, model: str | None = None,
-                  mask_file: str | None = None, exclude: str | None = None) -> Settings:
-    """環境変数から設定を作る。引数の指定があれば優先する。伏せる語は、環境変数とファイルの両方を合わせる。"""
+                  mask_file: str | Iterable[str] | None = None, exclude: Iterable[str] = ()) -> Settings:
+    """環境変数から設定を作る。model は引数の指定を優先する。伏せる語と送らない項目は、環境変数と引数のすべてを合わせる。"""
     source = os.environ if env is None else env
-    numbers = {field: _positive(name, source[name], kind)
-               for field, (name, kind) in _NUMBERS.items() if source.get(name, "").strip()}
-    name = (model or source.get("ADK_MODEL", "")).strip() or DEFAULT_MODEL
-    return Settings(
-        model=name, prices=load_prices(source.get(PRICE_ENV, "").strip() or None), mask_terms=load_terms(source, mask_file),
-        exclude=parse_exclude(source.get(EXCLUDE_ENV, "") if exclude is None else exclude), **numbers)  # type: ignore[arg-type]
+    d = Settings()
+    try:
+        numbers = {field: read_whole(source, name, getattr(d, field), low) for field, (name, low) in _WHOLE.items()}
+        seconds = {field: read_number(source, name, getattr(d, field), 0.1) for field, name in _SECONDS.items()}
+        max_cost = read_number(source, COST_ENV, None)
+    except LimitError as e:
+        raise SettingsError(str(e)) from e
+    settings = Settings(
+        model=(model or source.get("ADK_MODEL", "")).strip() or DEFAULT_MODEL, max_cost=max_cost,
+        prices=load_prices(source.get(PRICE_ENV, "").strip() or None), mask_terms=load_terms(source, mask_file),
+        exclude=load_exclude(source, exclude), **numbers, **seconds)  # type: ignore[arg-type]
+    settings.new_ledger()  # 上限があるのに単価がなければ、AIを使わない指定でも始めない
+    return settings
 
 
 def missing_key(settings: Settings) -> str | None:

@@ -36,7 +36,7 @@ from agents.run_config import CallModelData, ModelInputData
 from openai import AsyncOpenAI, DefaultAsyncHttpx2Client
 
 from common.handoff import canonical, text_hash
-from common.masking import excluded_terms, quoted_terms
+from common.masking import send_terms
 from common.resume import Checkpoint
 from common.runlog import RunLog
 from common.usage import Ledger
@@ -265,8 +265,7 @@ class Case:
 
     @cached_property
     def _excluded(self) -> tuple[str, ...]:
-        items = self.settings.exclude
-        return (*excluded_terms(self.project, items, self.roles()), *quoted_terms(self.project, items, self.analysis["findings"]))
+        return send_terms(self.project, self.settings.exclude, self.roles(), self.analysis["findings"])
 
     @cached_property
     def prompt_hash(self) -> str:

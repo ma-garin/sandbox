@@ -97,8 +97,11 @@ def _parser() -> argparse.ArgumentParser:
     common.add_argument("--no-ai", action="store_true", help="APIキーがあってもAIを使わない")
     common.add_argument("--require-ai", action="store_true", help="AIの結果を得られなければ終了コード2にする")
     common.add_argument("--show-input", action="store_true", help="AIに送る内容を表示して終わる。送信しない")
-    common.add_argument("--mask-file", help="伏せる語のファイル。1行1語、UTF-8（環境変数 PMO_MASK_TERMS の語と合わせて使う）")
-    common.add_argument("--exclude", help=f"AIに送らない項目。コンマ区切りで {'、'.join(EXCLUDABLE)} から選ぶ")
+    common.add_argument("--mask-file", action="append", default=[],
+                        help="伏せる語のファイル。1行1語、UTF-8。重ねて指定できる（環境変数 PMO_MASK_TERMS の語と合わせて使う）")
+    common.add_argument("--exclude", action="append", default=[], metavar="項目",
+                        help=f"AIに送らない項目。コンマで区切るか、重ねて指定する: {'、'.join(EXCLUDABLE)}"
+                             "（環境変数 PMO_EXCLUDE の項目と合わせて使う）")
     sources = "案件データのJSONか、それを入れたフォルダ。同梱の架空案件は PJ-LIB のように番号でも指定できる"
     analyze = sub.add_parser("analyze", parents=[common], help="案件を分析し、報告書と所見データを出力する")
     analyze.add_argument("projects", nargs="+", metavar="project", help=f"{sources}。複数を指定すると一括で処理する")
@@ -140,7 +143,7 @@ def sent_content(case: Case, question: str | None = None) -> list[tuple[str, Any
             "指示文": chief_instruction(case),
             "入力": {"judgement": case.judgement(), "specialists": "4担当の回答のうち、照合に通った所見",
                    "failed": "結果を得られなかった担当の名前"}}))
-    return [(name, mask_data(body)) for name, body in sections]
+    return [(name, mask_data(body, case.send_terms)) for name, body in sections]
 
 
 def _show_input(case: Case, settings: Settings, question: str | None) -> int:
@@ -414,7 +417,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _samples(args)
         load_dotenv_file()
         settings = load_settings(model=args.model, mask_file=getattr(args, "mask_file", None),
-                                 exclude=getattr(args, "exclude", None))
+                                 exclude=getattr(args, "exclude", ()))
         configure(settings.mask_terms, os.environ)
         if args.command == "eval":
             from .evaluate import run_eval

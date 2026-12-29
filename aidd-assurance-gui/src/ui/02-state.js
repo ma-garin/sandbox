@@ -123,6 +123,18 @@ const analyzeNow = () => {
   res = judge(cur(), state.cases);
 };
 function commit(next, message) {
+  // ここまでの間に別のタブが保存していたら、その内容を消さないように、この操作を記録しない
+  const had = state;
+  const refuse = () => say('別のタブで更新されたため、いまの操作は記録していない。表示を新しくした。もう一度操作する。', 'bad');
+  const wait = look(true);
+  if (wait) {
+    wait.then(refuse);
+    return;
+  }
+  if (state !== had) {
+    refuse();
+    return;
+  }
   // 判定できないデータは保存しない
   const p = next.projects.find((x) => x.project.id === next.current);
   if (p && !usable(p, next.cases)) {

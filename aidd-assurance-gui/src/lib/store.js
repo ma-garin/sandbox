@@ -42,6 +42,7 @@ export function createStore({ key, name, onStatus = () => {} }) {
   const ids = new WeakMap(); // 案件（変更のたびに新しいオブジェクトになる）→ IndexedDB のキー
   const sizes = new Map();
   let count = 0;
+  let known = null; // 最後に読んだか書いた localStorage の内容。違っていれば、別のタブが保存している
   let db = null;
   let noDb = false;
   let rev = 0;
@@ -138,6 +139,7 @@ export function createStore({ key, name, onStatus = () => {} }) {
     const main = fullText(state);
     const ls = globalThis.localStorage;
     ls.setItem(key, main);
+    known = main;
     try {
       if (past.length || future.length) ls.setItem(undoKey, undoText(state, past, future, main));
       else ls.removeItem(undoKey);
@@ -235,7 +237,9 @@ export function createStore({ key, name, onStatus = () => {} }) {
         where = 'idb';
         // IndexedDB に書き終えてから印を替える。途中で閉じても、前の内容が残る
         try {
-          globalThis.localStorage.setItem(key, JSON.stringify({ v: FORMAT, rev: job.rev, store: 'idb' }));
+          const sign = JSON.stringify({ v: FORMAT, rev: job.rev, store: 'idb' });
+          globalThis.localStorage.setItem(key, sign);
+          known = sign;
           globalThis.localStorage.removeItem(undoKey);
         } catch {
           /* 印を残せなくても、rev の新しい方を読む */
@@ -299,6 +303,7 @@ export function createStore({ key, name, onStatus = () => {} }) {
     let local = null;
     try {
       local = globalThis.localStorage.getItem(key);
+      known = local;
     } catch {
       tell({ ok: false });
     }
@@ -354,6 +359,7 @@ export function createStore({ key, name, onStatus = () => {} }) {
         }
     }
     rev = 0;
+    known = null;
     tell({ ok: true, pending: false, mirrored: false, where: '', savedAt: 0 });
     return left;
   }
@@ -379,8 +385,24 @@ export function createStore({ key, name, onStatus = () => {} }) {
     const e = await Promise.resolve(globalThis.navigator?.storage?.estimate?.()).catch(() => null);
     return { used, quota: noDb ? 10485760 : e?.quota || null, where: status.where };
   }
+  /** 別のタブの保存を、通知に頼らずに確かめる。変わっていなければ undefined、変わっていれば新しい内容（消えていれば null）を返す。 */
+  const peek = () => {
+    try {
+      const x = globalThis.localStorage.getItem(key);
+      if (x === known) return undefined;
+      known = x;
+      return x;
+    } catch {
+      return undefined;
+    }
+  };
+  /** 通知で届いた内容を、読んだことにする */
+  const heard = (x) => {
+    known = x;
+  };
+  const size = () => known?.length || 0;
   const see = (r) => {
     rev = Math.max(rev, r || 0);
   };
-  return { save, load, flush, wipe, cancel, usage, readDb, status, rev: () => rev, see };
+  return { size, peek, heard, save, load, flush, wipe, cancel, usage, readDb, status, rev: () => rev, see };
 }

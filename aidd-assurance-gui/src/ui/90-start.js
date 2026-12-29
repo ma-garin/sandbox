@@ -45,7 +45,14 @@ root.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]');
   if (!b || b.disabled) return;
   if (b.tagName === 'A') e.preventDefault();
-  if (stale()) return;
+  const wait = look(true);
+  if (wait) {
+    wait.then(() => {
+      if (!stale() && b.isConnected) b.click();
+    });
+    return;
+  }
+  if (stale() || !b.isConnected) return;
   const { act, arg } = b.dataset;
   ui.gone = ['rowDel', 'caseDel', 'impDrop'].includes(act)
     ? { sel: act === 'rowDel' ? `[data-act="rowDel"][data-arg="${CSS.escape(arg)}"]` : 'main', box: b.closest('details')?.id }
@@ -55,7 +62,15 @@ root.addEventListener('click', (e) => {
 root.addEventListener('submit', (e) => {
   e.preventDefault();
   const f = e.target.dataset.form;
-  if (!FORM[f] || stale()) return;
+  if (!FORM[f]) return;
+  const wait = look(true);
+  if (wait) {
+    wait.then(() => {
+      if (!stale() && e.target.isConnected) e.target.requestSubmit();
+    });
+    return;
+  }
+  if (stale() || !e.target.isConnected) return;
   notice = null;
   FORM[f](new FormData(e.target));
   if (f !== 'ask' && notice?.t !== 'bad') clearForm(`[data-form="${f}"] [id]`);
@@ -80,8 +95,14 @@ root.addEventListener('compositionend', (e) => {
     render();
   }
 });
-root.addEventListener('change', (e) => {
+root.addEventListener('change', function changed(e) {
   const t = e.target;
+  const wait = look(true);
+  if (wait) {
+    wait.then(() => changed(e));
+    return;
+  }
+  if (!t.isConnected) return;
   const d = t.dataset;
   const p = cur();
   // 次の欄へ移る操作を終えてから描き直す
@@ -274,7 +295,8 @@ document.addEventListener('keydown', (e) => {
 });
 window.addEventListener('hashchange', route);
 // 別のタブで保存された内容に替える
-const adopt = (next, raw) => {
+// live は、利用者の操作の途中。描き直さずに知らせ、古い画面のままの操作として扱わせる
+const adopt = (next, raw, live) => {
   const same = (x) => JSON.stringify([x.projects, x.cases]);
   if (same(next) === same(state)) return;
   const at = state.current;
@@ -287,40 +309,62 @@ const adopt = (next, raw) => {
   analyzeNow();
   notice = { t: 'ok', text: '別のタブで更新された内容を読み込んだ。' };
   const a = document.activeElement;
-  if (a && 'defaultValue' in a && a.value !== a.defaultValue) {
+  if (live || (a && 'defaultValue' in a && a.value !== a.defaultValue)) {
     shown = shown || before;
     notice = { t: 'bad', text: '別のタブで更新された。いまの表示は更新前のもの。入力を終えると新しくなる。' };
     toast();
   } else render();
 };
-window.addEventListener('storage', async (e) => {
-  if (!state || (e.key !== KEY && e.key !== null)) return;
-  if (!e.newValue) {
+const receive = (value, live) => {
+  if (!value) {
     // 別のタブで全消去された。残っている内容を保存し直さない
     forget();
     say('別のタブで全データが消去された。', 'warn');
-    return;
+    return undefined;
   }
   let next;
   try {
-    next = JSON.parse(e.newValue);
+    next = JSON.parse(value);
   } catch {
-    return;
+    return undefined;
   }
   if (next?.store !== 'idb') {
     store.see(next?.rev);
-    adopt(next, e.newValue);
-    return;
+    adopt(next, value, live);
+    return undefined;
   }
-  if (next.rev <= store.rev()) return;
-  try {
-    const got = await store.readDb();
-    if (!got || got.rev <= store.rev()) return;
-    store.see(got.rev);
-    adopt(got.state, () => JSON.stringify(got.state));
-  } catch {
-    say('別のタブで更新された内容を読み込めない。このタブを開き直す。', 'bad');
-  }
+  if (next.rev <= store.rev()) return undefined;
+  return store
+    .readDb()
+    .then((got) => {
+      if (!got || got.rev <= store.rev()) return;
+      store.see(got.rev);
+      adopt(got.state, () => JSON.stringify(got.state), live);
+    })
+    .catch(() => say('別のタブで更新された内容を読み込めない。このタブを開き直す。', 'bad'));
+};
+// 通知（storage イベント）が届かないブラウザでも気付けるように、操作の直前と画面に戻ったときに自分で確かめる。
+// 大きいデータは読み終わるまで待つので、そのときだけ Promise を返す
+const look = (live = false) => {
+  if (!state) return undefined;
+  const x = store.peek();
+  return x === undefined ? undefined : receive(x, live);
+};
+// 何も操作しなくても気付くように、表に出ている間は定期的にも確かめる。通知が一度でも届けば、このブラウザでは要らないので止める
+let watch = 0;
+const patrol = () => {
+  if (!document.hidden) look();
+  watch = setTimeout(patrol, store.size() > 200000 ? 1000 : 100);
+};
+window.addEventListener('storage', (e) => {
+  if (e.isTrusted) clearTimeout(watch);
+  if (!state || (e.key !== KEY && e.key !== null)) return;
+  store.heard(e.newValue);
+  receive(e.newValue, false);
+});
+window.addEventListener('focus', () => look());
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) look();
 });
 // 保存が終わっていないか、保存できていないときだけ、閉じる前に確かめる
 window.addEventListener('beforeunload', (e) => {
@@ -355,6 +399,7 @@ const start = async () => {
   render();
   // 旧い形式は、全件を読めたときだけ、その場で新しい形式と保存先へ移す
   if (got?.from === 'old' && !ui.partial) save();
+  patrol();
 };
 start().catch((e) => {
   root.innerHTML =

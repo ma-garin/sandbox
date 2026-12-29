@@ -49,7 +49,9 @@ const confirmBox = (title, text, yes) =>
       html`<h2>${title}</h2><p>${text}</p><form method="dialog" class="row"><button value="no" class="text">やめる</button><button value="yes" class="filled danger">${yes}</button></form>`.s;
     dialog.onclose = () => {
       dialog.onclose = null;
-      ok(dialog.returnValue === 'yes');
+      const yes = dialog.returnValue === 'yes';
+      // 確かめている間に別のタブで変わっていたら、新しい内容に替えてから進む
+      Promise.resolve(look()).then(() => ok(yes));
     };
     dialog.returnValue = 'no';
     dialog.showModal();
@@ -61,4 +63,3 @@ const uid = (base) => {
   while (state.projects.some((p) => p.project.id === `${base}-${i}`)) i += 1;
   return `${base}-${i}`;
 };
-

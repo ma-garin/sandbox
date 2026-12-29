@@ -178,3 +178,29 @@ test('N49: 全消去は、確認でやめると何も消さない', () => withPa
 }));
 
 for (const width of [360, 768, 1440]) test(`N42: 追加した部品が幅${width}pxで横にはみ出さない`, () => withPage(async ({ page, go }) => { await go('data'); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); }, { width }));
+
+// storage イベントが届かないブラウザを想定し、イベントを止めて確かめる
+const deaf = (context) => context.addInitScript(() => window.addEventListener('storage', (e) => e.stopImmediatePropagation(), true));
+for (const [label, size] of [['小さいデータ', 13], ['大きいデータ', 5000]])
+  test(`N43: 別のタブの更新は、通知が届かなくても、入力・ボタン・画面に戻ったときに気付く（${label}）`, () => withPage(async (app) => {
+    const { page, context, go } = app; await deaf(context); await reload(page); await take(app, [big(1, size)]);
+    // 定期の確認は表に出ている間だけ動く。裏にある扱いにして止め、操作ごとの確認だけで気付くことを1つずつ確かめる
+    const hide = (v) => page.evaluate((x) => { Object.defineProperty(document, 'hidden', { get: () => x, configurable: true }); }, v); await hide(true); await settled(page); await go('data');
+    const other = await context.newPage(); await other.goto(page.url()); await other.waitForSelector('main h1');
+    const change = async (path, v) => { await other.evaluate(([p, x]) => { const e = document.querySelector(`[data-path="${p}"]`); e.focus(); e.value = x; e.dispatchEvent(new Event('change', { bubbles: true })); }, [path, v]); await other.waitForTimeout(100); await settled(other); };
+    const value = (p) => page.locator(`[data-path="${p}"]`); const shows = (v) => page.waitForFunction((x) => document.querySelector('[data-path="project.client"]').value === x, v); const shot = async () => (await backup(app)).json.body.state.projects.find((p) => p.project.id === 'BIG-1');
+    // 入力: 両方の変更が残る
+    await change('project.client', '別タブ1'); assert.notEqual(await value('project.client').inputValue(), '別タブ1'); await value('project.phase').fill('自分の工程'); await page.keyboard.press('Tab'); await shows('別タブ1');
+    const p1 = await shot(); assert.deepEqual([p1.project.client, p1.project.phase], ['別タブ1', '自分の工程']); await settled(page);
+    // ボタン: 古い画面のままの削除は実行せず、表示を新しくする
+    await other.reload(); await other.waitForSelector('main h1'); const c = p1.requirements.length; await page.locator('#d-requirements > summary').click(); await change('project.client', '別タブ2'); await page.evaluate(() => document.querySelector('[data-arg="requirements.0"]').click()); await toast(page, '表示を新しくした'); await shows('別タブ2'); assert.equal((await shot()).requirements.length, c);
+    // 何もしなくても、しばらくすると気付く
+    await change('project.client', '別タブ6'); await hide(false); await shows('別タブ6'); await hide(true);
+    // 画面に戻ったとき
+    await change('project.client', '別タブ3'); await page.evaluate(() => { Object.defineProperty(document, 'hidden', { get: () => false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); Object.defineProperty(document, 'hidden', { get: () => true, configurable: true }); }); await shows('別タブ3');
+    await change('project.client', '別タブ4'); await page.evaluate(() => window.dispatchEvent(new Event('focus'))); await shows('別タブ4');
+    // 確認の画面を開いている間の更新も消さない
+    await act(page, 'delProject').click(); await change('project.client', '別タブ5'); await page.locator('#dialog button[value=no]').click(); await shows('別タブ5');
+    // 全消去にも気付き、消した内容を保存し直さない
+    await act(other, 'wipe').click(); await yes(other); await toast(other, '全データを消去した'); await value('project.phase').fill('消えた後'); await page.keyboard.press('Tab'); await toast(page, '別のタブで全データが消去された'); assert.deepEqual((await residue(page)).ls, []);
+  }));

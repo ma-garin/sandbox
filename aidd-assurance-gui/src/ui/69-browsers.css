@@ -1,0 +1,4 @@
+/* 選んだ項目名が欄より長いとき、WebKit は隠れた文字の幅まで画面の幅に数えるため、欄の親で切る。枠は切られないように内側へ描く */
+label:has(>select),td:has(>select){overflow-x:clip}label:has(>select)>:focus-visible,td:has(>select)>:focus-visible{outline-offset:-3px}
+/* 中くらいの幅では、表の見出しと札を折り返して、カードと用紙の内側に収める */
+@media screen and (min-width:701px) and (max-width:1199px){.stack .sort{white-space:normal;text-align:left}.stack .chip.short{white-space:normal;padding-inline:7px}.stack .chip i{flex:none}.card>.stack :is(th,td){padding-inline:6px}.paper .stack :is(th,td){padding-inline:3px;overflow-wrap:anywhere}.paper .stack .chip{padding-inline:4px}}

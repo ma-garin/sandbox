@@ -28,7 +28,7 @@ from collect_lib import link_defects, rollback_record, source_findings, supply_g
 from assurance import analyze, load_catalog  # noqa: E402
 
 SOURCES = ("*.py", "*.json", "requirements.txt")
-EXCLUDE = {"quality", "tests", "__pycache__", ".venv", "out"}
+EXCLUDE = {"quality", "tests", "__pycache__", ".venv", "out", "out-log"}
 
 
 def digest() -> str:

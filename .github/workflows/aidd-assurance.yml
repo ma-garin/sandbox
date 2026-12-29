@@ -120,6 +120,11 @@ jobs:
         with:
           python-version: '3.13'
       - run: python tools/supply.py ${{ matrix.locks }} --out sbom
+      # 自己照合（quality/RESULT.md）に入れる記録。対象版の識別値つきで、この実行の結果だけを書く
+      - name: 自己照合に入れる記録を作る
+        run: |
+          if [ -f quality/supply-check.mjs ]; then node quality/supply-check.mjs; else python quality/supply_check.py; fi
+          cat quality/supply.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

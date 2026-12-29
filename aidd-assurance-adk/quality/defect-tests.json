@@ -11,8 +11,8 @@
    "basis": "既存の試験が、件名と同じ入力で期待する結果を確かめる",
    "mutate": {
     "file": "pmo_agent/report.py",
-    "from": "document: Dict = mask_data({",
-    "to": "document: Dict = dict({"
+    "from": "masked: Dict = mask_data({**document",
+    "to": "masked: Dict = dict({**document"
    },
    "confirmed": {
     "by": "実行",

@@ -109,6 +109,7 @@ describe('n-d', { concurrency: parallel(2) }, () => {
         // 選んだあと絞り込みで隠れた指摘は変えない。案件を替えたら選択は引き継がない
         await page.locator(`[data-pick="${a}"]`).check();
         await page.locator('#fl-sev').selectOption('Low');
+        await page.locator(`[data-pick="${a}"]`).waitFor({ state: 'detached' });
         const [seen] = await keys(page);
         await page.locator(`[data-pick="${seen}"]`).check();
         await page.getByLabel('一括: 担当').fill('見えている担当');

@@ -7070,6 +7070,16 @@
    "condition": "Chromium・通信遮断",
    "at": "2026-12-29",
    "source": "dev",
+   "testId": "RT-DEF-10",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
    "testId": "RT-DEF-17",
    "status": "pass",
    "checks": 1

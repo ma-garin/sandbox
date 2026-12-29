@@ -15,11 +15,14 @@ const pad = (x) => String(x).padStart(2, '0'); const d = new Date(); const day =
 const html = readFileSync(here('../index.html'), 'utf8'); const version = digest(html);
 if (build() !== html) { console.error('index.html がソースと一致しない。node build.mjs を実行してからやり直す。'); process.exit(1); }
 
-// 1. 全試験を実行し、JUnit形式で受け取る
-const out = join(mkdtempSync(join(tmpdir(), 'gui-quality-')), 'junit.xml');
-const run = spawnSync(process.execPath, ['--test', '--test-reporter=junit', `--test-reporter-destination=${out}`, 'test/*.test.mjs', 'test/speed/*.test.mjs'], { cwd: here('..'), encoding: 'utf8', env: { ...process.env, GUI_HTML: '' } });
-if (!existsSync(out)) { console.error(`試験を起動できない。${run.stderr}`); process.exit(1); }
-const cases = parseJunit(readFileSync(out, 'utf8'));
+// 1. 全試験を実行し、JUnit形式で受け取る。速さの試験は、ほかの試験が終わってから動かす
+const dir = mkdtempSync(join(tmpdir(), 'gui-quality-'));
+const cases = ['test/*.test.mjs', 'test/speed/*.test.mjs'].flatMap((files, i) => {
+  const out = join(dir, `junit-${i}.xml`);
+  const run = spawnSync(process.execPath, ['--test', '--test-reporter=junit', `--test-reporter-destination=${out}`, files], { cwd: here('..'), encoding: 'utf8', env: { ...process.env, GUI_HTML: '' } });
+  if (!existsSync(out)) { console.error(`試験を起動できない。${run.stderr}`); process.exit(1); }
+  return parseJunit(readFileSync(out, 'utf8'));
+});
 
 // 2. 1つの必須試験に複数の確認がある場合、すべて合格したときだけ合格とする
 const first = json('plan.json'); const second = json('plan-add.json'); const third = json('plan-3.json');

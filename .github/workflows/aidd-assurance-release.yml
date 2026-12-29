@@ -1,0 +1,39 @@
+# タグ aidd-assurance-v* を push すると、全試験の合格後に配布物（3つの zip、SHA256SUMS、SBOM）を作る。
+name: aidd-assurance-release
+
+on:
+  push:
+    tags: ['aidd-assurance-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/aidd-assurance.yml
+
+  package:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: sbom-*
+          path: sboms
+      - name: 配布物を作る
+        run: |
+          set -euo pipefail
+          mkdir dist
+          for p in gui openai adk; do
+            git archive --format=zip -o "dist/aidd-assurance-$p-$GITHUB_REF_NAME.zip" HEAD "aidd-assurance-$p"
+            cp "sboms/sbom-aidd-assurance-$p/sbom.cdx.json" "dist/aidd-assurance-$p.sbom.cdx.json"
+            cp "sboms/sbom-aidd-assurance-$p/licenses.tsv" "dist/aidd-assurance-$p.licenses.tsv"
+          done
+          (cd dist && sha256sum -- * > ../SHA256SUMS && mv ../SHA256SUMS . && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ github.ref_name }}
+          path: dist/
+          if-no-files-found: error

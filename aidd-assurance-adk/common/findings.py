@@ -17,7 +17,7 @@ USED = ("done", "partial")
 _WORDS = {**{s: s for s in STATUSES}, "完了": "done", "一部失敗": "partial", "失敗": "failed", "上限到達": "aborted",
           "中断": "aborted", "キー未設定": "no-ai", "skipped": "no-ai", "AIなし": "no-ai"}
 _ROW_TEXT = ("title", "target", "evidence", "action", "owner", "question")
-_EXCLUDED_TEXT = ("source", "title", "reason")
+_EXCLUDED_TEXT = ("source", "reason")
 
 
 class FindingsError(ValueError):
@@ -42,7 +42,7 @@ def build(
 ) -> dict[str, Any]:
     """aidd-findings/2 を作る。AIの結果を使わない状態では、所見と要約を空にする。
 
-    excluded は、根拠を照合できずに除いた項目（source 担当、title AIの件名、reason 理由）。
+    excluded は、除いた項目（source 担当、reason 理由）。AIの件名は、根拠のない内容が所見データから広がらないように入れない。
     """
     code = status_code(status)
     removed = [{k: str(x.get(k) or "") for k in _EXCLUDED_TEXT} for x in excluded]

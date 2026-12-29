@@ -56,7 +56,8 @@ def shared_findings(project: Data, ai: AiResult, settings: Settings, now: dateti
         project_id=info["id"], generated_by="openai", generated_at=now.isoformat(timespec="seconds"), status=ai.status,
         reason=ai.reason, recommendation=recommendation, candidate_version=info.get("candidateVersion"), as_of=info.get("asOf"),
         input_hash=source_hash or input_hash(project), prompt_hash=ai.prompt_hash, model_requested=settings.model,
-        models_actual=ai.models, findings=ai.findings, brief=brief, excluded=len(ai.exclusions), warnings=ai.warnings,
+        models_actual=ai.models, findings=ai.findings, brief=brief,
+        excluded=[vars(x) for x in ai.exclusions], warnings=ai.warnings,
         failures=[{"agent": a.name, "reason": a.failure} for a in ai.agents if a.failure], usage=ai.usage,
         unread_requirements=ai.unread, run_id=run_id, report=report)
     cleaned: dict[str, Any] = redact_deep(document, hidden)
@@ -65,7 +66,7 @@ def shared_findings(project: Data, ai: AiResult, settings: Settings, now: dateti
 
 def findings_json(project: Data, ai: AiResult, settings: Settings, now: datetime, **more: Any) -> dict[str, Any]:
     """従来の読み手も読める形（schema は aidd-findings/1）の所見データ。refs と案件IDも伏せ字後の値にする。"""
-    return shared.compat(shared_findings(project, ai, settings, now, **more), ai.status)
+    return shared.compat(shared_findings(project, ai, settings, now, **more))
 
 
 def _header(project: Data, ai: AiResult, settings: Settings, now: datetime) -> list[str]:

@@ -121,7 +121,7 @@ def test_no_findings_project(
     result = cli("analyze", edited("PJ-LIB2", lambda p: p["budget"].update(remaining=370)))
     assert "**出荷可の勧告**" in result.section(1)
     assert result.data["findings"] == []
-    assert result.data["status"] == "完了"
+    assert result.data["status"] == "done"
 
 
 def test_reasoning_is_replayed_encrypted(online: MockOpenAI, cli: Cli, lib: Path) -> None:

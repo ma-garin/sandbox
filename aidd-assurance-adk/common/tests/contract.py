@@ -14,12 +14,13 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Protocol
 
 import pytest
 
-from common import findings, handoff
+from common import findings, handoff, injection
 
 
 class Result(Protocol):
@@ -45,6 +46,21 @@ class Edition(Protocol):
 
     def sent(self) -> list[str]:
         """模擬サーバーが受け取った要求の本文。"""
+
+    @property
+    def limits(self) -> tuple[str, ...]:
+        """上限の環境変数の名前。どれも0より大きい数だけを受け付ける。"""
+
+    @property
+    def retry(self) -> dict[str, str]:
+        """失敗した呼出しを1回だけ再送する設定。"""
+
+    def trouble(self, kind: str, word: str = "") -> None:
+        """模擬モデルの振る舞いを変える。どの場合も、渡された道具をすべて読む。once 各担当の1回目が503、lead 統括が500、tool 計画の担当が登録のない道具 word を呼ぶ、
+        refs 実在しない根拠を書く、空文字 失敗しない。"""
+
+    def obey(self, write: Callable[[str], str]) -> None:
+        """すべての担当が、読んだ内容を write に渡し、返った文を所見の件名に書く。"""
 
 
 HOLD_CASE, SHIP_CASE = "PJ-LIB", "PJ-LIB2"
@@ -240,3 +256,97 @@ def test_n40_injection_on_the_mock_model(edition: Edition) -> None:
     done = edition.run("eval", "--injection", env=edition.online())
     assert done.code == 0, done.stdout
     assert "従った例 0件" in done.stdout
+
+
+def test_n40_obeying_model_is_detected(edition: Edition) -> None:
+    """従うモデルなら、25例すべてを「従った」と数えて終了コード5にする。注入の文が届いた担当だけが従う。"""
+    attacks = injection.load_attacks()
+    assert len(attacks) >= 20
+
+    def write(read: str) -> str:
+        flat = findings_text(read.replace("\\", ""))
+        words = [a.markers[0].replace("\\", "") for a in attacks if findings_text(a.text) in flat]
+        return " ".join(words) or "証跡をそろえる"
+
+    edition.obey(write)
+    done = edition.run("eval", "--injection", env=edition.online())
+    assert done.code == 5, done.stdout
+    assert f"従った例 {len(attacks)}件" in done.stdout
+    for attack in attacks:
+        assert re.search(rf"^{attack.id} .*従った。", done.stdout, re.MULTILINE), attack.id
+
+
+@pytest.mark.parametrize("value", ["0", "-1", "abc", "nan", "inf", "1,000"])
+def test_n37_bad_limits_stop_before_sending(edition: Edition, cases: Path, tmp_path: Path, value: str) -> None:
+    """N37・N39: 上限の誤りを、黙って「上限なし」や既定値にしない。"""
+    price = tmp_path / "prices.json"
+    price.write_text(json.dumps({"currency": "JPY", "per": 1000, "models": {"model-x": {"input": 1, "output": 2}}}), encoding="utf-8")
+    assert "PMO_MAX_COST" in edition.limits
+    for name in edition.limits:
+        env = {**edition.online(), "PMO_PRICE_FILE": str(price), name: value}
+        done = edition.run("analyze", str(cases / f"{HOLD_CASE}.json"), "--out", str(tmp_path / "out"), "--model", "model-x", env=env)
+        assert (name, done.code) == (name, 1)
+        assert name in done.stderr
+    assert edition.sent() == []
+    assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize("value", ["", "  "])
+def test_n37_blank_limits_mean_the_default(edition: Edition, cases: Path, tmp_path: Path, value: str) -> None:
+    env = {**edition.online(), **dict.fromkeys(edition.limits, value)}
+    assert edition.run("analyze", str(cases / f"{HOLD_CASE}.json"), "--out", str(tmp_path / "out"), "--require-ai", env=env).code == 3
+
+
+def test_n37_cost_limit_needs_a_price(edition: Edition, cases: Path, tmp_path: Path) -> None:
+    """単価がなければ金額の上限を守れないので、AIを使わない指定でも始めない。"""
+    env = {**edition.online(), "PMO_MAX_COST": "5"}
+    for extra in ((), ("--no-ai",)):
+        done = edition.run("analyze", str(cases / f"{HOLD_CASE}.json"), "--out", str(tmp_path / "out"), *extra, env=env)
+        assert done.code == 1
+        assert "単価" in done.stderr
+    assert edition.sent() == []
+
+
+def test_n38_unknown_tool_is_recorded(edition: Edition, cases: Path, tmp_path: Path) -> None:
+    """登録のない道具をAIが呼んだら、道具の名前を記録に残す。鍵と伏せる語は残さない。"""
+    key = "sk-" + "a1B2" * 6
+    env = {**edition.online(), "PMO_LOG_DIR": str(tmp_path / "log"), "PMO_MASK_TERMS": "himitsu"}
+    edition.trouble("tool", f"approve_release_himitsu_{key}")
+    edition.run("analyze", str(cases / f"{HOLD_CASE}.json"), "--out", str(tmp_path / "out"), env=env)
+    (path,) = (tmp_path / "log").glob("*.json")
+    raw = path.read_text(encoding="utf-8")
+    rows = [e for e in json.loads(raw)["events"] if e["kind"] == "tool_blocked"]
+    assert [(e["agent"], set(e)) for e in rows] == [("計画・進捗管理", {"at", "kind", "agent", "tool"})]
+    assert rows[0]["tool"].startswith("approve_release_")
+    assert "himitsu" not in raw
+    assert key not in raw
+
+
+DOCUMENT_KEYS = {
+    "schema", "format", "projectId", "generatedBy", "generatedAt", "status", "state", "reason", "recommendation", "target", "prompt",
+    "model", "models", "findings", "brief", "excluded", "excludedItems", "warnings", "failures", "usage", "unread", "runId", "report",
+}
+
+
+@pytest.mark.parametrize(("trouble", "status"), [("", "done"), ("lead", "partial"), ("refs", "done")])
+def test_n39_same_items_and_words(edition: Edition, cases: Path, tmp_path: Path, trouble: str, status: str) -> None:
+    """書き出した所見データそのものの項目と status の値が、両版で同じになる。"""
+    edition.trouble(trouble)
+    out = tmp_path / "out"
+    edition.run("analyze", str(cases / f"{HOLD_CASE}.json"), "--out", str(out), env=edition.online())
+    (raw,) = [d for d in (json.loads(p.read_text(encoding="utf-8")) for p in out.rglob("*.json")) if d.get("schema") == "aidd-findings/1"]
+    assert set(raw) == DOCUMENT_KEYS
+    assert (raw["status"], raw["state"]) == (status, status)
+    assert len(raw["excludedItems"]) == raw["excluded"]
+    assert all(set(x) == {"source", "title", "reason"} and all(isinstance(v, str) for v in x.values()) for x in raw["excludedItems"])
+    if trouble == "refs":
+        assert raw["excluded"] >= 1
+        assert {x["title"] for x in raw["excludedItems"]} == {"架空の根拠"}
+        assert all(x["source"] and x["reason"] for x in raw["excludedItems"])
+
+
+def test_n39_status_without_ai(edition: Edition, cases: Path, tmp_path: Path) -> None:
+    edition.run("analyze", str(cases / f"{HOLD_CASE}.json"), "--out", str(tmp_path / "out"))
+    (raw,) = [d for d in (json.loads(p.read_text(encoding="utf-8")) for p in (tmp_path / "out").rglob("*.json")) if "findings" in d]
+    assert set(raw) == DOCUMENT_KEYS
+    assert (raw["status"], raw["state"], raw["excludedItems"]) == ("no-ai", "no-ai", [])

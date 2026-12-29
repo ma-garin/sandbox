@@ -66,10 +66,12 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--no-ai", action="store_true", help="キーがあってもAIを使わず、送信しない")
         p.add_argument("--show-input", action="store_true", help="送信せずに、送る内容を表示する")
         p.add_argument("--require-ai", action="store_true", help="AIの分析ができなければ終了コード2にする")
-        p.add_argument("--mask-file", type=Path, 
-                       help="伏せる語のファイル。1行に1語（環境変数 PMO_MASK_TERMS、PMO_MASK_FILE でも指定できる）")
+        p.add_argument("--mask-file", type=Path, action="append", default=[],
+                       help="伏せる語のファイル。1行に1語。重ねて指定できる"
+                            "（環境変数 PMO_MASK_TERMS、PMO_MASK_FILE の語と合わせて使う）")
         p.add_argument("--exclude", action="append", default=[], metavar="項目",
-                       help=f"送らない項目。コンマで区切る: {'、'.join(EXCLUDABLE)}（環境変数 PMO_EXCLUDE でも指定できる）")
+                       help=f"送らない項目。コンマで区切るか、重ねて指定する: {'、'.join(EXCLUDABLE)}"
+                            "（環境変数 PMO_EXCLUDE の項目と合わせて使う）")
     e = sub.add_parser("eval", help="AIの所見の質か、プロンプト注入への耐性を評価する")
     mode = e.add_mutually_exclusive_group()
     mode.add_argument("--saved", action="store_true", help="保存した応答を採点する。キーは要らない（キーがないときの既定）")

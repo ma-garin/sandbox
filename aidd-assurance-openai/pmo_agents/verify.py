@@ -179,6 +179,9 @@ class Verifier:
             return NO_REFS
         return UNKNOWN_REFS if any(redact(r, self._secrets) not in self._index for r in refs) else ""
 
+    def _title(self, title: str) -> str:
+        return plain(title, self._secrets)
+
     def _sources(self, refs: Iterable[str]) -> list[Data]:
         return [self._index[r] for r in dict.fromkeys(redact(r, self._secrets) for r in refs)]
 
@@ -199,12 +202,12 @@ class Verifier:
 
     def findings(self, agent: str, rows: Sequence[ExpertFinding]) -> Verified:
         items: list[dict[str, Any]] = []
-        exclusions = [Exclusion(agent, OVER_LIMIT) for _ in rows[MAX_FINDINGS:]]
+        exclusions = [Exclusion(agent, OVER_LIMIT, self._title(r.title)) for r in rows[MAX_FINDINGS:]]
         warnings: list[str] = []
         for n, row in enumerate(rows[:MAX_FINDINGS], 1):
             refused = self._refused(row.refs)
             if refused:
-                exclusions.append(Exclusion(agent, refused))
+                exclusions.append(Exclusion(agent, refused, self._title(row.title)))
                 continue
             sources = self._sources(row.refs)
             label = f"{agent}の所見{n}"
@@ -232,7 +235,7 @@ class Verifier:
         return Verified(tuple(items), tuple(exclusions), tuple(warnings))
 
     def brief(self, agent: str, brief: Brief) -> tuple[dict[str, Any], Verified]:
-        exclusions = [Exclusion(agent, OVER_LIMIT) for _ in brief.decisions[MAX_DECISIONS:]]
+        exclusions = [Exclusion(agent, OVER_LIMIT, self._title(r.title)) for r in brief.decisions[MAX_DECISIONS:]]
         headline_notes = self._check((brief.headline,), whole_counts=True)
         warnings = [f"要約: {c}" for c in headline_notes]
         unknowns: list[str] = []
@@ -244,7 +247,7 @@ class Verifier:
         for n, row in enumerate(brief.decisions[:MAX_DECISIONS], 1):
             refused = self._refused(row.refs)
             if refused:
-                exclusions.append(Exclusion(agent, refused))
+                exclusions.append(Exclusion(agent, refused, self._title(row.title)))
                 continue
             label = f"決裁事項{n}"
             decider = self._role(row.decider)

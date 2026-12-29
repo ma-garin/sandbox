@@ -5,20 +5,18 @@ AIに渡すのは判定結果・要求本文・同梱の事例だけにする。
 
 from __future__ import annotations
 
-import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
 from assurance import analyze, load_catalog
-from common.masking import Term, excluded_terms, quoted_terms
+from common.masking import send_terms
 
 from .redact import has_secret, mask_data, mask_text, one_line
 
 Dict = dict[str, Any]
 AI_STATUS = "候補（AI）"
 CHIEF = "統括PMO"
-MIN_SENTENCE = 6  # これより短い文は、ほかの文にも出る一般の語なので伏せない
 _FINDING_FIELDS = ("key", "severity", "title", "target", "evidence", "action", "owner", "status", "feature")
 
 
@@ -96,16 +94,6 @@ def secret_id_note(project: Dict) -> str | None:
     return "\n".join(lines)
 
 
-def _send_terms(project: Dict, items: tuple[str, ...], roles: Iterable[str], findings: list[Dict]) -> tuple[str, ...]:
-    """送信だけで伏せる語。要求本文を送らないときは、文の一部と、所見が引用した部分も含める。"""
-    terms: tuple[str, ...] = (*excluded_terms(project, items, keep=roles), *quoted_terms(project, items, findings))
-    if "要求本文" not in items:
-        return terms
-    texts = [str(r.get("text") or "") for r in project.get("requirements") or [] if isinstance(r, dict)]
-    parts = {s.strip() for t in texts for s in re.split(r"[。\n]", t)}
-    return (*terms, *(Term(p) for p in sorted(parts, key=len, reverse=True) if len(p) >= MIN_SENTENCE))
-
-
 class Case:
     """1案件の判定結果と、AIに渡すための切り出し。"""
 
@@ -119,7 +107,7 @@ class Case:
         self.findings: list[Dict] = [f for f in self.result["active"] if f.get("status") != AI_STATUS]
         self.roles: tuple[str, ...] = tuple(dict.fromkeys(
             [r["name"] for r in self.catalog["roles"]] + [g["decider"] for g in self.catalog["gates"]]))
-        self.send_terms = _send_terms(project, tuple(exclude), self.roles, self.findings)
+        self.send_terms = send_terms(project, exclude, self.roles, self.findings)
         rows = list(reversed(self.findings))
         # 送らない項目を伏せた key でも引けるようにする。AIにはその形で見えている
         self._by_key = {**{self._masked(self.ref(f)): f for f in rows}, **{self.ref(f): f for f in rows}}

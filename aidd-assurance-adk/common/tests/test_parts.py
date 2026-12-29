@@ -33,8 +33,8 @@ def test_findings_round_trip_and_old_formats() -> None:
     made = document()
     assert findings.validate(made) == []
     assert findings.read(json.dumps(made)) == made
-    both = findings.compat(made, "完了")
-    assert (both["schema"], both["format"], both["status"], both["state"]) == ("aidd-findings/1", "aidd-findings/2", "完了", "done")
+    both = findings.compat(made)
+    assert (both["schema"], both["format"], both["status"], both["state"]) == ("aidd-findings/1", "aidd-findings/2", "done", "done")
     assert findings.read(json.dumps(both)) == made
     old = {"schema": "aidd-findings/1", "projectId": "P1", "generatedBy": "adk", "model": "m", "generatedAt": "x", "findings": [ROW],
            "brief": None, "status": "一部失敗"}

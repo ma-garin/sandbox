@@ -41,6 +41,7 @@ aidd-assurance-gui/
 ## 使用技術・制約
 
 - 外部ライブラリと外部通信を使わない。画面の値は必ず `html` テンプレートで文字として出力する。データは元のオブジェクトを変えずに作り直す。
+- 同じ画面の描き直しは、前に描いた内容と比べて変わった部品だけを入れ替える（`src/ui/31-render.js` の `draw`）。描いた後に画面の部品を直接書き換える欄は、`APART` に足す。
 - 幅360〜1440pxで画面全体が横にはみ出さない。押せる部品には名前を付ける。
 - 判定を変えるときは `data/golden.json`・`data/golden-add.json`・`data/golden-3.json` の計算例と必須試験をすべて通し、`aidd-assurance-openai/`・`aidd-assurance-adk/` の `assurance/engine.py` にも同じ変更を入れる。
 - `engine.js` 以外の `src/` の JavaScript は Prettier 3.10.3（`--single-quote --print-width 140 --embedded-language-formatting=off`）で整形する。`engine.js` は `test/mutation.mjs` が文の並びを照合するため、整形しない。

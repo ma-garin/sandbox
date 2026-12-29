@@ -113,7 +113,7 @@ const ACT = {
     )
       return;
     if (past.at(-1) !== last) return;
-    state = last;
+    state = rewind(last);
     past = past.slice(0, -1);
     save();
     analyzeNow();
@@ -138,7 +138,7 @@ const ACT = {
     const p = cur();
     const id = uid(p.project.id);
     const { decision, decisions, ...release } = p.release || {};
-    const { decisionLog, ...rest } = p;
+    const { decisionLog, history: log, snapshots, ...rest } = p;
     const n = (decisions || []).length + (decisionLog || []).length;
     commit(
       {

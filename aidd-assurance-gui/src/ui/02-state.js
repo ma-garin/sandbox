@@ -97,7 +97,7 @@ function commit(next, message) {
     return;
   }
   past = [...past.slice(-19), state];
-  state = next;
+  state = withHistory(state, next, '', message);
   save();
   analyzeNow();
   ui.sent = true;

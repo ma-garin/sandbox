@@ -11,6 +11,8 @@ const table = (head, rows) =>
     : ['該当なし。'];
 const yen = (n) => `${n > 0 ? '＋' : n < 0 ? '−' : ''}${Math.abs(n).toLocaleString('ja-JP')}`;
 const amt = (v) => (has(v) ? Number(v).toLocaleString('ja-JP') : '不明');
+// 週次報告書に足す節。src/mod の機能が関数 (案件, 判定, 作成日時, 部品) => 行の一覧 を登録する
+export const EXTRA = { weekly: [] };
 export const REPORTS = { pmo: 'PMO診断報告書', exec: '経営向け報告書', audit: '顧客向け監査報告書', weekly: '週次報告書' };
 
 /** 確認できていない事項を1か所に集める。合格として扱わないものだけを並べる。 */
@@ -594,6 +596,7 @@ function compose(kind, p, r, now) {
         r.pmo.facts.map((f) => [f.area, f.fact, f.level]),
       ),
       '',
+      ...EXTRA.weekly.flatMap((f) => f(p, r, now, { table })),
       '## 決めてほしいこと',
       '',
       ...table(

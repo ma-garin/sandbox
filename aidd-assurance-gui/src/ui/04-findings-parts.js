@@ -49,7 +49,7 @@ const tracked = (list, o) => {
     .map((f) => {
       const [a, b, c] = findCells(f);
       const on = opened.has(f.key);
-      return html`<tr class="${on ? 'open' : ''}"><td data-l="重大度"><label class="pickf"><input type="checkbox" data-pick="${f.key}" aria-label="${f.title}を選ぶ" ${picked.has(f.key) ? new Raw('checked') : ''}></label>${a}</td><td data-l="所見と根拠">${b}<button type="button" class="text more" data-act="fopen" data-arg="${f.key}" aria-expanded="${String(on)}" aria-label="${f.title}を${on ? '閉じる' : '開く'}">${on ? '閉じる' : '開く'}</button></td><td data-l="是正">${c}</td><td data-l="担当・期限・状況">${trackCell(f)}</td></tr>`;
+      return html`<tr class="${on ? 'open' : ''}"><td data-l="重大度"><label class="pickf"><input type="checkbox" data-pick="${f.key}" aria-label="${f.title}を選ぶ" ${picked.has(f.key) ? new Raw('checked') : ''}></label>${a}</td><td data-l="所見と根拠">${b}<button type="button" class="text more" data-act="fopen" data-arg="${f.key}" aria-expanded="${String(on)}" aria-label="${f.title}を${on ? '閉じる' : '開く'}">${on ? '閉じる' : '開く'}</button></td><td data-l="是正">${c}</td><td data-l="担当・期限・状況">${trackCell(f)}${evCell('finding', f.key, f.title)}</td></tr>`;
     })}</tbody></table>`;
 };
 const findings = (list, o = {}) =>

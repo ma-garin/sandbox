@@ -8,7 +8,7 @@ async function takeFiles(files) {
     try {
       const d = await IO.readFile(path, new Uint8Array(await f.arrayBuffer()));
       if (d.kind === 'source') src.push({ path, text: d.text });
-      else out.push({ name: path, data: d });
+      else out.push({ name: path, data: withMaps(d) });
     } catch (e) {
       if (!(f.webkitRelativePath && e instanceof IO.ImportError))
         out.push({ name: path, error: e instanceof IO.ImportError ? e.message : 'ファイルを解釈できない。形式を確かめる。' });

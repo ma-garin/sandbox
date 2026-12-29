@@ -1,6 +1,7 @@
 import * as E from './engine.js';
 import * as IO from './io.js';
 import * as R from './report.js';
+import * as PM from './lib/presets.js';
 import { makeSamples, emptyProject } from './samples.js';
 
 const CAT = JSON.parse(document.getElementById('catalog').textContent);
@@ -118,4 +119,3 @@ const stat = (label, value, sub, t = '') =>
   html`<div class="stat ${t}${String(value).length > 7 ? ' long' : ''}"><span>${label}</span><strong>${value}</strong>${sub ? html`<small>${sub}</small>` : ''}</div>`;
 const empty = (text, nav) => html`<div class="none"><p>${text}</p>${nav ? nav.map(([v, l]) => btn('go', l, { arg: v })) : ''}</div>`;
 const sec = (s) => (has(s) ? html`<span class="ref">ガイド ${s}</span>` : '');
-

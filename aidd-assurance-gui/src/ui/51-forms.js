@@ -110,7 +110,7 @@ const FORM = {
     }
     try {
       const x = IO.readText('貼り付けた内容', t, '');
-      ui.imp = [{ name: '貼り付けた内容', data: x }, ...ui.imp];
+      ui.imp = [{ name: '貼り付けた内容', data: withMaps(x) }, ...ui.imp];
     } catch (e) {
       ui.imp = [{ name: '貼り付けた内容', error: e instanceof IO.ImportError ? e.message : '内容を解釈できない。' }, ...ui.imp];
     }

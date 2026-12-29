@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import multiprocessing
 import sys
@@ -30,13 +31,20 @@ def difference(a: Any, b: Any, path: str = "") -> str:
     return "" if a == b and type(a) is not dict and type(a) is not list else path or "/"
 
 
+@functools.cache
+def catalog() -> Any:
+    """判定規則は、処理ごとに1回だけ読む。"""
+    from assurance.project_io import load_catalog
+
+    return load_catalog()
+
+
 def check(line: str) -> str:
     from assurance.engine import analyze
-    from assurance.project_io import load_catalog
 
     case = json.loads(line)
     try:
-        python = json.loads(json.dumps(analyze(case["input"], load_catalog()), allow_nan=False))
+        python = json.loads(json.dumps(analyze(case["input"], catalog()), allow_nan=False))
     except Exception as e:  # noqa: BLE001 -- 例外も差として数える
         return f"{case['id']}: Python版の例外 {type(e).__name__}: {e}"[:300]
     if "exception" in case["js"]:

@@ -173,6 +173,10 @@ jobs:
   compare:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4] # 4つに分けて同時に動かす。合わせて1万件以上
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -184,9 +188,10 @@ jobs:
       - name: 全件一致
         shell: bash
         run: |
-          node aidd-assurance-gui/test/tools/gen-cases.mjs \
-            | python aidd-assurance-gui/test/tools/compare.py aidd-assurance-openai
+          node aidd-assurance-gui/test/tools/gen-cases.mjs --part ${{ matrix.part }}/4 \
+            | python aidd-assurance-gui/test/tools/compare.py aidd-assurance-openai --min 2500
       - name: 片方をわざと変えると差が検出される
+        if: matrix.part == 1
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/changed"

@@ -1,5 +1,5 @@
 // JavaScript版とPython版の判定を突き合わせる入力群を作り、JavaScript版の結果と一緒に1行1件で出力する。
-// 実行: node test/tools/gen-cases.mjs [--random 3000] [--total 12000] [--seed 20260101] | python test/tools/compare.py <Python版のフォルダ>
+// 実行: node test/tools/gen-cases.mjs [--random 3000] [--total 12000] [--seed 20260101] [--part 1/4] | python test/tools/compare.py <Python版のフォルダ>
 // (1) 標本3件 (2) 標本の項目を1つずつ変えた案件 (3) 種を固定した無作為の組合せ、の順に作る。
 import { readFileSync } from 'node:fs';
 import { once } from 'node:events';
@@ -74,7 +74,15 @@ bases.forEach((base, b) => {
   }
 });
 
+// --part 2/4 は、4つに分けた2つ目だけを出力する。分けても、全体の入力群は同じになる
+const [PART, PARTS] = process.argv.includes('--part') ? process.argv[process.argv.indexOf('--part') + 1].split('/').map(Number) : [1, 1];
+if (!(PART >= 1 && PART <= PARTS)) throw new Error('--part は 1/4 のように指定する');
+let serial = 0;
+let written = 0;
 async function emit(id, project) {
+  serial += 1;
+  if ((serial - 1) % PARTS !== PART - 1) return;
+  written += 1;
   const input = JSON.stringify(project);
   let result;
   try {
@@ -101,4 +109,4 @@ for (let n = 0; n < RANDOM || count < TOTAL; n += 1, count += 1) {
   }
   await emit(`random:${SEED}:${n}`, project);
 }
-console.error(`作成 ${count}件（標本 ${bases.length}、1項目の変更 ${changed}、無作為 ${count - bases.length - changed}）`);
+console.error(`作成 ${count}件（標本 ${bases.length}、1項目の変更 ${changed}、無作為 ${count - bases.length - changed}）、出力 ${written}件`);

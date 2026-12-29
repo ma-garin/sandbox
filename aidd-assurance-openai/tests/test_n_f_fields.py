@@ -1,16 +1,24 @@
-"""ブラウザ版が足した項目があっても、案件データを読んで判定できる。"""
+"""ブラウザ版が足した、判定に使わない記録があっても、判定は変わらない。"""
 
 from __future__ import annotations
+
+import pytest
 
 from assurance.engine import analyze
 from assurance.project_io import load_catalog, load_samples
 
+RECORDS = {
+    "coverageWaivers": [{"reqId": "REQ-01", "char": "safety", "reason": "対象外"}],
+    "standardsRecords": {"jp-3": {"note": "記録", "by": "QA", "naReason": ""}},
+    "reportSettings": {"lang": "en", "cover": True, "chapters": {"pmo": [{"id": "結論", "on": False}]}},
+    "history": {"log": [{"at": "2026-04-01", "by": "QA", "op": "変更", "path": ["issues"], "from": "", "to": "x", "h": "a"}]},
+    "snapshots": [{"no": 1, "at": "2026-04-01", "found": [["a", 1, "題"]]}],
+    "evidence": [{"id": "EV-01", "kind": "test", "ref": "T1", "name": "log.txt", "size": 1, "sha256": "ab"}],
+    "meetings": [{"id": "MT-01", "date": "2026-04-01", "decisions": ["決めた"], "homework": [{"id": "MT-01-1", "text": "宿題"}]}],
+}
 
-def test_n19_n21_n22_gui_fields_do_not_stop_analysis() -> None:
-    project = {
-        **load_samples()[0],
-        "coverageWaivers": [{"reqId": "REQ-01", "char": "safety", "reason": "対象外"}],
-        "standardsRecords": {"jp-3": {"note": "記録", "by": "QA", "naReason": ""}},
-        "reportSettings": {"lang": "en", "cover": True, "chapters": {"pmo": [{"id": "結論", "on": False}]}},
-    }
-    assert analyze(project, load_catalog())["findings"]
+
+@pytest.mark.parametrize("index", range(3))
+def test_n19_n21_n22_gui_records_do_not_change_the_judgement(index: int) -> None:
+    project, catalog = load_samples()[index], load_catalog()
+    assert analyze({**project, **RECORDS}, catalog) == analyze(project, catalog)

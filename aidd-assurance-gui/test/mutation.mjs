@@ -648,7 +648,7 @@ if (args[0] === '--merge') {
   const result = merge(parts, M.map((x) => x[0]), SRC);
   const problems = judge(result, JSON.parse(readFileSync(join(ROOT, 'quality/mutation.json'), 'utf8')));
   console.log(`計画 ${result.planned}、検出 ${result.detected}、未検出 ${result.survived}、等価 ${result.equivalent}`);
-  if (problems.length) console.error(problems.join('\n'));
+  if (problems.length) console.error(problems.join('\n'), `\nこの実行の結果（quality/mutation.json の形）:\n${JSON.stringify(result, null, 2)}`);
   process.exit(problems.length ? 1 : 0);
 }
 const shard = option('--shard')?.split('/').map(Number); const partFile = option('--out');

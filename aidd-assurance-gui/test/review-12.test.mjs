@@ -32,8 +32,8 @@ test(`拒否の条件: 別の担当が作った、拒否を定める${deny.lengt
 });
 test(`拒否の条件: 別の担当が作った、拒否を定めない${other.length}文を拒否の条件と断定しない`, () => {
   assert.deepEqual(other.filter((x) => read(x)[0] === 'High 確定'), []);
-  // 既知の誤り。良い側へは倒れない
-  assert.deepEqual(known.map((x) => read(x)[0]), known.map(() => 'High 確定'));
+  // 前は断定していた文。言い切りを文末の述語だけに絞ったので、断定しない。良い側へも倒れない
+  assert.deepEqual(known.map((x) => read(x)[0]), known.map(() => 'Medium 不明'));
 });
 
 const TEXTS = {

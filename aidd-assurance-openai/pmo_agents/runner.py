@@ -21,6 +21,7 @@ from agents import (
     MaxTurnsExceeded,
     ModelBehaviorError,
     ModelRefusalError,
+    ModelResponse,
     OpenAIProvider,
     RunConfig,
     RunContextWrapper,
@@ -34,6 +35,7 @@ from agents import (
 from agents.retry import RetryDecision, RetryPolicyContext, retry_policies
 from agents.run_config import CallModelData, ModelInputData
 from openai import AsyncOpenAI, DefaultAsyncHttpx2Client
+from openai.types.responses import ResponseFunctionToolCall
 
 from common.handoff import canonical, text_hash
 from common.masking import send_terms
@@ -126,6 +128,15 @@ class RecordHooks(RunHooks[None]):
 
     def __init__(self, budget: Budget) -> None:
         self._budget = budget
+
+    async def on_llm_end(self, context: RunContextWrapper[None], agent: Agent[None], response: ModelResponse) -> None:
+        """渡していない道具の呼出しを残す。SDK は道具を動かさずに例外で止めるので、on_tool_start は呼ばれない。"""
+        if self._budget.log is None:
+            return
+        given = {t.name for t in agent.tools}
+        for item in response.output:
+            if isinstance(item, ResponseFunctionToolCall) and item.name not in given:
+                self._budget.log.event("tool_blocked", agent.name, tool=item.name)
 
     async def on_tool_start(self, context: RunContextWrapper[None], agent: Agent[None], tool: Tool) -> None:
         self._budget.note("tool", by=agent.name, tool=tool.name)

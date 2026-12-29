@@ -1,6 +1,7 @@
 // 保存先。小さいデータは localStorage に全件をその場で書き、IndexedDB にも案件ごとに書く。
 // 大きいデータは IndexedDB だけに置き、localStorage には更新の印（rev）だけを残す。別のタブは、この印で更新に気付く。
 export const FORMAT = 2;
+const ABSENT = '保存先がない';
 const ROWS = 4000; // この行数までは localStorage にも全件を書く
 const CHARS = 1500000; // 同じく文字数
 const UNDO_LS = 800000;
@@ -46,6 +47,7 @@ export function createStore({ key, name, onStatus = () => {} }) {
   let known = null; // 最後に読んだか書いた localStorage の内容。違っていれば、別のタブが保存している
   let db = null;
   let noDb = false;
+  let empty = false; // 全消去の後。次に保存するまで、保存先を開かない
   let rev = 0;
   let epoch = 0;
   let erased = 0; // この番号より前の保存は、全消去の前のもの
@@ -82,15 +84,31 @@ export function createStore({ key, name, onStatus = () => {} }) {
     }
     return ids.get(o);
   };
-  async function open() {
+  // 保存先を作るのは、書くとき（make）だけ。読むだけの処理が、消した後に空の保存先を作り直さないようにする
+  async function open(make = false) {
     if (db) return db;
     if (noDb || !globalThis.indexedDB) throw new Error('IndexedDB が使えない');
+    if (empty && !make) throw new Error(ABSENT);
     const r = globalThis.indexedDB.open(name, 1);
+    let absent = false;
     r.onupgradeneeded = () => {
-      r.result.createObjectStore('items');
-      r.result.createObjectStore('meta');
+      if (make) {
+        r.result.createObjectStore('items');
+        r.result.createObjectStore('meta');
+      } else {
+        absent = true;
+        r.transaction.abort(); // 作りかけの保存先は、中止すると残らない
+      }
     };
-    const d = await wait(r);
+    const d = await wait(r).catch((e) => {
+      throw absent ? new Error(ABSENT) : e;
+    });
+    // 開くのを待つ間に、全消去されたか、別の処理が先に開いた
+    if (db || (empty && !make)) {
+      d.close();
+      if (db) return db;
+      throw new Error(ABSENT);
+    }
     // 別のタブが全消去するときに、消去を止めない
     d.onversionchange = () => {
       d.close();
@@ -160,7 +178,8 @@ export function createStore({ key, name, onStatus = () => {} }) {
     }
   };
   async function writeDb(job) {
-    const d = await open();
+    empty = false;
+    const d = await open(true);
     const tx = d.transaction(['items', 'meta'], 'readwrite');
     const end = done(tx);
     end.catch(() => {});
@@ -240,6 +259,47 @@ export function createStore({ key, name, onStatus = () => {} }) {
     };
     return { rev: meta.rev, state: un(meta.now), past: list(meta.past), future: list(meta.future) };
   }
+  const close = () => {
+    db?.close();
+    db = null;
+  };
+  const cleared = () => {
+    try {
+      return globalThis.localStorage.getItem(key) === null;
+    } catch {
+      return true;
+    }
+  };
+  const listed = async () => (await Promise.resolve(globalThis.indexedDB.databases?.()).catch(() => null))?.map((x) => x.name);
+  // 保存先を消す。ほかの接続に止められたときと、消した直後に作り直されたときは、やり直す。消せたかを返す
+  async function drop(d) {
+    for (let i = 0; i < 3; i += 1) {
+      try {
+        await within(2500, wait(globalThis.indexedDB.deleteDatabase(d)));
+        if (!(await listed())?.includes(d)) return true;
+      } catch {
+        /* 接続が切れるのを待って、もう一度消す */
+      }
+      if (d === name && !cleared()) return true; // 消した後に、新しい内容が保存された
+    }
+    return false;
+  }
+  // 削除を止められても内容は残らないように、先に中身を空にする。空にできたかを返す
+  async function hollow() {
+    try {
+      empty = false;
+      const tx = (await within(3000, open())).transaction(['items', 'meta'], 'readwrite');
+      const end = done(tx);
+      for (const s of ['items', 'meta']) tx.objectStore(s).clear();
+      await within(5000, end);
+      return true;
+    } catch (e) {
+      return e?.message === ABSENT;
+    } finally {
+      empty = true;
+      close();
+    }
+  }
   // 知らせが届く前に、別のタブが全消去したか
   const wiped = () => {
     try {
@@ -255,11 +315,17 @@ export function createStore({ key, name, onStatus = () => {} }) {
       const end = done(tx);
       end.catch(() => {});
       const main = await wait(tx.objectStore('meta').get('main'));
-      if (main?.rev === job.rev) for (const s of ['items', 'meta']) tx.objectStore(s).clear();
+      const own = !main || main.rev === job.rev;
+      if (own) for (const s of ['items', 'meta']) tx.objectStore(s).clear();
       await end;
+      if (own && cleared()) {
+        close();
+        await drop(name);
+      }
     } catch {
       /* 保存先がもうない */
     }
+    if (!want) empty = true;
   }
   async function writeJob(job) {
     let where = 'both';
@@ -337,7 +403,10 @@ export function createStore({ key, name, onStatus = () => {} }) {
   };
   const cancel = (all = false) => {
     epoch += 1;
-    if (all) erased = epoch;
+    if (all) {
+      erased = epoch;
+      empty = true;
+    }
     want = null;
     clearTimeout(timer);
     tell({ pending: false });
@@ -365,8 +434,9 @@ export function createStore({ key, name, onStatus = () => {} }) {
       tell({ ok: true });
       const meta = await wait(db.transaction('meta', 'readonly').objectStore('meta').get('main'));
       if (meta && (!full || (Number.isFinite(parsed.rev) && meta.rev > parsed.rev))) kept = await readDb();
-    } catch {
-      if (!db) noDb = true;
+    } catch (e) {
+      if (e?.message === ABSENT) tell({ ok: true });
+      else if (!db) noDb = true;
     }
     if (kept) {
       rev = kept.rev;
@@ -383,9 +453,7 @@ export function createStore({ key, name, onStatus = () => {} }) {
   /** このツールが端末に残したものをすべて消す。消せずに残ったものの名前を返す。 */
   async function wipe() {
     cancel(true);
-    await running;
-    db?.close();
-    db = null;
+    await within(5000, running).catch(() => {}); // 終わらない書込みは待たない。後で終わっても、その内容は残さない
     const left = [];
     for (const box of ['localStorage', 'sessionStorage'])
       try {
@@ -395,13 +463,9 @@ export function createStore({ key, name, onStatus = () => {} }) {
         /* 使えない保存先には、何も残っていない */
       }
     if (globalThis.indexedDB) {
-      const l = await Promise.resolve(globalThis.indexedDB.databases?.()).catch(() => []);
-      for (const d of new Set([name, ...(l || []).map((x) => x.name).filter(mine)]))
-        try {
-          await within(5000, wait(globalThis.indexedDB.deleteDatabase(d)));
-        } catch {
-          if (!noDb) left.push(d);
-        }
+      const bare = await hollow();
+      for (const d of new Set([name, ...((await listed()) || []).filter(mine)]))
+        if (!(await drop(d)) && !(d === name && bare) && !noDb) left.push(d);
     }
     rev = 0;
     known = null;

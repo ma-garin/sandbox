@@ -2,7 +2,7 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { open, closeBrowser } from './browser.mjs';
+import { open, closeBrowser, secondTab } from './browser.mjs';
 
 after(closeBrowser);
 
@@ -70,15 +70,13 @@ test('DEF-112 再現: AIを実行できていない空の所見データを取�
 test('DEF-193 再現: 表の欄に入力中に別のタブで行が減ったら、続けて押した削除で別の行を消さない', async () => {
   const more = ['R8', 'R9'].map((id) => ({ id, text: '甲', version: 'v1', approvedBy: 'x', critical: false }));
   const s = await start({ ...base, requirements: [...base.requirements, ...more] });
+  const write = await secondTab(s.page);
   await s.go('spec');
   await s.page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
   await s.page.locator('[data-path="requirements.1.approvedBy"]').fill('別の人');
   const saved = () => s.page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
   const state = await saved();
-  const tab = await s.context.newPage();
-  await tab.goto(s.page.url());
-  await tab.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify({ ...state, projects: state.projects.map((p) => ({ ...p, requirements: p.requirements.slice(1) })) })]);
-  await tab.close();
+  await write(KEY, JSON.stringify({ ...state, projects: state.projects.map((p) => ({ ...p, requirements: p.requirements.slice(1) })) }));
   await s.page.waitForTimeout(200);
   await s.page.locator('[data-act="rowDel"][data-arg="requirements.2"]').click();
   await s.page.waitForTimeout(200);

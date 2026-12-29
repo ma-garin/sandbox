@@ -2,7 +2,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { open, closeBrowser } from './browser.mjs';
+import { open, closeBrowser, secondTab } from './browser.mjs';
 
 after(closeBrowser);
 const { base } = JSON.parse(readFileSync(new URL('../data/golden-add.json', import.meta.url)));
@@ -18,20 +18,18 @@ const withState = async (project, fn, more = {}) => {
   page.setDefaultTimeout(6000);
   const saved = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
   const mine = async () => (await saved()).projects[0];
-  // 別のタブで保存した内容に置き換える
+  let write; // 別のタブで保存した内容に置き換える
   const other = async (change) => {
     const s = await saved();
     change(s.projects[0]);
-    const tab = await app.context.newPage();
-    await tab.goto(page.url());
-    await tab.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(s)]);
-    await tab.close();
+    await write(KEY, JSON.stringify(s));
     await page.waitForTimeout(150);
   };
   try {
     await page.evaluate(([k, p, m]) => localStorage.setItem(k, JSON.stringify({ v: 1, projects: [p], current: p.project.id, cases: [], ...m })), [KEY, project, more]);
     await page.reload();
     await page.waitForSelector('main h1');
+    write = await secondTab(page);
     const card = (t) => page.locator('main article', { hasText: t });
     await fn({ ...app, saved, mine, other, card, main: page.locator('main'), toast: page.locator('.toast') });
     assert.deepEqual(app.errors, [], '画面の例外がない');

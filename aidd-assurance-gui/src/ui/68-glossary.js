@@ -188,6 +188,7 @@ const rescue = async () => {
     new Promise((ok, ng) => {
       r.onsuccess = () => ok(r.result);
       r.onerror = () => ng(r.error);
+      r.onupgradeneeded = () => r.transaction.abort(); // 保存先がなければ、作らずに終える
     });
   const own = Object.entries(localStorage).filter(([k]) => k.startsWith('aiddAssurance:') && !/:state(:undo)?$/.test(k));
   let { rev, ...state } = JSON.parse(localStorage.getItem('aiddAssurance:state')) || {};

@@ -44,9 +44,9 @@ V.coverage = () => {
     html`<form data-form="waiver" class="form"><label><span>要求</span><select name="reqId" id="wv-req">${c.rows.map((r) => html`<option value="${r.reqId}">${r.reqId}</option>`)}</select></label><label><span>品質特性</span><select name="char" id="wv-char">${CV.CHARS.map(([id, label]) => html`<option value="${id}">${label}</option>`)}</select></label><label class="wide"><span>理由</span><input name="reason" id="wv-reason"></label><div class="wide"><button class="filled">不要と申告する</button></div></form>${table(
       ['要求', '品質特性', '理由', ''],
       (cur().coverageWaivers || []).map((w, i) => [
-        w.reqId,
-        CV.CHARS.find(([id]) => id === w.char)?.[1] ?? w.char,
-        w.reason,
+        w?.reqId,
+        CV.CHARS.find(([id]) => id === w?.char)?.[1] ?? w?.char,
+        w?.reason,
         btn('waiverDel', '取り消す', { arg: i, cls: 'text' }),
       ]),
       { empty: '申告はない' },
@@ -68,7 +68,7 @@ Object.assign(FORM, {
       return;
     }
     const p = cur();
-    const others = (p.coverageWaivers || []).filter((x) => x.reqId !== w.reqId || x.char !== w.char);
+    const others = (p.coverageWaivers || []).filter((x) => x && (x.reqId !== w.reqId || x.char !== w.char));
     setProject({ ...p, coverageWaivers: [...others, w] }, '不要の申告を保存した。');
   },
 });

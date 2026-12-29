@@ -9,7 +9,7 @@ const mtForm = () => {
   return html`<form data-form="meeting"><div class="form">${inp('date', '日付', m?.date ?? '', { t: 'date' })}${inp('attendees', '出席者', m?.attendees ?? '')}${inp('agenda', '議題', m?.agenda ?? '')}</div>
   <label class="wide"><span>決定（1行に1件）</span><textarea id="mt-decisions" name="decisions" rows="3">${(m?.decisions || []).join('\n')}</textarea></label>
   <h3>宿題</h3>${Array.from({ length: Math.max(ui.mtRows || MT_ROWS, hw.length) }, (_, i) => html`<div class="form hw">${inp(`hw-${i}`, `宿題${i + 1}の内容`, hw[i]?.text ?? '')}${inp(`hwo-${i}`, `宿題${i + 1}の担当`, hw[i]?.owner ?? '')}${inp(`hwd-${i}`, `宿題${i + 1}の期限`, hw[i]?.due ?? '', { t: 'date' })}</div>`)}
-  <div class="row"><button class="filled">${m ? `${m.id} を直す` : '会議を記録'}</button>${btn('mtRow', '宿題の行を足す', { cls: 'text' })}${m ? btn('mtCancel', '直すのをやめる', { cls: 'text' }) : ''}</div></form>`;
+  <div class="row"><button class="filled">${m ? `${m.id || '会議'} を直す` : '会議を記録'}</button>${btn('mtRow', '宿題の行を足す', { cls: 'text' })}${m ? btn('mtCancel', '直すのをやめる', { cls: 'text' }) : ''}</div></form>`;
 };
 V.meeting = () => {
   const p = cur();

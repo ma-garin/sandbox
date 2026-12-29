@@ -1,4 +1,4 @@
-// 案件データの項目を1つずつ欠けさせ、全18画面と4種の報告書に undefined・null・NaN・[object Object] が出ないことを総当たりで確かめる。
+// 案件データの項目を1つずつ欠けさせ、全画面（元の18画面と、後から足した画面）と4種の報告書に undefined・null・NaN・[object Object] が出ないことを総当たりで確かめる。
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -20,6 +20,12 @@ const full = {
   thresholds: { waitTimes: { value: 2, ...NAME, reason: '実績' }, riskDays: { value: 3, ...NAME } }, declarations: { designs: { none: true, ...NAME, version: 'V2' }, vendors: { none: true, ...NAME, version: 'V2' } }, denyChoices: [{ reqId: 'R1', text: 'x', choice: 'none', ...NAME }],
   requirements: [...base.requirements, { id: 'RX', text: '受付を停止する。', version: 'v1', approvedBy: '業務責任者', critical: false }],
   aiQuality: { model: 'm', modelVersion: '1', promptVersion: 'p', datasetVersion: 'd', evaluations: [{ id: 'E1', model: 'm', modelVersion: '1', promptVersion: 'p', datasetVersion: 'd', evaluator: '佐藤', evaluatedAt: '2026-04-01', metrics: [{ kind: 'accuracy', name: '正確さ', value: 95, limit: 90 }, { kind: 'other', name: '速さ', value: 1, limit: 2, direction: 'max' }] }] },
+  snapshots: [{ no: 1, at: '2026-04-01T09:00:00', asOf: '2026-04-01', version: 'V1', by: '佐藤', rec: '出荷保留の勧告', tests: '1/2件', gates: { G0: '保留' }, counts: [1, 0, 0, 0], diff: { base: 1, added: 1, gone: 0, kept: 2 }, found: [['RQ-01|R1', 1, '題'], ['ZZ|x', 0, '消えた題']] }],
+  history: { cut: { count: 100, first: '2026-03-01T00:00:00', last: '2026-03-02T00:00:00', h: 'aaaa' }, log: [{ at: '2026-04-01T09:00:00', by: '佐藤', via: '取消し', op: '変更', path: ['issues', 'I1', 'status'], from: 'open', to: 'closed', h: 'bbbb', src: 'cccc' }] },
+  evidence: [{ id: 'EV-01', kind: 'test', ref: 'T1', title: '試験', name: 'log.txt', size: 3, sha256: 'ab', by: '佐藤', at: '2026-04-01', check: { result: '不一致', name: 'log2.txt', size: 4, sha256: 'cd', by: '佐藤', at: '2026-04-02' } }],
+  meetings: [{ id: 'MT-01', date: '2026-04-10', attendees: '佐藤、鈴木', agenda: '出荷判定', decisions: ['保留にする'], homework: [{ id: 'MT-01-1', text: '再試験', owner: '佐藤', due: '2026-04-01', done: false }], by: '佐藤', at: '2026-04-10' }],
+  coverageWaivers: [{ reqId: 'R1', char: 'safety', reason: '対象外', by: '佐藤', at: '2026-04-01' }], standardsRecords: { 'jp-3': { note: '確認', by: '佐藤', at: '2026-04-01', naReason: '' }, 'jp-10': { naReason: '該当しない', by: '佐藤', at: '2026-04-01' } },
+  reportSettings: { company: '架空社', recipient: '宛先', author: '作成者', cover: true, lang: 'ja', chapters: { weekly: [{ id: 'x', on: true }] } },
   metrics: { slo: { ops: 1000, target: 99, failed: 20, unknown: 1, longOps: 100, longFailed: 5, shortOps: 10, shortFailed: 2, alertRate: 2 }, breakeven: { unitBefore: 100, unitAfter: 80, fixed: 1000, volume: 100, reviewPerMonth: 5, months: 6 }, expansion: { primaryMet: true, qualityWithin: false, capacityOk: true, matured: 5, maturedPlan: 10, unitTarget: 100, items: 5, spent: 900 }, dora: { weeks: 4, deploys: 10, failed: 1, unplanned: 1, unrecovered: 0, leadHours: [1, 2], recoveryHours: [3] },
     progress: { originalPlanned: 10, originalAccepted: 5, postponed: 1, added: 2, addedAccepted: 1 }, queueOpening: 2, queue: [{ label: '月', newReq: 5, rereq: 1, judged: 2, cancelled: 0 }], leadTimes: [1, 2], escaped: { matured: 10, defects: 1, notMatured: 2 }, aiCost: { confirmed: 1, unbilled: 2, forecast: 3, limit: 4, unit: '円' }, cost: { before: { accepted: 10, prepH: 1, reviewH: 1, retestH: 1, fixH: 1, rate: 100, ai: 0, other: 0 }, after: { accepted: 10, prepH: 1, reviewH: 3, retestH: 1, fixH: 3, rate: 100, ai: 500, other: 1 } } },
 };
@@ -28,6 +34,7 @@ const open = async () => {
   const tail = '\nreturn {  };\n})();'; const html = build(); const at = html.lastIndexOf(tail); assert.ok(at > 0);
   await page.route('**/*', (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: `${html.slice(0, at)}
 window.__run = (p) => { try { IO.checkProject(p); } catch { return null; } state = { v: SCHEMA, projects: [p], current: p.project.id, cases: [] }; analyzeNow(); const out = {}; for (const [, l] of NAV) for (const [v] of l) { ui.view = v; out[v] = V[v]().s; } for (const k of Object.keys(R.REPORTS)) out['報告書 ' + k] = R.buildReport(k, p, res, '2026-04-20'); return out; };
+window.__views = () => Object.keys(V).length + Object.keys(R.REPORTS).length;
 window.__samples = () => makeSamples(CAT).filter((p) => p.project.id !== 'PJ-LIB2');
 ${html.slice(at)}` })); await page.goto('http://local.test/'); await page.waitForSelector('main h1');
   return page;
@@ -49,8 +56,8 @@ const sweep = (page, rich) => page.evaluate(([extra, limit]) => {
   return { bad: [...bad].map(([k, v]) => `${k}: ${v}`), runs, refused, views, ms: Math.round(performance.now() - t0) };
 }, [rich, Number(process.env.N12_LIMIT || 0)]);
 
-test('N12: 項目を1つずつ欠けさせても、全18画面と4種の報告書に undefined・null・NaN・[object Object] が出ない', async () => {
-  const page = await open(); const r = await sweep(page, full); await page.close();
-  assert.equal(r.views, 22);   if (process.env.N12_LIST) console.log(r.ms, r.runs, r.refused, r.bad.length, '\n', r.bad.join('\n'));
+test('N12: 項目を1つずつ欠けさせても、全画面と4種の報告書に undefined・null・NaN・[object Object] が出ない', async () => {
+  const page = await open(); const r = await sweep(page, full); const all = await page.evaluate(() => window.__views()); await page.close();
+  assert.equal(r.views, all); assert.ok(all >= 22, `画面と報告書 ${all}`);   if (process.env.N12_LIST) console.log(r.ms, r.runs, r.refused, r.bad.length, '\n', r.bad.join('\n'));
   assert.deepEqual(r.bad, []); assert.ok(r.runs > 1200, `試した案件 ${r.runs}件`);
 });

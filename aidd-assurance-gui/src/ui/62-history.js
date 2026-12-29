@@ -71,7 +71,7 @@ const FIELD_NAMES = {
 const FORM_NAMES = Object.fromEntries(Object.values(F).flatMap(([, l]) => l.map(([k, t]) => [k, t])));
 // 履歴に残した項目の場所を、画面の言葉にする
 const placeOf = (path) => {
-  const l = (Array.isArray(path) ? path : []).map(String);
+  const l = (Array.isArray(path) ? path : []).map((x) => String(x ?? '不明'));
   if (FORM_NAMES[l.join('.')]) return FORM_NAMES[l.join('.')];
   const k = [2, 1].find((x) => Object.hasOwn(L, l.slice(0, x).join('.')));
   const head = k ? L[l.slice(0, k).join('.')][0] : LIST_NAMES[l[0]] || l[0] || '';
@@ -112,18 +112,18 @@ V.history = () => {
   )}
   ${card(
     '週ごとの版',
-    html`${c ? html`<p>第${c.base.no}版（${c.base.at} 保存、対象版 ${c.base.version || '未入力'}）との差</p>${changeSummary(c)}` : html`<p class="empty">比べる版がまだない。今週の判定結果を版として残すと、次から差を示す。</p>`}
+    html`${c ? html`<p>${HIST.edition(c.base.no)}（${c.base.at || '日時は未入力'} 保存、対象版 ${c.base.version || '未入力'}）との差</p>${changeSummary(c)}` : html`<p class="empty">比べる版がまだない。今週の判定結果を版として残すと、次から差を示す。</p>`}
   ${table(
     ['版', '保存した日時・人', '対象版・基準日', '勧告', '指摘', '前の版からの変化'],
     vs
       .slice(0, 30)
       .map((s) => [
-        `第${s.no}版`,
+        HIST.edition(s.no),
         html`${s.at}<small>${s.by}</small>`,
         html`${s.version || '未入力'}<small>${s.asOf || '基準日 未入力'}</small>`,
         chip(s.rec),
         html`${E.SEV.map((k, i) => `${k} ${s.counts?.[i] ?? '不明'}`).join('　')}`,
-        s.diff ? `新規 ${s.diff.added}、解消 ${s.diff.gone}、継続 ${s.diff.kept}` : 'なし',
+        s.diff ? `新規 ${s.diff.added ?? '不明'}、解消 ${s.diff.gone ?? '不明'}、継続 ${s.diff.kept ?? '不明'}` : 'なし',
       ]),
     { empty: '保存した版はない' },
   )}`,
@@ -166,7 +166,7 @@ V.dash = () => {
       ['案件', '比べた版', '新規', '解消', '継続', '判定の変化'],
       rows.map(([p, c]) => [
         p.project.name,
-        html`第${c.base.no}版<small>${c.base.at}</small>`,
+        html`${HIST.edition(c.base.no)}<small>${c.base.at || ''}</small>`,
         `${c.added.length}件`,
         `${c.gone.length}件`,
         `${c.kept}件`,
@@ -185,7 +185,7 @@ Object.assign(ACT, {
     const s = p.snapshots.at(-1);
     setProject(
       p,
-      `第${s.no}版を保存した。${s.diff ? `第${s.diff.base}版から、新規 ${s.diff.added}件、解消 ${s.diff.gone}件、継続 ${s.diff.kept}件。` : ''}`,
+      `${HIST.edition(s.no)}を保存した。${s.diff ? `${HIST.edition(s.diff.base)}から、新規 ${s.diff.added}件、解消 ${s.diff.gone}件、継続 ${s.diff.kept}件。` : ''}`,
     );
   },
   redo: () => {

@@ -6,7 +6,7 @@ const evPick = (attrs, label, name) =>
 // 指摘・必須試験・関門の行に置く部品。付けた証跡の状態と、付けるための欄を出す
 function evCell(kind, ref, title) {
   const l = EVD.evidenceFor(cur(), kind, ref);
-  return html`<div class="evs">${l.map((e) => html`<span class="ev1">${evState(e)}<small>${e.name}</small>${evPick(html`data-evcheck="${e.id}"`, '照合', `${e.id} ${e.name} を照合するファイル`)}</span>`)}${evPick(html`data-evadd="${kind}" data-ref="${ref}" data-title="${title}"`, '証跡を付ける', `${title}（${ref}）に証跡を付ける`)}</div>`;
+  return html`<div class="evs">${l.map((e) => html`<span class="ev1">${evState(e)}<small>${e.name}</small>${evPick(html`data-evcheck="${e.id}"`, '照合', `${[e.id, e.name].filter(has).join(' ') || '証跡'} を照合するファイル`)}</span>`)}${evPick(html`data-evadd="${kind}" data-ref="${ref}" data-title="${title}"`, '証跡を付ける', `${title}（${ref}）に証跡を付ける`)}</div>`;
 }
 const evTests = () => {
   const l = res.audit.items || [];
@@ -53,7 +53,7 @@ V.evidence = () => {
         html`${EVD.KINDS[e.kind] || e.kind}　${e.title}<small>${e.ref}${evAlive(e) ? '' : '（いまの判定にない対象）'}</small>`,
         html`${e.at}<small>${e.by}</small>`,
         html`${evState(e)}${e.check ? html`<small>${e.check.at}　${e.check.by}　${e.check.name}（${n(e.check.size)}バイト）</small>${EVD.stateOf(e) === '不一致' ? html`<code class="sha">${e.check.sha256}</code>` : ''}` : ''}`,
-        html`${evPick(html`data-evcheck="${e.id}"`, '照合', `${e.id} ${e.name} を照合するファイル`)}${btn('evDel', '外す', { arg: e.id, cls: 'text' })}`,
+        html`${evPick(html`data-evcheck="${e.id}"`, '照合', `${[e.id, e.name].filter(has).join(' ') || '証跡'} を照合するファイル`)}${btn('evDel', '外す', { arg: e.id, cls: 'text' })}`,
       ]),
       { empty: '証跡はまだない。指摘一覧・AIテスト監査・AI品質ゲートの各行から付ける' },
     ),

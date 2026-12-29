@@ -20,7 +20,7 @@ export const TECHS = [
   ['exp', '経験ベース', ['探索的', 'エラー推測', 'チェックリスト', 'exploratory']],
   ['other', 'その他', ['other']],
 ];
-const list = (v) => (Array.isArray(v) ? v : []);
+const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []); // 値のない行は数えない
 const has = (v) => v !== undefined && v !== null && String(v).trim() !== '';
 const norm = (s) =>
   String(s)

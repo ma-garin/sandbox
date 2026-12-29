@@ -9,6 +9,8 @@ const SEV = ['Critical', 'High', 'Medium', 'Low'];
 // ---- 週ごとの版 ----
 export const MAX_VERSIONS = 104;
 export const versionsOf = (p) => rowsOf(p?.snapshots);
+// 版の番号や日時が欠けた記録でも、欠けていることが分かる言葉で示す
+export const edition = (no) => (has(no) ? `第${no}版` : '番号のない版');
 const recOf = (r) => (r.release.available ? r.release.recommendation : '入力待ち');
 const judgeOf = (r) => ({
   rec: recOf(r),
@@ -97,7 +99,7 @@ export function versionReport(p, r, now, { table }) {
   return [
     '## 前回からの変化',
     '',
-    `比較の相手: 第${c.base.no}版（${c.base.at} 保存、基準日 ${c.base.asOf || '未入力'}、対象版 ${c.base.version || '未入力'}）。`,
+    `比較の相手: ${edition(c.base.no)}（${c.base.at || '日時は未入力'} 保存、基準日 ${c.base.asOf || '未入力'}、対象版 ${c.base.version || '未入力'}）。`,
     '',
     ...table(['新規の指摘', '解消した指摘', '継続中の指摘'], [[`${c.added.length}件`, `${c.gone.length}件`, `${c.kept}件`]]),
     '',

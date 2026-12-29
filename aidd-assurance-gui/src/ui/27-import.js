@@ -36,6 +36,22 @@ const cell = (v) =>
               .map(([k, y]) => `${k}:${y}`)
               .join('、')
           : String(v ?? '');
+// PDFの表で、続きかどうかと、どの列の文字かを決められなかったところ
+const pdfNote = (t) =>
+  html`${
+    t.split
+      ? html`<div class="error" role="alert"><b>前の表とページの境で分けた。続きなら、前の表と同じ取込み先を選ぶ。</b>${t.split === 'rows' ? ' 見出しの行がないため、前の表の見出しを1行目に補った。別の表なら、「見出しの行」を選び直す。' : ''}</div>`
+      : ''
+  }${
+    t.spill
+      ? html`<div class="error" role="alert"><b>列からはみ出した文字がある ${t.spill.length}行: ${t.spill
+          .slice(0, 20)
+          .map((r) => `${r}行目「${t.rows[r - 1].find(has) ?? ''}」`)
+          .join(
+            '、',
+          )}${t.spill.length > 20 ? `、ほか ${t.spill.length - 20}行` : ''}。隣の列と混ざっていないか、取り込む前に確かめる。</b></div>`
+      : ''
+  }`;
 const importBody = (x, i) => {
   const d = x.data;
   const b = baseOf(i);
@@ -112,7 +128,7 @@ const importBody = (x, i) => {
       !m.target && m.rivals
         ? html`<div class="error" role="alert"><b>見出しから取込み先を1つに決められない${m.rivals.length ? `（候補: ${m.rivals.map((r) => IO.IMPORTS[r].label).join('、')}）` : ''}。「取込み先」を選ぶと、列の対応と内容を確かめられる。</b></div>`
         : '';
-    return html`<div class="sheet"><h3>${t.label}　<small>${t.rows.length}行</small></h3>${m.saved ? savedNote(`${i}.${k}`) : ''}${t.hidden ? html`<p class="lead">非表示の${[t.hidden.rows.length ? `行 ${t.hidden.rows.length}行` : '', t.hidden.cols.length ? `列（${t.hidden.cols.join('、')}）` : ''].filter(Boolean).join('と')}も読み込んだ。</p>` : ''}${undecided}<div class="form"><label><span>取込み先</span>${sel(html`data-map="${i}.${k}" data-k="target" id="map-${i}-${k}-target"`, [['', '取り込まない'], ...Object.entries(IO.IMPORTS).map(([a, v]) => [a, v.label])], m.target)}</label><label><span>見出しの行</span>${sel(
+    return html`<div class="sheet"><h3>${t.label}　<small>${t.rows.length}行</small></h3>${m.saved ? savedNote(`${i}.${k}`) : ''}${pdfNote(t)}${t.hidden ? html`<p class="lead">非表示の${[t.hidden.rows.length ? `行 ${t.hidden.rows.length}行` : '', t.hidden.cols.length ? `列（${t.hidden.cols.join('、')}）` : ''].filter(Boolean).join('と')}も読み込んだ。</p>` : ''}${undecided}<div class="form"><label><span>取込み先</span>${sel(html`data-map="${i}.${k}" data-k="target" id="map-${i}-${k}-target"`, [['', '取り込まない'], ...Object.entries(IO.IMPORTS).map(([a, v]) => [a, v.label])], m.target)}</label><label><span>見出しの行</span>${sel(
       html`data-map="${i}.${k}" data-k="headerRow" id="map-${i}-${k}-head"`,
       t.rows.slice(0, 15).map((_, j) => [j, `${j + 1}行目`]),
       m.headerRow,

@@ -1926,6 +1926,31 @@ const sheetTabs = ({ name, rows, nos, hidden }) => {
     return note.rows.length || note.cols.length ? { ...t, hidden: note } : t;
   });
 };
+const wordTabs = (d) => d.tables.filter((t) => t.length > 1).map((t, i) => tab(`表${i + 1}`, t));
+const isHeader = (row) => {
+  const g = guessTable([row]);
+  return !!(g && (g.target || g.rivals.length));
+};
+/** PDFの表。ページの境で分けた表に見出しがなければ、前の表の見出しを補い、取込み先は人に選んでもらう。spill は表の行番号。 */
+const pageTabs = (d) =>
+  d.tables
+    .map((rows, i) => ({ rows, ...d.marks[i] }))
+    .filter((t) => t.rows.length > 1 || t.split)
+    .reduce((made, { rows, split, spill }, i) => {
+      const prev = made.at(-1);
+      const head = split === 'rows' && prev?.rows[prev.guess?.headerRow ?? 0];
+      const lend = head && head.length === rows[0].length;
+      const t = tab(`表${i + 1}`, lend ? [[...head], ...rows] : rows);
+      return [
+        ...made,
+        {
+          ...t,
+          ...(lend ? { guess: { headerRow: 0, target: '', mapping: {}, rivals: [] } } : {}),
+          ...(split ? { split: lend ? 'rows' : 'head' } : {}),
+          ...(spill.length ? { spill: [...new Set(spill)].sort((a, b) => a - b).map((r) => r + (lend ? 2 : 1)) } : {}),
+        },
+      ];
+    }, []);
 // 旧形式とPDFを読む。どこかで想定外の壊れ方をしていても、理由を示して断る
 const legacy = (parse, bytes) => {
   try {
@@ -1946,9 +1971,9 @@ export async function readFile(name, bytes) {
     return { kind: 'table', name, tables: s.flatMap(sheetTabs) };
   }
   if (['.docx', '.doc', '.pdf'].includes(ext)) {
-    const old = ext === '.pdf' ? parsePdf : ext === '.doc' && !zipped && parseDoc;
+    const old = ext === '.pdf' ? (b) => parsePdf(b, isHeader) : ext === '.doc' && !zipped && parseDoc;
     const d = old ? legacy(old, bytes) : await parseDocx(bytes);
-    return { kind: 'document', name, lines: d.lines, tables: d.tables.filter((t) => t.length > 1).map((t, i) => tab(`表${i + 1}`, t)) };
+    return { kind: 'document', name, lines: d.lines, tables: d.marks ? pageTabs(d) : wordTabs(d) };
   }
   if (/^\.(png|jpe?g|gif|zip|pptx?|exe|mp4)$/.test(ext)) throw new ImportError(`${ext}形式には対応していない。`);
   const text = decodeText(bytes);
@@ -1975,7 +2000,7 @@ export function readText(name, text, ext = '') {
       if (g) return { kind: 'table', name, tables: [{ label: name, rows, guess: g }] };
     }
     const d = parseMarkdown(text);
-    return { kind: 'document', name, lines: d.lines, tables: d.tables.filter((t) => t.length > 1).map((t, i) => tab(`表${i + 1}`, t)) };
+    return { kind: 'document', name, lines: d.lines, tables: wordTabs(d) };
   }
   throw new ImportError(`${ext || name}形式には対応していない。`);
 }

@@ -79,7 +79,7 @@ const kept = new WeakMap();
 const keep = (p, k, l, make) => { const m = kept.get(p); if (!m) return make(); const at = `索引 ${k}`; const old = m.get(at); if (old && old.l === l) return old.v; const v = make(); m.set(at, { l, v }); return v; };
 // 前回と同じ項目しか読まない計算は、前回の結果を使う。読んだ項目と値は計算の間に記録するので、読む項目が増えても古い結果は残らない
 const watch = (o, seen, up = '') => new Proxy(o, { get: (x, k) => { if (!up && k === 'project' && isRow(x.project)) return watch(x.project, seen, 'project.'); seen.set(up + String(k), x[k]); return x[k]; }, has: (x, k) => { seen.set('*', NaN); return k in x; }, ownKeys: (x) => { seen.set('*', NaN); return Reflect.ownKeys(x); } });
-const valueOf = (p, k) => (k.startsWith('project.') && isRow(p.project) ? p.project[k.slice(8)] : p[k]);
+const valueOf = (p, k) => (!k.startsWith('project.') ? p[k] : isRow(p.project) ? p.project[k.slice(8)] : NaN);
 const again = (memo, name, p, args, run) => {
   if (!memo) return run(p);
   const old = memo.get(`計算 ${name}`); if (old && old.args.every((x, i) => x === args[i]) && [...old.seen].every(([k, v]) => valueOf(p, k) === v)) return old.result;
@@ -163,17 +163,22 @@ const NOT_SO = /^(?:なし|無し|無|いいえ|false|no|×|✕|対象外|該当
 const strictOf = (v) => { const x = v.normalize('NFKC').trim(); return NO_ENTRY.test(x) ? '' : !NOT_SO.test(x); };
 // 名前・理由・出典などの欄にある真偽値・0・配列は、書かれた記録ではない
 const notText = (x, k) => FREE_KEY.test(k) && (typeof x === 'boolean' || (x !== null && typeof x === 'object') || (x === 0 && !CODE_KEY.test(k)));
-// memo（Map）を渡すと、前回と同じ行は読み直さない。行を書き換えず、必ず新しい行に差し替える呼出し元だけが渡す
-const reuse = (memo, k, row, read) => { if (!memo || !isRow(row)) return read(); if (!memo.has(k)) memo.set(k, new WeakMap()); const m = memo.get(k); if (!m.has(row)) m.set(row, read()); return m.get(row); };
-const plain = (x, k = '', up = '', memo = null) => (notText(x, k) ? '' : typeof x === 'string' ? (STRICT_KEY.test(k) && up !== 'declared' ? strictOf(x) : /^(?:na|none)$/.test(x) && !FREE_KEY.test(k) ? x : written(x, false, FREE_KEY.test(k))) : typeof x === 'number' && CODE_KEY.test(k) ? String(x) : Array.isArray(x) ? x.map((v) => reuse(memo, k, v, () => plain(v, k))) : isRow(x) ? Object.fromEntries(Object.entries(x).map(([n, v]) => [n, plain(v, n, k, memo)])) : x);
-/** 空欄の代わりに書かれた記号や語と、はい・いいえに読めない値を空欄に直した案件を返す。元の案件は変えない。 */
+const plain = (x, k = '', up = '') => (notText(x, k) ? '' : typeof x === 'string' ? (STRICT_KEY.test(k) && up !== 'declared' ? strictOf(x) : /^(?:na|none)$/.test(x) && !FREE_KEY.test(k) ? x : written(x, false, FREE_KEY.test(k))) : typeof x === 'number' && CODE_KEY.test(k) ? String(x) : Array.isArray(x) ? x.map((v) => plain(v, k)) : isRow(x) ? Object.fromEntries(Object.entries(x).map(([n, v]) => [n, plain(v, n, k)])) : x);
+/** 空欄の代わりに書かれた記号や語と、はい・いいえに読めない値を空欄に直した案件を返す。元の案件は変えない。
+ * memo（Map）を渡すと、前回と同じ一覧や行は読み直さない。行を書き換えず、必ず新しい行に差し替える呼出し元だけが渡す。 */
 export function tidy(raw, memo = null) {
   // 項目どうしは影響し合わないので、前回と同じ一覧や項目は、読み直した結果をそのまま使う
-  if (memo && isRow(raw)) return Object.fromEntries(Object.entries(raw).map(([k, v]) => { if (v === null || typeof v !== 'object') return [k, tidyAll({ [k]: v })[k]]; const at = `項目 ${k}`; if (!memo.has(at)) memo.set(at, new WeakMap()); const m = memo.get(at); if (!m.has(v)) m.set(v, tidyAll({ [k]: v }, memo)[k]); return [k, m.get(v)]; }));
-  return tidyAll(raw, memo);
+  if (!memo || !isRow(raw)) return tidyAll(raw);
+  return Object.fromEntries(Object.entries(raw).map(([k, v]) => {
+    const read = (x) => tidyAll({ [k]: x })[k]; if (v === null || typeof v !== 'object') return [k, read(v)];
+    const at = `項目 ${k}`; if (!memo.has(at)) memo.set(at, new WeakMap()); const m = memo.get(at);
+    // 一覧の行どうしも影響し合わない。新しい行だけを読み直す
+    if (!m.has(v)) { if (Array.isArray(v) && !notText(v, k)) { const news = v.filter((x) => !isRow(x) || !m.has(x)); const done = read(news); let i = 0; const l = v.map((x) => { if (isRow(x) && m.has(x)) return m.get(x); const y = done[i]; i += 1; return y; }); news.forEach((x, j) => isRow(x) && m.set(x, done[j])); m.set(v, l); } else m.set(v, read(v)); }
+    return [k, m.get(v)];
+  }));
 }
-function tidyAll(raw, memo = null) {
-  const p = plain(raw, '', '', memo);
+function tidyAll(raw) {
+  const p = plain(raw);
   const lists = Object.fromEntries(Object.entries(PEOPLE).filter(([k]) => Array.isArray(p[k])).map(([k, [who, texts]]) => [k, p[k].map((x) => tidyRow(x, who, texts))]));
   if (lists.people) lists.people = lists.people.map(tidyLevels);
   if (lists.requirements) lists.requirements = lists.requirements.map((x) => noted(x, 'text'));
@@ -274,11 +279,11 @@ export function checkAiQuality(p) {
 
 // ---- 指摘の処理 ----
 const byId = (p, k) => keep(p, `id:${k}`, p[k], () => groupBy(arr(p[k]), (x) => (isRow(x) && has(x.id) ? [String(x.id)] : NONE)));
-const reqBasis = (m, target) => (m.has(target) ? [target] : target.split('・')).map((id) => { const r = plain(m.get(id)?.[0]); return r ? `${r.version ?? ''}|${r.text ?? ''}` : ''; }).join('\n');
+const reqBasis = (m, target, said) => (m.has(target) ? [target] : target.split('・')).map((id) => { const x = m.get(id)?.[0]; if (x && said.has(x)) return said.get(x); const r = plain(x); const t = r ? `${r.version ?? ''}|${r.text ?? ''}` : ''; if (x) said.set(x, t); return t; }).join('\n');
 // 同じ番号の設計が2件以上あると、どちらへの判断か分からない
 const twinDesign = (p, f) => f.feature === '設計レビュー' && byId(p, 'designs').get(f.target)?.length > 1;
 /** 要求の指摘は、却下・解消したときの版と文を残し、変わったら未処理に戻す。 */
-export const statusBasis = (p, f) => (f.ruleId.startsWith('RQ-') || f.ruleId === 'TA-30' ? reqBasis(byId(p, f.feature === '設計レビュー' ? 'designs' : 'requirements'), f.target) : '');
+export const statusBasis = (p, f) => (f.ruleId.startsWith('RQ-') || f.ruleId === 'TA-30' ? reqBasis(byId(p, f.feature === '設計レビュー' ? 'designs' : 'requirements'), f.target, keep(p, '版と文', null, () => new WeakMap())) : '');
 /** 却下・解消で外せるのは、理由と判断者がある指摘候補だけ。確定した所見は入力が直ったときに消える。 */
 export function settled(p, f) {
   const s = (p.findingStatus || {})[findingKey(f)] || {};
@@ -629,6 +634,12 @@ export function auditTests(p) {
 
 // ---- 要求仕様レビュー（語と条件の抜けの検出。結果は指摘候補） ----
 export function reviewRequirements(p, cat) {
+  const { F, reqs, designs, designFindings, sorted } = again(kept.get(p), '要求の所見', p, [cat], (q) => readRequirements(q, cat));
+  const open = F.filter((f) => !settled(p, f));
+  const flagged = uniq(open.flatMap((f) => f.target.split('・')));
+  return { available: reqs.length > 0, total: reqs.length, flagged: flagged.length, clean: reqs.length - flagged.length, open: open.length, designs: { total: arr(p.designs).length, read: designs.length, findings: designFindings }, openMajor: open.filter((f) => ['Critical', 'High'].includes(f.severity)).length, findings: sorted };
+}
+function readRequirements(p, cat) {
   const F = []; const reqs = arr(p.requirements);
   const rules = cat.specRules.map((r) => ({ ...r, w: r.when.map((x) => new RegExp(x)), u: r.unless.map((x) => new RegExp(x)) }));
   const push = (rule, sev, title, target, ev, action, owner, sec, extra) => F.push(finding('要求レビュー', rule, sev, title, target, ev, action, owner, sec, extra));
@@ -651,10 +662,12 @@ export function reviewRequirements(p, cat) {
     seen.set(r.id, true);
   }
   // 同じ対象に異なる数値: 「<対象>の上限は N 円」型を要求間で比較する
-  const lim = new Map();
-  for (const r of reqs) {
+  const lim = new Map(); const amounts = keep(p, '数値', cat, () => remember((text) => {
     const re = /([一-龥ァ-ヶーA-Za-z0-9]{2,16}?)(?:の|は)?(上限|下限|最大|最小|保存期間|有効期限|保持期間)(?:値|額|数)?(?:は|を|が)?(?:、|,)?(?:1回)?([0-9０-９,]+)\s*(円|件|日|秒|分|時間|点|ポイント|年|か月|ヶ月|人|冊)/g;
-    for (const m of String(r.text || '').matchAll(re)) {
+    return [...text.matchAll(re)];
+  }));
+  for (const r of reqs) {
+    for (const m of amounts(String(r.text || ''))) {
       const k = `${m[1]}|${m[2]}|${m[4]}`; const v = m[3].replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/,/g, '');
       if (!lim.has(k)) lim.set(k, []);
       lim.get(k).push({ id: r.id, v, unit: m[4], noun: m[1], kind: m[2] });
@@ -664,19 +677,18 @@ export function reviewRequirements(p, cat) {
     if (uniq(v.map((x) => x.v)).length > 1) push('RQ-19', 'High', '要求どうしで数値が食い違う', uniq(v.map((x) => x.id)).join('・'), `${v[0].noun}の${v[0].kind}: ${v.map((x) => `${x.id}＝${x.v}${x.unit}`).join('、')}`, '正本を決め、食い違う要求を同じ変更番号で直す。', ROLE.po, '1.9', { status: '候補', question: `${v[0].noun}の${v[0].kind}はどちらが正しいですか。` });
   }
   // 同じ主体と操作に許可と拒否がある要求。許可・拒否の語を除いた語の組が一致したときだけ候補にする
-  const says = reqs.flatMap((r) => String(r.text || '').split(/[。\n]/).flatMap((x) => {
+  const sayIn = keep(p, '許可と拒否', cat, () => remember((text) => text.split(/[。\n]/).flatMap((x) => {
     const deny = /(拒否|禁止|できない|認めない|不可)/.test(x); const allow = !deny && /(許可|できる|認める|可能)/.test(x); if (!deny && !allow) return [];
-    const words = uniq(x.replace(/許可|拒否|禁止|認め|不可|可能/g, ' ').match(/[一-龥ァ-ヶーA-Za-z0-9]+/g) || []).sort(cmp); return words.length < 2 ? [] : [{ id: r.id, deny, key: words.join('|') }];
-  }));
+    const words = uniq(x.replace(/許可|拒否|禁止|認め|不可|可能/g, ' ').match(/[一-龥ァ-ヶーA-Za-z0-9]+/g) || []).sort(cmp); return words.length < 2 ? [] : [{ deny, key: words.join('|') }];
+  })));
+  const says = reqs.flatMap((r) => sayIn(String(r.text || '')).map((x) => ({ id: r.id, ...x })));
   const pairsSeen = new Set(); const denies = groupBy(says.filter((x) => x.deny), (x) => [x.key]); const idAt = groupBy(reqs.map((r, i) => i), (i) => [reqs[i].id]);
   for (const a of says) for (const b of (!a.deny && denies.get(a.key)) || NONE) {
     if (a.id === b.id) continue;
     const t = [...idAt.get(a.id), ...idAt.get(b.id)].sort((x, y) => x - y).map((i) => reqs[i].id).join('・'); if (pairsSeen.has(t)) continue; pairsSeen.add(t);
     push('RQ-22', 'High', '同じ主体と操作に許可と拒否の両方がある', t, `${a.id}は許可、${b.id}は拒否（${a.key.split('|').join('・')}）`, 'どちらが正しいかを決め、条件が違うなら条件を書く。', ROLE.po, '1.9', { status: '候補', question: `${a.key.split('|').join('・')}は、許可と拒否のどちらが正しいですか。` });
   }
-  const open = F.filter((f) => !settled(p, f));
-  const flagged = uniq(open.flatMap((f) => f.target.split('・')));
-  return { available: reqs.length > 0, total: reqs.length, flagged: flagged.length, clean: reqs.length - flagged.length, open: open.length, designs: { total: arr(p.designs).length, read: designs.length, findings: sortFindings(designFindings) }, openMajor: open.filter((f) => ['Critical', 'High'].includes(f.severity)).length, findings: sortFindings(F) };
+  return { F, reqs, designs, designFindings: sortFindings(designFindings), sorted: sortFindings(F) };
 }
 
 // ---- 追跡（要求→設計→変更→試験→結果） ----
@@ -1471,13 +1483,19 @@ export function analyze(raw, cat, extraCases = [], memo = null) {
   const thresholds = calc('thresholds', [], (q) => thresholdsOf(q, cat)); const registers = calc('registers', [], checkRegisters); const aiQuality = calc('aiQuality', [], checkAiQuality);
   const metrics = calc('metrics', [audit, guard, thresholds], (q) => computeMetrics(q, audit, cat, guard, thresholds.values)); const risks = calc('risks', [metrics, audit, thresholds], (q) => predictRisks(q, metrics, audit, thresholds.values)); const vendors = calc('vendors', [], checkVendors); const skills = calc('skills', [], (q) => assessSkills(q, cat));
   const release = calc('release', [audit, trace, gates, guard, vendors, skills, registers, aiQuality], (q) => releaseDecision(q, { audit, trace, gates, guard, vendors, skills, registers, aiQuality })); const pmo = calc('pmo', [audit, guard, metrics, risks, vendors, skills, release, spec], (q) => analyzePmo(q, { audit, guard, metrics, risks, vendors, skills, release, spec }));
-  const source = arr(p.sourceFindings); const imported = arr(p.aiFindings).map((f) => ({ ...f, status: '候補（AI）' }));
-  const all = sortFindings([audit, spec, trace, guard, gates, diagnosis, harness, metrics, risks, vendors, skills, release, pmo, thresholds, aiQuality].flatMap((r) => r.findings).concat(spec.designs.findings, source, imported));
-  const st = p.findingStatus || {}; const withKey = all.map((f) => { const k = findingKey(f); const s = st[k] || {}; return { ...f, key: k, progress: s.status || '未対応', assignee: s.assignee || '', due: s.due || '', note: s.note || '', by: s.by || '', settled: settled(p, f), basis: statusBasis(p, f) }; });
+  const lists = [...[audit, spec, trace, guard, gates, diagnosis, harness, metrics, risks, vendors, skills, release, pmo, thresholds, aiQuality].map((r) => r.findings), spec.designs.findings];
+  const all = calc('所見の並び', lists, (q) => { const source = arr(q.sourceFindings); const imported = arr(q.aiFindings).map((f) => ({ ...f, status: '候補（AI）' })); return sortFindings(lists.flat().concat(source, imported)); });
+  const { withKey, active, counts } = calc('処理状況', [all], (q) => withStatus(q, all));
+  const knowledge = calc('ナレッジ', [active, extraCases], () => matchKnowledge(active, [...cat.knowledge, ...extraCases]));
+  return { audit, spec, trace, guard, gates, diagnosis, harness, metrics, risks, vendors, skills, release, pmo, thresholds, registers, aiQuality, knowledge, findings: withKey, active, counts };
+}
+// 所見に、担当・期限・却下などの処理状況を付ける。処理状況の記録がない所見は、内容が同じ間は前の行を使う
+function withStatus(p, all) {
+  const st = p.findingStatus || {}; const plainRows = keep(p, '記録のない所見', null, () => new WeakMap());
+  const withKey = all.map((f) => { const k = findingKey(f); const basis = statusBasis(p, f); if (!st[k]) { const old = plainRows.get(f); if (old && old.basis === basis) return old; } const s = st[k] || {}; const row = { ...f, key: k, progress: s.status || '未対応', assignee: s.assignee || '', due: s.due || '', note: s.note || '', by: s.by || '', settled: settled(p, f), basis }; if (!st[k]) plainRows.set(f, row); return row; });
   // AIの所見は人が採用するまで数えない。それ以外は、理由と判断者のある却下・解消だけを外す
   const active = withKey.filter((f) => (f.status === '候補（AI）' ? f.progress === '採用' : !f.settled));
-  const knowledge = matchKnowledge(active, [...cat.knowledge, ...extraCases]);
-  return { audit, spec, trace, guard, gates, diagnosis, harness, metrics, risks, vendors, skills, release, pmo, thresholds, registers, aiQuality, knowledge, findings: withKey, active, counts: countSeverity(active) };
+  return { withKey, active, counts: countSeverity(active) };
 }
 
 export function portfolio(projects, cat) {

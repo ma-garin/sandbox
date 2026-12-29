@@ -26,7 +26,8 @@ test('フォルダを選ぶと、ソースコードと表を読み、依存物�
     for (const d of ['src', 'node_modules/x']) mkdirSync(join(dir, d), { recursive: true });
     writeFileSync(join(dir, 'src/a.py'), 'def f():\n  try:\n    g()\n  except Exception:\n    pass\n'); writeFileSync(join(dir, 'src/test_a.py'), 'def test_a():\n  assert True\n');
     writeFileSync(join(dir, 'node_modules/x/i.js'), 'x'); writeFileSync(join(dir, 'req.csv'), '要求ID,要求\nREQ-1,適切に表示する\n'); writeFileSync(join(dir, 'photo.png'), Buffer.from([1, 2, 3]));
-    await go('import'); await page.locator('#folder').setInputFiles(dir); await main(page).getByText('ソースコード 2ファイル').first().waitFor();
+    // フォルダのときの setInputFiles は、内部で input イベントを待つ。待ち始める前にイベントが済むと戻らないので、画面に取り込まれたかどうかだけで確かめる
+    await go('import'); page.locator('#folder').setInputFiles(dir).catch(() => {}); await main(page).getByText('ソースコード 2ファイル').first().waitFor();
     const t = await main(page).innerText(); assert.match(t, /req\.csv/); assert.doesNotMatch(t, /node_modules|photo\.png/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }));

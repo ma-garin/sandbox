@@ -1,24 +1,34 @@
 // src/ と data/catalog.json から単一の index.html を作る。--check は配布物との一致だけを調べる。
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
 // Git の設定で改行が CRLF になっていても、同じ配布物になるようにそろえる
 const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const MODULES = ['engine', 'samples', 'io', 'report', 'ui'];
-const wrap = (name) => {
+const list = (dir, ext) => { try { return readdirSync(new URL(dir, import.meta.url)).filter((f) => f.endsWith(ext)).sort(); } catch { return []; } };
+// src/lib は何にも依存しない部品、src/mod は判定・入出力・報告書を使う機能。src/ui は名前の順につなぎ、1つの範囲として扱う
+const FILES = [
+  ...list('src/lib/', '.js').map((f) => `lib/${f}`),
+  ...['engine', 'samples', 'io', 'report'].map((n) => `${n}.js`),
+  ...list('src/mod/', '.js').map((f) => `mod/${f}`),
+];
+const IMPORT = (what) => new RegExp(`^import ${what} from '\\.{1,2}/(?:(?:lib|mod)/)?(\\w+)\\.js';$`, 'gm');
+const wrap = (name, source) => {
   const names = [];
-  const code = read(`src/${name}.js`)
-    .replace(/^import \* as (\w+) from '\.\/(\w+)\.js';$/gm, (_, a, m) => `const ${a} = M.${m};`)
-    .replace(/^import \{([^}]+)\} from '\.\/(\w+)\.js';$/gm, (_, a, m) => `const {${a}} = M.${m};`)
+  const code = source
+    .replace(IMPORT('\\* as (\\w+)'), (_, a, m) => `const ${a} = M.${m};`)
+    .replace(IMPORT('\\{([^}]+)\\}'), (_, a, m) => `const {${a}} = M.${m};`)
     .replace(/^export (async function|function|class|const) (\w+)/gm, (_, k, x) => { names.push(x); return `${k} ${x}`; });
   if (/^(import|export) /m.test(code)) throw new Error(`${name}.js に変換できない import/export がある`);
   return `// ---- ${name}.js ----\nM.${name} = (() => {\n${code}\nreturn { ${names.join(', ')} };\n})();`;
 };
 export function build() {
-  const script = `const M = {};\n${MODULES.map(wrap).join('\n')}`;
+  const modules = FILES.map((f) => wrap(f.replace(/^.*\/|\.js$/g, ''), read(`src/${f}`)));
+  const ui = list('src/ui/', '.js').map((f) => read(`src/ui/${f}`)).join('');
+  const script = `const M = {};\n${[...modules, wrap('ui', ui)].join('\n')}`;
   if (/<\/script/i.test(script)) throw new Error('スクリプトに </script が含まれる');
-  const parts = { STYLE: read('src/style.css').trim(), CATALOG: JSON.stringify(JSON.parse(read('data/catalog.json'))).replace(/</g, '\\u003c'), SCRIPT: script };
+  const style = ['src/style.css', ...list('src/ui/', '.css').map((f) => `src/ui/${f}`)].map((f) => read(f).trim()).join('\n');
+  const parts = { STYLE: style, CATALOG: JSON.stringify(JSON.parse(read('data/catalog.json'))).replace(/</g, '\\u003c'), SCRIPT: script };
   return read('src/template.html').replace(/\/\*(STYLE|CATALOG|SCRIPT)\*\//g, (_, k) => parts[k]);
 }
 export const digest = (s) => createHash('sha256').update(s).digest('hex').slice(0, 12);

@@ -1,5 +1,5 @@
 // src/ と data/catalog.json から単一の index.html を作る。--check は配布物との一致だけを調べる。
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, realpathSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
@@ -35,7 +35,8 @@ export function build() {
   return read('src/template.html').replace(/\/\*(STYLE|CATALOG|SCRIPT)\*\//g, (_, k) => parts[k]);
 }
 export const digest = (s) => createHash('sha256').update(s).digest('hex').slice(0, 12);
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// 途中にシンボリックリンクのあるパス（macOS の一時フォルダなど）で起動しても動くように、実際のパスで比べる
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const out = build();
   if (process.argv.includes('--check')) { const same = read('index.html') === out; console.log(same ? `一致 ${digest(out)}` : 'index.html がソースと一致しない'); process.exit(same ? 0 : 1); }
   writeFileSync(new URL('index.html', import.meta.url), out); console.log(`index.html ${(out.length / 1024).toFixed(0)}KB ${digest(out)}`);

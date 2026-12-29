@@ -4,7 +4,7 @@
 //   { "ファイル名": { "tables": [{ "target": "testResults", "columns": { "testId": "見出し" }, "count": 3, "invalid": 0, "items": [{ "testId": "T-01" }] }], "candidates": 2 } }
 //   target の空文字は「推定せず人に選ばせる」が正しいことを表す。見出しを決められない列は "" と書く。count 以降は書いたものだけを比べる。
 // 誤りが1つでもあれば終了コード1、正解のないファイルだけなら0。--rows は取り込んだ値の先頭3件も出す（個人名を含むことがある）。
-import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, existsSync, realpathSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as IO from '../../src/io.js';
@@ -137,7 +137,7 @@ export function toMarkdown(results, { rows = false } = {}) {
     '',
   ].join('\n\n');
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const args = process.argv.slice(2);
   const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
   const dir = args.find((a, i) => !a.startsWith('--') && !['--answers', '--out'].includes(args[i - 1]));

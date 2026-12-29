@@ -5,6 +5,8 @@ const MAJOR = (d) => !['Medium', 'Low'].includes(d.severity);
 /** 1つの試験IDに複数の確認があるとき、最も悪い結果を採る。不明・未実行も合格にしない */
 export const worst = (l) => (l.length ? ['fail', 'error', 'skipped'].find((s) => l.includes(s)) || l.find((s) => s !== 'pass') || 'pass' : 'unknown');
 
+// Node.js の JUnit 出力は引用符を二重に置き換えるので、試験名の引用符は読み取った後も &quot; のまま残る
+const plain = (name) => name.replaceAll('&quot;', '"');
 /**
  * 不具合を、対応する再現試験の実行結果と結び付ける。
  * map は defect-tests.json の defects。cases は実行した全試験の { name, status }。
@@ -12,13 +14,13 @@ export const worst = (l) => (l.length ? ['fail', 'error', 'skipped'].find((s) =>
  */
 export function linkDefects(defects, map, cases, row) {
   const byName = new Map();
-  for (const c of cases) byName.set(c.name, [...(byName.get(c.name) || []), c.status]);
+  for (const c of cases) byName.set(plain(c.name), [...(byName.get(plain(c.name)) || []), c.status]);
   const results = [];
   const linked = defects.map((d) => {
     const tests = map[d.id]?.tests || [];
     if (!tests.length || has(d.testId)) return d;
     const testId = `RT-${d.id}`;
-    const found = tests.map((t) => byName.get(t.name) || []);
+    const found = tests.map((t) => byName.get(plain(t.name)) || []);
     if (found.every((l) => l.length)) results.push({ ...row, testId, status: worst(found.flat()), checks: found.flat().length });
     return { ...d, testId };
   });

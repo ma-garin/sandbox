@@ -19,6 +19,8 @@ test('N9: 再現試験の結果は、実行した試験の結果から入れ、�
   assert.equal(go(['A', 'pass'], ['B', 'fail'])[0].status, 'fail');
   assert.equal(go(['A', 'pass'], ['B', 'skipped'])[0].status, 'skipped');
   assert.deepEqual(go(['A', 'pass']), [], '対応する試験の一部が実行されていない');
+  const quoted = linkDefects([bug], { 'DEF-01': { tests: [{ name: '値に ">" を含む' }] } }, [{ name: '値に &quot;>&quot; を含む', status: 'fail' }], {});
+  assert.equal(quoted.results[0].status, 'fail', 'Node.js の JUnit 出力で引用符が置き換わった試験名');
   assert.deepEqual(unmapped([bug, { ...bug, id: 'DEF-02' }, { ...bug, id: 'DEF-03', severity: 'Low' }], map), ['DEF-02']);
 });
 test('N9: 閉じた重大な不具合のすべてに、再現試験の対応がある', () => {

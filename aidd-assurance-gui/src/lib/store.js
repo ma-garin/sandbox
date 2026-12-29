@@ -5,7 +5,7 @@ const ABSENT = '保存先がない';
 const ROWS = 4000; // この行数までは localStorage にも全件を書く
 const CHARS = 1500000; // 同じく文字数
 const UNDO_LS = 800000;
-const LATER = 200; // 大きいデータの保存は、画面への反映を先に終えてから始める（ミリ秒）
+const LATER = 200; // 画面が flush を呼ばないときに、保存を始めるまでの時間（ミリ秒）
 const UNDO_DB = 30000000;
 const wait = (r) =>
   new Promise((ok, ng) => {

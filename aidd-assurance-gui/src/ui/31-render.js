@@ -168,6 +168,8 @@ function render() {
     }
   }
   window.scrollTo(0, y);
+  // 変更が画面に出てから、保存を始める。裏にあって画面に出ない間は、保存先が時間で始める
+  if (store.status.pending) requestAnimationFrame(() => setTimeout(store.flush, 0));
   if (notice) {
     const m = notice;
     clearTimeout(render.t);

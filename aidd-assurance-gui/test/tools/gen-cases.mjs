@@ -1,6 +1,6 @@
 // JavaScript版とPython版の判定を突き合わせる入力群を作り、JavaScript版の結果と一緒に1行1件で出力する。
 // 実行: node test/tools/gen-cases.mjs [--random 3000] [--total 12000] [--seed 20260101] [--part 1/4] | python test/tools/compare.py <Python版のフォルダ>
-// (1) 標本3件 (2) 標本の項目を1つずつ変えた案件 (3) 種を固定した無作為の組合せ、の順に作る。
+// (1) 標本3件と、標本にない項目を足した4件 (2) 標本の項目を1つずつ変えた案件 (3) 種を固定した無作為の組合せ、の順に作る。
 import { readFileSync } from 'node:fs';
 import { once } from 'node:events';
 import { analyze } from '../../src/engine.js';
@@ -11,7 +11,39 @@ const TOTAL = option('--total', 12000);
 const SEED = option('--seed', 20260101);
 const RANDOM = option('--random', 3000); // 無作為の組合せは、少なくともこの件数を作る
 const cat = JSON.parse(readFileSync(new URL('../../data/catalog.json', import.meta.url), 'utf8'));
-const bases = JSON.parse(JSON.stringify(makeSamples(cat)));
+const samples = JSON.parse(JSON.stringify(makeSamples(cat)));
+// 標本にない項目（しきい値・該当なしの申告・読み取れない文の選択・AI固有の品質）を足した案件
+const extend = (p, i) => {
+  const v = p.project.candidateVersion;
+  const who = { by: `確認者${i}`, at: '2026-04-20' };
+  const ai = { model: 'モデルA', modelVersion: '1', promptVersion: 'P1', datasetVersion: 'D1' };
+  const metric = (kind, value, limit, direction) => ({ kind, name: kind, value, limit, direction });
+  return {
+    ...p,
+    project: { ...p.project, hasAi: i !== 1 },
+    thresholds: Object.fromEntries(
+      cat.thresholds.map((t, k) => [t.id, { value: [t.min, t.max, (Number(t.max) || 0) + 1, t.value][k % 4], ...who, reason: k % 5 ? '理由' : '' }]),
+    ),
+    declarations: Object.fromEntries(
+      ['designs', 'defects', 'vendors', 'aiRuns', 'risks', 'issues', 'residualRisks'].map((k, n) => [k, { none: n % 3 !== 2, ...who, version: n % 2 ? 'V0' : v }]),
+    ),
+    denyChoices: (p.requirements || []).flatMap((r, n) =>
+      String(r.text || '').split(/。|\n/).filter(Boolean).map((text) => ({ reqId: r.id, text, choice: n % 2 ? 'none' : 'deny', ...who })),
+    ),
+    aiQuality: {
+      ...ai,
+      evaluations: [
+        { id: 'EV-1', ...ai, evaluatedAt: '2026-04-19', evaluator: '評価者', metrics: [metric('accuracy', 0.9, 0.8, 'min'), metric('hallucination', 0.02, 0.05, 'max'), metric('bias', 0.1, 0.05, 'max')] },
+        { id: 'EV-2', ...ai, promptVersion: 'P0', evaluatedAt: '2026-04-01', evaluator: '', metrics: [metric('other', 1, null, 'min')] },
+      ],
+    },
+  };
+};
+const ADDED = ['thresholds', 'declarations', 'denyChoices', 'aiQuality'];
+const isAdded = (path) => ADDED.includes(path[0]) || path.join('.') === 'project.hasAi';
+// 一覧が空のときだけ効く申告も確かめるため、空の一覧を持つ案件も足す
+const emptied = (p) => ({ ...p, designs: [], defects: [], vendors: [], aiRuns: [], risks: [], issues: [], residualRisks: [] });
+const bases = [...samples, ...samples.map(extend), emptied(extend(samples[0], 3))];
 
 let state = SEED >>> 0; // mulberry32
 const random = () => {
@@ -67,6 +99,7 @@ const singles = [];
 const seen = new Set();
 bases.forEach((base, b) => {
   for (const path of paths[b]) {
+    if (b >= samples.length && !isAdded(path)) continue; // 元からある項目は標本のほうで変えている
     const shape = `${b}/${path.map((k) => (typeof k === 'number' ? '*' : k)).join('.')}`;
     if (seen.has(shape)) continue;
     seen.add(shape);
@@ -109,4 +142,4 @@ for (let n = 0; n < RANDOM || count < TOTAL; n += 1, count += 1) {
   }
   await emit(`random:${SEED}:${n}`, project);
 }
-console.error(`作成 ${count}件（標本 ${bases.length}、1項目の変更 ${changed}、無作為 ${count - bases.length - changed}）、出力 ${written}件`);
+console.error(`作成 ${count}件（元の案件 ${bases.length}、1項目の変更 ${changed}、無作為 ${count - bases.length - changed}）、出力 ${written}件`);

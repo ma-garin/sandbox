@@ -117,12 +117,12 @@ test('N15: 担当・期限・案件データの変更と、取消し・やり直
     await page.locator('#f-project-candidateVersion').fill('V9');
     await page.locator('#f-project-candidateVersion').press('Tab');
     await page.waitForTimeout(80);
-    assert.equal(await page.locator('#redo').count(), 0);
+    assert.ok(await page.locator('#redo').isDisabled());
     await page.locator('#undo').click();
     assert.equal((await mine()).project.candidateVersion, 'V2');
     await page.locator('#redo').click();
     assert.equal((await mine()).project.candidateVersion, 'V9');
-    assert.equal(await page.locator('#redo').count(), 0);
+    assert.ok(await page.locator('#redo').isDisabled());
     assert.deepEqual((await mine()).history.log.map((e) => [e.path.at(-1), e.from, e.to, e.via || '']), [
       ['assignee', '', '開発1', ''],
       ['due', '', '2026-04-10', ''],
@@ -134,7 +134,7 @@ test('N15: 担当・期限・案件データの変更と、取消し・やり直
     await page.locator('#f-project-client').fill('顧客1');
     await page.locator('#f-project-client').press('Tab');
     await page.waitForTimeout(80);
-    assert.equal(await page.locator('#redo').count(), 0);
+    assert.ok(await page.locator('#redo').isDisabled());
   }));
 
 test('N15: 履歴を画面の外で書き換えた案件は、つながりが合わないと知らせる', () =>

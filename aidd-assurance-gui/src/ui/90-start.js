@@ -46,7 +46,11 @@ root.addEventListener('click', (e) => {
   if (!b || b.disabled) return;
   if (b.tagName === 'A') e.preventDefault();
   if (stale()) return;
-  ACT[b.dataset.act]?.(b.dataset.arg);
+  const { act, arg } = b.dataset;
+  ui.gone = ['rowDel', 'caseDel', 'impDrop'].includes(act)
+    ? { sel: act === 'rowDel' ? `[data-act="rowDel"][data-arg="${CSS.escape(arg)}"]` : 'main', box: b.closest('details')?.id }
+    : null;
+  ACT[act]?.(arg);
 });
 root.addEventListener('submit', (e) => {
   e.preventDefault();
@@ -92,6 +96,10 @@ root.addEventListener('change', (e) => {
   };
   if (t.tagName === 'SELECT') hold = '';
   if (t.type === 'date' && ui.typing === t) hold = 'date';
+  if (t.id === 'backup-file') {
+    if (t.files[0]) restoreFrom(t.files[0]);
+    return;
+  }
   if (t.id === 'cases-file') {
     const f = t.files[0];
     if (f) readCases(f);
@@ -265,19 +273,17 @@ document.addEventListener('keydown', (e) => {
   }
 });
 window.addEventListener('hashchange', route);
-window.addEventListener('storage', (e) => {
+// 別のタブで保存された内容に替える
+const adopt = (next, raw) => {
   const same = (x) => JSON.stringify([x.projects, x.cases]);
-  if (e.key !== KEY || !e.newValue) return;
-  try {
-    if (same(JSON.parse(e.newValue)) === same(state)) return;
-  } catch {
-    return;
-  }
+  if (same(next) === same(state)) return;
   const at = state.current;
   const before = cur();
-  state = load();
+  store.cancel();
+  state = accept(next, raw);
   if (state.projects.some((p) => p.project.id === at)) state = { ...state, current: at };
   past = [];
+  future = [];
   analyzeNow();
   notice = { t: 'ok', text: '別のタブで更新された内容を読み込んだ。' };
   const a = document.activeElement;
@@ -286,12 +292,71 @@ window.addEventListener('storage', (e) => {
     notice = { t: 'bad', text: '別のタブで更新された。いまの表示は更新前のもの。入力を終えると新しくなる。' };
     toast();
   } else render();
+};
+window.addEventListener('storage', async (e) => {
+  if (!state || (e.key !== KEY && e.key !== null)) return;
+  if (!e.newValue) {
+    // 別のタブで全消去された。残っている内容を保存し直さない
+    forget();
+    say('別のタブで全データが消去された。', 'warn');
+    return;
+  }
+  let next;
+  try {
+    next = JSON.parse(e.newValue);
+  } catch {
+    return;
+  }
+  if (next?.store !== 'idb') {
+    store.see(next?.rev);
+    adopt(next, e.newValue);
+    return;
+  }
+  if (next.rev <= store.rev()) return;
+  try {
+    const got = await store.readDb();
+    if (!got || got.rev <= store.rev()) return;
+    store.see(got.rev);
+    adopt(got.state, () => JSON.stringify(got.state));
+  } catch {
+    say('別のタブで更新された内容を読み込めない。このタブを開き直す。', 'bad');
+  }
+});
+// 保存が終わっていないか、保存できていないときだけ、閉じる前に確かめる
+window.addEventListener('beforeunload', (e) => {
+  if (store.status.ok && (!store.status.pending || store.status.mirrored)) return;
+  store.flush();
+  e.preventDefault();
+  e.returnValue = '';
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && store.status.pending) store.flush();
 });
 window.addEventListener('error', (e) => {
   notice = { t: 'bad', text: `処理に失敗した。直前の操作は反映されていない可能性がある（${e.message}）。` };
   toast();
 });
-state = load();
-analyzeNow();
-if (V[location.hash.slice(1)]) ui.view = location.hash.slice(1);
-render();
+const start = async () => {
+  const got = await store.load();
+  const next = !got ? fresh() : got.state ? accept(got.state, got.raw || (() => JSON.stringify(got.state))) : accept(null, got.raw);
+  if (got?.from === 'idb' && got.raw) {
+    try {
+      localStorage.setItem(`${KEY}:broken`, got.raw);
+    } catch {
+      /* 新しい方の内容は読めているので続ける */
+    }
+  }
+  const fine = (l) => (ui.partial ? [] : l.filter((s) => s.projects.length && s.projects.every(isObject)));
+  past = fine(got?.past || []);
+  future = fine(got?.future || []);
+  state = next;
+  analyzeNow();
+  if (V[location.hash.slice(1)]) ui.view = location.hash.slice(1);
+  render();
+  // 旧い形式は、全件を読めたときだけ、その場で新しい形式と保存先へ移す
+  if (got?.from === 'old' && !ui.partial) save();
+};
+start().catch((e) => {
+  root.innerHTML =
+    html`<main><div class="card error" role="alert"><p>画面を開けない。このファイルを開き直す。詳細: ${e.message}</p></div></main>`.s;
+});

@@ -70,6 +70,7 @@ const head = (kind, p, r, now) => [
         ['宛先', p.reportSettings?.recipient],
         ['作成者', p.reportSettings?.author],
       ].filter(([, v]) => has(v)),
+      ...(r.appVersion ? [['ツールの版', r.appVersion]] : []),
     ],
   ),
   '',

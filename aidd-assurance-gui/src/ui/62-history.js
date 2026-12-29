@@ -11,18 +11,6 @@ const editorOf = () => editorName || HIST.NO_NAME;
 const stampNow = () => `${now()}:${pad(new Date().getSeconds())}`;
 // commit・元に戻す・やり直すから呼ぶ。変わった項目を案件の履歴に加える
 const withHistory = (from, to, via = '', note = '') => HIST.record(from, to, { at: stampNow(), by: editorName, via, note });
-let ahead = null; // やり直しの行き先。取り消したあとに別の変更をすると使えない
-const canRedo = () => !!ahead?.list.length && ahead.projects === state.projects && ahead.cases === state.cases;
-const setAhead = (list) => {
-  ahead = { list, projects: state.projects, cases: state.cases };
-};
-// 元に戻すときの新しい状態。戻す前の状態をやり直し用に残し、取消しを履歴に加える
-const rewind = (last) => {
-  const list = [...(canRedo() ? ahead.list : []), state];
-  state = withHistory(state, last, '取消し', '削除を取り消した');
-  setAhead(list);
-  return state;
-};
 const LIST_NAMES = {
   findingStatus: '指摘',
   gates: '関門',
@@ -187,16 +175,6 @@ Object.assign(ACT, {
       p,
       `${HIST.edition(s.no)}を保存した。${s.diff ? `${HIST.edition(s.diff.base)}から、新規 ${s.diff.added}件、解消 ${s.diff.gone}件、継続 ${s.diff.kept}件。` : ''}`,
     );
-  },
-  redo: () => {
-    if (!canRedo()) return;
-    const list = ahead.list;
-    past = [...past.slice(-19), state];
-    state = withHistory(state, list.at(-1), 'やり直し', '作成をやり直した');
-    setAhead(list.slice(0, -1));
-    save();
-    analyzeNow();
-    say(`「${cur().project.name}」の取り消した操作をやり直した。`);
   },
   histCsv: () =>
     download(

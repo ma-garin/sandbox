@@ -36,7 +36,7 @@ const caseList = (rows) => {
   )}</label></div><table class="stack"><thead><tr>${CASE_COLS.map(([k, l]) => html`<th ${ariaSort(s, k)}>${sortBtn('dash', s, k, l)}</th>`)}</tr></thead><tbody>${sorted(rows, s, caseValue).map((r) => html`<tr>${cell(r).map((c, i) => html`<td data-l="${CASE_COLS[i][1]}">${c}</td>`)}</tr>`)}</tbody></table>`;
 };
 V.dash = () => {
-  const pf = E.portfolio(state.projects, CAT);
+  const pf = portfolioOf(state.projects);
   return html`<div class="stats">${stat('案件', pf.total)}${stat('出荷保留', pf.hold, '', pf.hold ? 'bad' : '')}${stat('Critical', pf.critical, '全案件の合計', pf.critical ? 'bad' : '')}${stat('納期超過の見込み', pf.late, '', pf.late ? 'warn' : '')}${stat('予算超過の見込み', pf.overBudget, '', pf.overBudget ? 'warn' : '')}${stat('AI利用の費用差', pf.costKnown ? `${signed(pf.costDiff)}円` : '不明', `入力済み ${pf.costKnown}／${pf.total}案件`)}</div>
   ${steps()}${card('案件', caseList(pf.rows), { side: html`<div class="row">${btn('newProject', '案件を作る')}${btn('go', '案件を取り込む', { arg: 'import' })}</div>` })}
   ${state.projects.some((p) => ['PJ-LIB', 'PJ-LIB2', 'PJ-INV'].includes(p.project.id)) ? card('標本の案件について', html`<p class="lead">組織・案件・金額・実績はすべて架空。初回提出は「13件合格」と報告されたが9件しか確認できない例、再提出はすべての条件がそろう例、請求照合は結果が揺れる例。</p>${btn('reset', '標本を初期状態に戻す', { cls: 'text' })}`, { cls: 'quiet' }) : ''}`;

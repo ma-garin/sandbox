@@ -32,6 +32,8 @@ test('フォルダを選ぶと、ソースコードと表を読み、依存物�
 }));
 
 test('保存容量が足りないと警告が出て、画面の入力は残り、空きができると保存して警告が消える', () => withPage(async ({ page, go }) => {
+  // 大容量の保存先（IndexedDB）も使えない環境で確かめる。使える環境では、容量が足りなくてもそちらに保存できる
+  await page.addInitScript(() => Object.defineProperty(window, 'indexedDB', { value: undefined })); await page.reload(); await page.waitForSelector('main h1');
   await go('spec');
   await page.evaluate(() => { for (const size of [500000, 1000]) { try { for (let i = 0; ; i += 1) localStorage.setItem(`fill-${size}-${i}`, 'x'.repeat(size)); } catch { /* いっぱいになった */ } } });
   const text = '容量が足りないときの要求。'.repeat(80); await addReq(page, text); await main(page).locator('.error').first().waitFor();

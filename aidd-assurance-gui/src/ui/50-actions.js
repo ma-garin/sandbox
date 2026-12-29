@@ -113,7 +113,8 @@ const ACT = {
     )
       return;
     if (past.at(-1) !== last) return;
-    state = rewind(last);
+    future = [state, ...future].slice(0, 20);
+    state = withHistory(state, last, '取消し', '削除を取り消した');
     past = past.slice(0, -1);
     save();
     analyzeNow();
@@ -222,6 +223,7 @@ const ACT = {
   brokenSave: () => download('読めなかった保存データ.json', broken() || '', 'application/json'),
   brokenDrop: async () => {
     if (await confirmBox('読めなかった保存データを消す', '消すと元に戻せない。', '消す')) {
+      ui.raw = null;
       localStorage.removeItem(`${KEY}:broken`);
       render();
     }

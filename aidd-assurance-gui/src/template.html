@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI開発 品質保証PMO</title>
 <meta name="claude:search" content="AIを使う開発案件を、要求・試験結果・AIの実行記録・協力会社の納入物から照合し、出荷可否の勧告と報告書を作る画面。診断、テスト監査、品質ゲート、リスク予測など14機能を切り替えて使う。青い見出し帯と左の機能一覧を持つ業務用ダッシュボード。標本の案件3件で開く。">
@@ -11,6 +12,7 @@
 <div id="app"><p style="padding:24px">読み込んでいます。表示されない場合は、JavaScriptを有効にしたブラウザで開いてください。</p></div>
 <dialog id="dialog"></dialog>
 <script type="application/json" id="catalog">/*CATALOG*/</script>
+<script type="application/json" id="app-info">/*APP*/</script>
 <script type="module">
 /*SCRIPT*/
 </script>

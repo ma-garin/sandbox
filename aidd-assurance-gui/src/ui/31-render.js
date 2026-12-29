@@ -10,8 +10,17 @@ const clearForm = (sel1) =>
   root.querySelectorAll(sel1).forEach((e) => {
     if ('value' in e && e.tagName !== 'BUTTON') e.value = '';
   });
+// 保存できないことの警告。入力の途中でも出せるように、この欄だけを書き換える
+const noteOf = () =>
+  storageOk
+    ? ''
+    : html`<div class="error" role="alert"><p>ブラウザに保存できない。閉じる前に案件データを書き出す。</p>${btn('backup', '一括の控えを書き出す')}</div>`;
+const keepNote = () => {
+  const e = document.getElementById('keep-note');
+  if (e && !!e.firstChild === storageOk) e.innerHTML = fmt(noteOf());
+};
 function render() {
-  if (ui.wait) return;
+  if (ui.wait || !state) return;
   if (hold) {
     ui.due = true;
     clearTimeout(render.w);
@@ -67,9 +76,9 @@ function render() {
   const p = cur();
   document.title = `${titleOf(ui.view)}｜AI開発 品質保証PMO`;
   root.innerHTML =
-    html`<header class="top"><button type="button" class="menu" data-act="nav" aria-expanded="${String(ui.nav)}" aria-controls="nav" aria-label="メニュー">☰</button><a class="brand" href="#dash">AI開発 品質保証PMO</a><label class="pick"><span>案件</span><select id="project" data-ui="project">${state.projects.map((x) => html`<option value="${x.project.id}" ${x.project.id === state.current ? new Raw('selected') : ''}>${x.project.name}</option>`)}</select></label>${btn('undo', '元に戻す', { off: !past.length, cls: 'text', id: 'undo' })}${canRedo() ? btn('redo', 'やり直す', { cls: 'text', id: 'redo' }) : ''}</header>
-  <nav id="nav" class="${ui.nav ? 'open' : ''}" aria-label="機能">${NAV.map(([g, l]) => html`<h2>${g}</h2>${l.map(([k, t]) => html`<a href="#${k}" ${ui.view === k ? new Raw('aria-current="page"') : ''}>${t}${k === 'findings' && res.counts.Critical ? html`<b>${res.counts.Critical}</b>` : ''}</a>`)}`)}</nav>${ui.nav ? html`<div class="scrim" data-act="nav"></div>` : ''}
-  <main id="main" tabindex="-1"><div class="head"><h1>${titleOf(ui.view)}</h1>${ui.view === 'dash' ? '' : html`<p>${p.project.name}　対象版 ${p.project.candidateVersion || '未入力'}　基準日 ${p.project.asOf || '未入力'}</p>`}</div>${storageOk ? '' : html`<p class="error" role="alert">ブラウザに保存できない。閉じる前に案件データを書き出す。</p>`}${body}</main>
+    html`<header class="top"><button type="button" class="menu" data-act="nav" aria-expanded="${String(ui.nav)}" aria-controls="nav" aria-label="メニュー">☰</button><a class="brand" href="#dash">AI開発 品質保証PMO</a><label class="pick"><span>案件</span><select id="project" data-ui="project">${state.projects.map((x) => html`<option value="${x.project.id}" ${x.project.id === state.current ? new Raw('selected') : ''}>${x.project.name}</option>`)}</select></label>${btn('undo', '元に戻す', { off: !past.length, cls: 'text', id: 'undo' })}${btn('redo', 'やり直す', { off: !future.length, cls: 'text', id: 'redo' })}</header>
+  <nav id="nav" class="${ui.nav ? 'open' : ''}" aria-label="機能">${NAV.map(([g, l]) => html`<h2>${g}</h2>${l.map(([k, t]) => html`<a href="#${k}" ${ui.view === k ? new Raw('aria-current="page"') : ''}>${t}${k === 'findings' && res.counts.Critical ? html`<b>${res.counts.Critical}</b>` : ''}</a>`)}`)}<p class="ver" data-testid="version">版 ${APP.version}<br>識別値 ${APP.build}</p></nav>${ui.nav ? html`<div class="scrim" data-act="nav"></div>` : ''}
+  <main id="main" tabindex="-1"><div class="head"><h1>${titleOf(ui.view)}</h1>${ui.view === 'dash' ? '' : html`<p>${p.project.name}　対象版 ${p.project.candidateVersion || '未入力'}　基準日 ${p.project.asOf || '未入力'}</p>`}</div><div id="keep-note" class="noprint">${noteOf()}</div>${body}</main>
   <div class="toast ${notice ? `on ${notice.t}` : ''}" role="status">${notice?.text || ''}</div>`.s;
   render.open = new Map([...root.querySelectorAll('details[id]')].map((d) => [d, d.open]));
   for (const [id, v] of keep[0]) {
@@ -80,7 +89,16 @@ function render() {
     const e = [...root.querySelectorAll(`input[name="${CSS.escape(name)}"]`)].find((x) => x.value === v);
     if (e) e.checked = true;
   }
-  if (key) {
+  if (ui.gone) {
+    // 削除の後は、続けて押したEnterで次の行まで消えないように、ボタンではなく行か一覧に焦点を置く
+    const near =
+      root.querySelector(ui.gone.sel)?.closest('tr') ||
+      (ui.gone.box && document.getElementById(ui.gone.box)?.querySelector('.grid')) ||
+      document.getElementById('main');
+    near.tabIndex = -1;
+    near.focus({ preventScroll: true });
+    ui.gone = null;
+  } else if (key) {
     const e = root.querySelector(key);
     if (e) {
       e.focus({ preventScroll: true });
@@ -124,4 +142,3 @@ const go = (v) => {
   if (location.hash === `#${v}`) route();
   else location.hash = v;
 };
-

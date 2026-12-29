@@ -1,6 +1,7 @@
 import * as E from './engine.js';
 import * as IO from './io.js';
 import * as R from './report.js';
+import * as KEEP from './lib/store.js';
 import * as PM from './lib/presets.js';
 import * as HIST from './mod/history.js';
 import * as EVD from './mod/evidence.js';
@@ -10,7 +11,8 @@ import { makeSamples, emptyProject } from './samples.js';
 
 const CAT = JSON.parse(document.getElementById('catalog').textContent);
 const KEY = 'aiddAssurance:state';
-const SCHEMA = 1;
+const SCHEMA = KEEP.FORMAT;
+const APP = JSON.parse(document.getElementById('app-info').textContent);
 // ---- 表示の部品。html`` は値をすべて文字として扱う ----
 const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');

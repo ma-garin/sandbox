@@ -32,12 +32,14 @@ export function build() {
   if (/<\/script/i.test(script)) throw new Error('スクリプトに </script が含まれる');
   const style = ['src/style.css', ...list('src/ui/', '.css').map((f) => `src/ui/${f}`)].map((f) => read(f).trim()).join('\n');
   const parts = { STYLE: style, CATALOG: JSON.stringify(JSON.parse(read('data/catalog.json'))).replace(/</g, '\\u003c'), SCRIPT: script };
-  return read('src/template.html').replace(/\/\*(STYLE|CATALOG|SCRIPT)\*\//g, (_, k) => parts[k]);
+  // 識別値は、版の欄を除いた中身から決める。画面と報告書に出し、どの配布物で作ったかをたどる
+  const page = read('src/template.html').replace(/\/\*(STYLE|CATALOG|SCRIPT)\*\//g, (_, k) => parts[k]);
+  return page.replace('/*APP*/', () => JSON.stringify({ version: JSON.parse(read('package.json')).version, build: digest(page) }));
 }
 export const digest = (s) => createHash('sha256').update(s).digest('hex').slice(0, 12);
 // 途中にシンボリックリンクのあるパス（macOS の一時フォルダなど）で起動しても動くように、実際のパスで比べる
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const out = build();
   if (process.argv.includes('--check')) { const same = read('index.html') === out; console.log(same ? `一致 ${digest(out)}` : 'index.html がソースと一致しない'); process.exit(same ? 0 : 1); }
-  writeFileSync(new URL('index.html', import.meta.url), out); console.log(`index.html ${(out.length / 1024).toFixed(0)}KB ${digest(out)}`);
+  writeFileSync(new URL('index.html', import.meta.url), out); console.log(`index.html ${(out.length / 1024).toFixed(0)}KB ${digest(out)}（画面に出る識別値 ${JSON.parse(out.match(/id="app-info">(.*?)<\/script>/)[1]).build}）`);
 }

@@ -1,11 +1,14 @@
 // 欠陥注入。engine.js の写しに業務上の誤りを1件ずつ入れ、画面を使わない試験で検出できるかを調べる。
 // 実行: node test/mutation.mjs （quality/mutation.json を書き換える。src/ は変更しない）
 // 一部だけ: node test/mutation.mjs M83 M84 （結果は表示だけ。記録は書き換えない）
+// CI の分割: node test/mutation.mjs --shard 1/8 --out part.json （記録は書き換えない）
+// CI の結合: node test/mutation.mjs --merge part1.json part2.json ... （記録と違えば失敗する）
 import { spawn, spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readdirSync, readFileSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { tmpdir, availableParallelism } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { engineSha256, merge, judge } from './mutation-record.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = readFileSync(join(ROOT, 'src/engine.js'), 'utf8');
@@ -622,9 +625,21 @@ const M = [
   ['M558', true, '「登録を禁ずる」を、確かめる対象から外す', `|禁(?:ずる|じる|じます|じられ)|`, `|`],
 ];
 
-const only = process.argv.slice(2); const run = only.length ? M.filter((x) => only.includes(x[0])) : M;
+const args = process.argv.slice(2); const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
+if (args[0] === '--merge') {
+  const parts = args.slice(1).map((f) => JSON.parse(readFileSync(f, 'utf8')));
+  const result = merge(parts, M.map((x) => x[0]), SRC);
+  const problems = judge(result, JSON.parse(readFileSync(join(ROOT, 'quality/mutation.json'), 'utf8')));
+  console.log(`計画 ${result.planned}、検出 ${result.detected}、未検出 ${result.survived}、等価 ${result.equivalent}`);
+  if (problems.length) console.error(problems.join('\n'));
+  process.exit(problems.length ? 1 : 0);
+}
+const shard = option('--shard')?.split('/').map(Number); const partFile = option('--out');
+if (shard && !(shard[0] >= 1 && shard[0] <= shard[1] && partFile)) throw new Error('--shard は 番号/総数 の形で、--out と一緒に指定する');
+const only = shard ? [] : args;
+const run = shard ? M.filter((_, k) => k % shard[1] === shard[0] - 1) : only.length ? M.filter((x) => only.includes(x[0])) : M;
 const tests = readdirSync(join(ROOT, 'test')).filter((f) => f.endsWith('.test.mjs'))
-  .filter((f) => !/browser\.mjs|playwright|build\.mjs|index\.html/.test(readFileSync(join(ROOT, 'test', f), 'utf8'))).sort();
+  .filter((f) => !/browser\.mjs|playwright|build\.mjs|index\.html|mutation-record|tools\/supply/.test(readFileSync(join(ROOT, 'test', f), 'utf8'))).sort();
 const base = mkdtempSync(join(tmpdir(), 'mut-'));
 const make = (name) => { const d = join(base, name); mkdirSync(d); for (const s of ['src', 'data', 'test', 'quality', 'package.json']) cpSync(join(ROOT, s), join(d, s), { recursive: true }); return d; };
 // 計算例の試験から順に実行する。基準にない失敗が1件出たら検出は決まるので、残りの試験は打ち切る
@@ -662,7 +677,9 @@ async function worker(w) {
 await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, (_, i) => worker(i)));
 rmSync(base, { recursive: true, force: true });
 out.survivors.sort((a, b) => a.id.localeCompare(b.id)); out.criticalSurvived.sort();
-if (!only.length) writeFileSync(join(ROOT, 'quality/mutation.json'), `${JSON.stringify(out, null, 2)}\n`);
+const json = (x) => `${JSON.stringify(x, null, 2)}\n`;
+if (shard) writeFileSync(partFile, json({ ...out, ids: run.map((x) => x[0]), engineSha256: engineSha256(SRC) }));
+else if (!only.length) writeFileSync(join(ROOT, 'quality/mutation.json'), json({ ...out, engineSha256: engineSha256(SRC) }));
 const valid = out.planned - out.buildFail - out.equivalent;
 console.log(`試験 ${tests.join(', ')}（基準の失敗 ${baseline.failed.size}件）`);
 console.log(`検出 ${out.detected}/${valid}（${((out.detected / valid) * 100).toFixed(1)}%）、未検出 ${out.survived}、ビルド失敗 ${out.buildFail}、等価 ${out.equivalent}`);

@@ -79,7 +79,8 @@ const alike = (a, b) => a !== b && fold(a) === fold(b);
 const samePerson = (a, b) => has(a) && has(b) && fold(a) === fold(b);
 const ROLE_ID = { R01: ROLE.sponsor, R02: ROLE.po, R03: ROLE.pm, R04: ROLE.pmo, R05: ROLE.gov, R06: ROLE.legal, R07: ROLE.ba, R08: ROLE.arch, R09: ROLE.infra, R10: ROLE.dev, R11: ROLE.qa, R12: ROLE.sec, R13: ROLE.ops, R14: ROLE.vendor };
 const AUTHORITY = { control: ['R11', 'R05'], residual: ['R01', 'R02', 'R03'], ship: ['R01', 'R03'], exempt: ['R11'], baseline: ['R11'], ai: ['R05'] };
-const AI_NAME = /^(ai|bot|llm)$|^(ai|bot|llm)[-_ ]|[-_ ](ai|bot|llm|agent)$|エージェント|ボット/i;
+// 製品の名前だけ、または製品の名前と版（「Claude」「GPT-5」「GitHub Copilot」）もAIとする。「Claude Martin」は人の名前として残す
+const AI_NAME = /^(ai|bot|llm)$|^(ai|bot|llm)[-_ ]|[-_ ](ai|bot|llm|agent)$|エージェント|ボット|^(github |openai |google |microsoft )?(claude|chatgpt|gpt|gemini|copilot|codex|grok|deepseek|llama|mistral|perplexity)([-_ ]?([0-9.]|code|cli|api|chat|opus|sonnet|haiku|pro|flash|mini|turbo|ultra).*)?$/i;
 // AIの名前の一覧。実行記録が多い案件で毎回数え直さないよう、同じ記録の間は使い回す
 const aiNames = new WeakMap();
 function aiNamesOf(p) {
@@ -89,7 +90,7 @@ function aiNamesOf(p) {
 }
 export function isAiName(p, who) {
   const w = String(who ?? '').trim(); if (!w) return false;
-  return AI_NAME.test(w) || aiNamesOf(p).has(fold(w));
+  return AI_NAME.test(fold(w)) || aiNamesOf(p).has(fold(w));
 }
 const authorsOf = (p) => uniq(arr(p.changes).map((c) => String(c.author ?? '').trim()).filter(has));
 /** 承認者に権限があるか。作成者・AI・権限外は ng、確かめられなければ unknown。 */

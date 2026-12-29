@@ -285,7 +285,11 @@ ROLE_ID = {"R01": ROLE["sponsor"], "R02": ROLE["po"], "R03": ROLE["pm"], "R04": 
            "R11": ROLE["qa"], "R12": ROLE["sec"], "R13": ROLE["ops"], "R14": ROLE["vendor"]}
 AUTHORITY = {"control": ["R11", "R05"], "residual": ["R01", "R02", "R03"], "ship": ["R01", "R03"], "exempt": ["R11"],
              "baseline": ["R11"], "ai": ["R05"]}
-_AI_NAME = re.compile(r"\A(ai|bot|llm)\Z|\A(ai|bot|llm)[-_ ]|[-_ ](ai|bot|llm|agent)\Z|エージェント|ボット", re.ASCII | re.IGNORECASE)
+# 製品の名前だけ、または製品の名前と版（「Claude」「GPT-5」「GitHub Copilot」）もAIとする。「Claude Martin」は人の名前として残す
+_AI_NAME = re.compile(
+    r"\A(ai|bot|llm)\Z|\A(ai|bot|llm)[-_ ]|[-_ ](ai|bot|llm|agent)\Z|エージェント|ボット"
+    r"|\A(github |openai |google |microsoft )?(claude|chatgpt|gpt|gemini|copilot|codex|grok|deepseek|llama|mistral|perplexity)"
+    r"([-_ ]?([0-9.]|code|cli|api|chat|opus|sonnet|haiku|pro|flash|mini|turbo|ultra).*)?\Z", re.ASCII | re.IGNORECASE)
 
 
 @public
@@ -296,7 +300,7 @@ def is_ai_name(p: Dict, who: Any) -> bool:
     policy = get(p, "aiPolicy")
     names = [*arr(get(policy, "allowedTools")), *arr(get(policy, "allowedModels")),
              *(x for r in objs(get(p, "aiRuns")) for x in (get(r, "tool"), get(r, "model")))]
-    return any(_same_person(x, w) for x in names) or bool(_AI_NAME.search(w))
+    return any(_same_person(x, w) for x in names) or bool(_AI_NAME.search(_fold(w)))
 
 
 def _authors_of(p: Dict) -> list[Any]:

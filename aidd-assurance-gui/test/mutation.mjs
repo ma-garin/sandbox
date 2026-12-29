@@ -168,7 +168,7 @@ const M = [
   ['M139', true, '着手の関門にも対象版を求める', "id, !['G0', 'G1'].includes(g.id))", 'id, true)'],
   // RG-35
   ['M140', true, 'AIの審査者を人として数える', "if (isAiName(p, who)) A('TR-19'", "if (false) A('TR-19'"],
-  ['M141', true, '利用中のAIツールの名前をAIと見分けない', `return AI_NAME.test(w) || aiNamesOf(p).has(fold(w));`, `return AI_NAME.test(w);`],
+  ['M141', true, '利用中のAIツールの名前をAIと見分けない', `return AI_NAME.test(fold(w)) || aiNamesOf(p).has(fold(w));`, `return AI_NAME.test(fold(w));`],
   ['M142', true, '要員表にいない審査者を認める', "else if (!person) A('TR-20'", "else if (!person) ; else if (false) A('TR-20'"],
   ['M143', true, '育成中の審査者を認める', 'else if (person.trainee || !(', 'else if (!('],
   ['M144', true, '必要な段階に達していない審査者を認める', "person.trainee || !(able('R08') || able('R11'))", 'person.trainee'],
@@ -640,6 +640,7 @@ const M = [
   ['M573', true, '評価していない指標があっても合格にする', `none.length ? \`評価していない指標: \${none.join('、')}\` : ''`, `''`],
   ['M574', true, '新しい不合格を、前の合格で隠す', `const ok = !lack.length && last.length > 0 && !fail.length;`, `const ok = !lack.length && now.some((e) => e.state === '合格');`],
   ['M575', true, 'AI機能を持つという申告だけでは評価を求めない', `if (!says && !filled) return { applicable: false`, `if (!filled) return { applicable: false`],
+  ['M576', true, 'よく使われるAIの製品名を、人の名前と読む', `|^(github |openai |google |microsoft )?(claude|`, `|^(github |openai |google |microsoft )(claude|`],
 ];
 
 const args = process.argv.slice(2); const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);

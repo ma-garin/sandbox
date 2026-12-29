@@ -233,3 +233,7 @@ test('AIの名前は、利用条件か実行記録が変わるとすぐに見分
   assert.equal(is('Tool-A', withA), true); assert.equal(is('Tool-A', none), false); assert.equal(is('Model-Y', none), true);
   assert.equal(is('Tool-Z', none), false); runs.push({ tool: 'Tool-Z' }); assert.equal(is('Tool-Z', none), true); assert.equal(is('山田', none), false);
 });
+test('よく使われるAIの製品名は、登録がなくてもAIの名前と読む。人の名前は人のまま', () => {
+  for (const n of ['Claude', 'claude code', 'ChatGPT', 'GPT-5', 'GPT5', 'Gemini 3 Pro', 'GitHub Copilot', 'Copilot', 'Ｃｌａｕｄｅ', 'Codex CLI', 'ＡＩ']) assert.equal(E.isAiName({}, n), true, n);
+  for (const n of ['Claude Martin', '佐藤', 'Geminiani', 'Clauder', 'GPT担当の佐藤', 'Ng']) assert.equal(E.isAiName({}, n), false, n);
+});

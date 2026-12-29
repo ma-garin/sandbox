@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from assurance import engine
 from assurance.engine import analyze
 from assurance.project_io import load_catalog, load_samples
 
@@ -22,3 +23,10 @@ RECORDS = {
 def test_n19_n21_n22_gui_records_do_not_change_the_judgement(index: int) -> None:
     project, catalog = load_samples()[index], load_catalog()
     assert analyze({**project, **RECORDS}, catalog) == analyze(project, catalog)
+
+
+def test_よく使われるAIの製品名は登録がなくてもAIの名前と読む() -> None:
+    for name in ("Claude", "claude code", "ChatGPT", "GPT-5", "GPT5", "Gemini 3 Pro", "GitHub Copilot", "Ｃｌａｕｄｅ", "Codex CLI", "ＡＩ"):
+        assert engine.is_ai_name({}, name), name
+    for name in ("Claude Martin", "佐藤", "Geminiani", "Clauder", "GPT担当の佐藤", "Ng"):
+        assert not engine.is_ai_name({}, name), name

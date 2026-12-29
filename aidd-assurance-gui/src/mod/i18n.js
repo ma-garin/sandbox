@@ -2345,7 +2345,7 @@ export const PAIRS = [
   ['判定できない曖昧語', 'A vague word that cannot be judged'],
   ['この語を満たす例と満たさない例を1件ずつ挙げると何ですか。', 'What is one example that satisfies this word and one that does not?'],
   ['判定できる条件（値・状態・期限）に置き換える。', 'Replace it with a judgeable condition (value, state, deadline).'],
-  ['期限の起点・終点・営業日表が未定義', 'Start, end and business-day calendar of a deadline are undefined'],
+  ['期限の起点・終点・営業日表が未定義', 'Start, end and business-day calendar of a deadline are not defined'],
   [
     '期限の起点となる出来事、終点の出来事、使う営業日表は何ですか。',
     'What are the starting event, ending event and business-day calendar of the deadline?',

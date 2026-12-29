@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as E from '../src/engine.js';
 import * as R from '../src/report.js';
-import { toEnglish, userStrings } from '../src/mod/i18n.js';
+import { PAIRS, toEnglish, userStrings } from '../src/mod/i18n.js';
 import { makeSamples, emptyProject } from '../src/samples.js';
 import '../src/mod/history.js';
 import '../src/mod/meeting.js';
@@ -28,6 +28,13 @@ const SCREEN_ONLY = [
   { file: 'mod/history.js', from: 'export const MAX_LOG', why: '変更履歴は画面だけに出る' },
   { file: 'mod/meeting.js', from: 'export const NOBODY', why: '期限超過の一覧と催促の下書きは画面だけに出る' },
 ];
+
+test('N12: 英訳にも、値の抜けと見分けの付かない undefined・null・NaN の語を使わない', () => {
+  assert.deepEqual(
+    PAIRS.filter(([, en]) => /\b(undefined|null|NaN)\b/.test(en)),
+    [],
+  );
+});
 
 test('N22: ソースの固定の文は、すべて英訳がある', (t) => {
   let total = 0;

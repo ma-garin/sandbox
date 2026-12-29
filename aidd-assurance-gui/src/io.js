@@ -701,6 +701,8 @@ export const IMPORTS = {
       title: ['試験名', 'テスト名', '試験内容', '期待結果', '確認内容', '確認項目', 'title', '概要'],
       reqId: ['要求ID', '要件ID', '要求番号', 'requirement', '要件番号'],
       condition: ['条件', '試験条件', 'condition'],
+      quality: ['品質特性', '特性', 'quality'],
+      technique: ['試験技法', '設計技法', '技法', 'technique'],
       polarity: ['許可・拒否', '正常・異常', 'polarity'],
       basisRef: ['期待値の出典', '出典・根拠資料', '出典', '根拠資料'],
       basis: ['期待値の根拠', '根拠', 'basis'],
@@ -1677,7 +1679,7 @@ export function mapRows(rows, target, mapping, base = {}) {
         polarity: o.polarity || '',
         basis: o.basis || '',
         critical: 'critical' in o ? o.critical === true : ({ true: true, false: false }[base.critical] ?? ''),
-        ...more('basisRef', 'expectedBy', 'expectedAt', 'reqVersion'),
+        ...more('basisRef', 'expectedBy', 'expectedAt', 'reqVersion', 'quality', 'technique'),
       });
     else if (target === 'requirements')
       out.push({
@@ -2133,13 +2135,15 @@ export function toDocx(md) {
   const para = (t, st, b) => `<w:p>${st ? `<w:pPr><w:pStyle w:val="${st}"/></w:pPr>` : ''}${run(t, b)}</w:p>`;
   const body = mdBlocks(md)
     .map((b) =>
-      b.t === 'h'
-        ? para(b.x, `Heading${b.n}`)
-        : b.t === 'li'
-          ? b.items.map((i) => para(`・${i}`, 'List')).join('')
-          : b.t === 'p'
-            ? para(b.x)
-            : `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((s) => `<w:${s} w:val="single" w:sz="4" w:color="A6B0BA"/>`).join('')}</w:tblBorders></w:tblPr><w:tblGrid>${b.rows[0].map(() => '<w:gridCol/>').join('')}</w:tblGrid>${b.rows.map((r, y) => `<w:tr>${b.rows[0].map((_, x) => `<w:tc><w:tcPr>${y ? '' : '<w:shd w:val="clear" w:fill="E3EAF1"/>'}</w:tcPr>${para(r[x] ?? '', 'Cell', !y)}</w:tc>`).join('')}</w:tr>`).join('')}</w:tbl><w:p/>`,
+      b.t === 'break'
+        ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>'
+        : b.t === 'h'
+          ? para(b.x, `Heading${b.n}`)
+          : b.t === 'li'
+            ? b.items.map((i) => para(`・${i}`, 'List')).join('')
+            : b.t === 'p'
+              ? para(b.x)
+              : `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((s) => `<w:${s} w:val="single" w:sz="4" w:color="A6B0BA"/>`).join('')}</w:tblBorders></w:tblPr><w:tblGrid>${b.rows[0].map(() => '<w:gridCol/>').join('')}</w:tblGrid>${b.rows.map((r, y) => `<w:tr>${b.rows[0].map((_, x) => `<w:tc><w:tcPr>${y ? '' : '<w:shd w:val="clear" w:fill="E3EAF1"/>'}</w:tcPr>${para(r[x] ?? '', 'Cell', !y)}</w:tc>`).join('')}</w:tr>`).join('')}</w:tbl><w:p/>`,
     )
     .join('');
   const style = (id, name, sz, extra = '') =>
@@ -2176,7 +2180,8 @@ export function mdBlocks(md) {
       out.push({ t: 'gap' });
       continue;
     }
-    if (h) out.push({ t: 'h', n: h[1].length, x: h[2] });
+    if (l === '<!-- pagebreak -->') out.push({ t: 'break' });
+    else if (h) out.push({ t: 'h', n: h[1].length, x: h[2] });
     else if (/^\|/.test(l)) {
       const c = l
         .trim()

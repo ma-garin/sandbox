@@ -9,8 +9,10 @@ const list = (dir, ext) => { try { return readdirSync(new URL(dir, import.meta.u
 // src/lib は何にも依存しない部品、src/mod は判定・入出力・報告書を使う機能。src/ui は名前の順につなぎ、1つの範囲として扱う
 const FILES = [
   ...list('src/lib/', '.js').map((f) => `lib/${f}`),
-  ...['engine', 'samples', 'io', 'report'].map((n) => `${n}.js`),
-  ...list('src/mod/', '.js').map((f) => `mod/${f}`),
+  ...['engine', 'samples', 'io'].map((n) => `${n}.js`),
+  'mod/i18n.js',
+  'report.js',
+  ...list('src/mod/', '.js').filter((f) => f !== 'i18n.js').map((f) => `mod/${f}`),
 ];
 const IMPORT = (what) => new RegExp(`^import ${what} from '\\.{1,2}/(?:(?:lib|mod)/)?(\\w+)\\.js';$`, 'gm');
 const wrap = (name, source) => {
@@ -25,7 +27,8 @@ const wrap = (name, source) => {
 export function build() {
   const modules = FILES.map((f) => wrap(f.replace(/^.*\/|\.js$/g, ''), read(`src/${f}`)));
   const ui = list('src/ui/', '.js').map((f) => read(`src/ui/${f}`)).join('');
-  const script = `const M = {};\n${[...modules, wrap('ui', ui)].join('\n')}`;
+  const standards = JSON.stringify(JSON.parse(read('data/standards.json'))).replace(/</g, '\\u003c');
+  const script = `const M = {};\nM.standardsData = ${standards};\n${[...modules, wrap('ui', ui)].join('\n')}`;
   if (/<\/script/i.test(script)) throw new Error('スクリプトに </script が含まれる');
   const style = ['src/style.css', ...list('src/ui/', '.css').map((f) => `src/ui/${f}`)].map((f) => read(f).trim()).join('\n');
   const parts = { STYLE: style, CATALOG: JSON.stringify(JSON.parse(read('data/catalog.json'))).replace(/</g, '\\u003c'), SCRIPT: script };

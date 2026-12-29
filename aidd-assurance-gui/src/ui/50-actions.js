@@ -263,15 +263,16 @@ const ACT = {
     render();
   },
   print: () => window.print(),
-  repMd: () => download(`${cur().project.id}_${R.REPORTS[ui.report]}.md`, R.buildReport(ui.report, cur(), res, now()), 'text/markdown'),
+  repMd: () =>
+    download(`${cur().project.id}_${R.REPORTS[ui.report]}.md`, R.buildReport(ui.report, cur(), res, now(), state.cases), 'text/markdown'),
   repDocx: () =>
     download(
       `${cur().project.id}_${R.REPORTS[ui.report]}.docx`,
-      IO.toDocx(R.buildReport(ui.report, cur(), res, now())),
+      IO.toDocx(R.buildReport(ui.report, cur(), res, now(), state.cases)),
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     ),
   repCopy: async () => {
-    const t = R.buildReport(ui.report, cur(), res, now());
+    const t = R.buildReport(ui.report, cur(), res, now(), state.cases);
     try {
       await navigator.clipboard.writeText(t);
       say('報告書をコピーした。');

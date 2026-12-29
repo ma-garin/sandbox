@@ -1,3 +1,4 @@
+import { toEnglish, userStrings } from './mod/i18n.js';
 // 診断報告書。確認済みの事実、確認できていない事項、判定の限界を分けて書く。
 const has = (v) => v !== undefined && v !== null && String(v).trim() !== '';
 const cell = (v) =>
@@ -57,6 +58,11 @@ const head = (kind, p, r, now) => [
       ['基準日', p.project.asOf || '未入力'],
       ['作成日時', now],
       ['判定規則', `カタログ ${r.catalogVersion}`],
+      ...[
+        ['会社名', p.reportSettings?.company],
+        ['宛先', p.reportSettings?.recipient],
+        ['作成者', p.reportSettings?.author],
+      ].filter(([, v]) => has(v)),
     ],
   ),
   '',
@@ -397,7 +403,7 @@ function checked(p, r) {
   ];
 }
 
-export function buildReport(kind, p, r, now) {
+function compose(kind, p, r, now) {
   const c = r.counts;
   const major = r.active.filter((f) => ['Critical', 'High'].includes(f.severity));
   const out = head(kind, p, r, now);
@@ -630,6 +636,50 @@ export function buildReport(kind, p, r, now) {
     .replace(/\n{3,}/g, '\n\n')
     .trim()}\n`;
 }
+
+export const PAGE_BREAK = '<!-- pagebreak -->';
+export const REPORT_SETTINGS = { lang: 'ja', cover: false, company: '', recipient: '', author: '', chapters: {} };
+const split = (md) => md.split(/^(?=## )/m);
+const heading = (part) => part.slice(3, part.indexOf('\n'));
+/** その報告書の章の一覧。設定した順に並べ、設定にない章（後から増えた章）は末尾に載せる。 */
+export function chaptersOf(kind, p, r, now) {
+  const all = split(compose(kind, p, r, now))
+    .slice(1)
+    .map(heading);
+  const saved = (p.reportSettings?.chapters?.[kind] || []).filter((c) => all.includes(c?.id));
+  return [...saved, ...all.filter((id) => !saved.some((c) => c.id === id)).map((id) => ({ id, on: true }))];
+}
+/** 章の選択と順、表紙、社名、言語を反映した報告書。missing は英語の対訳がなかった文。 */
+export function renderReport(kind, p, r, now, cases = []) {
+  const s = p.reportSettings || {};
+  const [top, ...parts] = split(compose(kind, p, r, now));
+  const chosen = chaptersOf(kind, p, r, now)
+    .filter((c) => c.on !== false)
+    .map((c) => `${parts.find((x) => heading(x) === c.id).trimEnd()}\n`);
+  const cover = s.cover
+    ? [
+        `# ${REPORTS[kind]}`,
+        table(
+          ['項目', '内容'],
+          [
+            ['宛先', s.recipient],
+            ['案件', p.project.name],
+            ['会社名', s.company],
+            ['作成者', s.author],
+            ['作成日時', now],
+          ].filter(([, v]) => has(v)),
+        ).join('\n'),
+        PAGE_BREAK,
+        '',
+      ].join('\n\n')
+    : '';
+  const md = `${cover}${[top.trimEnd(), ...chosen].join('\n\n').trimEnd()}\n`.replace(/\|\n\n(?=\|)/g, '|\n');
+  if (s.lang !== 'en') return { text: md, missing: [] };
+  const en = toEnglish(md, userStrings(p, cases));
+  const note = 'Text entered by users is left in the original language.';
+  return { text: en.text.replace(/^(# .*\n)/m, `$1\n${note}\n`), missing: en.missing };
+}
+export const buildReport = (kind, p, r, now, cases) => renderReport(kind, p, r, now, cases).text;
 
 /** PMOエージェントの質問応答。登録した観点に対し、判定結果の値だけで答える。 */
 export const ASKS = [

@@ -126,8 +126,7 @@ function variants() {
   return out;
 }
 
-test('N22: 欠け方の違う数百件の案件を4種の英語の報告書にしても、利用者の入力以外の日本語が残らない', (t) => {
-  const started = Date.now();
+test('N22: 欠け方の違う数百件の案件を4種の英語の報告書にしても、利用者の入力以外の日本語が残らない', { timeout: 300000 }, (t) => {
   // 取り込みで断る形の案件は、報告書にできないので除く
   const all = variants().filter(({ p }) => {
     try {
@@ -147,7 +146,6 @@ test('N22: 欠け方の違う数百件の案件を4種の英語の報告書に�
   const left = new Map();
   let done = 0;
   for (const [n, { id, p }] of cases.entries()) {
-    if (!process.env.N22_CASES && Date.now() - started > 25000) break;
     const r = { ...E.analyze(p, CAT), catalogVersion: CAT.version };
     const q = { ...p, reportSettings: { lang: 'en', cover: true, company: 'A', recipient: 'B', author: 'C' } };
     const inputs = [...userStrings(p)].sort((a, b) => b.length - a.length);

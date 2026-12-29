@@ -5,6 +5,7 @@ const ABSENT = '保存先がない';
 const ROWS = 4000; // この行数までは localStorage にも全件を書く
 const CHARS = 1500000; // 同じく文字数
 const UNDO_LS = 800000;
+const LATER = 200; // 大きいデータの保存は、画面への反映を先に終えてから始める（ミリ秒）
 const UNDO_DB = 30000000;
 const wait = (r) =>
   new Promise((ok, ng) => {
@@ -399,7 +400,7 @@ export function createStore({ key, name, onStatus = () => {} }) {
     want = { state, past, future, rev, mirrored, epoch };
     tell({ pending: true, mirrored, ...(mirrored ? { ok: true } : {}) });
     clearTimeout(timer);
-    timer = setTimeout(flush, 30);
+    timer = setTimeout(flush, LATER);
   };
   const cancel = (all = false) => {
     epoch += 1;

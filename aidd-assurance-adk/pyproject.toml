@@ -32,6 +32,7 @@ max-line-length = 140 # 全角を2桁と数えるため、整形の幅より広�
 "common/*" = ["E501", "TRY", "PERF"] # 2つのPython版で同じ内容を保つ部品
 "common/tests/*" = ["S", "ARG", "TRY", "E501"]
 "tests/test_n_contract.py" = ["S", "ARG", "F403", "F405"] # 共通の試験をまとめて取り込む
+"tests/test_n_exclusion.py" = ["F401", "F403"] # 同上
 "tests/test_golden.py" = ["SIM108", "S", "ARG", "E501", "N812"]
 
 [tool.mypy]

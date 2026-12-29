@@ -30,6 +30,7 @@ export function handoff(project) {
 const LABEL = { done: '完了', partial: '一部失敗', aborted: '中断', 'no-ai': 'AIなし', failed: '失敗' };
 export const statusLabel = (s) => LABEL[s] || s || '不明';
 
+const modelOf = (j) => String(map(j.models).requested || j.model || '');
 // 所見がいまの案件の内容と合っているか。合わない点と、確かめられない点を文で返す
 export function versionWarnings(j, project) {
   const target = map(j.target);
@@ -44,7 +45,21 @@ export function versionWarnings(j, project) {
   const actual = words(models.actual);
   const other = actual.filter((m) => filled(models.requested) && !m.startsWith(String(models.requested)));
   if (other.length) out.push(`指定したモデル ${models.requested} と違うモデル（${other.join('、')}）が応答した。`);
-  const before = map(map(project.aiReports)[j.generatedBy]);
+  // 前の取込みとは、同じ作成元どうしで比べる。AIが応答しなかった回は飛ばし、その前に応答した回と比べる
+  const last = map(map(project.aiReports)[String(j.generatedBy || 'ai')]);
+  const before = last.answered ? map(last.answered) : last;
+  const asked = [before.model, modelOf(j)].map((m) => String(m ?? ''));
+  const replied = [words(before.models), actual].map((l) => [...new Set(l)].sort().join('、'));
+  const changed = (l) => l.every(filled) && l[0] !== l[1];
+  if (changed(asked) || changed(replied))
+    out.push(
+      `前に取り込んだ所見とは、${[
+        changed(asked) ? `指定したモデル（前 ${asked[0]}、今回 ${asked[1]}）` : '',
+        changed(replied) ? `応答したモデル（前 ${replied[0]}、今回 ${replied[1]}）` : '',
+      ]
+        .filter(Boolean)
+        .join('と')}が違う。所見の差が、案件の変化によるとは限らない。`,
+    );
   const [now, old] = [map(j.prompt).hash, before.promptHash];
   if (filled(now) && filled(old) && now !== old)
     out.push('前に取り込んだ所見とは、AIへの指示文の版が違う。所見の差が、案件の変化によるとは限らない。');
@@ -54,6 +69,9 @@ export function versionWarnings(j, project) {
 // 案件に残す記録。作成元ごとに直近の1件だけを持つ
 export function record(j, project) {
   const models = map(j.models);
+  const last = map(map(project.aiReports)[String(j.generatedBy || 'ai')]);
+  // 応答がなかった回の記録で上書きしても、次に比べる相手が分かるように、最後に応答した回を残す
+  const answered = words(models.actual).length ? null : (last.answered ?? (words(last.models).length ? last : null));
   return {
     generatedAt: String(j.generatedAt || ''),
     status: String(j.state || j.status || ''),
@@ -61,8 +79,9 @@ export function record(j, project) {
     candidateVersion: String(map(j.target).candidateVersion ?? ''),
     inputHash: String(map(j.target).inputHash || ''),
     promptHash: String(map(j.prompt).hash || ''),
-    model: String(models.requested || j.model || ''),
+    model: modelOf(j),
     models: words(models.actual),
+    ...(answered ? { answered: { model: answered.model, models: answered.models, promptHash: answered.promptHash } } : {}),
     warnings: versionWarnings(j, project),
     unread: words(map(j.unread).requirements),
     usage: j.usage && typeof j.usage === 'object' ? j.usage : null,

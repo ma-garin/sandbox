@@ -1110,25 +1110,29 @@
    "id": "DEF-O01",
    "title": "鍵の直前が日本語だと伏せ字が効かず、鍵を外部へ送る",
    "severity": "Critical",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-O01"
   },
   {
    "id": "DEF-O02",
    "title": "所見データの根拠番号に、鍵が伏せられずに残る",
    "severity": "High",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-O02"
   },
   {
    "id": "DEF-O03",
    "title": "AIの回答が、判定処理の「出荷可」の行を装える",
    "severity": "High",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-O03"
   },
   {
    "id": "DEF-O04",
    "title": "「出荷可（保留事項なし）」などの断定を、食い違いとして検出しない",
    "severity": "High",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-O04"
   },
   {
    "id": "DEF-O05",
@@ -1148,35 +1152,40 @@
    "title": "表記だけ違う版・条件の不合格を、別の記録として読み飛ばす",
    "severity": "Critical",
    "status": "closed",
-   "changeId": "CHG-O5"
+   "changeId": "CHG-O5",
+   "testId": "RT-DEF-O07"
   },
   {
    "id": "DEF-O08",
    "title": "欠けた記録・読めない日付や数値を、確認済みとして扱う",
    "severity": "Critical",
    "status": "closed",
-   "changeId": "CHG-O5"
+   "changeId": "CHG-O5",
+   "testId": "RT-DEF-O08"
   },
   {
    "id": "DEF-O09",
    "title": "重要な誤りの未検出が一覧でなく1つの値で書かれていると無視し、「出荷可の勧告」を出す",
    "severity": "Critical",
    "status": "closed",
-   "changeId": "CHG-O6"
+   "changeId": "CHG-O6",
+   "testId": "RT-DEF-O09"
   },
   {
    "id": "DEF-O10",
    "title": "重大な不具合が残る変更を分けて出荷する候補に挙げ、工程表の超過を納期超過と数えず、出荷の決裁を求めない",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O6"
+   "changeId": "CHG-O6",
+   "testId": "RT-DEF-O10"
   },
   {
    "id": "DEF-O11",
    "title": "空白のない長い英数字があると、伏せ字の処理が終わらず報告書が出ない",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O6"
+   "changeId": "CHG-O6",
+   "testId": "RT-DEF-O11"
   },
   {
    "id": "DEF-O12",
@@ -1204,7 +1213,8 @@
    "title": "納期と分離の候補の判定で、枠の取れない案件と、変更側だけで結び付く違反を見落とす（ブラウザ版の DEF-136・137 と同じ規則）",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O7"
+   "changeId": "CHG-O7",
+   "testId": "RT-DEF-O15"
   },
   {
    "id": "DEF-O16",
@@ -1232,21 +1242,24 @@
    "title": "評価していない観点がある人を、評価済みの観点が低くても、登録した段階のまま有資格者に数える（ブラウザ版と同じ規則の誤り）",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O9"
+   "changeId": "CHG-O9",
+   "testId": "RT-DEF-O19"
   },
   {
    "id": "DEF-O20",
    "title": "設計の根拠を「R1・R2:v1」などと書くと、前の版を根拠にした設計を見逃す（ブラウザ版と同じ規則の誤り）",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O9"
+   "changeId": "CHG-O9",
+   "testId": "RT-DEF-O20"
   },
   {
    "id": "DEF-O21",
    "title": "「できません」「取り消せない」など、です・ます調や可能動詞の拒否の条件を読まない（ブラウザ版と同じ規則の誤り）",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O9"
+   "changeId": "CHG-O9",
+   "testId": "RT-DEF-O21"
   },
   {
    "id": "DEF-O22",
@@ -1288,28 +1301,32 @@
    "title": "評価者と評価日を要員ごとに1つしか見ず、別の役割の評価を実演の記録として扱う（ブラウザ版と同じ規則の誤り）",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O9"
+   "changeId": "CHG-O9",
+   "testId": "RT-DEF-O27"
   },
   {
    "id": "DEF-O28",
    "title": "「拒否しなくてはならない」を打消しと読み、許可の試験だけで出荷可の勧告になる（ブラウザ版と同じ規則の誤り）",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O10"
+   "changeId": "CHG-O10",
+   "testId": "RT-DEF-O28"
   },
   {
    "id": "DEF-O29",
    "title": "「閲覧できない方式とする」を、できない人を指すだけの文と読み、拒否の条件を候補に下げる（ブラウザ版と同じ規則の誤り）",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O10"
+   "changeId": "CHG-O10",
+   "testId": "RT-DEF-O29"
   },
   {
    "id": "DEF-O30",
    "title": "「認めず」「申し込めない」「変えられません」など、活用した拒否の条件を読まない（ブラウザ版と同じ規則の誤り）",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O10"
+   "changeId": "CHG-O10",
+   "testId": "RT-DEF-O30"
   },
   {
    "id": "DEF-O31",
@@ -1351,28 +1368,32 @@
    "title": "片方の試験だけでよい理由が「-」でも、理由ありとみなして出荷可の勧告になる（ブラウザ版と同じ規則の誤り）",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O10"
+   "changeId": "CHG-O10",
+   "testId": "RT-DEF-O36"
   },
   {
    "id": "DEF-O37",
    "title": "識別値・期待値の出典・利用者などが「-」「不明」でも、記録ありとみなして出荷可の勧告になる（ブラウザ版と同じ規則の誤り）",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O10"
+   "changeId": "CHG-O10",
+   "testId": "RT-DEF-O37"
   },
   {
    "id": "DEF-O38",
    "title": "作成者と審査者・承認者・評価者が、大文字小文字か全角の違いだけで別人とみなされる（ブラウザ版と同じ規則の誤り）",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O10"
+   "changeId": "CHG-O10",
+   "testId": "RT-DEF-O38"
   },
   {
    "id": "DEF-O39",
    "title": "同じ要員IDの行が2つあると、兼務と、2行目の「育成中」や低い段階を見逃す（ブラウザ版と同じ規則の誤り）",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O10"
+   "changeId": "CHG-O10",
+   "testId": "RT-DEF-O39"
   },
   {
    "id": "DEF-O40",
@@ -1400,35 +1421,40 @@
    "title": "「要確認」「承認待ち」「×」「済」を、承認者・受容者の名前とみなして出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O11"
+   "changeId": "CHG-O11",
+   "testId": "RT-DEF-O43"
   },
   {
    "id": "DEF-O44",
    "title": "却下の理由と判断者が「要確認」でも、重大な不具合を正式に閉じたものとみなす",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O11"
+   "changeId": "CHG-O11",
+   "testId": "RT-DEF-O44"
   },
   {
    "id": "DEF-O45",
    "title": "効果の確認者・期待値の承認者・課題の担当者が「要確認」「調整中」でも、確認済みとみなす",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O11"
+   "changeId": "CHG-O11",
+   "testId": "RT-DEF-O45"
   },
   {
    "id": "DEF-O46",
    "title": "要員の「育成中」が「不明」のとき、育成中でないとみなして出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O11"
+   "changeId": "CHG-O11",
+   "testId": "RT-DEF-O46"
   },
   {
    "id": "DEF-O47",
    "title": "「承認できない担当者として登録する」を、人を指すだけの文と読み、拒否の条件を候補に下げる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O11"
+   "changeId": "CHG-O11",
+   "testId": "RT-DEF-O47"
   },
   {
    "id": "DEF-O48",
@@ -1442,28 +1468,32 @@
    "title": "変更の「制御の変更」「AI利用」が未記入でも「なし」とみなし、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O12"
+   "changeId": "CHG-O12",
+   "testId": "RT-DEF-O49"
   },
   {
    "id": "DEF-O50",
    "title": "「お断りとする」「お断りです」を拒否の条件と読まず、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O12"
+   "changeId": "CHG-O12",
+   "testId": "RT-DEF-O50"
   },
   {
    "id": "DEF-O51",
    "title": "「できない扱いとする」「できない決まりとする」を候補に下げ、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O12"
+   "changeId": "CHG-O12",
+   "testId": "RT-DEF-O51"
   },
   {
    "id": "DEF-O52",
    "title": "「患者が閲覧できない所見を医師だけに表示する」など、操作を禁じる対象を定めた文を候補に下げ、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O12"
+   "changeId": "CHG-O12",
+   "testId": "RT-DEF-O52"
   },
   {
    "id": "DEF-O53",
@@ -1477,14 +1507,16 @@
    "title": "承認者・出典などの欄の真偽値・0・空の配列を、記録ありとみなして出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O12"
+   "changeId": "CHG-O12",
+   "testId": "RT-DEF-O54"
   },
   {
    "id": "DEF-O55",
    "title": "期待値の出典と関門の記録の「×」「対象外」を、記録ありとみなして出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O12"
+   "changeId": "CHG-O12",
+   "testId": "RT-DEF-O55"
   },
   {
    "id": "DEF-O56",
@@ -1512,21 +1544,24 @@
    "title": "「お断りの返信を送る」のように断ることを通知で書いた要求を、指摘なしで出荷可の勧告にする",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O13"
+   "changeId": "CHG-O13",
+   "testId": "RT-DEF-O59"
   },
   {
    "id": "DEF-O60",
    "title": "「予約できない会員とみなす」「利用者に変更する」を、人を指すだけの文と読み、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O13"
+   "changeId": "CHG-O13",
+   "testId": "RT-DEF-O60"
   },
   {
    "id": "DEF-O61",
    "title": "語の途中で改行された「登録できない」を拒否の条件と読まず、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O13"
+   "changeId": "CHG-O13",
+   "testId": "RT-DEF-O61"
   },
   {
    "id": "DEF-O62",
@@ -1554,28 +1589,32 @@
    "title": "「画面を開けずに終わる」を拒否の条件の候補に下げ、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O14"
+   "changeId": "CHG-O14",
+   "testId": "RT-DEF-O65"
   },
   {
    "id": "DEF-O66",
    "title": "「病棟に入れない」「予約を取れない」など可能の打消しを拒否の条件と読まず、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O14"
+   "changeId": "CHG-O14",
+   "testId": "RT-DEF-O66"
   },
   {
    "id": "DEF-O67",
    "title": "「予約できない会員に位置付ける」「会員へ変更する」など、区分を定める文を、人を指すだけの文と読む",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O14"
+   "changeId": "CHG-O14",
+   "testId": "RT-DEF-O67"
   },
   {
    "id": "DEF-O68",
    "title": "「受け／付けない／利用者には」のように改行で折り返した拒否を、人を指すだけの文と読む",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O14"
+   "changeId": "CHG-O14",
+   "testId": "RT-DEF-O68"
   },
   {
    "id": "DEF-O69",
@@ -1610,35 +1649,40 @@
    "title": "「受け付けない時間帯とする」のように場合や時間の区分を定める文を、場合を指すだけの文と読み、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O15"
+   "changeId": "CHG-O15",
+   "testId": "RT-DEF-O73"
   },
   {
    "id": "DEF-O74",
    "title": "「拒否しなければ不合格とする」「拒否しないわけにはいかない」を、拒否しない文と読み、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O15"
+   "changeId": "CHG-O15",
+   "testId": "RT-DEF-O74"
   },
   {
    "id": "DEF-O75",
    "title": "「保証人になれない」「共同購入に加われない」「泊まれない」を拒否の条件と読まず、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O15"
+   "changeId": "CHG-O15",
+   "testId": "RT-DEF-O75"
   },
   {
    "id": "DEF-O76",
    "title": "「申請できない者は、休職中の職員とする」のように中身を定める文を、人を指すだけの文と読み、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O15"
+   "changeId": "CHG-O15",
+   "testId": "RT-DEF-O76"
   },
   {
    "id": "DEF-O77",
    "title": "「できかねます」を拒否の条件と読まず、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O15"
+   "changeId": "CHG-O15",
+   "testId": "RT-DEF-O77"
   },
   {
    "id": "DEF-O78",
@@ -1666,7 +1710,8 @@
    "title": "「却下する」「禁ずる」「謝絶とする」「本人以外には交付しない」と書いた要求を、拒否の条件かどうか確かめる対象にせず、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-O16"
+   "changeId": "CHG-O16",
+   "testId": "RT-DEF-O81"
   }
  ],
  "release": {
@@ -1690,166 +1735,573 @@
  },
  "testResults": [
   {
-   "runId": "RUN-20261227-cf2ee0ceee59",
-   "testId": "TO01",
+   "runId": "RUN-20261229-cf2ee0ceee59",
    "version": "cf2ee0ceee59",
    "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "TO01",
    "status": "pass",
-   "at": "2026-12-27",
    "checks": 33
   },
   {
-   "runId": "RUN-20261227-cf2ee0ceee59",
-   "testId": "TO02",
+   "runId": "RUN-20261229-cf2ee0ceee59",
    "version": "cf2ee0ceee59",
    "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "TO02",
    "status": "pass",
-   "at": "2026-12-27",
    "checks": 6
   },
   {
-   "runId": "RUN-20261227-cf2ee0ceee59",
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
    "testId": "TO03",
-   "version": "cf2ee0ceee59",
-   "condition": "模擬サーバー",
    "status": "pass",
-   "at": "2026-12-27",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-cf2ee0ceee59",
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
    "testId": "TO04",
-   "version": "cf2ee0ceee59",
-   "condition": "模擬サーバー",
    "status": "pass",
-   "at": "2026-12-27",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-cf2ee0ceee59",
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
    "testId": "TO05",
-   "version": "cf2ee0ceee59",
-   "condition": "模擬サーバー",
    "status": "pass",
-   "at": "2026-12-27",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-cf2ee0ceee59",
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
    "testId": "TO06",
-   "version": "cf2ee0ceee59",
-   "condition": "模擬サーバー",
    "status": "pass",
-   "at": "2026-12-27",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-cf2ee0ceee59",
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
    "testId": "TO07",
-   "version": "cf2ee0ceee59",
-   "condition": "模擬サーバー",
    "status": "pass",
-   "at": "2026-12-27",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-cf2ee0ceee59",
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
    "testId": "TO08",
-   "version": "cf2ee0ceee59",
-   "condition": "模擬サーバー",
    "status": "pass",
-   "at": "2026-12-27",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-cf2ee0ceee59",
-   "testId": "TO09",
+   "runId": "RUN-20261229-cf2ee0ceee59",
    "version": "cf2ee0ceee59",
    "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "TO09",
    "status": "pass",
-   "at": "2026-12-27",
    "checks": 2
   },
   {
-   "runId": "RUN-20261227-cf2ee0ceee59",
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
    "testId": "TO10",
-   "version": "cf2ee0ceee59",
-   "condition": "模擬サーバー",
    "status": "pass",
-   "at": "2026-12-27",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-cf2ee0ceee59",
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
    "testId": "TO11",
-   "version": "cf2ee0ceee59",
-   "condition": "模擬サーバー",
    "status": "pass",
-   "at": "2026-12-27",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-cf2ee0ceee59",
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
    "testId": "TO12",
-   "version": "cf2ee0ceee59",
-   "condition": "模擬サーバー",
    "status": "pass",
-   "at": "2026-12-27",
    "checks": 5
   },
   {
-   "runId": "RUN-20261227-cf2ee0ceee59",
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
    "testId": "TO13",
-   "version": "cf2ee0ceee59",
-   "condition": "模擬サーバー",
    "status": "pass",
-   "at": "2026-12-27",
    "checks": 6
   },
   {
-   "runId": "RUN-20261227-cf2ee0ceee59",
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
    "testId": "TO14",
-   "version": "cf2ee0ceee59",
-   "condition": "模擬サーバー",
    "status": "pass",
-   "at": "2026-12-27",
    "checks": 6
   },
   {
-   "runId": "RUN-20261227-cf2ee0ceee59",
-   "testId": "TO15",
+   "runId": "RUN-20261229-cf2ee0ceee59",
    "version": "cf2ee0ceee59",
    "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "TO15",
    "status": "pass",
-   "at": "2026-12-27",
    "checks": 5
   },
   {
-   "runId": "RUN-20261227-cf2ee0ceee59",
-   "testId": "TO16",
+   "runId": "RUN-20261229-cf2ee0ceee59",
    "version": "cf2ee0ceee59",
    "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "TO16",
    "status": "pass",
-   "at": "2026-12-27",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-cf2ee0ceee59",
-   "testId": "TO17",
+   "runId": "RUN-20261229-cf2ee0ceee59",
    "version": "cf2ee0ceee59",
    "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "TO17",
    "status": "pass",
-   "at": "2026-12-27",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-cf2ee0ceee59",
-   "testId": "TO18",
+   "runId": "RUN-20261229-cf2ee0ceee59",
    "version": "cf2ee0ceee59",
    "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "TO18",
    "status": "pass",
-   "at": "2026-12-27",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O01",
+   "status": "pass",
+   "checks": 16
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O02",
+   "status": "pass",
+   "checks": 2
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O03",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O04",
+   "status": "pass",
+   "checks": 36
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O07",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O08",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O09",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O10",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O11",
+   "status": "pass",
+   "checks": 4
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O15",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O19",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O20",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O21",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O27",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O28",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O29",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O30",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O36",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O37",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O38",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O39",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O43",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O44",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O45",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O46",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O47",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O49",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O50",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O51",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O52",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O54",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O55",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O59",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O60",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O61",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O65",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O66",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O67",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O68",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O73",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O74",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O75",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O76",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O77",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-cf2ee0ceee59",
+   "version": "cf2ee0ceee59",
+   "condition": "模擬サーバー",
+   "at": "2026-12-29",
+   "testId": "RT-DEF-O81",
+   "status": "pass",
    "checks": 1
   }
- ]
+ ],
+ "gates": {},
+ "sourceFindings": []
 }

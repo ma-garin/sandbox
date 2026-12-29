@@ -4105,61 +4105,71 @@
    "id": "DEF-01",
    "title": "状態「未解決」「未完了」の不具合を、完了として取り込む",
    "severity": "Critical",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-01"
   },
   {
    "id": "DEF-02",
    "title": "重大度を読めない未解決の不具合があっても、関門を通す",
    "severity": "Critical",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-02"
   },
   {
    "id": "DEF-03",
    "title": "対象版も結果の版も空欄だと、一致とみなして受入可にする",
    "severity": "Critical",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-03"
   },
   {
    "id": "DEF-04",
    "title": "一覧に空の行がある案件データを取り込むと、次から画面が開かない",
    "severity": "Critical",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-04"
   },
   {
    "id": "DEF-05",
    "title": "Excelの百分率で書いた発生確率を、100分の1で取り込む",
    "severity": "Critical",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-05"
   },
   {
    "id": "DEF-06",
    "title": "時間単価が片方だけ空欄だと、費用が減ったと表示する",
    "severity": "High",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-06"
   },
   {
    "id": "DEF-07",
    "title": "配布物の識別値が空欄でも、協力会社を照合済みにする",
    "severity": "High",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-07"
   },
   {
    "id": "DEF-08",
    "title": "型の違う案件データを受け付け、一部の画面が表示できない",
    "severity": "High",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-08"
   },
   {
    "id": "DEF-09",
    "title": "対象版を変えても、前の版の決裁を現在の決裁として報告書に出す",
    "severity": "High",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-09"
   },
   {
    "id": "DEF-10",
    "title": "JUnitの試験名に「>」があると、結果が欠けて別の試験の合否が付く",
    "severity": "High",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-10"
   },
   {
    "id": "DEF-11",
@@ -4201,49 +4211,57 @@
    "id": "DEF-17",
    "title": "次の欄へ移って打つと、元の値の前に文字が足される",
    "severity": "Critical",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-17"
   },
   {
    "id": "DEF-18",
    "title": "欠陥注入の計画件数を空欄にすると、重要な誤りの未検出が判定から消える",
    "severity": "Critical",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-18"
   },
   {
    "id": "DEF-19",
    "title": "残作業の費用を空欄にすると、0円とみなして「予算内」と示す",
    "severity": "Critical",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-19"
   },
   {
    "id": "DEF-20",
    "title": "要求レビューの画面で、指摘のある要求も「点検規則に該当なし」と示す",
    "severity": "High",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-20"
   },
   {
    "id": "DEF-21",
    "title": "診断の1問が「不明」でも、着手可と示す",
    "severity": "High",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-21"
   },
   {
    "id": "DEF-22",
    "title": "区切りの違う入力をすると、欄の内容が通知なく消える",
    "severity": "High",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-22"
   },
   {
    "id": "DEF-23",
    "title": "日付をキーボードで続けて打つと、違う日付を保存する",
    "severity": "High",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-23"
   },
   {
    "id": "DEF-24",
    "title": "投入と滞留が空欄でも、検証能力の危険を「低」と示す",
    "severity": "High",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-24"
   },
   {
    "id": "DEF-25",
@@ -4267,61 +4285,71 @@
    "id": "DEF-28",
    "title": "変更の作成者が空欄でも、独立レビューありとみなす",
    "severity": "Critical",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-28"
   },
   {
    "id": "DEF-29",
    "title": "AIの操作・送信先の記録や統制の記録がなくても、不一致なしとみなす",
    "severity": "Critical",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-29"
   },
   {
    "id": "DEF-30",
    "title": "契約・顧客承認が不成立でも、要求が未承認でも、出荷可と勧告する",
    "severity": "Critical",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-30"
   },
   {
    "id": "DEF-31",
    "title": "JUnitで実行していないと書かれた試験を、合格に数える",
    "severity": "Critical",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-31"
   },
   {
    "id": "DEF-32",
    "title": "画面で追加した必須試験は、期待値の根拠が未記入でも受入可になる",
    "severity": "Critical",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-32"
   },
   {
    "id": "DEF-33",
    "title": "会社名を入れただけの協力会社を、照合済みと示す",
    "severity": "Critical",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-33"
   },
   {
    "id": "DEF-34",
    "title": "全項目を対象外にすると、理由なしで着手可・利用可になる",
    "severity": "Critical",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-34"
   },
   {
    "id": "DEF-35",
    "title": "不明の領域があっても、破綻の兆候なし・役割は充足と示す",
    "severity": "High",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-35"
   },
   {
    "id": "DEF-36",
    "title": "試験IDか版が空欄の不合格を無視し、再実行の合格だけで受入可にする",
    "severity": "High",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-36"
   },
   {
    "id": "DEF-37",
    "title": "許可の一覧や遮断試験の記録が欠けていても、AI利用を確認済みとする",
    "severity": "High",
-   "status": "closed"
+   "status": "closed",
+   "testId": "RT-DEF-37"
   },
   {
    "id": "DEF-38",
@@ -4437,56 +4465,64 @@
    "title": "この開発の自己照合で、結果が不明の試験を合格に数える",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G3"
+   "changeId": "CHG-G3",
+   "testId": "RT-DEF-52"
   },
   {
    "id": "DEF-53",
    "title": "条件や版の表記が違う不合格が無視され、出荷可になる",
    "severity": "Critical",
    "status": "closed",
-   "changeId": "CHG-G8"
+   "changeId": "CHG-G8",
+   "testId": "RT-DEF-53"
   },
   {
    "id": "DEF-54",
    "title": "解決済みの不具合が、いまの不合格を起票済みにして出荷可になる",
    "severity": "Critical",
    "status": "closed",
-   "changeId": "CHG-G8"
+   "changeId": "CHG-G8",
+   "testId": "RT-DEF-54"
   },
   {
    "id": "DEF-55",
    "title": "基準日が空欄だと、期限切れの承認と受容が有効になる",
    "severity": "Critical",
    "status": "closed",
-   "changeId": "CHG-G8"
+   "changeId": "CHG-G8",
+   "testId": "RT-DEF-55"
   },
   {
    "id": "DEF-56",
    "title": "QAがいなくても、重要の印を外すと出荷可になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G8"
+   "changeId": "CHG-G8",
+   "testId": "RT-DEF-56"
   },
   {
    "id": "DEF-57",
    "title": "試験の実行日が空欄だと、期待値の後付けの承認を見逃す",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G8"
+   "changeId": "CHG-G8",
+   "testId": "RT-DEF-57"
   },
   {
    "id": "DEF-58",
    "title": "別の変更のAI実行記録でも、照合済みになる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G8"
+   "changeId": "CHG-G8",
+   "testId": "RT-DEF-58"
   },
   {
    "id": "DEF-59",
    "title": "影響度「大」でも、専門審査を非該当にして出荷可になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G8"
+   "changeId": "CHG-G8",
+   "testId": "RT-DEF-59"
   },
   {
    "id": "DEF-60",
@@ -4500,49 +4536,56 @@
    "title": "根拠が空欄の「成立」の申告だけで、出荷可になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G8"
+   "changeId": "CHG-G8",
+   "testId": "RT-DEF-61"
   },
   {
    "id": "DEF-62",
    "title": "結合セルの2行目以降にある不合格が捨てられ、出荷可になる",
    "severity": "Critical",
    "status": "closed",
-   "changeId": "CHG-G9"
+   "changeId": "CHG-G9",
+   "testId": "RT-DEF-62"
   },
   {
    "id": "DEF-63",
    "title": "合否の列が2つある表で、新しいほうの不合格を読まない",
    "severity": "Critical",
    "status": "closed",
-   "changeId": "CHG-G9"
+   "changeId": "CHG-G9",
+   "testId": "RT-DEF-63"
   },
   {
    "id": "DEF-64",
    "title": "「9万円」を9円と読み、費用の超過を見逃す",
    "severity": "Critical",
    "status": "closed",
-   "changeId": "CHG-G9"
+   "changeId": "CHG-G9",
+   "testId": "RT-DEF-64"
   },
   {
    "id": "DEF-65",
    "title": "重要度「高」「●」を重要でないと読む",
    "severity": "Critical",
    "status": "closed",
-   "changeId": "CHG-G9"
+   "changeId": "CHG-G9",
+   "testId": "RT-DEF-65"
   },
   {
    "id": "DEF-66",
    "title": "年のない日付や和暦を読めないまま取り込み、実行後の承認を見逃す",
    "severity": "Critical",
    "status": "closed",
-   "changeId": "CHG-G9"
+   "changeId": "CHG-G9",
+   "testId": "RT-DEF-66"
   },
   {
    "id": "DEF-67",
    "title": "読めない期限の課題とリスクを、期限超過に数えず知らせない",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G9"
+   "changeId": "CHG-G9",
+   "testId": "RT-DEF-67"
   },
   {
    "id": "DEF-68",
@@ -4563,7 +4606,8 @@
    "title": "関門の根拠を書き直すだけで、前の版の申告が新しい版の確認になる",
    "severity": "Critical",
    "status": "closed",
-   "changeId": "CHG-G10"
+   "changeId": "CHG-G10",
+   "testId": "RT-DEF-70"
   },
   {
    "id": "DEF-71",
@@ -4612,14 +4656,16 @@
    "title": "要求が台帳から抜けても、残った試験・変更の参照を見ずに「全件追跡可能」とする",
    "severity": "Critical",
    "status": "closed",
-   "changeId": "CHG-G11"
+   "changeId": "CHG-G11",
+   "testId": "RT-DEF-77"
   },
   {
    "id": "DEF-78",
    "title": "重要かどうかの空欄を「重要でない」と扱い、重要の列がない表の取込みでも「重要でない」と登録する",
    "severity": "Critical",
    "status": "closed",
-   "changeId": "CHG-G11"
+   "changeId": "CHG-G11",
+   "testId": "RT-DEF-78"
   },
   {
    "id": "DEF-79",
@@ -4640,28 +4686,32 @@
    "title": "AI実行の利用者・実行日・結果の空欄を示さない",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G11"
+   "changeId": "CHG-G11",
+   "testId": "RT-DEF-81"
   },
   {
    "id": "DEF-82",
    "title": "負の費用・時間で、ほかの実行の上限超過が打ち消される",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G11"
+   "changeId": "CHG-G11",
+   "testId": "RT-DEF-82"
   },
   {
    "id": "DEF-83",
    "title": "構成を変えた日の記録がなくても、遮断試験が変更後のものとみなす",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G11"
+   "changeId": "CHG-G11",
+   "testId": "RT-DEF-83"
   },
   {
    "id": "DEF-84",
    "title": "読めない評価日、基準日より後の評価、再評価の期限の空欄を、有効な力量の評価に数える",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G11"
+   "changeId": "CHG-G11",
+   "testId": "RT-DEF-84"
   },
   {
    "id": "DEF-85",
@@ -4675,7 +4725,8 @@
    "title": "重大度の分からない走査の指摘を、軽い指摘として外す",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G11"
+   "changeId": "CHG-G11",
+   "testId": "RT-DEF-86"
   },
   {
    "id": "DEF-87",
@@ -4696,21 +4747,24 @@
    "title": "解決した不具合の重大度が空欄なら、再現試験がなくても解決とみなす",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G11"
+   "changeId": "CHG-G11",
+   "testId": "RT-DEF-89"
   },
   {
    "id": "DEF-90",
    "title": "確定した一覧の重要の印が空欄なら、重要の解除を示さない",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G11"
+   "changeId": "CHG-G11",
+   "testId": "RT-DEF-90"
   },
   {
    "id": "DEF-91",
    "title": "許容しないリスクかどうかの空欄を、許容できるリスクと扱う",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G11"
+   "changeId": "CHG-G11",
+   "testId": "RT-DEF-91"
   },
   {
    "id": "DEF-92",
@@ -4724,35 +4778,40 @@
    "title": "反復試験・必要な役割の「重要」と、反復試験の計画回数の空欄を、良い側に読む",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G12"
+   "changeId": "CHG-G12",
+   "testId": "RT-DEF-93"
   },
   {
    "id": "DEF-94",
    "title": "根拠の要求IDが空欄の変更を、出荷の判定に入れない",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G12"
+   "changeId": "CHG-G12",
+   "testId": "RT-DEF-94"
   },
   {
    "id": "DEF-95",
    "title": "遮断したのに合格と書かれたAI実行と、重要な要求の試験がどれも重要でない食い違いを見ない",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G12"
+   "changeId": "CHG-G12",
+   "testId": "RT-DEF-95"
   },
   {
    "id": "DEF-96",
    "title": "代行の期限・統制の確認日・保持期間が読めないとき、実行日が基準日より後のときに、確認済みと扱う",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G12"
+   "changeId": "CHG-G12",
+   "testId": "RT-DEF-96"
   },
   {
    "id": "DEF-97",
    "title": "「-」「未承認」「未定」や日付、変更の作成者、AIの名前を、要求の承認者と認める",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G12"
+   "changeId": "CHG-G12",
+   "testId": "RT-DEF-97"
   },
   {
    "id": "DEF-98",
@@ -4780,7 +4839,8 @@
    "title": "取込みで、「承認日」の列を承認者に対応付け、日付を承認者と読む",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G12"
+   "changeId": "CHG-G12",
+   "testId": "RT-DEF-101"
   },
   {
    "id": "DEF-102",
@@ -4822,7 +4882,8 @@
    "title": "Playwrightの既定の出力で、再実行して合格に変わった試験を、単なる合格と読む",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G12"
+   "changeId": "CHG-G12",
+   "testId": "RT-DEF-107"
   },
   {
    "id": "DEF-108",
@@ -4836,7 +4897,8 @@
    "title": "同じ試験IDに引数違いの試験があるとき、一部が実行エラーやスキップでも合格確定にする",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G12"
+   "changeId": "CHG-G12",
+   "testId": "RT-DEF-109"
   },
   {
    "id": "DEF-110",
@@ -4857,21 +4919,24 @@
    "title": "AIを実行できていない空の所見データを取り込むと、人が採用した重大な所見が消え、勧告が「出荷可」に変わる",
    "severity": "Critical",
    "status": "closed",
-   "changeId": "CHG-G13"
+   "changeId": "CHG-G13",
+   "testId": "RT-DEF-112"
   },
   {
    "id": "DEF-113",
    "title": "重要な誤りの未検出が一覧でなく1つの値で書かれていると無視し、「出荷可の勧告」を出す",
    "severity": "Critical",
    "status": "closed",
-   "changeId": "CHG-G13"
+   "changeId": "CHG-G13",
+   "testId": "RT-DEF-113"
   },
   {
    "id": "DEF-114",
    "title": "ADK版の所見を取り込むと、AIの解釈と原因の仮説が失われる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G13"
+   "changeId": "CHG-G13",
+   "testId": "RT-DEF-114"
   },
   {
    "id": "DEF-115",
@@ -4906,21 +4971,24 @@
    "title": "出荷保留の案件で、経営向け報告書とダッシュボードの品質リスクが「低」や「不明」になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G13"
+   "changeId": "CHG-G13",
+   "testId": "RT-DEF-119"
   },
   {
    "id": "DEF-120",
    "title": "出荷可の勧告が出て人の決裁が済んでいないのに、「決裁を求める事項はない」と書く",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G13"
+   "changeId": "CHG-G13",
+   "testId": "RT-DEF-120"
   },
   {
    "id": "DEF-121",
    "title": "経営向け報告書が決裁事項を3件で切り、省いたことを書かない",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G13"
+   "changeId": "CHG-G13",
+   "testId": "RT-DEF-121"
   },
   {
    "id": "DEF-122",
@@ -4962,21 +5030,24 @@
    "title": "重大な不具合・AI利用の違反・納入物の不一致が残る変更を、分けて出荷する候補に挙げる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G13"
+   "changeId": "CHG-G13",
+   "testId": "RT-DEF-127"
   },
   {
    "id": "DEF-128",
    "title": "工程表が納期を超えているのに、「間に合う」「納期内の見込み」と示す",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G13"
+   "changeId": "CHG-G13",
+   "testId": "RT-DEF-128"
   },
   {
    "id": "DEF-129",
    "title": "納期が未入力でも「現在の受入速度なら間に合う」と答える",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G13"
+   "changeId": "CHG-G13",
+   "testId": "RT-DEF-129"
   },
   {
    "id": "DEF-130",
@@ -5011,7 +5082,8 @@
    "title": "途中で切れた試験結果（JUnit）を、読める分だけで取り込み、切れた後の不合格を知らせない",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G13"
+   "changeId": "CHG-G13",
+   "testId": "RT-DEF-134"
   },
   {
    "id": "DEF-135",
@@ -5025,14 +5097,16 @@
    "title": "試験の枠が取れない案件や、納期の稼働日が空欄の案件に、「納期に間に合う」と答える",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G14"
+   "changeId": "CHG-G14",
+   "testId": "RT-DEF-136"
   },
   {
    "id": "DEF-137",
    "title": "変更側のAI実行IDだけで結び付いた違反を見ずに、その変更を「分けて出荷できる」候補に挙げる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G14"
+   "changeId": "CHG-G14",
+   "testId": "RT-DEF-137"
   },
   {
    "id": "DEF-138",
@@ -5088,21 +5162,24 @@
    "title": "評価していない観点がある人を、評価済みの観点が低くても、登録した段階のまま有資格者に数える",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G16"
+   "changeId": "CHG-G16",
+   "testId": "RT-DEF-145"
   },
   {
    "id": "DEF-146",
    "title": "設計の根拠を「R1・R2:v1」などと書くと、前の版を根拠にした設計を見逃す",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G16"
+   "changeId": "CHG-G16",
+   "testId": "RT-DEF-146"
   },
   {
    "id": "DEF-147",
    "title": "「できません」「取り消せない」など、です・ます調や可能動詞の拒否の条件を読まない",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G16"
+   "changeId": "CHG-G16",
+   "testId": "RT-DEF-147"
   },
   {
    "id": "DEF-148",
@@ -5144,21 +5221,24 @@
    "title": "評価者と評価日を要員ごとに1つしか見ず、別の役割の評価を実演の記録として扱う",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G16"
+   "changeId": "CHG-G16",
+   "testId": "RT-DEF-153"
   },
   {
    "id": "DEF-154",
    "title": "要員の一覧を取り込むと観点別の力量診断が消え、出荷保留が出荷可に変わる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G16"
+   "changeId": "CHG-G16",
+   "testId": "RT-DEF-154"
   },
   {
    "id": "DEF-155",
    "title": "設計の点検が、前の版の要求を根拠にした設計を「なし」と示す",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G16"
+   "changeId": "CHG-G16",
+   "testId": "RT-DEF-155"
   },
   {
    "id": "DEF-156",
@@ -5200,21 +5280,24 @@
    "title": "「拒否しなくてはならない」を打消しと読み、許可の試験だけで出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G17"
+   "changeId": "CHG-G17",
+   "testId": "RT-DEF-161"
   },
   {
    "id": "DEF-162",
    "title": "「閲覧できない方式とする」を、できない人を指すだけの文と読み、拒否の条件を候補に下げる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G17"
+   "changeId": "CHG-G17",
+   "testId": "RT-DEF-162"
   },
   {
    "id": "DEF-163",
    "title": "「認めず」「申し込めない」「変えられません」など、活用した拒否の条件を読まない",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G17"
+   "changeId": "CHG-G17",
+   "testId": "RT-DEF-163"
   },
   {
    "id": "DEF-164",
@@ -5256,28 +5339,32 @@
    "title": "片方の試験だけでよい理由が「-」でも、理由ありとみなして出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G17"
+   "changeId": "CHG-G17",
+   "testId": "RT-DEF-169"
   },
   {
    "id": "DEF-170",
    "title": "識別値・期待値の出典・利用者などが「-」「不明」でも、記録ありとみなして出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G17"
+   "changeId": "CHG-G17",
+   "testId": "RT-DEF-170"
   },
   {
    "id": "DEF-171",
    "title": "作成者と審査者・承認者・評価者が、大文字小文字か全角の違いだけで別人とみなされる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G17"
+   "changeId": "CHG-G17",
+   "testId": "RT-DEF-171"
   },
   {
    "id": "DEF-172",
    "title": "同じ要員IDの行が2つあると、兼務と、2行目の「育成中」や低い段階を見逃す",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G17"
+   "changeId": "CHG-G17",
+   "testId": "RT-DEF-172"
   },
   {
    "id": "DEF-173",
@@ -5305,14 +5392,16 @@
    "title": "設計や要員の一覧を取り込むと、表にない列の不利な記録が消え、出荷保留が出荷可に変わる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G17"
+   "changeId": "CHG-G17",
+   "testId": "RT-DEF-176"
   },
   {
    "id": "DEF-177",
    "title": "入力中に別のタブで行が減ると、「削除」で選んだ行と違う行が消える",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G17"
+   "changeId": "CHG-G17",
+   "testId": "RT-DEF-177"
   },
   {
    "id": "DEF-178",
@@ -5354,35 +5443,40 @@
    "title": "「要確認」「承認待ち」「×」「済」を、承認者・受容者の名前とみなして出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G18"
+   "changeId": "CHG-G18",
+   "testId": "RT-DEF-183"
   },
   {
    "id": "DEF-184",
    "title": "却下の理由と判断者が「要確認」でも、重大な不具合を正式に閉じたものとみなす",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G18"
+   "changeId": "CHG-G18",
+   "testId": "RT-DEF-184"
   },
   {
    "id": "DEF-185",
    "title": "効果の確認者・期待値の承認者・課題の担当者が「要確認」「調整中」でも、確認済みとみなす",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G18"
+   "changeId": "CHG-G18",
+   "testId": "RT-DEF-185"
   },
   {
    "id": "DEF-186",
    "title": "要員の「育成中」が「不明」のとき、育成中でないとみなして出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G18"
+   "changeId": "CHG-G18",
+   "testId": "RT-DEF-186"
   },
   {
    "id": "DEF-187",
    "title": "「承認できない担当者として登録する」を、人を指すだけの文と読み、拒否の条件を候補に下げる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G18"
+   "changeId": "CHG-G18",
+   "testId": "RT-DEF-187"
   },
   {
    "id": "DEF-188",
@@ -5424,42 +5518,48 @@
    "title": "表の欄に入力中に別のタブで行が減ると、続けて押した削除と決裁が古い画面のまま実行される",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G18"
+   "changeId": "CHG-G18",
+   "testId": "RT-DEF-193"
   },
   {
    "id": "DEF-194",
    "title": "不具合とAI実行記録を同じ番号で更新すると、状態や結果から決まる項目が古い値のまま残る",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G18"
+   "changeId": "CHG-G18",
+   "testId": "RT-DEF-194"
   },
   {
    "id": "DEF-195",
    "title": "遮断試験の結果を更新すると、前回の試験の「記録あり」と実施日を引き継ぐ",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G18"
+   "changeId": "CHG-G18",
+   "testId": "RT-DEF-195"
   },
   {
    "id": "DEF-196",
    "title": "残留リスクの内容を変えて取り込んでも、前の内容への受容者と期限が残る",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G18"
+   "changeId": "CHG-G18",
+   "testId": "RT-DEF-196"
   },
   {
    "id": "DEF-197",
    "title": "要求の版だけを上げて取り込むと、前の版の承認者が新しい版の承認として残る",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G18"
+   "changeId": "CHG-G18",
+   "testId": "RT-DEF-197"
   },
   {
    "id": "DEF-198",
    "title": "番号の列がない表を続けて追加すると、先に取り込んだ行が別の内容に書き換わる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G18"
+   "changeId": "CHG-G18",
+   "testId": "RT-DEF-198"
   },
   {
    "id": "DEF-199",
@@ -5480,28 +5580,32 @@
    "title": "変更の「制御の変更」「AI利用」が未記入でも「なし」とみなし、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G19"
+   "changeId": "CHG-G19",
+   "testId": "RT-DEF-201"
   },
   {
    "id": "DEF-202",
    "title": "「お断りとする」「お断りです」を拒否の条件と読まず、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G19"
+   "changeId": "CHG-G19",
+   "testId": "RT-DEF-202"
   },
   {
    "id": "DEF-203",
    "title": "「できない扱いとする」「できない決まりとする」を候補に下げ、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G19"
+   "changeId": "CHG-G19",
+   "testId": "RT-DEF-203"
   },
   {
    "id": "DEF-204",
    "title": "「患者が閲覧できない所見を医師だけに表示する」など、操作を禁じる対象を定めた文を候補に下げ、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G19"
+   "changeId": "CHG-G19",
+   "testId": "RT-DEF-204"
   },
   {
    "id": "DEF-205",
@@ -5515,14 +5619,16 @@
    "title": "承認者・出典などの欄の真偽値・0・空の配列を、記録ありとみなして出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G19"
+   "changeId": "CHG-G19",
+   "testId": "RT-DEF-206"
   },
   {
    "id": "DEF-207",
    "title": "期待値の出典と関門の記録の「×」「対象外」を、記録ありとみなして出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G19"
+   "changeId": "CHG-G19",
+   "testId": "RT-DEF-207"
   },
   {
    "id": "DEF-208",
@@ -5543,28 +5649,32 @@
    "title": "変更の一覧で「制御の変更」の列が空欄だと、登録済みの「はい」が消えて出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G19"
+   "changeId": "CHG-G19",
+   "testId": "RT-DEF-210"
   },
   {
    "id": "DEF-211",
    "title": "変更IDとレビュー担当の列がある不具合の一覧を、変更の一覧と推定する",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G19"
+   "changeId": "CHG-G19",
+   "testId": "RT-DEF-211"
   },
   {
    "id": "DEF-212",
    "title": "内容が変わらない不具合を取り込み直すと、閉じた理由と判断者が消える",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G19"
+   "changeId": "CHG-G19",
+   "testId": "RT-DEF-212"
   },
   {
    "id": "DEF-213",
    "title": "会社名の表記を直した表を取り込むと、納入物と申告の記録が消える",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G19"
+   "changeId": "CHG-G19",
+   "testId": "RT-DEF-213"
   },
   {
    "id": "DEF-214",
@@ -5585,21 +5695,24 @@
    "title": "「お断りの返信を送る」のように断ることを通知で書いた要求を、指摘なしで出荷可の勧告にする",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G20"
+   "changeId": "CHG-G20",
+   "testId": "RT-DEF-216"
   },
   {
    "id": "DEF-217",
    "title": "「予約できない会員とみなす」「利用者に変更する」を、人を指すだけの文と読み、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G20"
+   "changeId": "CHG-G20",
+   "testId": "RT-DEF-217"
   },
   {
    "id": "DEF-218",
    "title": "語の途中で改行された「登録できない」を拒否の条件と読まず、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G20"
+   "changeId": "CHG-G20",
+   "testId": "RT-DEF-218"
   },
   {
    "id": "DEF-219",
@@ -5627,35 +5740,40 @@
    "title": "「No」「項番」の列が左にある変更の一覧を設計と推定し、変更を登録しないまま出荷可の勧告が残る",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G20"
+   "changeId": "CHG-G20",
+   "testId": "RT-DEF-222"
   },
   {
    "id": "DEF-223",
    "title": "協力会社の「再委託先」が空欄の表を取り込むと、未承認の再委託先が知らせなしに消える",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G20"
+   "changeId": "CHG-G20",
+   "testId": "RT-DEF-223"
   },
   {
    "id": "DEF-224",
    "title": "設計の「根拠にした要求の版」が空欄の表を取り込むと、古い版の記録が知らせなしに消える",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G20"
+   "changeId": "CHG-G20",
+   "testId": "RT-DEF-224"
   },
   {
    "id": "DEF-225",
    "title": "要求IDの列がない表を取り込み直すと、「重要」の空欄が登録済みの「はい」を消す",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G20"
+   "changeId": "CHG-G20",
+   "testId": "RT-DEF-225"
   },
   {
    "id": "DEF-226",
    "title": "要員の「担当する役割」が空欄の表を取り込むと、兼務できない役割の指摘が知らせなしに消える",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G20"
+   "changeId": "CHG-G20",
+   "testId": "RT-DEF-226"
   },
   {
    "id": "DEF-227",
@@ -5690,28 +5808,32 @@
    "title": "「画面を開けずに終わる」を拒否の条件の候補に下げ、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G21"
+   "changeId": "CHG-G21",
+   "testId": "RT-DEF-231"
   },
   {
    "id": "DEF-232",
    "title": "「病棟に入れない」「予約を取れない」など可能の打消しを拒否の条件と読まず、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G21"
+   "changeId": "CHG-G21",
+   "testId": "RT-DEF-232"
   },
   {
    "id": "DEF-233",
    "title": "「予約できない会員に位置付ける」「会員へ変更する」など、区分を定める文を、人を指すだけの文と読む",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G21"
+   "changeId": "CHG-G21",
+   "testId": "RT-DEF-233"
   },
   {
    "id": "DEF-234",
    "title": "「受け／付けない／利用者には」のように改行で折り返した拒否を、人を指すだけの文と読む",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G21"
+   "changeId": "CHG-G21",
+   "testId": "RT-DEF-234"
   },
   {
    "id": "DEF-235",
@@ -5746,28 +5868,32 @@
    "title": "課題管理ツールの書き出しにある不具合を課題と推定し、未解決のCriticalがあっても出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G21"
+   "changeId": "CHG-G21",
+   "testId": "RT-DEF-239"
   },
   {
    "id": "DEF-240",
    "title": "変更IDが左にある試験結果の表を変更と推定し、不合格が消えて出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G21"
+   "changeId": "CHG-G21",
+   "testId": "RT-DEF-240"
   },
   {
    "id": "DEF-241",
    "title": "変更IDとレビュー担当の列がある不具合の一覧を変更と推定し、登録済みの変更を書き換える",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G21"
+   "changeId": "CHG-G21",
+   "testId": "RT-DEF-241"
   },
   {
    "id": "DEF-242",
    "title": "設計ID・不具合IDが試験IDより左にある追跡表を、設計や不具合と推定し、不合格の結果を残さない",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G21"
+   "changeId": "CHG-G21",
+   "testId": "RT-DEF-242"
   },
   {
    "id": "DEF-243",
@@ -5781,42 +5907,48 @@
    "title": "同じ番号の設計が登録済みに2件あるとき、2件目の古い根拠の版が知らせなしに消え、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G21"
+   "changeId": "CHG-G21",
+   "testId": "RT-DEF-244"
   },
   {
    "id": "DEF-245",
    "title": "「受け付けない時間帯とする」のように場合や時間の区分を定める文を、場合を指すだけの文と読み、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G22"
+   "changeId": "CHG-G22",
+   "testId": "RT-DEF-245"
   },
   {
    "id": "DEF-246",
    "title": "「拒否しなければ不合格とする」「拒否しないわけにはいかない」を、拒否しない文と読み、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G22"
+   "changeId": "CHG-G22",
+   "testId": "RT-DEF-246"
   },
   {
    "id": "DEF-247",
    "title": "「保証人になれない」「共同購入に加われない」「泊まれない」を拒否の条件と読まず、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G22"
+   "changeId": "CHG-G22",
+   "testId": "RT-DEF-247"
   },
   {
    "id": "DEF-248",
    "title": "「申請できない者は、休職中の職員とする」のように中身を定める文を、人を指すだけの文と読み、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G22"
+   "changeId": "CHG-G22",
+   "testId": "RT-DEF-248"
   },
   {
    "id": "DEF-249",
    "title": "「できかねます」を拒否の条件と読まず、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G22"
+   "changeId": "CHG-G22",
+   "testId": "RT-DEF-249"
   },
   {
    "id": "DEF-250",
@@ -5844,28 +5976,32 @@
    "title": "工数・リスク・理由・テスト結果の列がある変更の一覧を、別の一覧と推定し、作成者と審査者の記録を落とす",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G22"
+   "changeId": "CHG-G22",
+   "testId": "RT-DEF-253"
   },
   {
    "id": "DEF-254",
    "title": "理由や試験IDの列がある不具合の一覧を、対象外の承認や試験結果と推定し、未解決の不具合を落とす",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G22"
+   "changeId": "CHG-G22",
+   "testId": "RT-DEF-254"
   },
   {
    "id": "DEF-255",
    "title": "要求IDと「仕様」の列がある設計の一覧を、要求の一覧と推定する",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G22"
+   "changeId": "CHG-G22",
+   "testId": "RT-DEF-255"
   },
   {
    "id": "DEF-256",
    "title": "ツールやリスクの列がある試験結果の一覧を、AI実行記録やリスクと推定し、不合格の結果を残さない",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G22"
+   "changeId": "CHG-G22",
+   "testId": "RT-DEF-256"
   },
   {
    "id": "DEF-257",
@@ -5879,21 +6015,24 @@
    "title": "同じ番号の変更が登録済みに2件あるとき、2件目の作成者とAI実行の番号が知らせなしに消え、自己審査の指摘がなくなる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G22"
+   "changeId": "CHG-G22",
+   "testId": "RT-DEF-258"
   },
   {
    "id": "DEF-259",
    "title": "同じ番号の協力会社が登録済みに2件あるとき、2件目の納入物・実際の設定・申告が知らせなしに消える",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G22"
+   "changeId": "CHG-G22",
+   "testId": "RT-DEF-259"
   },
   {
    "id": "DEF-260",
    "title": "同じ番号の要員や要求が登録済みに2件あるとき、2件目の稼働時間や対の要求が知らせなしに消える",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G22"
+   "changeId": "CHG-G22",
+   "testId": "RT-DEF-260"
   },
   {
    "id": "DEF-261",
@@ -5914,14 +6053,16 @@
    "title": "「却下する」「禁ずる」「謝絶とする」「本人以外には交付しない」と書いた要求を、拒否の条件かどうか確かめる対象にせず、出荷可の勧告になる",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G23"
+   "changeId": "CHG-G23",
+   "testId": "RT-DEF-263"
   },
   {
    "id": "DEF-264",
    "title": "手がかりのない見出しの表を、似た列の数だけで別の一覧と推定する。新しく作った見出し101種のうち32種で誤る",
    "severity": "High",
    "status": "closed",
-   "changeId": "CHG-G23"
+   "changeId": "CHG-G23",
+   "testId": "RT-DEF-264"
   },
   {
    "id": "DEF-265",
@@ -5954,886 +6095,2287 @@
  },
  "testResults": [
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG01",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG02",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG03",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG04",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG05",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG06",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 2
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG07",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG08",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG09",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG10",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG11",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG12",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG13",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG14",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG15",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG16",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 2
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG17",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG18",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG19",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG20",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG21",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 9
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG22",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 6
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG23",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG24",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 2
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG25",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG26",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG27",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 4
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG28",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG29",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 33
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG30",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 14
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG31",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 7
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG32",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 4
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG33",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 7
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG34",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 4
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG35",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 2
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG36",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 9
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG37",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 5
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG38",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 2
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG39",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 4
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG40",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG41",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG42",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 5
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG43",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 10
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG44",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 4
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG45",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG46",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 7
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG47",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 2
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG48",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 4
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG49",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG50",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG51",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 6
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG52",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 4
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG53",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG54",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG55",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG56",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG57",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG58",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 6
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG59",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG60",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG61",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG62",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG63",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG64",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG65",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG66",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 5
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG67",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG68",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG69",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 8
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG70",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 2
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG71",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG72",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG73",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG74",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 3
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG75",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG76",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 4
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG77",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 16
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG78",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 1
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG79",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 21
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG80",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 9
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG81",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 4
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG82",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 12
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG83",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 12
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG84",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 14
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG85",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 9
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG86",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 17
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG87",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 2
   },
   {
-   "runId": "RUN-20261227-69d730e75eab",
+   "runId": "RUN-20261229-69d730e75eab",
    "testId": "TG88",
    "version": "69d730e75eab",
    "condition": "Chromium・通信遮断",
    "status": "pass",
-   "at": "2026-12-27",
+   "at": "2026-12-29",
    "source": "dev",
    "checks": 2
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-01",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-02",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-03",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-04",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-05",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-06",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-07",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-08",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-09",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-17",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-18",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-19",
+   "status": "pass",
+   "checks": 2
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-20",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-21",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-22",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-23",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-24",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-28",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-29",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-30",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-31",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-32",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-33",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-34",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-35",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-36",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-37",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-52",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-53",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-54",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-55",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-56",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-57",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-58",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-59",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-61",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-62",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-63",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-64",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-65",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-66",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-67",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-70",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-77",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-78",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-81",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-82",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-83",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-84",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-86",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-89",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-90",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-91",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-93",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-94",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-95",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-96",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-97",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-101",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-107",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-109",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-112",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-113",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-114",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-119",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-120",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-121",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-127",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-128",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-129",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-134",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-136",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-137",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-145",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-146",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-147",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-153",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-154",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-155",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-161",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-162",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-163",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-169",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-170",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-171",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-172",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-176",
+   "status": "pass",
+   "checks": 2
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-177",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-183",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-184",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-185",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-186",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-187",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-193",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-194",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-195",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-196",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-197",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-198",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-201",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-202",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-203",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-204",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-206",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-207",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-210",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-211",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-212",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-213",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-216",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-217",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-218",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-222",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-223",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-224",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-225",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-226",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-231",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-232",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-233",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-234",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-239",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-240",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-241",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-242",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-244",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-245",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-246",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-247",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-248",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-249",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-253",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-254",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-255",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-256",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-258",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-259",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-260",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-263",
+   "status": "pass",
+   "checks": 1
+  },
+  {
+   "runId": "RUN-20261229-69d730e75eab",
+   "version": "69d730e75eab",
+   "condition": "Chromium・通信遮断",
+   "at": "2026-12-29",
+   "source": "dev",
+   "testId": "RT-DEF-264",
+   "status": "pass",
+   "checks": 1
   }
  ],
+ "sourceFindings": [],
  "mutation": {
   "planned": 558,
   "buildFail": 0,

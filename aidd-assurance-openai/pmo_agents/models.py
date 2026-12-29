@@ -81,6 +81,15 @@ class AiResult:
     warnings: tuple[str, ...] = ()
     calls: int = 0
     tokens: int = 0
+    usage: dict[str, Any] | None = None
+    """費用とトークンの内訳。"""
+    models: tuple[str, ...] = ()
+    """実際に応答したモデル。"""
+    prompt_hash: str = ""
+    unread: tuple[str, ...] = ()
+    """AIに渡せなかったか、AIが読んだ記録のない要求の番号。"""
+    reused: tuple[str, ...] = ()
+    """前回の途中経過を使った担当。"""
 
     @property
     def used(self) -> bool:
@@ -98,3 +107,5 @@ class AskResult:
     warnings: tuple[str, ...] = field(default=())
     failures: tuple[str, ...] = ()
     calls: int = 0
+    usage: dict[str, Any] | None = None
+    unread: tuple[str, ...] = ()

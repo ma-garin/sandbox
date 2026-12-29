@@ -143,9 +143,23 @@ def list_findings(view: View, severity: Severity = "すべて") -> Data:
     return {"total": len(rows), "omitted": max(0, len(rows) - MAX_ROWS), "findings": rows[:MAX_ROWS]}
 
 
-def list_requirements(view: View) -> Data:
+def list_requirements(view: View, page: int = 1) -> Data:
+    """要求の1ページ。全件が1回に収まるときは、ページの数を書かない。"""
+    pages = requirement_pages(view) or ((),)
+    rows = pages[page - 1] if 1 <= page <= len(pages) else ()
+    more: Data = {"page": page, "pages": len(pages)} if len(pages) > 1 else {}
+    return {"total": len(view.requirements), "omitted": len(view.requirements) - len(rows), **more, "requirements": list(rows)}
+
+
+def requirement_pages(view: View) -> tuple[tuple[Data, ...], ...]:
+    """要求を、1回に読む件数ごとに分ける。"""
     rows = view.requirements
-    return {"total": len(rows), "omitted": max(0, len(rows) - MAX_ROWS), "requirements": list(rows[:MAX_ROWS])}
+    return tuple(rows[i:i + MAX_ROWS] for i in range(0, len(rows), MAX_ROWS))
+
+
+def requirement_names(rows: Iterable[Data], start: int = 1) -> list[str]:
+    """要求の番号。番号のない行は、何件目かで示す。"""
+    return [str(r.get("id") or f"（番号なし、{n}件目）") for n, r in enumerate(rows, start)]
 
 
 def build_view(project: Data, analysis: Data, area: Area, secrets: tuple[str, ...] = ()) -> View:

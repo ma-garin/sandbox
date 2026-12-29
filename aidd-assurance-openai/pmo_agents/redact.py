@@ -6,7 +6,9 @@ import re
 import unicodedata
 from typing import Any
 
-MASK = "［伏せ字］"
+from common.masking import MASK, Term, mask
+
+__all__ = ["MASK", "one_line", "plain", "redact", "redact_deep", "screen", "strip_controls", "unique"]
 
 # \b は日本語の文字も単語とみなし「鍵はsk-…」を見逃す。英数字だけを境界の判定に使う。
 # JSON の文字列に入った \n などの後ろも境界とする
@@ -52,9 +54,10 @@ def _mask_named(m: re.Match[str]) -> str:
 
 
 def redact(value: str, secrets: tuple[str, ...] = ()) -> str:
-    """文字列中の認証情報らしい部分を置き換える。secrets は値が分かっているもの。"""
+    """文字列中の認証情報らしい部分を置き換える。secrets は値が分かっている鍵と、伏せる語（Term）。"""
+    value = mask(value, [s for s in secrets if isinstance(s, Term)])
     for secret in secrets:
-        if len(secret) >= 6:
+        if len(secret) >= 6 and not isinstance(secret, Term):
             value = value.replace(secret, MASK)
     value = _WHOLE.sub(MASK, value)
     value = _BEARER.sub(lambda m: f"{m[1]} {MASK}", value)

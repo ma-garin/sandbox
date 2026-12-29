@@ -8,6 +8,10 @@ from collections.abc import Iterable
 from datetime import datetime
 from typing import Any
 
+from common import findings as shared
+from common.handoff import input_hash
+from common.usage import screen_lines, table_rows
+
 from .config import Settings
 from .models import AiResult
 from .redact import one_line, redact, redact_deep
@@ -38,25 +42,30 @@ def table(head: tuple[str, ...], rows: Iterable[Iterable[Any]]) -> list[str]:
             *(f"| {' | '.join(text(c) for c in row)} |" for row in rows), ""]
 
 
-def findings_json(project: Data, ai: AiResult, settings: Settings, now: datetime) -> dict[str, Any]:
-    """ブラウザ版が取り込む所見データ。refs と案件IDも伏せ字後の値にする。"""
-    secrets = (settings.api_key,) if settings.has_key else ()
-    used = ai.used
+def shared_findings(project: Data, ai: AiResult, settings: Settings, now: datetime, *, recommendation: str = "",
+                    secrets: tuple[str, ...] | None = None, run_id: str = "", report: str | None = None,
+                    source_hash: str = "") -> dict[str, Any]:
+    """2つのPython版で共通の所見データ（aidd-findings/2）。"""
+    hidden = settings.secrets if secrets is None else secrets
+    info = project["project"]
     brief = None
-    if used and ai.brief is not None:
+    if ai.used and ai.brief is not None:
         brief = {**ai.brief, "decisions": [
-            {**d, "recommend": caution(d["warnings"]) + d["recommend"]}
-            for d in ai.brief["decisions"]]}
-    document = {
-        "schema": "aidd-findings/1", "projectId": project["project"]["id"], "generatedBy": "openai",
-        "model": settings.model if used else "", "generatedAt": now.isoformat(timespec="seconds"),
-        "findings": list(ai.findings) if used else [],
-        "brief": brief,
-        "status": ai.status, "reason": ai.reason, "excluded": len(ai.exclusions), "warnings": list(ai.warnings),
-        "failures": [{"agent": a.name, "reason": a.failure} for a in ai.agents if a.failure],
-    }
-    cleaned: dict[str, Any] = redact_deep(document, secrets)
+            {**d, "recommend": caution(d["warnings"]) + d["recommend"]} for d in ai.brief["decisions"]]}
+    document = shared.build(
+        project_id=info["id"], generated_by="openai", generated_at=now.isoformat(timespec="seconds"), status=ai.status,
+        reason=ai.reason, recommendation=recommendation, candidate_version=info.get("candidateVersion"), as_of=info.get("asOf"),
+        input_hash=source_hash or input_hash(project), prompt_hash=ai.prompt_hash, model_requested=settings.model,
+        models_actual=ai.models, findings=ai.findings, brief=brief, excluded=len(ai.exclusions), warnings=ai.warnings,
+        failures=[{"agent": a.name, "reason": a.failure} for a in ai.agents if a.failure], usage=ai.usage,
+        unread_requirements=ai.unread, run_id=run_id, report=report)
+    cleaned: dict[str, Any] = redact_deep(document, hidden)
     return cleaned
+
+
+def findings_json(project: Data, ai: AiResult, settings: Settings, now: datetime, **more: Any) -> dict[str, Any]:
+    """従来の読み手も読める形（schema は aidd-findings/1）の所見データ。refs と案件IDも伏せ字後の値にする。"""
+    return shared.compat(shared_findings(project, ai, settings, now, **more), ai.status)
 
 
 def _header(project: Data, ai: AiResult, settings: Settings, now: datetime) -> list[str]:
@@ -176,6 +185,8 @@ def _unknowns(a: Data, ai: AiResult) -> list[str]:
     lines = ["## 4. 確認できていない事項", "", "判定処理:", "", *(f"- {x}" for x in judged or ["なし"]), ""]
     if ai.brief is not None and ai.brief["unknowns"]:
         lines += ["AIが挙げたもの:", "", *(f"- AI: {text(u)}" for u in ai.brief["unknowns"]), ""]
+    if ai.unread:
+        lines += [f"AIが読んでいない要求 {len(ai.unread)}件: {'、'.join(text(u) for u in ai.unread)}", ""]
     return lines
 
 
@@ -191,6 +202,12 @@ def _run(ai: AiResult) -> list[str]:
         lines += table(("担当", "結果"), (
             (n, f"失敗: {by_name[n].failure}" if by_name[n].failure else "完了") if n in by_name else (n, "未実行")
             for n in order))
+    if ai.usage:
+        lines += table(("担当", "呼出し", "入力トークン", "出力トークン", "金額"), table_rows(ai.usage))
+        lines += [f"- {text(line)}" for line in screen_lines(ai.usage) if line.startswith("金額が不明")]
+        lines += [f"- 応答したモデル: {'、'.join(text(m) for m in ai.models) or '不明'}"]
+    if ai.reused:
+        lines += [f"- 前回の途中経過を使った担当: {'、'.join(text(r) for r in ai.reused)}"]
     lines += [f"- API呼出し: {ai.calls}回、使用トークン: {ai.tokens}"]
     if ai.used:
         lines += [f"- 根拠を照合できず除外した所見・決裁事項: {len([x for x in ai.exclusions if x.reason != OVER_LIMIT])}件"]
@@ -207,8 +224,9 @@ def _again(a: Data) -> list[str]:
             "AIの文がこれと違うときは、この値を正とする。", ""]
 
 
-def report_markdown(project: Data, analysis: Data, ai: AiResult, settings: Settings, now: datetime) -> str:
-    secrets = (settings.api_key,) if settings.has_key else ()
+def report_markdown(project: Data, analysis: Data, ai: AiResult, settings: Settings, now: datetime,
+                    hidden: tuple[str, ...] | None = None) -> str:
+    secrets = settings.secrets if hidden is None else hidden
     basis = {f["key"]: f for f in masked_findings(analysis, secrets)}
     # 記号を無効にする前に伏せる。後からでは、記号の前で鍵が途切れて残る
     project, analysis = redact_deep(project, secrets), redact_deep(analysis, secrets)

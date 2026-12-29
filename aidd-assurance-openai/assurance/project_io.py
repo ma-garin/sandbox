@@ -24,7 +24,7 @@ _ROW_LISTS = frozenset({
     "aiRuns", "controls", "controlTests", "risks", "issues", "vendors", "people", "roleNeeds", "sourceFindings",
     "aiFindings", "samples", "capacityTypes", "scheduleTypes", "wbs", "testSlots", "metrics.queue",
     "vendors.*.deliverables", "release.residualRisks", "release.decisions", "decisionLog", "aiBrief.decisions",
-    "requiredBaseline.items", "requiredBaseline.log",
+    "requiredBaseline.items", "requiredBaseline.log", "denyChoices", "aiQuality.evaluations", "aiQuality.evaluations.*.metrics",
 })
 _VALUE_LISTS = frozenset({
     "requiredBaseline.log.*.changes", "designs.*.reqIds", "changes.*.reqIds", "changes.*.aiRunIds",
@@ -43,8 +43,9 @@ _MAPS = frozenset({
     "findingStatus.*", "mutation", "aiPolicy", "trend", "trend.before", "trend.after", "capacity", "schedule",
     "budget", "aiBrief", "vendors.*.contract", "vendors.*.declared", "people.*.levels", "people.*.hours",
     "requiredBaseline", "vendors.*.actual", "metrics.slo", "metrics.expansion", "people.*.assess", "people.*.assess.*",
+    "thresholds", "thresholds.*", "declarations", "declarations.*", "aiQuality",
 })
-_FREE_MAPS = frozenset({"gates", "harness", "findingStatus", "people.*.assess"})
+_FREE_MAPS = frozenset({"gates", "harness", "findingStatus", "people.*.assess", "thresholds", "declarations"})
 _NUMERIC = re.compile(
     r"mutation\.(planned|buildFail|equivalent|detected|survived|undetermined|threshold)"
     r"|metrics\.(queueOpening|queue\.\*\.(newReq|rereq|judged|cancelled)|(progress|escaped|cost\.(before|after)|breakeven|dora|aiCost)\.(?!unit$|leadHours$|recoveryHours$)\w+)"

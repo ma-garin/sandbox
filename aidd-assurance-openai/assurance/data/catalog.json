@@ -1858,5 +1858,30 @@
    "measure": "指示と確認を別の記録にし、確認済み・照会中を一覧にする。",
    "section": "4.26"
   }
+ ],
+ "thresholds": [
+  {"id": "progressWarn", "area": "メトリクス", "rule": "ME-01", "label": "受入進捗を注意とする率", "unit": "%未満", "value": 90, "min": 0, "max": 100},
+  {"id": "progressHigh", "area": "メトリクス", "rule": "ME-01", "label": "受入進捗を重大とする率", "unit": "%未満", "value": 70, "min": 0, "max": 100},
+  {"id": "queueTimes", "area": "メトリクス", "rule": "ME-02", "label": "レビュー待ちの増加を重大とする期首比", "unit": "倍以上", "value": 2, "min": 1, "max": 100},
+  {"id": "queueAdd", "area": "メトリクス", "rule": "ME-02", "label": "レビュー待ちの増加を重大とする件数", "unit": "件以上", "value": 5, "min": 0, "max": 100000},
+  {"id": "verifyRise", "area": "メトリクス", "rule": "ME-06", "label": "1件当たりの検証工数の増加を示す従来比", "unit": "倍以上", "value": 1.1, "min": 1, "max": 100},
+  {"id": "reworkRise", "area": "メトリクス", "rule": "ME-07", "label": "手戻り比率の上昇を示す差", "unit": "ポイント以上", "value": 5, "min": 0, "max": 100},
+  {"id": "reworkRiseHigh", "area": "メトリクス", "rule": "ME-07", "label": "手戻り比率の上昇を重大とする差", "unit": "ポイント以上", "value": 10, "min": 0, "max": 100},
+  {"id": "escapedRise", "area": "予兆", "rule": "RP-17", "label": "流出の率の上昇を示す差", "unit": "ポイント以上", "value": 5, "min": 0, "max": 100},
+  {"id": "escapedRiseHigh", "area": "予兆", "rule": "RP-17", "label": "流出の率の上昇を重大とする差", "unit": "ポイント以上", "value": 10, "min": 0, "max": 100},
+  {"id": "waitTimes", "area": "予兆", "rule": "RP-01", "label": "レビュー待ちの増加を示す前期比", "unit": "倍以上", "value": 1.5, "min": 1, "max": 100},
+  {"id": "waitTimesHigh", "area": "予兆", "rule": "RP-01", "label": "レビュー待ちの増加を重大とする前期比", "unit": "倍以上", "value": 3, "min": 1, "max": 100},
+  {"id": "trendRework", "area": "予兆", "rule": "RP-03", "label": "手戻り率の上昇を示す差", "unit": "ポイント以上", "value": 5, "min": 0, "max": 100},
+  {"id": "trendReworkHigh", "area": "予兆", "rule": "RP-03", "label": "手戻り率の上昇を重大とする差", "unit": "ポイント以上", "value": 10, "min": 0, "max": 100},
+  {"id": "trendVerify", "area": "予兆", "rule": "RP-04", "label": "検証工数の増加を示す前期比", "unit": "倍以上", "value": 1.2, "min": 1, "max": 100},
+  {"id": "trendVerifyHigh", "area": "予兆", "rule": "RP-04", "label": "検証工数の増加を重大とする前期比", "unit": "倍以上", "value": 1.5, "min": 1, "max": 100},
+  {"id": "delayHigh", "area": "リスク", "rule": "RP-06", "label": "納期の超過を重大とする日数", "unit": "日を超える", "value": 14, "min": 0, "max": 3650},
+  {"id": "unacceptedRate", "area": "リスク", "rule": "RP-07", "label": "未受入の積み上がりを示す、計画に対する率", "unit": "%以上", "value": 20, "min": 0, "max": 100},
+  {"id": "unacceptedMin", "area": "リスク", "rule": "RP-07", "label": "未受入の積み上がりを示す最少の件数", "unit": "件以上", "value": 5, "min": 0, "max": 100000},
+  {"id": "budgetOverHigh", "area": "リスク", "rule": "RP-05", "label": "予算の超過を重大とする率", "unit": "%を超える", "value": 10, "min": 0, "max": 1000},
+  {"id": "riskDays", "area": "リスク", "rule": "RP-09", "label": "リスク対策の期限を予告する日数", "unit": "日以内", "value": 7, "min": 0, "max": 3650},
+  {"id": "hotspotCount", "area": "リスク", "rule": "RP-18", "label": "不具合の集中を示す件数", "unit": "件以上", "value": 3, "min": 1, "max": 100000},
+  {"id": "hotspotRate", "area": "リスク", "rule": "RP-18", "label": "不具合の集中を示す率", "unit": "%以上", "value": 50, "min": 0, "max": 100},
+  {"id": "fewChanges", "area": "リスク", "rule": "", "label": "生成の設定の優劣を判断しない変更の件数", "unit": "件未満", "value": 5, "min": 0, "max": 100000}
  ]
 }

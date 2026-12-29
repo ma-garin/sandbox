@@ -25,8 +25,8 @@ def test_no_sentence_that_denies_is_passed() -> None:
 
 def test_other_sentences_are_not_taken_as_denials() -> None:
     assert [x for x in TEXTS["other"] if read(x)[1] == FIRM] == []
-    # 既知の誤り。良い側へは倒れない
-    assert [x for x in TEXTS["known"] if read(x)[1] != FIRM] == []
+    # 前は断定していた文。言い切りを文末の述語だけに絞ったので、断定しない。良い側へも倒れない
+    assert [x for x in TEXTS["known"] if read(x)[1] != ASK] == []
 
 
 SURE = [

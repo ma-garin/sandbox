@@ -714,6 +714,34 @@
     "against": "f3bdfc3",
     "failure": "AssertionError: 前提科目を修得していない学生の登録は却下する。 assert False + where False = <built-in method startswith of str object at 0x7f5869dc9a20>('出荷保留の勧告') + where <built-in method startswith of str object at 0x7f58"
    }
+  },
+  "DEF-A89": {
+   "tests": [
+    {
+     "file": "test_n_exclusion.py",
+     "name": "test_n40_every_field_of_the_kind_is_removed"
+    }
+   ],
+   "basis": "再委託先の欄に目印を入れ、送信内容に出ないことを確かめる",
+   "mutate": {
+    "file": "common/masking.py",
+    "from": "\"org\", \"subs\", \"approvedSubs\"",
+    "to": "\"org\""
+   }
+  },
+  "DEF-A90": {
+   "tests": [
+    {
+     "file": "test_n_exclusion.py",
+     "name": "test_n40_repeated_options_are_all_used"
+    }
+   ],
+   "basis": "除外の指定を2つ重ね、両方が送信内容に出ないことを確かめる",
+   "mutate": {
+    "file": "common/masking.py",
+    "from": "*(given or ())",
+    "to": "*tuple(given or ())[-1:]"
+   }
   }
  },
  "summary": {

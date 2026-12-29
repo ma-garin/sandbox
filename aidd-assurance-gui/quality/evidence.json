@@ -606,6 +606,27 @@
       ],
       "critical": true,
       "controlChange": false
+    },
+    {
+      "id": "CHG-G24",
+      "title": "やること49件への対応と、その完了条件の照合で見つけた誤りの修正",
+      "reqIds": [
+        "RG-25",
+        "RG-43",
+        "RG-75"
+      ],
+      "author": "AI（実装担当）",
+      "reviewer": "",
+      "reviewedVersion": "",
+      "aiUsed": true,
+      "aiRunIds": [
+        "AI-G56",
+        "AI-G57",
+        "AI-G58",
+        "AI-G59"
+      ],
+      "critical": true,
+      "controlChange": false
     }
   ],
   "aiRuns": [
@@ -1543,6 +1564,74 @@
       "failReason": "",
       "blocked": false,
       "at": "2026-12-27"
+    },
+    {
+      "id": "AI-G56",
+      "changeId": "CHG-G24",
+      "company": "自社",
+      "user": "AI（実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": null,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-29"
+    },
+    {
+      "id": "AI-G57",
+      "changeId": "CHG-G24",
+      "company": "自社",
+      "user": "AI（部品ごとの実装担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": null,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-29"
+    },
+    {
+      "id": "AI-G58",
+      "changeId": "CHG-G24",
+      "company": "自社",
+      "user": "AI（完了条件の照合担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "試験実行",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": null,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-29"
+    },
+    {
+      "id": "AI-G59",
+      "changeId": "CHG-G24",
+      "company": "自社",
+      "user": "AI（照合の指摘の修正担当）",
+      "tool": "開発用エージェント",
+      "model": "",
+      "op": "作業ブランチ編集",
+      "dest": "隔離コンテナ",
+      "dataClass": "合成データ",
+      "minutes": null,
+      "cost": null,
+      "result": "pass",
+      "failReason": "",
+      "blocked": false,
+      "at": "2026-12-29"
     }
   ],
   "defects": [
@@ -3374,6 +3463,118 @@
       "severity": "Low",
       "status": "closed",
       "changeId": "CHG-G23"
+    },
+    {
+      "id": "DEF-266",
+      "title": "別のタブに書きかけの入力があると、全データを消去した後に、消した案件が復活する",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-267",
+      "title": "Firefox で全データを消去しても、空ではない保存先（IndexedDB）が残る",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-268",
+      "title": "PDFで、ページをまたぐ表と次の表の列数が同じだと1つの表につながり、課題が不具合として取り込まれる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-269",
+      "title": "AI指針との対応表で、「-」「未定」の記録、AIの名前の確認者、前の版での確認を「充足」と数える",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-270",
+      "title": "2万行が複数の表に分かれる案件で、入力1件の反映に1.5〜2.9秒かかる",
+      "severity": "High",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-271",
+      "title": "PDFの列の幅からはみ出した文字が、知らせなしに隣の列に入る",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-272",
+      "title": "Redmine の「解決」を完了と読み、未完了の不具合が完了になる",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-273",
+      "title": "前回とモデルの違う所見を取り込んでも警告が出ない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-274",
+      "title": "一括の控えから戻した直後と全消去の直後に、変更者名が前のまま使われる",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-275",
+      "title": "登録のないAIの製品名（Claude、ChatGPT など）を、該当なしの申告者として認める",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-276",
+      "title": "英語の報告書に、ツール側の固定の文が日本語で残る",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-277",
+      "title": "報告書・選択肢・ボタンにある用語は、1操作で説明を読めない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-278",
+      "title": "復旧手順のとおりに控えを取っても、大きいデータでは中身が入らない",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-279",
+      "title": "網羅表で特性を保存すると、選択肢にない語が消える",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-280",
+      "title": "指摘が200件を超えると、一覧の冒頭の件数と表示した件数が食い違う",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-281",
+      "title": "macOS の Safari で、最初の Tab が「本文へ移動」に止まらない",
+      "severity": "Low",
+      "status": "closed",
+      "changeId": "CHG-G24"
     }
   ],
   "gates": {},

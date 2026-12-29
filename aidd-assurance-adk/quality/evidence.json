@@ -305,6 +305,25 @@
    ],
    "critical": true,
    "controlChange": false
+  },
+  {
+   "id": "CHG-A17",
+   "title": "やること49件への対応と、その完了条件の照合で見つけた誤りの修正",
+   "reqIds": [
+    "RA-01"
+   ],
+   "author": "AI（実装担当）",
+   "reviewer": "",
+   "reviewedVersion": "",
+   "aiUsed": true,
+   "aiRunIds": [
+    "AI-A31",
+    "AI-A32",
+    "AI-A33",
+    "AI-A34"
+   ],
+   "critical": true,
+   "controlChange": false
   }
  ],
  "aiRuns": [
@@ -817,6 +836,74 @@
    "failReason": "",
    "blocked": false,
    "at": "2026-12-27"
+  },
+  {
+   "id": "AI-A31",
+   "changeId": "CHG-A17",
+   "company": "自社",
+   "user": "AI（実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": null,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-29"
+  },
+  {
+   "id": "AI-A32",
+   "changeId": "CHG-A17",
+   "company": "自社",
+   "user": "AI（部品ごとの実装担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": null,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-29"
+  },
+  {
+   "id": "AI-A33",
+   "changeId": "CHG-A17",
+   "company": "自社",
+   "user": "AI（完了条件の照合担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "試験実行",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": null,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-29"
+  },
+  {
+   "id": "AI-A34",
+   "changeId": "CHG-A17",
+   "company": "自社",
+   "user": "AI（照合の指摘の修正担当）",
+   "tool": "開発用エージェント",
+   "model": "",
+   "op": "作業ブランチ編集",
+   "dest": "隔離コンテナ",
+   "dataClass": "合成データ",
+   "minutes": null,
+   "cost": null,
+   "result": "pass",
+   "failReason": "",
+   "blocked": false,
+   "at": "2026-12-29"
   }
  ],
  "defects": [
@@ -1427,6 +1514,34 @@
    "severity": "High",
    "status": "closed",
    "changeId": "CHG-A16"
+  },
+  {
+   "id": "DEF-A89",
+   "title": "会社名を除外しても、再委託先の名前が送信される",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A17"
+  },
+  {
+   "id": "DEF-A90",
+   "title": "除外の指定を重ねると、最後の1つしか効かない",
+   "severity": "High",
+   "status": "closed",
+   "changeId": "CHG-A17"
+  },
+  {
+   "id": "DEF-A91",
+   "title": "登録のないAIの製品名（Claude、ChatGPT など）を、承認者や申告者として認める",
+   "severity": "Medium",
+   "status": "closed",
+   "changeId": "CHG-A17"
+  },
+  {
+   "id": "DEF-A92",
+   "title": "所見データの完了の値と除外項目の欄が、OpenAI版と違う",
+   "severity": "Low",
+   "status": "closed",
+   "changeId": "CHG-A17"
   }
  ],
  "release": {

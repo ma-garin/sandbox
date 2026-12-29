@@ -2220,6 +2220,56 @@
     "against": "534ec0e",
     "failure": "Pull Request,Title,Author,Reviewers,Labels,Base Branch,Merged At"
    }
+  },
+  "DEF-266": {
+   "tests": [
+    {
+     "file": "n-t-store.test.mjs",
+     "name": "N49: 別のタブに「書きかけの文」があっても、全消去の後に古いデータが戻らない（小さいデータ）"
+    }
+   ],
+   "basis": "別のタブに書きかけの文がある場面を作り、全消去の後に保存先が空のままであることを確かめる",
+   "fixedIn": "0c7f86d"
+  },
+  "DEF-267": {
+   "tests": [
+    {
+     "file": "n-t-wipe-db.test.mjs",
+     "name": "N49: 全消去の後、使用量を表示し直しても、空の保存先を作り直さない（小さいデータ）"
+    }
+   ],
+   "basis": "全消去の後に使用量を表示し直し、保存先の一覧が空であることを確かめる",
+   "fixedIn": "eceae4f"
+  },
+  "DEF-268": {
+   "tests": [
+    {
+     "file": "n-q-pdf.test.mjs",
+     "name": "N11: PDF で、列の数と位置が同じ別のシートの表をつながず、課題の行を不具合に入れない"
+    }
+   ],
+   "basis": "件名の形のPDFを読み、課題の行が不具合に入らないことを確かめる",
+   "fixedIn": "6771ac2"
+  },
+  "DEF-269": {
+   "tests": [
+    {
+     "file": "n-F-report.test.mjs",
+     "name": "N21: 指針10項目とEU AI Actの項目ごとに充足・未確認・対象外が出る。記録がなければ未確認"
+    }
+   ],
+   "basis": "件名の記録を1つずつ与え、充足と数えないことを確かめる",
+   "fixedIn": "8be0e69"
+  },
+  "DEF-270": {
+   "tests": [
+    {
+     "file": "n-r-memo.test.mjs",
+     "name": "N43: 変えていない案件の判定は、計算し直さずに同じ結果を返す"
+    }
+   ],
+   "basis": "遅さの原因だった、変わっていない計算のやり直しが戻っていないことを確かめる。時間は test/speed で測る",
+   "fixedIn": "21625dd"
   }
  },
  "summary": {

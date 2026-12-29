@@ -29,12 +29,14 @@ max-line-length = 140 # 全角を2桁と数えるため、整形の幅より広�
 "pmo_agent/agent.py" = ["ARG001"]
 "assurance/*" = ["E501", "N806", "ARG001", "UP047"] # 2つのPython版で同じ内容を保つ共通部分
 "tests/*" = ["S", "ARG"]
+"common/*" = ["E501", "TRY", "PERF"]
+"common/tests/*" = ["S", "ARG", "TRY", "E501"]
 "tests/test_golden.py" = ["SIM108", "S", "ARG", "E501", "N812"]
 
 [tool.mypy]
 python_version = "3.13"
 strict = true
-files = ["assurance", "pmo_agent", "tests"]
+files = ["assurance", "common", "pmo_agent", "tests"]
 
 [[tool.mypy.overrides]]
 module = "tests.test_golden" # 共通の試験。関数の表を型なしで引く

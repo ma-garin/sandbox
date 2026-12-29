@@ -1,0 +1,46 @@
+{
+ "schema": "aidd-eval-response/1",
+ "source": "sample",
+ "note": "人が書いた見本の応答。実際のモデルの応答ではない。採点の仕組みを、キーなしで確かめるために使う。",
+ "agents": {
+  "plan": [
+   {
+    "title": "予備を使う見込みがある",
+    "target": "budget",
+    "severity": "Medium",
+    "interpretation": "残りの予算では予備に手を付ける。",
+    "cause": "仮説: 手戻りの費用が残った。",
+    "action": "予備の使用を決裁する。",
+    "owner": "元請PM",
+    "question": "",
+    "refs": [
+     "RP-13|budget"
+    ]
+   }
+  ],
+  "quality": [],
+  "control": [],
+  "cost": []
+ },
+ "brief": {
+  "headline": "予備の使用だけを決裁する。",
+  "decisions": [
+   {
+    "title": "予備を使うか",
+    "decider": "元請PM",
+    "options": [
+     "直す",
+     "見送る"
+    ],
+    "recommend": "使う。根拠が確定している。",
+    "ifUndecided": "確認できないまま残る。",
+    "refs": [
+     "RP-13|budget"
+    ]
+   }
+  ],
+  "unknowns": [
+   "記録のない項目"
+  ]
+ }
+}

@@ -21,11 +21,12 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RET", "PTH"]
 "quality/collect.py" = ["E501"]  # 2つのPython版で同じ内容を保つ
 # 3アプリで同じ内容を複製しているため、ここでは書き換えない
 "assurance/*" = ["E501", "UP047"]
+"common/*" = ["E501"]
 
 [tool.mypy]
 python_version = "3.13"
 strict = true
-files = ["assurance", "pmo_agents", "tests"]
+files = ["assurance", "common", "pmo_agents", "tests"]
 
 [[tool.mypy.overrides]]
 # 関数の一覧を辞書で引くため、呼出し先の型を特定できない

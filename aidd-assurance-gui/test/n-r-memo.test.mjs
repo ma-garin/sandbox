@@ -64,3 +64,24 @@ test('N43: 変えていない案件の判定は、計算し直さずに同じ結
   assert.equal(b.audit, a.audit); assert.equal(b.findings, a.findings);
   const c = analyze({ ...p, project: { ...p.project, candidateVersion: 'APP-99' } }, CAT, CASES[0], memo); assert.notEqual(c.audit, a.audit); assert.equal(c.audit.version, 'APP-99');
 });
+
+test('N43: 行ごとに覚えた結果は、前提のほうが変わったときに使い回さない', () => {
+  const memo = new Map(); const same = (p, what) => { const a = analyze(p, CAT, [], memo); assert.equal(JSON.stringify(a), JSON.stringify(analyze(p, CAT, [])), what); return a; };
+  const base = { schema: 'aidd-assurance/1', project: { id: 'M-1', name: '覚え書き', candidateVersion: '2.0', asOf: '2026-04-20' }, people: [{ id: '確認者', name: '確認者', assigned: ['R11'] }],
+    requirements: [{ id: 'A', text: '適切に処理する。', version: 'v1', approvedBy: '責任者' }, { id: 'B', text: '一覧を示す。', version: 'v2', approvedBy: '責任者' }], designs: [{ id: 'D', title: '設計', text: '表を使う', version: '1', approvedBy: '責任者', reqIds: ['A', 'B'], reqVersion: 'B:v2' }],
+    requiredTests: [{ testId: 'T1', reqId: 'A', critical: true, polarity: 'allow', basis: 'spec', basisRef: '仕様書', expectedBy: '確認者', expectedAt: '2026-04-10', reqVersion: 'v1' }, { testId: 'T2', reqId: 'B', critical: false, polarity: 'allow', basis: 'spec', reqVersion: 'v2' }],
+    testResults: [{ runId: '1', testId: 'T1', version: '2.0', status: 'pass', at: '2026-04-15', source: 'independent' }, { runId: '0', testId: 'T1', version: '1.0', status: 'pass', at: '2026-04-12', source: 'independent' }],
+    exemptions: [{ testId: 'T2', reason: '廃止した', approvedBy: '確認者', version: '2.0', due: '2026-12-31' }] };
+  const state = (r, id) => r.audit.items.find((i) => i.testId === id); const now = same(base, '最初'); assert.equal(state(now, 'T2').state, '対象外（承認済み）');
+  // 対象外の理由だけが変わり、次に承認が消える
+  assert.match(state(same({ ...base, exemptions: [{ ...base.exemptions[0], reason: '別の理由' }] }, '対象外の理由'), 'T2').reason, /別の理由/); assert.equal(state(same({ ...base, exemptions: [] }, '対象外の取下げ'), 'T2').state, '有効記録なし'); same(base, '元に戻す');
+  // 前の版の実行日だけが、期待値の承認より前になる
+  const early = same({ ...base, testResults: [base.testResults[0], { ...base.testResults[1], at: '2026-04-01' }] }, '前の版の実行日'); assert.ok(early.audit.findings.some((f) => f.ruleId === 'TA-27' && f.target === 'T1') && !now.audit.findings.some((f) => f.ruleId === 'TA-27')); same(base, '元に戻す');
+  // 同じ設計が根拠にする、ほかの要求の版だけが変わる
+  const other = same({ ...base, requirements: [base.requirements[0], { ...base.requirements[1], version: 'V2' }] }, 'ほかの要求の版'); assert.notEqual(other.trace.rows[0].unsure, now.trace.rows[0].unsure); same(base, '元に戻す');
+  // 却下した指摘の、対象の文だけが変わる。指摘の内容は変わらない
+  const hit = now.findings.find((f) => f.ruleId.startsWith('RQ-') && f.target === 'A' && f.status === '候補'); const done = { ...base, findingStatus: { [hit.key]: { status: '却下', note: '理由', by: '確認者', basis: hit.basis } } };
+  const settled = (r) => r.findings.find((f) => f.key === hit.key).settled; assert.equal(settled(same(done, '却下')), true); assert.equal(settled(same({ ...done, requirements: [{ ...base.requirements[0], text: '適切に処理する。以上。' }, base.requirements[1]] }, '却下した後の文')), false);
+  // 読めない合否は、不明として数える
+  assert.ok(same({ ...base, testResults: [...base.testResults, { runId: '2', testId: 'T1', version: '2.0', status: '謎' }] }, '読めない合否').audit.findings.some((f) => f.ruleId === 'TA-24'));
+});

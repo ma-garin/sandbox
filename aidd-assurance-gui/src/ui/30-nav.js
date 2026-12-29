@@ -46,12 +46,17 @@ const NAV = [
 const titleOf = (v) => NAV.flatMap(([, l]) => l).find(([k]) => k === v)?.[1];
 
 // 本文へ移動するリンク。描き直しの外に置き、最初の Tab で出る。ハッシュは画面の切替えに使うので変えない
-const skip = document.createElement('a');
+// macOS の Safari は、設定を変えないと a と button を Tab で通らないので、tabindex を付けた要素にする
+const skip = document.createElement('div');
 skip.className = 'skip';
-skip.href = '#main';
+skip.tabIndex = 0;
+skip.setAttribute('role', 'link');
 skip.textContent = '本文へ移動';
-skip.addEventListener('click', (e) => {
+const skipTo = (e) => {
+  if (e.type === 'keydown' && e.key !== 'Enter') return;
   e.preventDefault();
   document.getElementById('main')?.focus();
-});
+};
+skip.addEventListener('click', skipTo);
+skip.addEventListener('keydown', skipTo);
 document.body.prepend(skip);

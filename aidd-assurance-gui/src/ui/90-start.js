@@ -403,5 +403,5 @@ const start = async () => {
 };
 start().catch((e) => {
   root.innerHTML =
-    html`<main><div class="card error" role="alert"><p>画面を開けない。このファイルを開き直す。詳細: ${e.message}</p></div></main>`.s;
+    html`<main><div class="card error" role="alert"><p>画面を開けない。このファイルを開き直す。詳細: ${e.message}</p><p data-rescue>開き直しても直らないときは、保存データを一括の控えとして書き出す。</p>${btn('rescue', '保存データを書き出す')}</div></main>`.s;
 });

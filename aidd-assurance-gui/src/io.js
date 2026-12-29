@@ -2209,6 +2209,8 @@ function readJson(name, text) {
     return { kind: 'findings', name, data: j };
   }
   if (j?.schema === PRESETS) return { kind: 'maps', name, ...readPresets(j, IMPORTS) };
+  if (j?.schema === 'aidd-backup/1')
+    throw new ImportError('一括の控えのファイル。「案件データ」の画面にある「一括の控えから戻す」で選ぶ。');
   if (j?.schema === CASES) return { kind: 'cases', name, ...checkCases(j) };
   if (j?.schema === 'aidd-assurance/1') return { kind: 'project', name, projects: [checkProject(j, true)] };
   if (Array.isArray(j) && j.length && j.every((x) => x?.schema === 'aidd-assurance/1'))

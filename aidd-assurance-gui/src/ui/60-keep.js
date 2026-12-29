@@ -4,15 +4,17 @@ const SELF = [KEY, `${KEY}:undo`];
 const mb = (x) => (x < 1048576 ? `${Math.max(1, Math.round(x / 1024)).toLocaleString('ja-JP')}KB` : `${(x / 1048576).toFixed(1)}MB`);
 // 案件・事例のほかに、このツールが端末に残した設定
 const settings = () => {
+  let kept = [];
   try {
-    return Object.fromEntries(
-      Object.keys(localStorage)
-        .filter((k) => k.startsWith('aiddAssurance:') && !SELF.includes(k))
-        .map((k) => [k, localStorage.getItem(k)]),
-    );
+    kept = Object.keys(localStorage);
   } catch {
-    return {};
+    /* 使えない保存先には、何も残っていない */
   }
+  return Object.fromEntries(
+    [...new Set([...kept, ...prefMemory.keys()])]
+      .filter((k) => k.startsWith('aiddAssurance:') && !SELF.includes(k))
+      .map((k) => [k, readPref(k)]),
+  );
 };
 const keepCard = () => {
   // 数えるのに全件を読むので、入力が続いている間は待つ
@@ -65,12 +67,7 @@ const restoreFrom = async (file) => {
     );
     if (yes) {
       for (const [k, v] of Object.entries(j.body.settings || {}))
-        if (k.startsWith('aiddAssurance:') && !SELF.includes(k) && typeof v === 'string')
-          try {
-            localStorage.setItem(k, v);
-          } catch {
-            /* 案件の復元を優先する */
-          }
+        if (k.startsWith('aiddAssurance:') && !SELF.includes(k) && typeof v === 'string') writePref(k, v);
       const current = s.projects.some((p) => p.project.id === s.current) ? s.current : s.projects[0].project.id;
       commit({ ...s, v: SCHEMA, current }, `一括の控えから、案件 ${s.projects.length}件と事例 ${s.cases.length}件を戻した。`);
     } else render();
@@ -82,13 +79,20 @@ const restoreFrom = async (file) => {
 };
 // 画面が覚えている内容を、書きかけも含めて初めの状態に戻す
 const forget = () => {
-  store.cancel();
+  era += 1;
+  store.cancel(true);
   past = [];
   future = [];
   judged = [];
   shown = null;
+  hold = '';
+  prefMemory.clear();
   render.at = null;
+  // 書きかけの欄を取り除くと、ブラウザがその場で確定の知らせを出す。消した内容を保存し直さないように、先に状態を替え、知らせも受けない
+  state = fresh();
+  erasing = true;
   root.replaceChildren();
+  erasing = false;
   ui = {
     view: ui.view,
     open: new Set(),
@@ -100,9 +104,16 @@ const forget = () => {
     kb: '',
     nav: false,
   };
-  state = fresh();
   analyzeNow();
 };
+for (const ev of ['input', 'change', 'click', 'submit', 'focusout', 'compositionend'])
+  window.addEventListener(
+    ev,
+    (e) => {
+      if (erasing) e.stopImmediatePropagation();
+    },
+    true,
+  );
 Object.assign(ACT, {
   backup: () => download(`aidd-backup_${today()}.json`, backupOf(), 'application/json'),
   redo: async () => {

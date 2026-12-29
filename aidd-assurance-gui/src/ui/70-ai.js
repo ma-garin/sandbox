@@ -54,6 +54,7 @@ python -m pmo_agent analyze ${file}</pre></li>
   )}`;
 };
 const readAi = async (files) => {
+  const at = era;
   for (const file of files) {
     let d;
     try {
@@ -62,6 +63,7 @@ const readAi = async (files) => {
       say(`「${file.name}」を読み込めない。${e instanceof IO.ImportError ? e.message : '形式を確かめる。'}`, 'bad');
       return;
     }
+    if (at !== era) return;
     if (d.kind !== 'findings') {
       say(`「${file.name}」はAIの結果のファイルではない。名前が「-result.json」で終わるファイルを選ぶ。`, 'bad');
       return;

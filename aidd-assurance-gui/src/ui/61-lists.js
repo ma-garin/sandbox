@@ -64,7 +64,7 @@ const SAMPLE_IDS = ['PJ-LIB', 'PJ-LIB2', 'PJ-INV'];
 const reportKey = `${KEY}:reported`;
 const reported = () => {
   try {
-    return JSON.parse(localStorage.getItem(reportKey)) || [];
+    return JSON.parse(readPref(reportKey)) || [];
   } catch {
     return [];
   }
@@ -92,11 +92,7 @@ const steps = () => {
 const showReport = V.report;
 V.report = () => {
   const id = cur().project.id;
-  try {
-    if (!reported().includes(id)) localStorage.setItem(reportKey, JSON.stringify([...reported(), id]));
-  } catch {
-    /* 記録できなくても報告書は出す */
-  }
+  if (!reported().includes(id)) writePref(reportKey, JSON.stringify([...reported(), id]));
   return showReport();
 };
 const addRow = ACT.rowAdd;

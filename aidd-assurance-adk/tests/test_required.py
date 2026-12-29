@@ -373,14 +373,13 @@ def test_ta10_secret_next_to_japanese_does_not_reach_the_server(server: GeminiSe
 
 def test_ta10_secrets_do_not_reach_the_outputs(server: GeminiServer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
                                                capsys: pytest.CaptureFixture[str]) -> None:
-    """対象IDと案件IDに入った鍵も、所見データ・報告書・画面・出力先の名前に残さない。"""
+    """対象IDと件名に入った鍵も、所見データ・報告書・画面・出力先の名前に残さない。"""
     s = SECRETS
     project = sample()
-    project["project"]["id"] = f"PJ {s['github']}"
     for row in (*project["requiredTests"], *project["testResults"]):
         if row.get("testId") == "T09":
             row["testId"] = f"T09 {s['openai']}"
-    project["requiredTests"][8]["title"] += f" {s['aws']}"
+    project["requiredTests"][8]["title"] += f" {s['aws']} {s['github']}"
     source = tmp_path / "case.json"
     source.write_text(json.dumps(project, ensure_ascii=False), encoding="utf-8")
     monkeypatch.chdir(tmp_path)
@@ -408,6 +407,24 @@ def test_ta10_secrets_do_not_reach_the_outputs(server: GeminiServer, tmp_path: P
     everything = "\n".join([screen, findings, (folder / "report.md").read_text(encoding="utf-8"), folder.name])
     for name, secret in s.items():
         assert secret not in everything, name
+
+
+def test_ta10_secret_in_the_project_id_stops_before_sending(
+        server: GeminiServer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    """案件IDに鍵があると止まる。送信も出力もせず、鍵を出さずに、直す項目を示す。"""
+    s = SECRETS
+    project = sample()
+    project["project"]["id"] = f"PJ {s['github']}"
+    source = tmp_path / "case.json"
+    source.write_text(json.dumps(project, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    assert main(["analyze", str(source)]) == 1
+    assert main(["ask", str(source), "鍵は"]) == 1
+    screen = "".join(capsys.readouterr())
+    assert server.requests == []
+    assert [p.name for p in tmp_path.iterdir()] == ["case.json"]
+    assert screen.count("直す項目: 案件データの project.id（案件ID）") == 2
+    assert s["github"] not in screen
 
 
 def test_ta11_show_input_does_not_send(server: GeminiServer, tmp_path: Path,

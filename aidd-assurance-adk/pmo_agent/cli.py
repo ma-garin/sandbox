@@ -20,11 +20,15 @@ from typing import Any, NoReturn, TextIO
 from assurance import dump_json, load_project
 from assurance.project_io import DATA_DIR
 
-from .case import AREAS, Case
+from .case import AREAS, Case, secret_id_note
 from .redact import mask_data, mask_text, one_line, strip_controls
 from .settings import Settings, SettingsError, load_dotenv_file, load_settings, missing_key
 
 NO_KEY = "APIキー未設定のためAIの分析は行っていない"
+
+
+class SecretIdError(ValueError):
+    """案件IDに認証情報らしい文字列がある。"""
 
 
 def _say(text: str = "", file: TextIO | None = None) -> None:
@@ -40,7 +44,10 @@ def _load_case(source: str) -> Case:
     path = Path(source)
     if not path.exists() and re.fullmatch(r"[A-Za-z0-9-]+", source) and sample_path(source).exists():
         path = sample_path(source)
-    return Case(load_project(path))
+    project = load_project(path)
+    if note := secret_id_note(project):
+        raise SecretIdError(note)
+    return Case(project)
 
 
 class Parser(argparse.ArgumentParser):
@@ -226,6 +233,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "samples":
             return _samples()
         return _analyze(args) if args.command == "analyze" else _ask(args)
+    except SecretIdError as e:
+        _say(str(e), file=sys.stderr)
+        return 1
     except (SettingsError, ValueError, OSError) as e:
         _say(f"エラー: {e}", file=sys.stderr)
         return 1

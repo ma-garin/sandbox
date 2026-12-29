@@ -68,7 +68,7 @@ def root_error(error: BaseException) -> BaseException:
     return error
 
 
-def _limit(error: BaseException, settings: Settings) -> str | None:
+def limit_reason(error: BaseException, settings: Settings) -> str | None:
     """上限到達による失敗なら、その説明を返す。"""
     for e in _chain(error):
         if isinstance(e, LlmCallsLimitExceededError):
@@ -128,7 +128,7 @@ async def _attempt(ctx: Context, agent: LlmAgent, prompt: str, settings: Setting
     try:
         output = await ctx.run_node(agent, prompt, use_sub_branch=True)
     except Exception as e:
-        if _limit(e, settings):
+        if limit_reason(e, settings):
             raise
         return {"error": describe_error(root_error(e))}
     if not isinstance(output, dict):
@@ -220,7 +220,7 @@ def _guarded(call: Callable[[], Awaitable[Any]], settings: Settings) -> tuple[An
     except TimeoutError:
         return None, Outcome("aborted", f"AIの分析を中断した: 全体の時間の上限（{settings.timeout:g}秒）に達した。")
     except Exception as e:  # noqa: BLE001 どの失敗でも判定処理の報告書は出す
-        reached = _limit(e, settings)
+        reached = limit_reason(e, settings)
         if reached:
             return None, Outcome("aborted", f"AIの分析を中断した: {reached}に達した。")
         return None, Outcome("failed", f"AIの分析に失敗した: {describe_error(root_error(e))}。")

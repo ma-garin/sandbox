@@ -10,7 +10,7 @@ from typing import Any
 
 from assurance import analyze, load_catalog
 
-from .redact import mask_data, one_line
+from .redact import mask_data, mask_text, one_line
 
 Dict = dict[str, Any]
 AI_STATUS = "候補（AI）"
@@ -55,6 +55,39 @@ def _in_area(finding: Dict, area: Area) -> bool:
         rule = str(finding.get("ruleId", ""))
         return rule[3:4] in area.diagnosis
     return finding.get("feature") in area.features or finding.get("target") in area.targets
+
+
+_ID_FIELDS = {
+    "requirements": ("要求", "id"), "requiredTests": ("必須試験", "testId"), "testResults": ("試験結果", "testId"),
+    "designs": ("設計", "id"), "changes": ("変更", "id"), "defects": ("不具合", "id"), "aiRuns": ("AIの実行記録", "id"),
+    "vendors": ("協力会社", "id"), "risks": ("リスク", "id"), "issues": ("課題", "id"),
+}
+
+
+def secret_targets(project: Dict) -> list[str]:
+    """認証情報らしい文字列のある、案件ID以外の番号の場所。値は含めない。"""
+    return [f"{key} {n}行目の {field}（{label}の番号）"
+            for key, (label, field) in _ID_FIELDS.items()
+            for n, row in enumerate(project.get(key) or [], 1)
+            if isinstance(row, dict) and mask_text(str(row.get(field) or "")) != str(row.get(field) or "")]
+
+
+def secret_id_note(project: Dict) -> str | None:
+    """案件IDに認証情報らしい文字列があれば、直す場所と直し方の文を返す。値そのものは含めない。"""
+    info = project.get("project")
+    value = str((info.get("id") if isinstance(info, dict) else "") or "")
+    if mask_text(value) == value:
+        return None
+    lines = [
+        "案件IDに認証情報らしい文字列があるため、実行前に止めた。AIへの送信も、報告書の出力もしていない。",
+        f"直す項目: 案件データの project.id（案件ID）。伏せた後の値: {one_line(value)}",
+        "直し方: ［伏せ字］の部分を除き、PJ-001 のような番号だけにする。"
+        "このまま実行すると所見データの案件IDが変わり、ブラウザ版に取り込めない。",
+        "本物の鍵なら、発行元で無効にして作り直す。",
+    ]
+    if others := secret_targets(project):
+        lines.append(f"ほかに直すとよい項目: {'、'.join(others[:5])}{f'、ほか{len(others) - 5}か所' if len(others) > 5 else ''}")
+    return "\n".join(lines)
 
 
 class Case:

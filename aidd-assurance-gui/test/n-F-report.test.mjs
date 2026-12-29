@@ -5,7 +5,7 @@ import * as E from '../src/engine.js';
 import * as IO from '../src/io.js';
 import * as R from '../src/report.js';
 import { toEnglish, userStrings, JA } from '../src/mod/i18n.js';
-import { coverage, CHARS } from '../src/mod/coverage.js';
+import { coverage, readTags, CHARS } from '../src/mod/coverage.js';
 import { assessStandards, STATES } from '../src/mod/standards.js';
 import { makeSamples, emptyProject } from '../src/samples.js';
 
@@ -74,10 +74,30 @@ test('N21: 指針10項目とEU AI Actの項目ごとに充足・未確認・対�
   const empty = emptyProject('PJ-X', 'X');
   const states = assessStandards(empty, run(empty), STD).flatMap((f) => f.items.map((i) => i.state));
   assert.ok(states.every((s) => s === '未確認'));
-  const p = { ...empty, standardsRecords: { 'jp-3': { note: '偏りの確認記録 D-1', by: 'QA' }, 'jp-9': { naReason: '対象の取引がない' } } };
+  const at = { ...empty.project, candidateVersion: 'V2' };
+  const note = { note: '偏りの確認記録 D-1', by: 'QA', version: 'V2' };
+  const p = { ...empty, project: at, standardsRecords: { 'jp-3': note, 'jp-9': { naReason: '対象の取引がない' } } };
   const items = assessStandards(p, run(p), STD)[0].items;
   assert.equal(items.find((i) => i.id === 'jp-3').state, STATES[0]);
   assert.equal(items.find((i) => i.id === 'jp-9').state, STATES[2]);
+  // 仮の値、AIの名前、前の版での確認は、記録があるとは数えない
+  const stateOf = (id, records, more = {}) => {
+    const q = { ...empty, ...more, project: at, standardsRecords: records };
+    return assessStandards(q, run(q), STD).flatMap((f) => f.items).find((i) => i.id === id).state;
+  };
+  for (const bad of [{ note: '-' }, { note: '未確認' }, { note: '済' }, { by: '-' }, { by: '未定' }, { by: 'AI' }, { by: 'Claude' }, { version: 'V1' }, { version: '' }])
+    assert.equal(stateOf('jp-3', { 'jp-3': { ...note, ...bad } }), '未確認', JSON.stringify(bad));
+  for (const naReason of ['-', 'なし', '未定', '対象外']) assert.equal(stateOf('jp-3', { 'jp-3': { naReason } }), '未確認', naReason);
+  const risk = (owner) => stateOf('eu-9', {}, { risks: [{ id: 'RK-1', title: '遅延', owner }] });
+  assert.deepEqual(['佐藤', '未定', 'AI', ''].map(risk), ['充足', '未確認', '未確認', '未確認']);
+  const spec = (approvedBy) => stateOf('eu-11', { 'eu-11': note }, { requirements: [{ id: 'R1', text: '一覧を出す', version: '1', approvedBy }] });
+  assert.deepEqual(['佐藤', '未承認', 'ChatGPT'].map(spec), ['充足', '未確認', '未確認']);
+});
+
+test('N19: 副特性の名前は親の特性として読み、選択肢にない語は unknown に残す', () => {
+  assert.deepEqual(readTags('耐障害性、機密性、謎の性質', CHARS), { ids: ['rel', 'sec'], unknown: ['謎の性質'] });
+  const names = CHARS.flatMap(([, name, alias]) => [name, ...alias]);
+  assert.equal(new Set(names).size, names.length, '同じ名前が2つの特性にない');
 });
 
 test('N22: 章の選択と順、表紙、社名、宛先、作成者を案件ごとに反映する', () => {

@@ -1,14 +1,28 @@
-// ISO/IEC 25010:2023 の品質特性と試験設計技法の網羅表。
+// ISO/IEC 25010:2023 の品質特性と試験設計技法の網羅表。別名には副特性の名前も入れ、親の特性として読む。
 export const CHARS = [
-  ['func', '機能適合性', ['機能', '機能性', 'functionalsuitability']],
-  ['perf', '性能効率性', ['性能', 'performanceefficiency']],
-  ['compat', '互換性', ['compatibility']],
-  ['interact', 'インタラクション能力', ['使用性', 'ユーザビリティ', 'interactioncapability', 'usability']],
-  ['rel', '信頼性', ['reliability']],
-  ['sec', 'セキュリティ', ['security']],
-  ['maint', '保守性', ['maintainability']],
-  ['flex', '柔軟性', ['移植性', 'flexibility']],
-  ['safety', '安全性', ['safety']],
+  ['func', '機能適合性', ['機能', '機能性', 'functionalsuitability', '機能完全性', '機能正確性', '機能適切性']],
+  ['perf', '性能効率性', ['性能', 'performanceefficiency', '時間効率性', '資源効率性', '容量満足性']],
+  ['compat', '互換性', ['compatibility', '共存性', '相互運用性']],
+  [
+    'interact',
+    'インタラクション能力',
+    [
+      '使用性',
+      'ユーザビリティ',
+      'interactioncapability',
+      'usability',
+      '適切度認識性',
+      '習得性',
+      '運用操作性',
+      'ユーザーエラー防止性',
+      'アクセシビリティ',
+    ],
+  ],
+  ['rel', '信頼性', ['reliability', '無欠陥性', '可用性', '耐障害性', '障害許容性', '回復性']],
+  ['sec', 'セキュリティ', ['security', '機密性', 'インテグリティ', '完全性', '否認防止性', '責任追跡性', '真正性']],
+  ['maint', '保守性', ['maintainability', 'モジュール性', '再利用性', '解析性', '修正性', '試験性']],
+  ['flex', '柔軟性', ['移植性', 'flexibility', '適応性', '拡張性', '設置性', '置換性']],
+  ['safety', '安全性', ['safety', '運用制約', 'リスク特定', 'フェールセーフ']],
 ];
 export const TECHS = [
   ['ep', '同値分割', ['同値', 'equivalencepartitioning']],

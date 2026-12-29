@@ -14,7 +14,7 @@ BODY_KEYS = {"contents", "systemInstruction", "tools", "toolConfig", "generation
 
 
 def test_requests_follow_the_published_types(server: GeminiServer, analyze_cli: Callable[..., Run]) -> None:
-    assert analyze_cli(sample()).code == 0
+    assert analyze_cli(sample()).code == 3
     assert server.requests
     contents = TypeAdapter(list[types.Content])
     tools = TypeAdapter(list[types.Tool])

@@ -14,7 +14,7 @@ from pmo_agent.redact import mask_text
 def test_lone_report_is_kept(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """所見データがなく報告書だけが残っている場合も、上書きせずに残す。"""
     (tmp_path / "report.md").write_text("前回の報告書", encoding="utf-8")
-    assert main(["analyze", "PJ-LIB", "--no-ai", "--out", str(tmp_path)]) == 0
+    assert main(["analyze", "PJ-LIB", "--no-ai", "--out", str(tmp_path)]) == 3
     kept = [p for p in tmp_path.glob("report-*.md")]
     assert [p.read_text(encoding="utf-8") for p in kept] == ["前回の報告書"]
     said = capsys.readouterr()

@@ -23,7 +23,7 @@ FAKE_KEY = "mock-key-for-local-server"
 def clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
     """利用者の環境の鍵・設定・.env が試験に入らないようにする。"""
     for name in list(os.environ):
-        if name.startswith(("AIDD_", "ADK_", "GOOGLE_", "GEMINI_", "OPENAI_")):
+        if name.startswith(("AIDD_", "PMO_", "ADK_", "GOOGLE_", "GEMINI_", "OPENAI_")):
             monkeypatch.delenv(name)
     monkeypatch.setenv("ADK_DISABLE_LOAD_DOTENV", "1")
 

@@ -56,3 +56,9 @@ class Answer(BaseModel):
     answer: str = Field(description="質問への答え")
     refs: list[str] = Field(description="根拠にした所見の key")
     unknowns: list[str] = Field(description="案件データからは分からないこと")
+
+
+OUTPUT_KEYS = frozenset(
+    name for model in (AiFinding, SpecialistReport, Decision, Brief, Answer) for name in model.model_fields
+) | {"feature", "ruleId", "evidence", "section", "source", "notice", "data", "error", "judgement", "specialists", "failed"}
+"""AIとの受渡しと所見データの項目名。伏せる語の対象にしない。"""

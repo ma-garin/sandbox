@@ -112,6 +112,7 @@ class GeminiServer:
     def __init__(self) -> None:
         self.requests: list[Request] = []
         self.replies: dict[str, Callable[[Request], Reply]] = {}
+        self.version = ""  # 応答に載せるモデルの版。空なら要求と同じ名前
         self._lock = threading.Lock()
         outer = self
 
@@ -135,6 +136,7 @@ class GeminiServer:
                     text = json.dumps({"error": {"code": reply.status, "message": "模擬の失敗", "status": "ERROR"}})
                 else:
                     text = json.dumps({
+                        "modelVersion": outer.version or self.path.split("/")[-1].split(":")[0],
                         "candidates": [{"content": {"role": "model", "parts": reply.parts}, "finishReason": "STOP",
                                         "index": 0}],
                         "usageMetadata": {"promptTokenCount": 80, "candidatesTokenCount": 20, "totalTokenCount": 100}})

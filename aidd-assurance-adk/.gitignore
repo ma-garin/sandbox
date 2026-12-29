@@ -7,3 +7,6 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 out/
+out-log/
+samples/
+!assurance/data/samples/

@@ -14,6 +14,7 @@ AI駆動開発の案件を判定処理で判定し、Google ADK のエージェ�
 ```
 aidd-assurance-adk/
 ├── assurance/            判定処理と同梱データ（決定的。AIなし）
+├── common/               OpenAI版と同じ内容を保つ部品（終了コード、所見データ、伏せる語、費用、記録、再開、一括、評価）
 ├── pmo_agent/
 │   ├── cli.py            コマンドライン
 │   ├── agent.py          対話用の root_agent と app（adk web / adk run）
@@ -25,6 +26,7 @@ aidd-assurance-adk/
 │   ├── plugin.py         伏せ字、道具の制限、トークン上限、記録
 │   ├── verify.py         AIの出力の照合
 │   ├── report.py         報告書と所見データ
+│   ├── evaluate.py       所見の質と注入への耐性の評価
 │   ├── redact.py         認証情報らしい文字列の検出
 │   ├── models.py         モデルの接続
 │   └── settings.py       環境変数の設定
@@ -35,7 +37,7 @@ aidd-assurance-adk/
 ## 対象外ファイル
 
 - `quality/plan.json`、`assurance/data/golden.json`、`assurance/data/golden-add.json`、`assurance/data/golden-3.json`: 期待値。実装に合わせて変えない
-- `assurance/`: OpenAI版と同じ内容を保つ。片方だけを直さない
+- `assurance/` と `common/`: OpenAI版と同じ内容を保つ。片方だけを直さない
 - `.env`: 読まない、コミットしない
 
 ## 使用技術・制約

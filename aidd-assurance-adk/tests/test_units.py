@@ -217,8 +217,9 @@ def test_missing_file_is_reported(args: list[str], capsys: pytest.CaptureFixture
     assert "ファイルがありません" in capsys.readouterr().err
 
 
-def test_ask_without_key_exits_2(capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["ask", "PJ-LIB", "勧告は"]) == 2
+def test_ask_without_key(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["ask", "PJ-LIB", "勧告は"]) == 0
+    assert main(["ask", "PJ-LIB", "勧告は", "--require-ai"]) == 2
     assert "APIキー未設定" in capsys.readouterr().err
 
 
@@ -235,7 +236,7 @@ def test_case_without_findings(server: GeminiServer, analyze_cli: Callable[..., 
 def test_failed_chief_keeps_specialist_findings(server: GeminiServer, analyze_cli: Callable[..., Run]) -> None:
     server.replies[CHIEF] = lambda r: Reply(status=500)
     run = analyze_cli(sample(), "--require-ai")
-    assert run.code == 0
+    assert run.code == 3
     assert len(run.findings["findings"]) == 8
     assert "一部の担当が失敗した: 統括PMO" in run.report
 

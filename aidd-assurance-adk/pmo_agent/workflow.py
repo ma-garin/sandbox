@@ -25,30 +25,37 @@ from google.adk.workflow import START, FunctionNode, JoinNode, NodeTimeoutError,
 from google.genai import types
 from pydantic import ValidationError
 
-from .case import AREAS, Area, Case
+from common.handoff import input_hash, text_hash
+from common.resume import Checkpoint
+from common.runlog import RunLog as RunRecord
+
+from .case import AREAS, CHIEF, Area, Case
 from .models import build_model, generation_config
 from .plugin import GuardPlugin, LimitReachedError, RunLog
 from .prompts import ask_instruction, chief_instruction, specialist_instruction
-from .redact import one_line
+from .redact import mask_data, one_line
 from .schemas import MAX_UNKNOWNS, Answer, Brief, SpecialistReport
 from .settings import Settings
 from .tools import build_tools
 from .verify import MAX_REF, Checked, Verifier
 
 Dict = dict[str, Any]
-CHIEF = "統括PMO"
 SPECIALIST_PROMPT = "担当範囲を分析し、所見を返す。"
+REUSED = "（前回の実行で完了した結果を使った）"
 
 
 @dataclass
 class Outcome:
     """AIの分析の結末。"""
 
-    status: str  # done / partial / failed / aborted / skipped
+    status: str  # done / partial / failed / aborted / no-ai
     message: str
     agents: list[Dict] = field(default_factory=list)
     checked: Checked = field(default_factory=Checked)
     log: RunLog = field(default_factory=RunLog)
+    interrupted: bool = False
+    raw: Dict = field(default_factory=dict)
+    """照合する前の出力。担当の名前ごと。評価用に保存するときだけ使う。"""
 
 
 def _chain(error: BaseException) -> list[BaseException]:
@@ -114,36 +121,75 @@ def build_chief(case: Case, settings: Settings) -> LlmAgent:
     return _agent("chief_agent", CHIEF, chief_instruction(case), Brief, settings, [])
 
 
+def prompt_hash(case: Case) -> str:
+    """指示文と出力の型の版。案件データは含めない。"""
+    schemas = [json.dumps(m.model_json_schema(), ensure_ascii=False, sort_keys=True) for m in (SpecialistReport, Brief)]
+    return text_hash(*(specialist_instruction(case, a) for a in AREAS), chief_instruction(case), SPECIALIST_PROMPT, *schemas)
+
+
+def fingerprint(case: Case, settings: Settings) -> str:
+    """途中経過を使い回してよい条件。案件、判定結果、指示文、モデル、伏せる語、送らない項目のどれが変わっても別になる。"""
+    result = json.dumps(case.result, ensure_ascii=False, sort_keys=True, default=str)
+    return text_hash(input_hash(case.project), result, prompt_hash(case), settings.model, str(settings.max_output_tokens),
+                     "\n".join(sorted(settings.mask_terms)), "\n".join(settings.exclude))
+
+
 def chief_input(case: Case, checked: dict[str, list[Dict]], failed: list[str]) -> str:
     """統括に渡す入力。照合済みの所見だけを含む。"""
     fields = ("severity", "title", "target", "evidence", "interpretation", "cause", "action", "owner", "question",
               "refs")
-    return json.dumps({"judgement": case.judgement(), "failed": failed,
-                       "specialists": {n: [{k: f[k] for k in fields} for f in rows] for n, rows in checked.items()}},
-                      ensure_ascii=False)
+    data = {"judgement": case.judgement(), "failed": failed,
+            "specialists": {n: [{k: f[k] for k in fields} for f in rows] for n, rows in checked.items()}}
+    return json.dumps(mask_data(data, case.send_terms), ensure_ascii=False)
 
 
-async def _attempt(ctx: Context, agent: LlmAgent, prompt: str, settings: Settings) -> Dict:
-    """エージェントを1体動かす。上限到達は全体の中断として送出し、ほかの失敗は結果として返す。"""
+async def _attempt(ctx: Context, agent: LlmAgent, prompt: str, settings: Settings, name: str,
+                   record: RunRecord | None, checkpoint: Checkpoint) -> Dict:
+    """エージェントを1体動かす。上限到達は全体の中断として送出し、ほかの失敗は結果として返す。
+
+    同じ入力で完了した結果が残っていれば、AIを呼ばずに使う。
+    """
+    key = text_hash(prompt)
+    saved = checkpoint.get(name)
+    if isinstance(saved, dict) and saved.get("prompt") == key and isinstance(saved.get("output"), dict):
+        if record:
+            record.agent_start(name)
+            record.event("reuse", name)
+            record.agent_end(name, "reused")
+        return {"output": saved["output"], "reused": True}
+    if record:
+        record.agent_start(name)
     try:
         output = await ctx.run_node(agent, prompt, use_sub_branch=True)
     except Exception as e:
-        if limit_reason(e, settings):
+        reached = limit_reason(e, settings)
+        reason = f"{reached}に達した" if reached else describe_error(root_error(e))
+        if record:
+            record.agent_end(name, "aborted" if reached else "failed", reason, type=type(root_error(e)).__name__)
+        if reached:
             raise
-        return {"error": describe_error(root_error(e))}
+        return {"error": reason}
     if not isinstance(output, dict):
+        if record:
+            record.agent_end(name, "failed", "応答が空")
         return {"error": "応答が空"}
+    output = mask_data(output)
+    checkpoint.save(name, {"prompt": key, "output": output})
+    if record:
+        record.agent_end(name, "done")
     return {"output": output}
 
 
-def build_workflow(case: Case, settings: Settings) -> Workflow:
+def build_workflow(case: Case, settings: Settings, record: RunRecord | None = None,
+                   checkpoint: Checkpoint | None = None) -> Workflow:
     """一括分析の Workflow を組み立てる。最後の出力は Checked と担当ごとの状態。"""
+    saved = checkpoint if checkpoint is not None else Checkpoint(None, "", "")
 
     def specialist_node(area: Area) -> FunctionNode:
         agent = build_specialist(case, area, settings)
 
         async def run(ctx: Context) -> Dict:
-            return await _attempt(ctx, agent, SPECIALIST_PROMPT, settings)
+            return await _attempt(ctx, agent, SPECIALIST_PROMPT, settings, area.name, record, saved)
 
         return FunctionNode(func=run, name=area.id, rerun_on_resume=True)
 
@@ -152,27 +198,32 @@ def build_workflow(case: Case, settings: Settings) -> Workflow:
         verifier = Verifier(case)
         agents: list[Dict] = []
         accepted: dict[str, list[Dict]] = {}
+        raw: Dict = {}
         for area in AREAS:
             reply = node_input.get(area.id) or {"error": "応答が空"}
             if "error" in reply:
                 agents.append({"name": area.name, "ok": False, "reason": reply["error"]})
                 continue
+            raw[area.name] = reply["output"]
             accepted[area.name] = verifier.specialist(area.name, reply["output"]["findings"])
-            agents.append({"name": area.name, "ok": True, "reason": f"根拠を照合できた所見{len(accepted[area.name])}件"})
+            note = REUSED if reply.get("reused") else ""
+            agents.append({"name": area.name, "ok": True, "reason": f"根拠を照合できた所見{len(accepted[area.name])}件{note}"})
         failed = [a["name"] for a in agents if not a["ok"]]
         if accepted:
-            reply = await _attempt(ctx, chief, chief_input(case, accepted, failed), settings)
+            reply = await _attempt(ctx, chief, chief_input(case, accepted, failed), settings, CHIEF, record, saved)
             if "error" in reply:
                 agents.append({"name": CHIEF, "ok": False, "reason": reply["error"]})
             else:
+                raw[CHIEF] = reply["output"]
                 verifier.summary(reply["output"])
+                note = REUSED if reply.get("reused") else ""
                 agents.append({"name": CHIEF, "ok": True,
-                               "reason": f"決裁事項{len(verifier.checked.brief['decisions'])}件"})
+                               "reason": f"決裁事項{len(verifier.checked.brief['decisions'])}件{note}"})
         else:
             agents.append({"name": CHIEF, "ok": False, "reason": "専門担当の結果がないため実行していない"})
         checked = verifier.finish()
         return {"agents": agents, "findings": checked.findings, "brief": checked.brief,
-                "excluded": checked.excluded, "warnings": checked.warnings}
+                "excluded": checked.excluded, "warnings": checked.warnings, "raw": raw}
 
     chief = build_chief(case, settings)
     specialists = tuple(specialist_node(a) for a in AREAS)
@@ -200,8 +251,8 @@ def _from_node(event: Event, name: str) -> bool:
     return event.output is not None and (path or "").rsplit("/", 1)[-1].split("@", 1)[0] == name
 
 
-async def _run(node: Workflow, text: str, settings: Settings, log: RunLog, author: str) -> Any:
-    app = App(name="aidd_assurance_cli", root_agent=node, plugins=[GuardPlugin(settings, log)])
+async def _run(node: Workflow, text: str, settings: Settings, log: RunLog, author: str, case: Case) -> Any:
+    app = App(name="aidd_assurance_cli", root_agent=node, plugins=[GuardPlugin(settings, log, case.send_terms)])
     runner = InMemoryRunner(app=app)
     try:
         return await asyncio.wait_for(_last_output(runner, text, settings, author), settings.timeout)
@@ -219,6 +270,8 @@ def _guarded(call: Callable[[], Awaitable[Any]], settings: Settings) -> tuple[An
         return asyncio.run(main()), None
     except TimeoutError:
         return None, Outcome("aborted", f"AIの分析を中断した: 全体の時間の上限（{settings.timeout:g}秒）に達した。")
+    except KeyboardInterrupt:
+        return None, Outcome("aborted", "AIの分析を中断した: 操作（Ctrl+C）により止めた。", interrupted=True)
     except Exception as e:  # noqa: BLE001 どの失敗でも判定処理の報告書は出す
         reached = limit_reason(e, settings)
         if reached:
@@ -226,28 +279,40 @@ def _guarded(call: Callable[[], Awaitable[Any]], settings: Settings) -> tuple[An
         return None, Outcome("failed", f"AIの分析に失敗した: {describe_error(root_error(e))}。")
 
 
-def run_analysis(case: Case, settings: Settings) -> Outcome:
+def _resume_note(checkpoint: Checkpoint) -> str:
+    names = [n for n in (*(a.name for a in AREAS), CHIEF) if n in checkpoint.names]
+    return f"完了した担当（{'、'.join(names)}）の結果は残した。同じ入力でもう一度実行すると、残りの担当だけを動かす。" if names else ""
+
+
+def run_analysis(case: Case, settings: Settings, record: RunRecord | None = None,
+                 checkpoint: Checkpoint | None = None) -> Outcome:
     """4体の専門担当と統括を動かし、照合済みの結果を返す。実行中の失敗は Outcome にまとめる。"""
-    log = RunLog()
-    node = build_workflow(case, settings)  # 設定の誤りはここで SettingsError になる
+    checkpoint = checkpoint if checkpoint is not None else Checkpoint(None, "", "")
+    log = RunLog(settings.new_ledger(), record)
+    node = build_workflow(case, settings, record, checkpoint)  # 設定の誤りはここで SettingsError になる
 
     async def call() -> Any:
-        return await _run(node, "案件を分析する。", settings, log, "reconcile")
+        return await _run(node, "案件を分析する。", settings, log, "reconcile", case)
 
     output, stopped = _guarded(call, settings)
     if stopped is None and not isinstance(output, dict):
         stopped = Outcome("failed", "AIの分析に失敗した: 結果が返らなかった。")
     if stopped is not None:
         stopped.log = log
+        stopped.message += _resume_note(checkpoint)
+        if record and stopped.status == "aborted":
+            record.event("limit", reason=stopped.message)
         return stopped
     agents = output["agents"]
     checked = Checked(output["findings"], output["brief"], output["excluded"], output["warnings"])
     failed = [a["name"] for a in agents if not a["ok"]]
+    raw = output["raw"]
     if not failed:
-        return Outcome("done", "AIの分析を完了した。", agents, checked, log)
+        checkpoint.clear()
+        return Outcome("done", "AIの分析を完了した。", agents, checked, log, raw=raw)
     if len(failed) == len(agents):
         return Outcome("failed", "AIの分析に失敗した: すべての担当で結果を得られなかった。", agents, checked, log)
-    return Outcome("partial", f"一部の担当が失敗した: {'、'.join(failed)}。", agents, checked, log)
+    return Outcome("partial", f"一部の担当が失敗した: {'、'.join(failed)}。{_resume_note(checkpoint)}", agents, checked, log, raw=raw)
 
 
 @dataclass
@@ -262,14 +327,14 @@ class Reply:
     error: str = ""
 
 
-def run_question(case: Case, question: str, settings: Settings) -> Reply:
+def run_question(case: Case, question: str, settings: Settings, log: RunLog | None = None) -> Reply:
     """案件についての質問に答える。根拠の key は判定結果と照合する。"""
-    log = RunLog()
+    log = log if log is not None else RunLog(settings.new_ledger())
     agent = _agent("ask_agent", "質問への回答", ask_instruction(case), Answer, settings, build_tools(case, None))
     node = Workflow(name="aidd_question", edges=[(START, agent)])
 
     async def call() -> Any:
-        return await _run(node, question, settings, log, "ask_agent")
+        return await _run(node, question, settings, log, "ask_agent", case)
 
     output, stopped = _guarded(call, settings)
     if stopped is not None:

@@ -22,7 +22,7 @@ from .cli import NO_KEY, sample_path
 from .models import build_model, generation_config
 from .plugin import GuardPlugin, mask_content
 from .prompts import chat_instruction
-from .redact import one_line
+from .redact import configure, one_line
 from .settings import Settings, load_dotenv_file, load_settings, missing_key
 from .tools import build_tools
 from .verify import MAX_REF, contradiction
@@ -32,10 +32,10 @@ DEFAULT_SAMPLE = "PJ-LIB"
 _REF = re.compile(r"\[\[(.+?)\]\]")
 
 
-def load_case() -> Case:
+def load_case(settings: Settings) -> Case:
     """AIDD_PROJECT の案件を読む。未設定なら同梱の架空案件を使う。"""
     path = os.environ.get("AIDD_PROJECT", "").strip()
-    return Case(load_project(path or sample_path(DEFAULT_SAMPLE)))
+    return Case(load_project(path or sample_path(DEFAULT_SAMPLE)), exclude=settings.exclude)
 
 
 def check_note(case: Case, text: str) -> str:
@@ -159,5 +159,7 @@ def build_root_agent(case: Case, settings: Settings) -> LlmAgent:
 
 load_dotenv_file()
 _settings = load_settings()
-root_agent = build_root_agent(load_case(), _settings)
-app = App(name="pmo_agent", root_agent=root_agent, plugins=[GuardPlugin(_settings)])
+configure(_settings.mask_terms, os.environ)
+_case = load_case(_settings)
+root_agent = build_root_agent(_case, _settings)
+app = App(name="pmo_agent", root_agent=root_agent, plugins=[GuardPlugin(_settings, send_terms=_case.send_terms)])

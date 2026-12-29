@@ -104,8 +104,18 @@ def cli_process(*args: str, cwd: Path) -> subprocess.CompletedProcess[str]:
 
 
 def test_ta03_without_key_reports_judgement_only(tmp_path: Path) -> None:
-    done = cli_process("analyze", "PJ-LIB", "--out", "result", cwd=tmp_path)
+    done = cli_process("analyze", "PJ-LIB2", "--out", "result", cwd=tmp_path)
     assert done.returncode == 0, done.stderr
+    report = (tmp_path / "result" / "report.md").read_text(encoding="utf-8")
+    assert "**出荷可の勧告**" in section(report, 1)
+    assert SKIPPED in report
+    assert SKIPPED in done.stdout
+
+
+def test_ta03_without_key_a_hold_exits_3(tmp_path: Path) -> None:
+    """出荷保留の案件では終了コードが3になる。報告書の内容は出荷可の案件と同じ条件で確かめる。"""
+    done = cli_process("analyze", "PJ-LIB", "--out", "result", cwd=tmp_path)
+    assert done.returncode == 3, done.stderr
     report = (tmp_path / "result" / "report.md").read_text(encoding="utf-8")
     assert HOLD in section(report, 1)
     assert SKIPPED in report
@@ -122,7 +132,7 @@ def test_ta04_require_ai_without_key_exits_2(tmp_path: Path) -> None:
 
 def test_ta05_end_to_end(server: GeminiServer, analyze_cli: Analyze) -> None:
     run = analyze_cli(sample())
-    assert run.code == 0
+    assert run.code == 3
     for name in AREA_NAMES:
         first, second = server.of(name)
         # 1回目は道具の一覧だけを持ち、2回目に道具の結果が載る
@@ -280,7 +290,7 @@ def test_ta09_tools_are_read_only(server: GeminiServer, analyze_cli: Analyze, tm
     # set_model_response は型付きの出力を受け取るために ADK が足すもの
     assert offered == {"get_judgement", "list_findings", "get_area_details", "get_requirements", "list_knowledge",
                        "set_model_response"}
-    assert run.code == 0
+    assert run.code == 3
     assert json.loads((tmp_path / "case.json").read_text(encoding="utf-8")) == project
 
 
@@ -393,7 +403,7 @@ def test_ta10_secrets_do_not_reach_the_outputs(server: GeminiServer, tmp_path: P
     server.replies[CHAT] = lambda r: read_tools(r) or finish(r, {
         "answer": f"鍵は{s['google']}。", "unknowns": [f"鍵は{s['jwt']}"], "refs": [
             f["key"] for f in r.tool_data("list_findings") if "伏せ字" in f["key"]] + [f"XX|{s['aws']}"]})
-    assert main(["analyze", str(source)]) == 0
+    assert main(["analyze", str(source)]) == 3
     assert main(["ask", str(source), "鍵は"]) == 0
     screen = "".join(capsys.readouterr())
     (folder,) = (tmp_path / "out").iterdir()
@@ -458,7 +468,7 @@ def test_ta11_show_input_covers_what_is_sent(server: GeminiServer, analyze_cli: 
 # ---- RA-07 失敗と上限 ----
 
 def assert_judgement_only(run: Run) -> None:
-    assert run.code == 0
+    assert run.code == 3
     assert f"**{HOLD}**" in section(run.report, 1)
     assert "69.2%（9/13件）" in section(run.report, 1)
     assert "判定処理の結果だけで作成した" in section(run.report, 2)
@@ -526,7 +536,7 @@ def test_ta14_token_limit_stops_the_analysis(server: GeminiServer, analyze_cli: 
 def test_ta15_one_failed_specialist_is_named(server: GeminiServer, analyze_cli: Analyze, name: str) -> None:
     server.replies[name] = lambda r: Reply(status=500)
     run = analyze_cli(sample())
-    assert run.code == 0
+    assert run.code == 3
     assert f"一部の担当が失敗した: {name}" in section(run.report, 2)
     assert re.search(rf"\| {name} \| 失敗 \|", run.report)
     titles = " ".join(f["title"] for f in run.findings["findings"])
@@ -616,7 +626,7 @@ def adk_web(server: GeminiServer, tmp_path: Path) -> Iterator[str]:
 @pytest.fixture
 def adk_web_default(server: GeminiServer, tmp_path: Path) -> Iterator[str]:
     """保存先を指定しない起動。実物のフォルダを汚さないよう複製で動かす。"""
-    for name in ("pmo_agent", "assurance"):
+    for name in ("pmo_agent", "assurance", "common"):
         shutil.copytree(ROOT / name, tmp_path / "copy" / name, ignore=shutil.ignore_patterns("__pycache__", ".adk"))
     yield from serve_web(tmp_path / "copy", tmp_path)
 

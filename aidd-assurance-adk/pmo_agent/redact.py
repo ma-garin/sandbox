@@ -1,12 +1,27 @@
-"""認証情報らしい文字列と制御文字を除く。送信、報告書、所見データ、画面の出力の前に使う。"""
+"""認証情報らしい文字列、利用者が指定した語、制御文字を除く。送信、報告書、所見データ、画面の出力の前に使う。"""
 
 from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Iterable, Mapping
 from typing import Any
 
-MASK = "［伏せ字］"
+from common.masking import MASK as MASK
+from common.masking import mask
+
+from .schemas import OUTPUT_KEYS
+
+_terms: tuple[str, ...] = ()
+_keys: tuple[str, ...] = ()
+
+
+def configure(terms: Iterable[str] = (), env: Mapping[str, str] | None = None) -> None:
+    """利用者が指定した伏せる語と、環境変数にあるAPIキーの値を、以後の全ての伏せ字の対象にする。"""
+    global _terms, _keys  # 伏せ字は全ての出口で使うため、1か所で持つ
+    _terms = tuple(terms)
+    _keys = tuple(v.strip() for k, v in (env or {}).items() if k.endswith("_API_KEY") and len(v.strip()) >= 8)
+
 
 # Python の \b は日本語も単語の文字とみなし「鍵はsk-…」を見落とす。英数字だけを境界の判定に使う
 # 改行の書き方（\\n）と端末の色指定の直後も境界とみなす
@@ -55,8 +70,17 @@ def _mask_quoted(m: re.Match[str]) -> str:
     return f"{m[1]}{opening}{MASK}{'」' if opening == '「' else opening}"
 
 
-def mask_text(text: str) -> str:
-    """文字列の中の認証情報らしい部分を伏せる。2回かけても結果は変わらない。"""
+def mask_text(text: str, extra: Iterable[str] = ()) -> str:
+    """文字列の中の認証情報らしい部分と、指定された語を伏せる。2回かけても結果は変わらない。
+
+    extra は、この呼出しだけで伏せる語（送信の直前に除く項目の値）。
+    """
+    for key in _keys:
+        text = text.replace(key, MASK)
+    return mask(_mask_secrets(text), (*_terms, *extra))
+
+
+def _mask_secrets(text: str) -> str:
     masked = _TOKENS.sub(MASK, text)
     masked = _BEARER.sub(lambda m: f"{m[1]}{m[2]}{MASK}", masked)
     masked = _URL_USER.sub(MASK, masked)
@@ -65,18 +89,24 @@ def mask_text(text: str) -> str:
     return _ASSIGNED.sub(lambda m: f"{m[1] or m[3]}{MASK}", masked)
 
 
-def mask_data(data: Any) -> Any:
+def _mask_key(key: Any, extra: tuple[str, ...]) -> Any:
+    """出力の項目名は、伏せる語と同じ綴りでも変えない。変えると出力の形が壊れる。"""
+    return key if not isinstance(key, str) or key in OUTPUT_KEYS else mask_text(key, extra)
+
+
+def mask_data(data: Any, extra: Iterable[str] = ()) -> Any:
     """入れ子の値をたどって伏せた複製を返す。元の値は変更しない。"""
+    extra = tuple(extra)
     if isinstance(data, str):
-        return mask_text(data)
+        return mask_text(data, extra)
     if isinstance(data, dict):
         return {
-            mask_data(k): MASK if isinstance(k, str) and isinstance(v, str) and v and _SECRET_KEY.search(k)
-            else mask_data(v)
+            _mask_key(k, extra): MASK if isinstance(k, str) and isinstance(v, str) and v and _SECRET_KEY.search(k)
+            else mask_data(v, extra)
             for k, v in data.items()
         }
     if isinstance(data, (list, tuple)):
-        return [mask_data(v) for v in data]
+        return [mask_data(v, extra) for v in data]
     return data
 
 

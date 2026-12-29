@@ -147,12 +147,12 @@ def test_wrong_arguments_exit_1(argv: list[str], capsys: pytest.CaptureFixture[s
 # ---- 所見データ ----
 
 def test_status_tells_that_ai_did_not_run(analyze_cli: Analyze) -> None:
-    assert analyze_cli(sample()).findings["status"] == "skipped"
+    assert analyze_cli(sample()).findings["status"] == "no-ai"
 
 
 def test_no_ai_option_is_recorded(server: GeminiServer, analyze_cli: Analyze) -> None:
     findings = analyze_cli(sample(), "--no-ai").findings
-    assert (findings["status"], findings["findings"], server.requests) == ("skipped", [], [])
+    assert (findings["status"], findings["findings"], server.requests) == ("no-ai", [], [])
 
 
 def test_evidence_carries_interpretation_and_cause(server: GeminiServer, analyze_cli: Analyze) -> None:
@@ -168,11 +168,11 @@ def test_evidence_carries_interpretation_and_cause(server: GeminiServer, analyze
 def test_previous_output_is_kept(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     out = tmp_path / "out"
     argv = ["analyze", "PJ-LIB", "--no-ai", "--out", str(out)]
-    assert main(argv) == 0
+    assert main(argv) == 3
     old = {**json.loads((out / "findings.json").read_text(encoding="utf-8")), "generatedAt": "2026-04-06T12:00:00+09:00"}
     (out / "findings.json").write_text(json.dumps(old), encoding="utf-8")
     (out / "report.md").write_text("前回の報告書", encoding="utf-8")
-    assert main(argv) == 0
+    assert main(argv) == 3
     assert json.loads((out / "findings-20260406120000.json").read_text(encoding="utf-8")) == old
     assert (out / "report-20260406120000.md").read_text(encoding="utf-8") == "前回の報告書"
     assert "20260406120000" in capsys.readouterr().out
@@ -182,7 +182,7 @@ def test_previous_output_is_kept(tmp_path: Path, capsys: pytest.CaptureFixture[s
 def test_output_of_another_project_is_not_overwritten(tmp_path: Path, capsys: pytest.CaptureFixture[str],
                                                       content: str | None) -> None:
     out = tmp_path / "out"
-    assert main(["analyze", "PJ-LIB", "--no-ai", "--out", str(out)]) == 0
+    assert main(["analyze", "PJ-LIB", "--no-ai", "--out", str(out)]) == 3
     if content is not None:
         (out / "findings.json").write_text(content, encoding="utf-8")
     before = {f.name: f.read_bytes() for f in out.iterdir()}

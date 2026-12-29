@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import os
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from importlib import import_module
 from pathlib import Path
 from types import ModuleType
+
+from common.masking import EXCLUDE_ENV, load_terms, parse_exclude
+from common.usage import COST_ENV, PRICE_ENV, Ledger, Price, load_prices
 
 DEFAULT_MODEL = "gemini-3.5-flash"
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -29,6 +32,14 @@ class Settings:
     timeout: float = 300.0
     agent_timeout: float = 120.0
     http_attempts: int = 2
+    max_cost: float | None = None
+    prices: Mapping[str, Price] = field(default_factory=dict)
+    mask_terms: tuple[str, ...] = ()
+    exclude: tuple[str, ...] = ()
+
+    def new_ledger(self) -> Ledger:
+        """1回の実行の費用の集計。上限があるのに単価がなければ、ここで誤りになる。"""
+        return Ledger(self.prices, self.model, self.max_cost)
 
     @property
     def uses_litellm(self) -> bool:
@@ -43,6 +54,7 @@ _NUMBERS: dict[str, tuple[str, type[int] | type[float]]] = {
     "timeout": ("AIDD_TIMEOUT", float),
     "agent_timeout": ("AIDD_AGENT_TIMEOUT", float),
     "http_attempts": ("AIDD_HTTP_ATTEMPTS", int),
+    "max_cost": (COST_ENV, float),
 }
 
 
@@ -67,13 +79,16 @@ def _positive(name: str, raw: str, kind: type[int] | type[float]) -> int | float
     return value
 
 
-def load_settings(env: Mapping[str, str] | None = None, model: str | None = None) -> Settings:
-    """環境変数から設定を作る。"""
+def load_settings(env: Mapping[str, str] | None = None, model: str | None = None,
+                  mask_file: str | None = None, exclude: str | None = None) -> Settings:
+    """環境変数から設定を作る。引数の指定があれば優先する。伏せる語は、環境変数とファイルの両方を合わせる。"""
     source = os.environ if env is None else env
     numbers = {field: _positive(name, source[name], kind)
                for field, (name, kind) in _NUMBERS.items() if source.get(name, "").strip()}
     name = (model or source.get("ADK_MODEL", "")).strip() or DEFAULT_MODEL
-    return Settings(model=name, **numbers)  # type: ignore[arg-type]
+    return Settings(
+        model=name, prices=load_prices(source.get(PRICE_ENV, "").strip() or None), mask_terms=load_terms(source, mask_file),
+        exclude=parse_exclude(source.get(EXCLUDE_ENV, "") if exclude is None else exclude), **numbers)  # type: ignore[arg-type]
 
 
 def missing_key(settings: Settings) -> str | None:

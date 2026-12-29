@@ -29,8 +29,9 @@ max-line-length = 140 # 全角を2桁と数えるため、整形の幅より広�
 "pmo_agent/agent.py" = ["ARG001"]
 "assurance/*" = ["E501", "N806", "ARG001", "UP047"] # 2つのPython版で同じ内容を保つ共通部分
 "tests/*" = ["S", "ARG"]
-"common/*" = ["E501", "TRY", "PERF"]
+"common/*" = ["E501", "TRY", "PERF"] # 2つのPython版で同じ内容を保つ部品
 "common/tests/*" = ["S", "ARG", "TRY", "E501"]
+"tests/test_n_contract.py" = ["S", "ARG", "F403", "F405"] # 共通の試験をまとめて取り込む
 "tests/test_golden.py" = ["SIM108", "S", "ARG", "E501", "N812"]
 
 [tool.mypy]

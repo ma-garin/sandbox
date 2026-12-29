@@ -3575,6 +3575,34 @@
       "severity": "Low",
       "status": "closed",
       "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-282",
+      "title": "Firefox と WebKit で、2万行の案件の反映が0.3秒を超える（1か所の編集で画面全体を作り直す）",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-283",
+      "title": "大きい案件で、保存する内容がないまま保存処理が走ると、以後の保存が止まり、変更が失われる",
+      "severity": "Critical",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-284",
+      "title": "報告書の「表紙を付ける」が、続けて保存すると外れる",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
+    },
+    {
+      "id": "DEF-285",
+      "title": "前の欄の反映より先に次の欄へ入力すると、その入力が消える",
+      "severity": "Medium",
+      "status": "closed",
+      "changeId": "CHG-G24"
     }
   ],
   "gates": {},

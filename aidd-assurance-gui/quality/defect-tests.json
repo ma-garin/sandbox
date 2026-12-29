@@ -2295,6 +2295,16 @@
     "against": "5a49680",
     "failure": "Values have same structure but are not reference-equal: ... Skipped lines {"
    }
+  },
+  "DEF-283": {
+   "tests": [
+    {
+     "file": "n-a-redraw.test.mjs",
+     "name": "N43: 画面に出る前に保存が済んでも、続けて変えても、その後の変更が保存される（大きいデータ）"
+    }
+   ],
+   "basis": "画面に出る前に保存が済む場面を作り、その後の変更が、開き直した画面に残ることを確かめる",
+   "fixedIn": "62120bf"
   }
  },
  "summary": {

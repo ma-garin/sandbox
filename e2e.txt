@@ -1,0 +1,8 @@
+
+io.github.magarin.foldmirror.MirrorE2ETest:...
+
+Time: 55.022
+
+OK (3 tests)
+
+

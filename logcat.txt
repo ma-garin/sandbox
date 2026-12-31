@@ -1,0 +1,325 @@
+12-31 04:54:03.786     0     0 I apexd-bootstrap: Found pre-installed APEX /system/apex/com.android.adbd.capex
+12-31 04:54:05.771     0     0 I apexd   : Found pre-installed APEX /system/apex/com.android.adbd.capex
+12-31 04:54:06.412     0     0 I apexd   : Processing compressed APEX /system/apex/com.android.adbd.capex
+12-31 04:54:06.413     0     0 I apexd   : Decompressing/system/apex/com.android.adbd.capex to /data/apex/decompressed/com.android.adbd@342090000.decompressed.apex
+12-31 04:54:07.081     0     0 I apexd   : Successfully mounted package /data/apex/decompressed/com.android.adbd@342090000.decompressed.apex on /apex/com.android.adbd@342090000 duration=180
+12-31 04:54:07.223     0     0 I init    : Parsing file /apex/com.android.adbd/etc/init.rc...
+12-31 04:54:07.141   294   294 D vold_prepare_subdirs: Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_de/0/apexdata/com.android.adbd
+12-31 04:54:08.596   328   328 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-31 04:54:08.601   328   328 I AndroidRuntime: Using default boot image
+12-31 04:54:08.601   328   328 I AndroidRuntime: Leaving lock profiling enabled
+12-31 04:54:09.067     0     0 I init    : starting service 'adbd'...
+12-31 04:54:09.068     0     0 I init    : Created socket '/dev/socket/adbd', mode 660, user 1000, group 1000
+12-31 04:54:09.085     0     0 I init    : ... started service 'adbd' has pid 404
+12-31 04:54:08.954   404   404 I adbd    : persist.adb.watchdog set to ''
+12-31 04:54:08.955   404   404 I adbd    : persist.sys.test_harness set to ''
+12-31 04:54:08.955   404   404 I adbd    : adb watchdog timeout set to 600 seconds
+12-31 04:54:08.967   404   404 I adbd    : Setup mdns on port= 5555
+12-31 04:54:08.967   404   412 I adbd    : Waiting for persist.adb.tls_server.enable=1
+12-31 04:54:08.999   404   404 I adbd    : adbd listening on tcp:5555
+12-31 04:54:08.999   404   404 I adbd    : adbd listening on vsock:5555
+12-31 04:54:08.999   404   404 I adbd    : adbd started
+12-31 04:54:09.208     0     0 I init    : Control message: Processed ctl.start for 'mdnsd' from pid: 404 (/apex/com.android.adbd/bin/adbd --root_seclabel=u:r:su:s0)
+12-31 04:54:09.027   404   416 I adbd    : adbd mDNS service _adb._tcp registered: 1
+12-31 04:54:09.212   404   457 I adbd    : host-19: write thread spawning
+12-31 04:54:09.212   404   453 I adbd    : host-16: read thread spawning
+12-31 04:54:09.212   404   455 I adbd    : host-16: write thread spawning
+12-31 04:54:09.228   404   456 I adbd    : host-19: read thread spawning
+12-31 04:54:09.228   404   404 I adbd    : host-19: already offline
+12-31 04:54:09.228   404   404 I adbd    : authentication not required
+12-31 04:54:09.667     0     0 I init    : service 'adbd' requested start, but it is already running (flags: 132)
+12-31 04:54:09.669     0     0 I init    : Control message: Processed ctl.start for 'adbd' from pid: 475 (/system/bin/usbd)
+12-31 04:54:11.440   506   506 D CompatConfig: No directory /apex/com.android.adbd/etc/compatconfig, skipping
+12-31 04:54:11.642   506   506 D PackageManager: Directories scanned as system partitions: [/system:0, /vendor:524288, /odm:4194304, /oem:262144, /product:1048576, /system_ext:2097152, /apex/com.android.configinfrastructure:58720256, /apex/com.android.tethering:58720256, /apex/com.android.mediaprovider:58720256, /apex/com.android.healthfitness:41943040, /apex/com.android.virt:41943040, /apex/com.android.adbd:58720256, /apex/com.android.rkpd:41943040, /apex/com.android.tzdata:41943040, /apex/com.android.neuralnetworks:58720256, /apex/com.android.devicelock:41943040, /apex/com.android.ondevicepersonalization:58720256, /apex/com.android.conscrypt:58720256, /apex/com.android.resolv:58720256, /apex/com.android.sdkext:41943040, /apex/com.android.media:58720256, /apex/com.android.uwb:58720256, /apex/com.android.media.swcodec:58720256, /apex/com.android.extservices:58720256, /apex/com.android.scheduling:58720256, /apex/com.android.appsearch:58720256, /apex/com.android.i18n:41943040, /apex/com.android.adservices:58720256, /apex/com.android.runtime:41943040, /apex/com.android.wifi:58720256, /apex/com.android.cellbroadcast:58720256, /apex/com.android.btservices:41943040, /apex/com.android.os.statsd:41943040, /apex/com.android.ipsec:58720256, /apex/com.android.permission:58720256, /apex/com.android.apex.cts.shim:41943040, /apex/com.android.vndk.v34:41943040, /apex/com.android.art:58720256]
+12-31 04:54:11.700   506   506 I PackageManager: /data/apex/decompressed/com.android.adbd@342090000.decompressed.apex changed; collecting certs
+12-31 04:54:11.701   506   506 W PackageManager: Odd, /data/apex/decompressed/com.android.adbd@342090000.decompressed.apex doesn't look like an APK
+12-31 04:54:11.701   506   506 W PackageManager: Unrecognized code path /data/apex/decompressed/com.android.adbd@342090000.decompressed.apex - using /data
+12-31 04:54:12.333   506   506 D PackageManager: No files in app dir /apex/com.android.adbd/priv-app
+12-31 04:54:12.333   506   506 D PackageManager: No files in app dir /apex/com.android.adbd/app
+12-31 04:54:12.678   506   565 W PackageManager: Skipping preparing app data for com.android.adbd
+12-31 04:54:19.530   919   919 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 04:54:22.446   404   413 I adbd    : adbd_auth: received a new framework connection
+12-31 04:54:22.449   404   413 I adbd    : adbd_auth: received new framework fd 21 (current = -1)
+12-31 04:54:22.546  1400  1400 D vold_prepare_subdirs: Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.adbd
+12-31 04:54:22.574   506   523 W PackageManager: Skipping preparing app data for com.android.adbd
+12-31 04:54:23.230   404  1566 I adbd    : adbd restarting in TCP mode (port = 5555)
+12-31 04:54:23.444     0     0 I init    : Service 'adbd' (pid 404) exited with status 1
+12-31 04:54:23.445     0     0 I init    : Sending signal 9 to service 'adbd' (pid 404) process group...
+12-31 04:54:23.542     0     0 I init    : starting service 'adbd'...
+12-31 04:54:23.543     0     0 I init    : Created socket '/dev/socket/adbd', mode 660, user 1000, group 1000
+12-31 04:54:23.582     0     0 I init    : ... started service 'adbd' has pid 1591
+12-31 04:54:23.432  1591  1591 I adbd    : persist.adb.watchdog set to ''
+12-31 04:54:23.432  1591  1591 I adbd    : persist.sys.test_harness set to ''
+12-31 04:54:23.432  1591  1591 I adbd    : adb watchdog timeout set to 600 seconds
+12-31 04:54:23.432  1591  1591 I adbd    : Setup mdns on port= 5555
+12-31 04:54:23.432  1591  1591 I adbd    : adbd listening on tcp:5555
+12-31 04:54:23.432  1591  1591 I adbd    : adbd listening on vsock:5555
+12-31 04:54:23.432  1591  1591 I adbd    : adbd started
+12-31 04:54:23.435  1591  1606 I adbd    : Waiting for persist.adb.tls_server.enable=1
+12-31 04:54:23.435  1591  1608 I adbd    : adbd mDNS service _adb._tcp registered: 1
+12-31 04:54:24.338  1591  1760 I adbd    : host-14: write thread spawning
+12-31 04:54:24.338  1591  1759 I adbd    : host-14: read thread spawning
+12-31 04:54:24.522  1591  1785 I adbd    : host-19: write thread spawning
+12-31 04:54:24.529  1591  1784 I adbd    : host-19: read thread spawning
+12-31 04:54:24.529  1591  1591 I adbd    : host-19: already offline
+12-31 04:54:24.530  1591  1591 I adbd    : authentication not required
+12-31 04:54:25.279  1591  1607 I adbd    : adbd_auth: received a new framework connection
+12-31 04:54:25.279  1591  1607 I adbd    : adbd_auth: received new framework fd 21 (current = -1)
+12-31 04:54:28.810  2265  2265 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 04:54:28.814  2265  2265 I AndroidRuntime: Using default boot image
+12-31 04:54:28.814  2265  2265 I AndroidRuntime: Leaving lock profiling enabled
+12-31 04:54:28.973  2265  2265 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-31 04:54:29.102  1591  1611 I adbd    : jdwp connection from 2281
+12-31 04:54:29.736  2281  2321 I TestRunner: run started: 3 tests
+12-31 04:54:29.737  2281  2321 I TestRunner: started: mirrorScreenDecodesAndHomeButtonControlsDevice(io.github.magarin.foldmirror.MirrorE2ETest)
+12-31 04:54:33.620  1591  1611 I adbd    : jdwp connection from 2350
+12-31 04:54:33.894  2281  2373 W UiDevice: Skipping null root node for window: AccessibilityWindowInfo[title=FoldMirror, displayId=0, id=9, taskId=8, type=TYPE_APPLICATION, layer=0, region=SkRegion((0,0,1200,1920)), bounds=Rect(0, 0 - 1200, 1920), focused=true, active=true, pictureInPicture=false, transitionTime=32734, hasParent=false, isAnchored=false, hasChildren=false]
+12-31 04:54:34.957  1591  2392 I adbd    : host-18: read thread spawning
+12-31 04:54:34.957  1591  1591 I adbd    : host-18: already offline
+12-31 04:54:34.957  1591  1591 I adbd    : authentication not required
+12-31 04:54:34.957  1591  2393 I adbd    : host-18: write thread spawning
+12-31 04:54:35.026  1591  1591 E adbd    : failed to connect to socket 'localabstract:scrcpy_06c07892': could not connect to localabstract address 'localabstract:scrcpy_06c07892'
+12-31 04:54:35.027  2281  2380 D FoldMirror: waiting for server: Stream open actively rejected by remote peer.
+12-31 04:54:35.090  2399  2399 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 04:54:35.094  2399  2399 I AndroidRuntime: Using default boot image
+12-31 04:54:35.094  2399  2399 I AndroidRuntime: Leaving lock profiling enabled
+12-31 04:54:35.127  1591  1591 E adbd    : failed to connect to socket 'localabstract:scrcpy_06c07892': could not connect to localabstract address 'localabstract:scrcpy_06c07892'
+12-31 04:54:35.128  2281  2380 D FoldMirror: waiting for server: Stream open actively rejected by remote peer.
+12-31 04:54:35.202  2399  2399 D AndroidRuntime: Calling main entry com.genymobile.scrcpy.Server
+12-31 04:54:35.204  2399  2399 I scrcpy  : Device: [unknown] Android Android SDK built for x86_64 (Android 14)
+12-31 04:54:35.207  2281  2398 I FoldMirror: server: [server] INFO: Device: [unknown] Android Android SDK built for x86_64 (Android 14)
+12-31 04:54:35.228  1591  1591 E adbd    : failed to connect to socket 'localabstract:scrcpy_06c07892': could not connect to localabstract address 'localabstract:scrcpy_06c07892'
+12-31 04:54:35.228  2281  2380 D FoldMirror: waiting for server: Stream open actively rejected by remote peer.
+12-31 04:54:35.289  2418  2418 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 04:54:35.292  2418  2418 I AndroidRuntime: Using default boot image
+12-31 04:54:35.292  2418  2418 I AndroidRuntime: Leaving lock profiling enabled
+12-31 04:54:35.441  2418  2418 D AndroidRuntime: Calling main entry com.genymobile.scrcpy.CleanUp
+12-31 04:54:35.643   506  1808 I DisplayDeviceRepository: Display device added: DisplayDeviceInfo{"scrcpy": uniqueId="virtual:com.android.shell,2000,scrcpy,0", 1000 x 1600, modeId 2, renderFrameRate 60.0, defaultModeId 2, supportedModes [{id=2, width=1000, height=1600, fps=60.0, alternativeRefreshRates=[], supportedHdrTypes=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 1, 1.0 x 1.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, committedState UNKNOWN, owner com.android.shell (uid 2000), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, hdrSdrRatio NaN, FLAG_PRIVATE, installOrientation 0, displayShape DisplayShape{ spec=-505656809 displayWidth=1000 displayHeight=1600 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}}
+12-31 04:54:35.644   506  1808 I LogicalDisplayMapper: Adding new display: 2: DisplayInfo{"scrcpy", displayId 2, displayGroupId 0, FLAG_PRIVATE, real 1000 x 1600, largest app 1000 x 1600, smallest app 1000 x 1600, appVsyncOff 0, presDeadline 16666666, mode 260.0, defaultMode 2, modes [{id=2, width=1000, height=1600, fps=60.0, alternativeRefreshRates=[], supportedHdrTypes=[]}], hdrCapabilities null, userDisabledHdrTypes [], minimalPostProcessingSupported false, rotation 0, state ON, committedState UNKNOWN, type VIRTUAL, uniqueId "virtual:com.android.shell,2000,scrcpy,0", app 1000 x 1600, density 1 (1.0 x 1.0) dpi, layerStack 2, colorMode 0, supportedColorModes [0], deviceProductInfo null, owner com.android.shell (uid 2000), removeMode 1, refreshRateOverride 0.0, brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, installOrientation ROTATION_0, layoutLimitedRefreshRate null, hdrSdrRatio not_available, thermalRefreshRateThrottling {}, thermalBrightnessThrottlingDataId default}
+12-31 04:54:35.649   506   551 I DisplayPowerController2[2]: BrightnessEvent: disp=2, physDisp=virtual:com.android.shell,2000,scrcpy,0, brt=0.0, initBrt=NaN, rcmdBrt=NaN, preBrt=NaN, lux=0.0, preLux=0.0, hbmMax=1.0, hbmMode=off, rbcStrength=-1, thrmMax=1.0, powerFactor=1.0, wasShortTermModelActive=false, flags=, reason=manual, autoBrightness=false, strategy=InvalidBrightnessStrategy
+12-31 04:54:35.717  2281  2446 D FoldMirror: helper grant finished
+12-31 04:54:35.733   506   527 I DisplayDevice: [2] Layerstack set to 2 for virtual:com.android.shell,2000,scrcpy,0
+12-31 04:54:35.968  2399  2435 W scrcpy  : Could not get initial audio timestamp
+12-31 04:54:35.970  2281  2398 I FoldMirror: server: [server] WARN: Could not get initial audio timestamp
+12-31 04:54:41.265  2281  2373 W UiDevice: Skipping null root node for window: AccessibilityWindowInfo[title=FoldMirror, displayId=0, id=13, taskId=10, type=TYPE_APPLICATION, layer=0, region=SkRegion((0,0,1200,1920)), bounds=Rect(0, 0 - 1200, 1920), focused=false, active=false, pictureInPicture=false, transitionTime=36216, hasParent=false, isAnchored=false, hasChildren=false]
+12-31 04:54:42.717  1591  2392 I adbd    : host-18: read failed: Success
+12-31 04:54:42.717  1591  2392 I adbd    : host-18: connection terminated: read failed
+12-31 04:54:42.717  1591  1591 I adbd    : host-18: offline
+12-31 04:54:42.717  1591  1591 I adbd    : destroying transport host-18
+12-31 04:54:42.717  1591  1591 I adbd    : BlockingConnectionAdapter(host-18): stopping
+12-31 04:54:42.718  1591  1591 I adbd    : BlockingConnectionAdapter(host-18): stopped
+12-31 04:54:42.718  1591  1591 I adbd    : BlockingConnectionAdapter(host-18): destructing
+12-31 04:54:42.718  1591  1591 I adbd    : BlockingConnectionAdapter(host-18): already stopped
+12-31 04:54:42.854  2281  2398 D FoldMirror: server log closed: Stream closed.
+12-31 04:54:42.854  2281  2444 D FoldMirror: device message stream closed: Stream closed.
+12-31 04:54:42.883  2281  2380 W FoldMirror: decoder stop
+12-31 04:54:42.883  2281  2380 W FoldMirror: android.media.MediaCodec$CodecException: 
+12-31 04:54:42.883  2281  2380 W FoldMirror: 	at android.media.MediaCodec.native_stop(Native Method)
+12-31 04:54:42.883  2281  2380 W FoldMirror: 	at android.media.MediaCodec.stop(MediaCodec.java:2452)
+12-31 04:54:42.883  2281  2380 W FoldMirror: 	at io.github.magarin.foldmirror.VideoDecoder.release(VideoDecoder.java:66)
+12-31 04:54:42.883  2281  2380 W FoldMirror: 	at io.github.magarin.foldmirror.ScrcpySession.readVideo(ScrcpySession.java:259)
+12-31 04:54:42.883  2281  2380 W FoldMirror: 	at io.github.magarin.foldmirror.ScrcpySession.run(ScrcpySession.java:128)
+12-31 04:54:42.883  2281  2380 W FoldMirror: 	at io.github.magarin.foldmirror.ScrcpySession.$r8$lambda$0gW6bNpuWCyPngAgFWUp5VW8YIc(Unknown Source:0)
+12-31 04:54:42.883  2281  2380 W FoldMirror: 	at io.github.magarin.foldmirror.ScrcpySession$$ExternalSyntheticLambda6.run(D8$$SyntheticClass:0)
+12-31 04:54:42.883  2281  2380 W FoldMirror: 	at java.lang.Thread.run(Thread.java:1012)
+12-31 04:54:43.589   391   391 E CompositionEngine: Error when queueing buffer for display [scrcpy]: -19
+12-31 04:54:43.690   506  1059 I DisplayDeviceRepository: Display device removed: DisplayDeviceInfo{"scrcpy": uniqueId="virtual:com.android.shell,2000,scrcpy,0", 1000 x 1600, modeId 2, renderFrameRate 60.0, defaultModeId 2, supportedModes [{id=2, width=1000, height=1600, fps=60.0, alternativeRefreshRates=[], supportedHdrTypes=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 1, 1.0 x 1.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, committedState UNKNOWN, owner com.android.shell (uid 2000), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, hdrSdrRatio NaN, FLAG_PRIVATE, installOrientation 0, displayShape DisplayShape{ spec=-505656809 displayWidth=1000 displayHeight=1600 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}}
+12-31 04:54:43.703   391   391 E CompositionEngine: ANativeWindow::dequeueBuffer failed for display [scrcpy] with error: -19
+12-31 04:54:43.703   391   391 W CompositionEngine: Dequeuing buffer for display [scrcpy] failed, bailing out of client composition for this frame
+12-31 04:54:43.716  2399  2399 I AndroidRuntime: VM exiting with result code 0.
+12-31 04:54:43.720  1591  1591 W adbd    : timeout expired while flushing socket, closing
+12-31 04:54:43.725  2418  2418 I scrcpy  : Cleaning up
+12-31 04:54:43.726  2418  2418 I scrcpy  : Restoring "stay awake"
+12-31 04:54:43.854  2281  2321 I TestRunner: finished: mirrorScreenDecodesAndHomeButtonControlsDevice(io.github.magarin.foldmirror.MirrorE2ETest)
+12-31 04:54:43.859  2418  2418 I AndroidRuntime: VM exiting with result code 0.
+12-31 04:54:43.870  2281  2321 I TestRunner: started: videoArrivesAndTapAndJapaneseTextReachTheDevice(io.github.magarin.foldmirror.MirrorE2ETest)
+12-31 04:54:44.638  1591  2595 I adbd    : host-31: write thread spawning
+12-31 04:54:44.640  1591  2594 I adbd    : host-31: read thread spawning
+12-31 04:54:44.640  1591  1591 I adbd    : host-31: already offline
+12-31 04:54:44.640  1591  1591 I adbd    : authentication not required
+12-31 04:54:44.743  1591  1591 E adbd    : failed to connect to socket 'localabstract:scrcpy_1ba13eba': could not connect to localabstract address 'localabstract:scrcpy_1ba13eba'
+12-31 04:54:44.751  2281  2592 D FoldMirror: waiting for server: Stream open actively rejected by remote peer.
+12-31 04:54:44.821  2601  2601 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 04:54:44.832  2601  2601 I AndroidRuntime: Using default boot image
+12-31 04:54:44.832  2601  2601 I AndroidRuntime: Leaving lock profiling enabled
+12-31 04:54:44.852  1591  1591 E adbd    : failed to connect to socket 'localabstract:scrcpy_1ba13eba': could not connect to localabstract address 'localabstract:scrcpy_1ba13eba'
+12-31 04:54:44.852  2281  2592 D FoldMirror: waiting for server: Stream open actively rejected by remote peer.
+12-31 04:54:44.947  2601  2601 D AndroidRuntime: Calling main entry com.genymobile.scrcpy.Server
+12-31 04:54:44.949  2601  2601 I scrcpy  : Device: [unknown] Android Android SDK built for x86_64 (Android 14)
+12-31 04:54:44.950  2281  2600 I FoldMirror: server: [server] INFO: Device: [unknown] Android Android SDK built for x86_64 (Android 14)
+12-31 04:54:44.953  1591  1591 E adbd    : failed to connect to socket 'localabstract:scrcpy_1ba13eba': could not connect to localabstract address 'localabstract:scrcpy_1ba13eba'
+12-31 04:54:44.953  2281  2592 D FoldMirror: waiting for server: Stream open actively rejected by remote peer.
+12-31 04:54:45.036  2617  2617 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 04:54:45.041  2617  2617 I AndroidRuntime: Using default boot image
+12-31 04:54:45.041  2617  2617 I AndroidRuntime: Leaving lock profiling enabled
+12-31 04:54:45.085  2281  2621 D FoldMirror: helper grant finished
+12-31 04:54:45.105   506  1969 I DisplayDeviceRepository: Display device added: DisplayDeviceInfo{"scrcpy": uniqueId="virtual:com.android.shell,2000,scrcpy,0", 1000 x 1600, modeId 3, renderFrameRate 60.0, defaultModeId 3, supportedModes [{id=3, width=1000, height=1600, fps=60.0, alternativeRefreshRates=[], supportedHdrTypes=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 1, 1.0 x 1.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, committedState UNKNOWN, owner com.android.shell (uid 2000), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, hdrSdrRatio NaN, FLAG_PRIVATE, installOrientation 0, displayShape DisplayShape{ spec=-505656809 displayWidth=1000 displayHeight=1600 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}}
+12-31 04:54:45.106   506  1969 I LogicalDisplayMapper: Adding new display: 3: DisplayInfo{"scrcpy", displayId 3, displayGroupId 0, FLAG_PRIVATE, real 1000 x 1600, largest app 1000 x 1600, smallest app 1000 x 1600, appVsyncOff 0, presDeadline 16666666, mode 360.0, defaultMode 3, modes [{id=3, width=1000, height=1600, fps=60.0, alternativeRefreshRates=[], supportedHdrTypes=[]}], hdrCapabilities null, userDisabledHdrTypes [], minimalPostProcessingSupported false, rotation 0, state ON, committedState UNKNOWN, type VIRTUAL, uniqueId "virtual:com.android.shell,2000,scrcpy,0", app 1000 x 1600, density 1 (1.0 x 1.0) dpi, layerStack 3, colorMode 0, supportedColorModes [0], deviceProductInfo null, owner com.android.shell (uid 2000), removeMode 1, refreshRateOverride 0.0, brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, installOrientation ROTATION_0, layoutLimitedRefreshRate null, hdrSdrRatio not_available, thermalRefreshRateThrottling {}, thermalBrightnessThrottlingDataId default}
+12-31 04:54:45.150   506   524 I DisplayDevice: [3] Layerstack set to 3 for virtual:com.android.shell,2000,scrcpy,0
+12-31 04:54:45.154   506   551 I DisplayPowerController2[3]: BrightnessEvent: disp=3, physDisp=virtual:com.android.shell,2000,scrcpy,0, brt=0.0, initBrt=NaN, rcmdBrt=NaN, preBrt=NaN, lux=0.0, preLux=0.0, hbmMax=1.0, hbmMode=off, rbcStrength=-1, thrmMax=1.0, powerFactor=1.0, wasShortTermModelActive=false, flags=, reason=manual, autoBrightness=false, strategy=InvalidBrightnessStrategy
+12-31 04:54:45.243  2617  2617 D AndroidRuntime: Calling main entry com.genymobile.scrcpy.CleanUp
+12-31 04:54:46.752  2601  2623 I scrcpy  : Device clipboard set
+12-31 04:54:46.754  2281  2600 I FoldMirror: server: [server] INFO: Device clipboard set
+12-31 04:54:46.757   506  1969 I ClipboardService: FoldMirror pasted from your clipboard
+12-31 04:54:47.550  2281  2584 W UiDevice: Skipping null root node for window: AccessibilityWindowInfo[title=FoldMirror, displayId=0, id=18, taskId=12, type=TYPE_APPLICATION, layer=0, region=SkRegion((0,0,1200,1920)), bounds=Rect(0, 0 - 1200, 1920), focused=true, active=true, pictureInPicture=false, transitionTime=46274, hasParent=false, isAnchored=false, hasChildren=false]
+12-31 04:54:47.585  2281  2373 W UiDevice: Skipping null root node for window: AccessibilityWindowInfo[title=FoldMirror, displayId=0, id=18, taskId=12, type=TYPE_APPLICATION, layer=0, region=SkRegion((0,0,1200,1920)), bounds=Rect(0, 0 - 1200, 1920), focused=true, active=true, pictureInPicture=false, transitionTime=46274, hasParent=false, isAnchored=false, hasChildren=false]
+12-31 04:54:47.683  2281  2321 I TestRunner: finished: videoArrivesAndTapAndJapaneseTextReachTheDevice(io.github.magarin.foldmirror.MirrorE2ETest)
+12-31 04:54:47.711  2281  2321 I TestRunner: started: connectionGrantsHelperAndHelperTurnsOnWirelessDebugging(io.github.magarin.foldmirror.MirrorE2ETest)
+12-31 04:54:48.045  1591  2700 I adbd    : host-18: read thread spawning
+12-31 04:54:48.045  1591  1591 I adbd    : host-18: already offline
+12-31 04:54:48.045  1591  1591 I adbd    : authentication not required
+12-31 04:54:48.045  1591  2701 I adbd    : host-18: write thread spawning
+12-31 04:54:48.303  1591  2594 I adbd    : host-31: read failed: Success
+12-31 04:54:48.303  1591  2594 I adbd    : host-31: connection terminated: read failed
+12-31 04:54:48.303  1591  1591 I adbd    : host-31: offline
+12-31 04:54:48.303  1591  1591 I adbd    : destroying transport host-31
+12-31 04:54:48.303  1591  1591 I adbd    : BlockingConnectionAdapter(host-31): stopping
+12-31 04:54:48.304  1591  1591 I adbd    : BlockingConnectionAdapter(host-31): stopped
+12-31 04:54:48.304  1591  1591 I adbd    : BlockingConnectionAdapter(host-31): destructing
+12-31 04:54:48.304  1591  1591 I adbd    : BlockingConnectionAdapter(host-31): already stopped
+12-31 04:54:48.334  2281  2600 D FoldMirror: server log closed: Stream closed.
+12-31 04:54:48.364  2281  2620 D FoldMirror: device message stream closed: Stream closed.
+12-31 04:54:48.780   391   391 E CompositionEngine: ANativeWindow::dequeueBuffer failed for display [scrcpy] with error: -19
+12-31 04:54:48.780   391   391 W CompositionEngine: Dequeuing buffer for display [scrcpy] failed, bailing out of client composition for this frame
+12-31 04:54:48.829   391   391 E CompositionEngine: ANativeWindow::dequeueBuffer failed for display [scrcpy] with error: -19
+12-31 04:54:48.829   391   391 W CompositionEngine: Dequeuing buffer for display [scrcpy] failed, bailing out of client composition for this frame
+12-31 04:54:48.876   391   391 E CompositionEngine: ANativeWindow::dequeueBuffer failed for display [scrcpy] with error: -19
+12-31 04:54:48.876   391   391 W CompositionEngine: Dequeuing buffer for display [scrcpy] failed, bailing out of client composition for this frame
+12-31 04:54:48.891   391   391 E CompositionEngine: ANativeWindow::dequeueBuffer failed for display [scrcpy] with error: -19
+12-31 04:54:48.891   391   391 W CompositionEngine: Dequeuing buffer for display [scrcpy] failed, bailing out of client composition for this frame
+12-31 04:54:48.972   391   391 E CompositionEngine: ANativeWindow::dequeueBuffer failed for display [scrcpy] with error: -19
+12-31 04:54:48.972   391   391 W CompositionEngine: Dequeuing buffer for display [scrcpy] failed, bailing out of client composition for this frame
+12-31 04:54:49.047   391   391 E CompositionEngine: ANativeWindow::dequeueBuffer failed for display [scrcpy] with error: -19
+12-31 04:54:49.047   391   391 W CompositionEngine: Dequeuing buffer for display [scrcpy] failed, bailing out of client composition for this frame
+12-31 04:54:49.052  1591  1591 E adbd    : failed to connect to socket 'localabstract:scrcpy_7a447b9a': could not connect to localabstract address 'localabstract:scrcpy_7a447b9a'
+12-31 04:54:49.052  2281  2696 D FoldMirror: waiting for server: Stream open actively rejected by remote peer.
+12-31 04:54:49.079   506   869 I DisplayDeviceRepository: Display device removed: DisplayDeviceInfo{"scrcpy": uniqueId="virtual:com.android.shell,2000,scrcpy,0", 1000 x 1600, modeId 3, renderFrameRate 60.0, defaultModeId 3, supportedModes [{id=3, width=1000, height=1600, fps=60.0, alternativeRefreshRates=[], supportedHdrTypes=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 1, 1.0 x 1.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, committedState UNKNOWN, owner com.android.shell (uid 2000), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, hdrSdrRatio NaN, FLAG_PRIVATE, installOrientation 0, displayShape DisplayShape{ spec=-505656809 displayWidth=1000 displayHeight=1600 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}}
+12-31 04:54:49.131   391   391 E CompositionEngine: ANativeWindow::dequeueBuffer failed for display [scrcpy] with error: -19
+12-31 04:54:49.131   391   391 W CompositionEngine: Dequeuing buffer for display [scrcpy] failed, bailing out of client composition for this frame
+12-31 04:54:49.200  2601  2601 I AndroidRuntime: VM exiting with result code 0.
+12-31 04:54:49.200  1591  1591 E adbd    : failed to connect to socket 'localabstract:scrcpy_7a447b9a': could not connect to localabstract address 'localabstract:scrcpy_7a447b9a'
+12-31 04:54:49.256  2617  2617 I scrcpy  : Cleaning up
+12-31 04:54:49.256  2617  2617 I scrcpy  : Restoring "stay awake"
+12-31 04:54:49.262  2281  2696 D FoldMirror: waiting for server: Stream open actively rejected by remote peer.
+12-31 04:54:49.388  1591  1591 E adbd    : failed to connect to socket 'localabstract:scrcpy_7a447b9a': could not connect to localabstract address 'localabstract:scrcpy_7a447b9a'
+12-31 04:54:49.391  2281  2696 D FoldMirror: waiting for server: Stream open actively rejected by remote peer.
+12-31 04:54:49.486  2617  2617 I AndroidRuntime: VM exiting with result code 0.
+12-31 04:54:49.502  2722  2722 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 04:54:49.518  2722  2722 I AndroidRuntime: Using default boot image
+12-31 04:54:49.524  1591  1591 E adbd    : failed to connect to socket 'localabstract:scrcpy_7a447b9a': could not connect to localabstract address 'localabstract:scrcpy_7a447b9a'
+12-31 04:54:49.528  2722  2722 I AndroidRuntime: Leaving lock profiling enabled
+12-31 04:54:49.551  2281  2696 D FoldMirror: waiting for server: Stream open actively rejected by remote peer.
+12-31 04:54:49.655  1591  1591 E adbd    : failed to connect to socket 'localabstract:scrcpy_7a447b9a': could not connect to localabstract address 'localabstract:scrcpy_7a447b9a'
+12-31 04:54:49.656  2281  2696 D FoldMirror: waiting for server: Stream open actively rejected by remote peer.
+12-31 04:54:49.759  1591  1591 E adbd    : failed to connect to socket 'localabstract:scrcpy_7a447b9a': could not connect to localabstract address 'localabstract:scrcpy_7a447b9a'
+12-31 04:54:49.787  2281  2696 D FoldMirror: waiting for server: Stream open actively rejected by remote peer.
+12-31 04:54:49.829  2722  2722 D AndroidRuntime: Calling main entry com.genymobile.scrcpy.Server
+12-31 04:54:49.831  2722  2722 I scrcpy  : Device: [unknown] Android Android SDK built for x86_64 (Android 14)
+12-31 04:54:49.859  2281  2721 I FoldMirror: server: [server] INFO: Device: [unknown] Android Android SDK built for x86_64 (Android 14)
+12-31 04:54:49.899  1591  1591 E adbd    : failed to connect to socket 'localabstract:scrcpy_7a447b9a': could not connect to localabstract address 'localabstract:scrcpy_7a447b9a'
+12-31 04:54:49.899  2281  2696 D FoldMirror: waiting for server: Stream open actively rejected by remote peer.
+12-31 04:54:50.136  2281  2758 D FoldMirror: helper grant finished
+12-31 04:54:50.152  2751  2751 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 04:54:50.157  2751  2751 I AndroidRuntime: Using default boot image
+12-31 04:54:50.158  2751  2751 I AndroidRuntime: Leaving lock profiling enabled
+12-31 04:54:50.198   506  1970 I DisplayDeviceRepository: Display device added: DisplayDeviceInfo{"scrcpy": uniqueId="virtual:com.android.shell,2000,scrcpy,0", 1000 x 1600, modeId 4, renderFrameRate 60.0, defaultModeId 4, supportedModes [{id=4, width=1000, height=1600, fps=60.0, alternativeRefreshRates=[], supportedHdrTypes=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 1, 1.0 x 1.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, committedState UNKNOWN, owner com.android.shell (uid 2000), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, hdrSdrRatio NaN, FLAG_PRIVATE, installOrientation 0, displayShape DisplayShape{ spec=-505656809 displayWidth=1000 displayHeight=1600 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}}
+12-31 04:54:50.199   506  1970 I LogicalDisplayMapper: Adding new display: 4: DisplayInfo{"scrcpy", displayId 4, displayGroupId 0, FLAG_PRIVATE, real 1000 x 1600, largest app 1000 x 1600, smallest app 1000 x 1600, appVsyncOff 0, presDeadline 16666666, mode 460.0, defaultMode 4, modes [{id=4, width=1000, height=1600, fps=60.0, alternativeRefreshRates=[], supportedHdrTypes=[]}], hdrCapabilities null, userDisabledHdrTypes [], minimalPostProcessingSupported false, rotation 0, state ON, committedState UNKNOWN, type VIRTUAL, uniqueId "virtual:com.android.shell,2000,scrcpy,0", app 1000 x 1600, density 1 (1.0 x 1.0) dpi, layerStack 4, colorMode 0, supportedColorModes [0], deviceProductInfo null, owner com.android.shell (uid 2000), removeMode 1, refreshRateOverride 0.0, brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, installOrientation ROTATION_0, layoutLimitedRefreshRate null, hdrSdrRatio not_available, thermalRefreshRateThrottling {}, thermalBrightnessThrottlingDataId default}
+12-31 04:54:50.204   506   527 I DisplayDevice: [4] Layerstack set to 4 for virtual:com.android.shell,2000,scrcpy,0
+12-31 04:54:50.267   506   551 I DisplayPowerController2[4]: BrightnessEvent: disp=4, physDisp=virtual:com.android.shell,2000,scrcpy,0, brt=0.0, initBrt=NaN, rcmdBrt=NaN, preBrt=NaN, lux=0.0, preLux=0.0, hbmMax=1.0, hbmMode=off, rbcStrength=-1, thrmMax=1.0, powerFactor=1.0, wasShortTermModelActive=false, flags=, reason=manual, autoBrightness=false, strategy=InvalidBrightnessStrategy
+12-31 04:54:50.399  1591  2700 I adbd    : host-18: read failed: Success
+12-31 04:54:50.399  1591  2700 I adbd    : host-18: connection terminated: read failed
+12-31 04:54:50.400  1591  1591 I adbd    : host-18: offline
+12-31 04:54:50.400  1591  1591 I adbd    : destroying transport host-18
+12-31 04:54:50.400  1591  1591 I adbd    : BlockingConnectionAdapter(host-18): stopping
+12-31 04:54:50.401  1591  1591 I adbd    : BlockingConnectionAdapter(host-18): stopped
+12-31 04:54:50.401  1591  1591 I adbd    : BlockingConnectionAdapter(host-18): destructing
+12-31 04:54:50.401  1591  1591 I adbd    : BlockingConnectionAdapter(host-18): already stopped
+12-31 04:54:50.522  2281  2721 D FoldMirror: server log closed: Stream closed.
+12-31 04:54:50.523  2281  2757 D FoldMirror: device message stream closed: Stream closed.
+12-31 04:54:50.568   391   391 E CompositionEngine: ANativeWindow::dequeueBuffer failed for display [scrcpy] with error: -19
+12-31 04:54:50.568   391   391 W CompositionEngine: Dequeuing buffer for display [scrcpy] failed, bailing out of client composition for this frame
+12-31 04:54:50.573  2751  2751 D AndroidRuntime: Calling main entry com.genymobile.scrcpy.CleanUp
+12-31 04:54:50.607   506   520 I DisplayDeviceRepository: Display device removed: DisplayDeviceInfo{"scrcpy": uniqueId="virtual:com.android.shell,2000,scrcpy,0", 1000 x 1600, modeId 4, renderFrameRate 60.0, defaultModeId 4, supportedModes [{id=4, width=1000, height=1600, fps=60.0, alternativeRefreshRates=[], supportedHdrTypes=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 1, 1.0 x 1.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, committedState UNKNOWN, owner com.android.shell (uid 2000), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, hdrSdrRatio NaN, FLAG_PRIVATE, installOrientation 0, displayShape DisplayShape{ spec=-505656809 displayWidth=1000 displayHeight=1600 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}}
+12-31 04:54:50.629  2722  2722 I AndroidRuntime: VM exiting with result code 0.
+12-31 04:54:50.721  2751  2751 I scrcpy  : Cleaning up
+12-31 04:54:50.722  2751  2751 I scrcpy  : Restoring "stay awake"
+12-31 04:54:50.873  2751  2751 I AndroidRuntime: VM exiting with result code 0.
+12-31 04:54:51.054  1591  1611 I adbd    : jdwp connection from 2817
+12-31 04:54:54.716     0     0 I init    : service 'adbd' requested start, but it is already running (flags: 132)
+12-31 04:54:54.719     0     0 I init    : Control message: Processed ctl.start for 'adbd' from pid: 506 (system_server)
+12-31 04:54:55.833  1591  1606 I adbd    : persist.adb.tls_server.enable changed to 1
+12-31 04:54:55.833  1591  1606 I adbd    : adbwifi started on port 37245
+12-31 04:54:55.834  1591  1606 I adbd    : TlsServer running on port 37245
+12-31 04:54:55.834  1591  1606 I adbd    : adb wifi started on port 37245
+12-31 04:54:55.836  1591  1606 I adbd    : Waiting for persist.adb.tls_server.enable=0
+12-31 04:54:55.837  1591  2862 I adbd    : Registering secure_connect service (adb-EMULATOR37X3X10X0-pzvU6y)
+12-31 04:54:55.838  1591  2862 I adbd    : adbd mDNS service _adb-tls-connect._tcp registered: 1
+12-31 04:54:56.023     0     0 I init    : service 'adbd' requested start, but it is already running (flags: 132)
+12-31 04:54:56.038     0     0 I init    : Control message: Processed ctl.start for 'adbd' from pid: 506 (system_server)
+12-31 04:55:23.115  1591  1591 I adbd    : New TLS connection [fd=34]
+12-31 04:55:23.120  1591  2942 I adbd    : host-34: write thread spawning
+12-31 04:55:23.130  1591  2941 I adbd    : host-34: read thread spawning
+12-31 04:55:23.131  1591  1591 I adbd    : host-34: already offline
+12-31 04:55:23.133  1591  2941 I adbd    : host-34: Received STLS packet. Stopping read thread.
+12-31 04:55:23.245  1591  2944 I adbd    : [server]: Initializing adbwifi TlsConnection
+12-31 04:55:23.245  1591  2944 I adbd    : [server]: Starting adbwifi tls handshake
+12-31 04:55:23.252  1591  2944 I adbd    : adbd_tls_verify_cert: auth not required
+12-31 04:55:23.252  1591  2944 I adbd    : [server]: Handshake succeeded.
+12-31 04:55:23.252  1591  2944 I adbd    : auth_key=
+12-31 04:55:23.252  1591  2944 I adbd    : adbd_wifi_secure_connect: connected host-34
+12-31 04:55:23.252  1591  1607 I adbd    : adbd_auth: marking framework writable
+12-31 04:55:23.252  1591  2945 I adbd    : host-34: read thread spawning
+12-31 04:55:23.288  1591  1591 E adbd    : failed to connect to socket 'localabstract:scrcpy_56fc8ad6': could not connect to localabstract address 'localabstract:scrcpy_56fc8ad6'
+12-31 04:55:23.288  2281  2940 D FoldMirror: waiting for server: Stream open actively rejected by remote peer.
+12-31 04:55:23.354  2950  2950 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 04:55:23.358  2950  2950 I AndroidRuntime: Using default boot image
+12-31 04:55:23.358  2950  2950 I AndroidRuntime: Leaving lock profiling enabled
+12-31 04:55:23.389  1591  1591 E adbd    : failed to connect to socket 'localabstract:scrcpy_56fc8ad6': could not connect to localabstract address 'localabstract:scrcpy_56fc8ad6'
+12-31 04:55:23.389  2281  2940 D FoldMirror: waiting for server: Stream open actively rejected by remote peer.
+12-31 04:55:23.468  2950  2950 D AndroidRuntime: Calling main entry com.genymobile.scrcpy.Server
+12-31 04:55:23.469  2950  2950 I scrcpy  : Device: [unknown] Android Android SDK built for x86_64 (Android 14)
+12-31 04:55:23.471  2281  2949 I FoldMirror: server: [server] INFO: Device: [unknown] Android Android SDK built for x86_64 (Android 14)
+12-31 04:55:23.506  1591  1591 E adbd    : failed to connect to socket 'localabstract:scrcpy_56fc8ad6': could not connect to localabstract address 'localabstract:scrcpy_56fc8ad6'
+12-31 04:55:23.508  2281  2940 D FoldMirror: waiting for server: Stream open actively rejected by remote peer.
+12-31 04:55:23.721  2969  2969 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 04:55:23.727  2969  2969 I AndroidRuntime: Using default boot image
+12-31 04:55:23.727  2969  2969 I AndroidRuntime: Leaving lock profiling enabled
+12-31 04:55:23.780  2281  2979 D FoldMirror: helper grant finished
+12-31 04:55:23.983   506  1661 I DisplayDeviceRepository: Display device added: DisplayDeviceInfo{"scrcpy": uniqueId="virtual:com.android.shell,2000,scrcpy,0", 1000 x 1600, modeId 5, renderFrameRate 60.0, defaultModeId 5, supportedModes [{id=5, width=1000, height=1600, fps=60.0, alternativeRefreshRates=[], supportedHdrTypes=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 1, 1.0 x 1.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, committedState UNKNOWN, owner com.android.shell (uid 2000), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, hdrSdrRatio NaN, FLAG_PRIVATE, installOrientation 0, displayShape DisplayShape{ spec=-505656809 displayWidth=1000 displayHeight=1600 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}}
+12-31 04:55:24.011   506  1661 I LogicalDisplayMapper: Adding new display: 5: DisplayInfo{"scrcpy", displayId 5, displayGroupId 0, FLAG_PRIVATE, real 1000 x 1600, largest app 1000 x 1600, smallest app 1000 x 1600, appVsyncOff 0, presDeadline 16666666, mode 560.0, defaultMode 5, modes [{id=5, width=1000, height=1600, fps=60.0, alternativeRefreshRates=[], supportedHdrTypes=[]}], hdrCapabilities null, userDisabledHdrTypes [], minimalPostProcessingSupported false, rotation 0, state ON, committedState UNKNOWN, type VIRTUAL, uniqueId "virtual:com.android.shell,2000,scrcpy,0", app 1000 x 1600, density 1 (1.0 x 1.0) dpi, layerStack 5, colorMode 0, supportedColorModes [0], deviceProductInfo null, owner com.android.shell (uid 2000), removeMode 1, refreshRateOverride 0.0, brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, installOrientation ROTATION_0, layoutLimitedRefreshRate null, hdrSdrRatio not_available, thermalRefreshRateThrottling {}, thermalBrightnessThrottlingDataId default}
+12-31 04:55:24.027   506   551 I DisplayPowerController2[5]: BrightnessEvent: disp=5, physDisp=virtual:com.android.shell,2000,scrcpy,0, brt=0.0, initBrt=NaN, rcmdBrt=NaN, preBrt=NaN, lux=0.0, preLux=0.0, hbmMax=1.0, hbmMode=off, rbcStrength=-1, thrmMax=1.0, powerFactor=1.0, wasShortTermModelActive=false, flags=, reason=manual, autoBrightness=false, strategy=InvalidBrightnessStrategy
+12-31 04:55:24.183   506   524 I DisplayDevice: [5] Layerstack set to 5 for virtual:com.android.shell,2000,scrcpy,0
+12-31 04:55:24.188  2969  2969 D AndroidRuntime: Calling main entry com.genymobile.scrcpy.CleanUp
+12-31 04:55:24.718  1591  2945 E adbd    : [server]: SSL_read failed [invalid library (0)]
+12-31 04:55:24.718  1591  2945 I adbd    : host-34: read failed: Success
+12-31 04:55:24.718  1591  2945 I adbd    : host-34: connection terminated: read failed
+12-31 04:55:24.718  1591  1591 I adbd    : host-34: offline
+12-31 04:55:24.719  1591  1591 I adbd    : ADB wifi device disconnected
+12-31 04:55:24.719  1591  1591 I adbd    : destroying transport host-34
+12-31 04:55:24.719  1591  1591 I adbd    : BlockingConnectionAdapter(host-34): stopping
+12-31 04:55:24.719  1591  1607 I adbd    : adbd_auth: marking framework writable
+12-31 04:55:24.719  1591  1591 I adbd    : BlockingConnectionAdapter(host-34): stopped
+12-31 04:55:24.719  1591  1591 I adbd    : BlockingConnectionAdapter(host-34): destructing
+12-31 04:55:24.719  1591  1591 I adbd    : BlockingConnectionAdapter(host-34): already stopped
+12-31 04:55:24.740  1591  1606 I adbd    : persist.adb.tls_server.enable changed to 0
+12-31 04:55:24.740  1591  1606 I adbd    : adb wifi stopped
+12-31 04:55:24.745  1591  1606 I adbd    : Waiting for persist.adb.tls_server.enable=1
+12-31 04:55:24.745  1591  1607 I adbd    : adbd_auth: received packet: DA
+12-31 04:55:24.745  1591  1607 E adbd    : adbd_auth: unhandled packet: DA
+12-31 04:55:24.745  1591  1607 I adbd    : adbd_auth: received new framework fd -1 (current = 21)
+12-31 04:55:24.747  1591  1607 I adbd    : adbd_auth: received a new framework connection
+12-31 04:55:24.747  1591  1607 I adbd    : adbd_auth: received new framework fd 21 (current = -1)
+12-31 04:55:24.756  2281  2949 D FoldMirror: server log closed: Stream closed.
+12-31 04:55:24.756  2281  2321 I TestRunner: finished: connectionGrantsHelperAndHelperTurnsOnWirelessDebugging(io.github.magarin.foldmirror.MirrorE2ETest)
+12-31 04:55:24.759  2281  2321 I TestRunner: run finished: 3 tests, 0 failed, 0 ignored
+12-31 04:55:24.770  2281  2977 D FoldMirror: device message stream closed: Stream closed.
+12-31 04:55:24.784   391   391 E CompositionEngine: ANativeWindow::dequeueBuffer failed for display [scrcpy] with error: -19
+12-31 04:55:24.784   391   391 W CompositionEngine: Dequeuing buffer for display [scrcpy] failed, bailing out of client composition for this frame
+12-31 04:55:24.809   391   391 E CompositionEngine: ANativeWindow::dequeueBuffer failed for display [scrcpy] with error: -19
+12-31 04:55:24.809   391   391 W CompositionEngine: Dequeuing buffer for display [scrcpy] failed, bailing out of client composition for this frame
+12-31 04:55:24.816   506   520 I DisplayDeviceRepository: Display device removed: DisplayDeviceInfo{"scrcpy": uniqueId="virtual:com.android.shell,2000,scrcpy,0", 1000 x 1600, modeId 5, renderFrameRate 60.0, defaultModeId 5, supportedModes [{id=5, width=1000, height=1600, fps=60.0, alternativeRefreshRates=[], supportedHdrTypes=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 1, 1.0 x 1.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, committedState UNKNOWN, owner com.android.shell (uid 2000), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, hdrSdrRatio NaN, FLAG_PRIVATE, installOrientation 0, displayShape DisplayShape{ spec=-505656809 displayWidth=1000 displayHeight=1600 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}}
+12-31 04:55:24.819  2265  2265 I AndroidRuntime: VM exiting with result code 0.
+12-31 04:55:24.946  2950  2950 I AndroidRuntime: VM exiting with result code 0.
+12-31 04:55:24.954  2969  2969 I scrcpy  : Cleaning up
+12-31 04:55:24.955  2969  2969 I scrcpy  : Restoring "stay awake"
+12-31 04:55:24.964  2969  2969 I AndroidRuntime: VM exiting with result code 0.

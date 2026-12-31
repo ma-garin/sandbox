@@ -53,7 +53,7 @@ Fold8 の再起動や Wi-Fi の切り替えでワイヤレスデバッグは OFF
 ## 構成
 
 - [scrcpy](https://github.com/Genymobile/scrcpy) v5.2 の公式サーバー（Apache-2.0）を ADB で送って起動
-- ADB 接続：[libadb-android](https://github.com/MuntashirAkon/libadb-android) 3.1.1
+- ADB 接続：[libadb-android](https://github.com/MuntashirAkon/libadb-android) 3.1.1（接続が固まる競合を直して取り込み。`third_party/libadb-android`）
 - 映像 H.264（長辺1600px・60fps・8Mbps）、音声 PCM 48kHz
 
 ## ビルドと検証

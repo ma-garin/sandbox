@@ -195,13 +195,19 @@ public class MirrorE2ETest {
                 .getText();
         Discovery.Endpoint connect = Discovery.Endpoint.parse(shown.substring(shown.indexOf('：') + 1));
         shell("settings put global development_settings_enabled 1");
+        // 設定アプリを開くまで画面部品が無効のままなので、直接有効にする
+        shell("pm enable com.android.settings/com.android.settings.Settings$DevelopmentSettingsDashboardActivity");
         device.pressHome();
         String started = shell("am start -W -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS"
                 + " --es :settings:fragment_args_key toggle_adb_wireless");
         assertTrue("開発者向けオプションが開かない: " + started,
                 device.wait(Until.hasObject(By.pkg("com.android.settings")), 15_000));
         device.takeScreenshot(new File(context.getExternalFilesDir("shots"), "5-developer-options.png"));
-        scrollAndClick("Wireless debugging");
+        // 一覧が自動で動いている間の押し損ねに備えてやり直す
+        for (int i = 0; i < 3 && !device.hasObject(By.textStartsWith("IP address")); i++) {
+            scrollAndClick("Wireless debugging");
+            device.wait(Until.hasObject(By.textStartsWith("IP address")), 5_000);
+        }
         scrollAndClick("Pair device with pairing code");
         String code = device.wait(Until.findObject(By.text(Pattern.compile("\\d{6}"))), 15_000).getText();
         Discovery.Endpoint pairing = null;

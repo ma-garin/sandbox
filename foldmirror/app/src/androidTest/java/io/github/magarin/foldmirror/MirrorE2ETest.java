@@ -29,6 +29,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
@@ -125,6 +127,68 @@ public class MirrorE2ETest {
             home.click();
             waitFor(() -> "ホームボタンが効かない",
                     () -> !context.getPackageName().equals(device.getCurrentPackageName()));
+        }
+    }
+
+    @Test
+    public void connectionGrantsHelperAndHelperTurnsOnWirelessDebugging() throws Exception {
+        String helper = "io.github.magarin.foldmirror.helper";
+        String permission = "android.permission.WRITE_SECURE_SETTINGS";
+        File shots = context.getExternalFilesDir("shots");
+        allowDebuggingDialogIfShown();
+        device.executeShellCommand("pm revoke " + helper + " " + permission);
+        HandlerThread thread = new HandlerThread("frames2");
+        thread.start();
+        ImageReader reader = ImageReader.newInstance(1200, 1920, ImageFormat.PRIVATE, 4,
+                HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE);
+        reader.setOnImageAvailableListener(source -> {
+            Image image = source.acquireLatestImage();
+            if (image != null) {
+                image.close();
+            }
+        }, new Handler(thread.getLooper()));
+        ScrcpySession session = new ScrcpySession(context, HOST, PORT, false, reader.getSurface(),
+                new ScrcpySession.Listener() {
+                    @Override
+                    public void onVideoSize(int width, int height) {
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                    }
+                });
+        try {
+            session.start();
+            waitFor(() -> "接続しても権限が付かない", () -> shell("dumpsys package " + helper)
+                    .contains(permission + ": granted=true"));
+        } finally {
+            session.stop();
+            thread.quitSafely();
+        }
+
+        shell("am start -n " + helper + "/.MainActivity");
+        UiObject2 button = device.wait(Until.findObject(By.text("ワイヤレスデバッグを ON にする")), 15_000);
+        device.takeScreenshot(new File(shots, "3-settings-app.png"));
+        button.click();
+        UiObject2 allow = device.wait(Until.findObject(By.res("android:id/button1")), 10_000);
+        if (allow != null) {
+            allow.click();
+        }
+        try {
+            waitFor(() -> "ワイヤレスデバッグが ON にならない",
+                    () -> shell("settings get global adb_wifi_enabled").trim().equals("1"));
+            SystemClock.sleep(3000);
+            device.takeScreenshot(new File(shots, "4-settings-app-on.png"));
+        } finally {
+            shell("settings put global adb_wifi_enabled 0");
+        }
+    }
+
+    private String shell(String command) {
+        try {
+            return device.executeShellCommand(command);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 

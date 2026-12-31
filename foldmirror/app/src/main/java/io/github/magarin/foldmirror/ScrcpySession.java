@@ -34,6 +34,7 @@ final class ScrcpySession {
     private static final String SERVER_VERSION = "5.2";
     private static final String SERVER_ASSET = "scrcpy-server";
     private static final String SERVER_PATH = "/data/local/tmp/foldmirror-server.jar";
+    private static final String HELPER_PACKAGE = "io.github.magarin.foldmirror.helper";
     private static final long FLAG_CONFIG = 1L << 62;
     private static final long PTS_MASK = (1L << 61) - 1;
 
@@ -123,6 +124,7 @@ final class ScrcpySession {
             if (sound != null) {
                 startWorker("scrcpy-audio", () -> playAudio(sound));
             }
+            startWorker("helper-grant", this::grantHelper);
             readVideo(in);
         } catch (Exception e) {
             if (!stopped) {
@@ -178,6 +180,16 @@ final class ScrcpySession {
                 + " stay_awake=true clipboard_autosync=false 2>&1";
         AdbStream shell = adb.openStream(command);
         startWorker("scrcpy-log", () -> readLog(shell));
+    }
+
+    /** Fold8 の「FoldMirror 設定」にワンタップ切替の権限を付ける。未インストールなら何も起きない。 */
+    private void grantHelper() {
+        try {
+            drain(adb.openStream("shell:pm grant " + HELPER_PACKAGE
+                    + " android.permission.WRITE_SECURE_SETTINGS 2>&1"));
+        } catch (Exception e) {
+            Log.d(TAG, "helper grant skipped: " + e.getMessage());
+        }
     }
 
     private AdbStream openFirstSocket(String socket) throws Exception {

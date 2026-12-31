@@ -49,7 +49,8 @@ public class MainActivity extends Activity {
 
         column.addView(heading("1. はじめての1回：ペア設定"));
         column.addView(note("Fold8 で「設定 → 開発者向けオプション → ワイヤレスデバッグ」を ON にし、"
-                + "「ペア設定コードによるペア設定」を開いたままにします。"));
+                + "「ペア設定コードによるペア設定」を開いたままにします。"
+                + "Fold8 に「FoldMirror 設定」アプリを入れると、必要な画面をそこから開けます。"));
         pairingState = note("");
         column.addView(pairingState);
         codeInput = input("6桁のペア設定コード", InputType.TYPE_CLASS_NUMBER);

@@ -11,6 +11,7 @@
 ```
 foldmirror/
 ├── app/src/main/java/...  接続画面・操作画面・scrcpy クライアント
+├── helper/                Fold8 側の設定アプリ
 ├── app/src/test/          操作メッセージの単体テスト
 ├── app/src/androidTest/   エミュレータ E2E
 └── fetch-server.sh / ci-e2e.sh / ci-publish.sh

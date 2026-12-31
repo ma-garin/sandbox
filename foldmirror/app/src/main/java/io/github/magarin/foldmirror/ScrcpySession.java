@@ -185,8 +185,12 @@ final class ScrcpySession {
     /** Fold8 の「FoldMirror 設定」にワンタップ切替の権限を付ける。未インストールなら何も起きない。 */
     private void grantHelper() {
         try {
-            drain(adb.openStream("shell:pm grant " + HELPER_PACKAGE
-                    + " android.permission.WRITE_SECURE_SETTINGS 2>&1"));
+            AdbStream shell = adb.openStream("shell:pm grant " + HELPER_PACKAGE
+                    + " android.permission.WRITE_SECURE_SETTINGS 2>&1");
+            byte[] buffer = new byte[1024];
+            for (int n; (n = shell.read(buffer, 0, buffer.length)) >= 0; ) {
+                Log.i(TAG, "helper grant: " + new String(buffer, 0, n, StandardCharsets.UTF_8).trim());
+            }
         } catch (Exception e) {
             Log.d(TAG, "helper grant skipped: " + e.getMessage());
         }

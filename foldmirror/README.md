@@ -3,6 +3,11 @@
 Galaxy Z Fold8 Ultra の画面を Galaxy Tab A9+ に表示して操作する Android アプリ。
 Fold8 側の準備用に「FoldMirror 設定」アプリ（`FoldMirrorSettings.apk`）がある（なくても接続はできる）。
 
+## ダウンロード
+
+- タブレット用：[FoldMirror.apk](https://github.com/ma-garin/sandbox/raw/claude/foldmirror-dist/FoldMirror.apk)
+- Fold8 用（設定アプリ）：[FoldMirrorSettings.apk](https://github.com/ma-garin/sandbox/raw/claude/foldmirror-dist/FoldMirrorSettings.apk)
+
 ## 使い方
 
 ### 1. タブレット：アプリを入れる

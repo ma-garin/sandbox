@@ -184,6 +184,9 @@ public class MirrorE2ETest {
             SystemClock.sleep(3000);
             device.takeScreenshot(new File(shots, "4-settings-app-on.png"));
             pairAndMirrorOverWirelessDebugging();
+        } catch (Throwable t) {
+            device.takeScreenshot(new File(shots, "9-failed.png"));
+            throw t;
         } finally {
             shell("settings put global adb_wifi_enabled 0");
         }
@@ -195,13 +198,22 @@ public class MirrorE2ETest {
                 .getText();
         Discovery.Endpoint connect = Discovery.Endpoint.parse(shown.substring(shown.indexOf('：') + 1));
         shell("settings put global development_settings_enabled 1");
-        // 設定アプリを開くまで画面部品が無効のままなので、直接有効にする
-        shell("pm enable com.android.settings/com.android.settings.Settings$DevelopmentSettingsDashboardActivity");
-        device.pressHome();
-        String started = shell("am start -W -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS"
-                + " --es :settings:fragment_args_key toggle_adb_wireless");
+        // 開発者向けオプションの画面は、設定アプリの画面が一度表示されるまで無効のまま
+        //（AOSP の SettingsActivity.onResume で有効になる）
+        String started = "";
+        for (int i = 0; i < 5; i++) {
+            device.pressHome();
+            shell("am start -W -a android.settings.DEVICE_INFO_SETTINGS");
+            SystemClock.sleep(3000);
+            started = shell("am start -W -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS"
+                    + " --es :settings:fragment_args_key toggle_adb_wireless");
+            if (!started.contains("DevelopmentSettingsDisabledActivity")) {
+                break;
+            }
+        }
         assertTrue("開発者向けオプションが開かない: " + started,
-                device.wait(Until.hasObject(By.pkg("com.android.settings")), 15_000));
+                !started.contains("DevelopmentSettingsDisabledActivity")
+                        && device.wait(Until.hasObject(By.pkg("com.android.settings")), 15_000));
         device.takeScreenshot(new File(context.getExternalFilesDir("shots"), "5-developer-options.png"));
         // 一覧が自動で動いている間の押し損ねに備えてやり直す
         for (int i = 0; i < 3 && !device.hasObject(By.textStartsWith("IP address")); i++) {
@@ -210,6 +222,7 @@ public class MirrorE2ETest {
         }
         scrollAndClick("Pair device with pairing code");
         String code = device.wait(Until.findObject(By.text(Pattern.compile("\\d{6}"))), 15_000).getText();
+        device.takeScreenshot(new File(context.getExternalFilesDir("shots"), "6-pair-dialog.png"));
         Discovery.Endpoint pairing = null;
         for (UiObject2 view : device.findObjects(By.text(Pattern.compile("[\\d.]+:\\d+")))) {
             Discovery.Endpoint found = Discovery.Endpoint.parse(view.getText());
@@ -217,6 +230,7 @@ public class MirrorE2ETest {
                 pairing = found;
             }
         }
+        assertTrue("ペア設定の接続先が読めない", pairing != null);
         assertTrue("ペア設定に失敗", new AdbManager(context).pair(pairing.host, pairing.port, code));
         device.pressHome();
 

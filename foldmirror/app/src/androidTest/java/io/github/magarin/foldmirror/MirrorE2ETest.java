@@ -1,0 +1,158 @@
+package io.github.magarin.foldmirror;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.fail;
+
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.ImageFormat;
+import android.graphics.Rect;
+import android.hardware.HardwareBuffer;
+import android.media.Image;
+import android.media.ImageReader;
+import android.os.Handler;
+import android.os.HandlerThread;
+import android.os.SystemClock;
+import android.view.WindowManager;
+
+import androidx.test.core.app.ActivityScenario;
+import androidx.test.core.app.ApplicationProvider;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+import androidx.test.uiautomator.By;
+import androidx.test.uiautomator.UiDevice;
+import androidx.test.uiautomator.UiObject2;
+import androidx.test.uiautomator.Until;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+import java.io.File;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+
+/** エミュレータ自身の adbd（tcpip 5555）へつなぎ、映像の受信と操作の到達を確かめる。 */
+@RunWith(AndroidJUnit4.class)
+public class MirrorE2ETest {
+    private static final String HOST = "127.0.0.1";
+    private static final int PORT = 5555;
+
+    private final Context context = ApplicationProvider.getApplicationContext();
+    private final UiDevice device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
+
+    @Test
+    public void videoArrivesAndTapAndJapaneseTextReachTheDevice() {
+        allowDebuggingDialogIfShown();
+        HandlerThread thread = new HandlerThread("frames");
+        thread.start();
+        ImageReader reader = ImageReader.newInstance(1200, 1920, ImageFormat.PRIVATE, 4,
+                HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE);
+        reader.setOnImageAvailableListener(source -> {
+            Image image = source.acquireLatestImage();
+            if (image != null) {
+                image.close();
+            }
+        }, new Handler(thread.getLooper()));
+        AtomicReference<int[]> size = new AtomicReference<>();
+        AtomicReference<String> error = new AtomicReference<>();
+        ScrcpySession session = new ScrcpySession(context, HOST, PORT, false, reader.getSurface(),
+                new ScrcpySession.Listener() {
+                    @Override
+                    public void onVideoSize(int width, int height) {
+                        size.set(new int[]{width, height});
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        error.set(message);
+                    }
+                });
+        try (ActivityScenario<TestTargetActivity> scenario = ActivityScenario.launch(TestTargetActivity.class)) {
+            TestTargetActivity.touchX = -1;
+            session.start();
+            waitFor(() -> "映像が届かない: " + error.get(),
+                    () -> size.get() != null && session.decodedFrames() > 0);
+            int width = size.get()[0];
+            int height = size.get()[1];
+
+            session.send(ControlMessages.touch(ControlMessages.ACTION_DOWN, 0, width / 2, height / 2, width, height));
+            session.send(ControlMessages.touch(ControlMessages.ACTION_UP, 0, width / 2, height / 2, width, height));
+            waitFor(() -> "タップが届かない: " + error.get(), () -> TestTargetActivity.touchX >= 0);
+            Rect screen = context.getSystemService(WindowManager.class).getMaximumWindowMetrics().getBounds();
+            assertEquals(screen.width() / 2f, TestTargetActivity.touchX, screen.width() * 0.05f);
+            assertEquals(screen.height() / 2f, TestTargetActivity.touchY, screen.height() * 0.05f);
+
+            scenario.onActivity(activity -> activity.input.requestFocus());
+            SystemClock.sleep(1000);
+            session.send(ControlMessages.setClipboard(0, "こんにちは", true));
+            AtomicReference<String> typed = new AtomicReference<>("");
+            waitFor(() -> "日本語が入力されない: " + typed.get(), () -> {
+                scenario.onActivity(activity -> typed.set(activity.input.getText().toString()));
+                return typed.get().contains("こんにちは");
+            });
+            assertNull(error.get());
+        } finally {
+            session.stop();
+            thread.quitSafely();
+        }
+    }
+
+    @Test
+    public void mirrorScreenDecodesAndHomeButtonControlsDevice() throws Exception {
+        File shots = context.getExternalFilesDir("shots");
+        try (ActivityScenario<MainActivity> ignored = ActivityScenario.launch(MainActivity.class)) {
+            SystemClock.sleep(2000);
+            device.takeScreenshot(new File(shots, "1-connect.png"));
+        }
+        allowDebuggingDialogIfShown();
+        Intent intent = new Intent(context, MirrorActivity.class)
+                .putExtra(MirrorActivity.EXTRA_HOST, HOST)
+                .putExtra(MirrorActivity.EXTRA_PORT, PORT)
+                .putExtra(MirrorActivity.EXTRA_AUDIO, true);
+        try (ActivityScenario<MirrorActivity> scenario = ActivityScenario.launch(intent)) {
+            AtomicInteger frames = new AtomicInteger();
+            waitFor(() -> "映像が表示されない", () -> {
+                scenario.onActivity(activity -> frames.set(
+                        activity.session() == null ? 0 : activity.session().decodedFrames()));
+                return frames.get() > 0;
+            });
+            SystemClock.sleep(3000);
+            device.takeScreenshot(new File(shots, "2-mirror.png"));
+            UiObject2 home = device.wait(Until.findObject(By.text("ホーム")), 5000);
+            home.click();
+            waitFor(() -> "ホームボタンが効かない",
+                    () -> !context.getPackageName().equals(device.getCurrentPackageName()));
+        }
+    }
+
+    private static void waitFor(Supplier<String> failure, BooleanSupplier condition) {
+        long deadline = SystemClock.uptimeMillis() + 60_000;
+        while (!condition.getAsBoolean()) {
+            if (SystemClock.uptimeMillis() > deadline) {
+                fail(failure.get());
+            }
+            SystemClock.sleep(200);
+        }
+    }
+
+    /** 端末の設定次第で出る「USB デバッグを許可しますか」を許可する。 */
+    private void allowDebuggingDialogIfShown() {
+        Thread thread = new Thread(() -> {
+            for (int i = 0; i < 40; i++) {
+                if (device.findObject(By.textContains("debugging")) != null) {
+                    UiObject2 allow = device.findObject(By.res("android:id/button1"));
+                    if (allow != null) {
+                        allow.click();
+                        return;
+                    }
+                }
+                SystemClock.sleep(500);
+            }
+        });
+        thread.setDaemon(true);
+        thread.start();
+    }
+}

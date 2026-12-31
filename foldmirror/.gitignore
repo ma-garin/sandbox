@@ -1,0 +1,6 @@
+.gradle/
+build/
+app/build/
+out/
+local.properties
+app/src/main/assets/scrcpy-server

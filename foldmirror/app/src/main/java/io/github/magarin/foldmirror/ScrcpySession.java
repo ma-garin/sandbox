@@ -159,7 +159,6 @@ final class ScrcpySession {
             if (!"OKAY".equals(new String(status, 0, 4, StandardCharsets.US_ASCII))) {
                 throw new IOException("Fold8 側へのファイル転送に失敗しました");
             }
-            write(sync, syncPacket("QUIT", 0, jar, 0, 0));
         } finally {
             close(sync);
         }

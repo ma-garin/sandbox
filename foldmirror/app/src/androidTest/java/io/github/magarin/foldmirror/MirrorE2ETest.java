@@ -24,8 +24,6 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.UiObject2;
-import androidx.test.uiautomator.UiScrollable;
-import androidx.test.uiautomator.UiSelector;
 import androidx.test.uiautomator.Until;
 
 import org.junit.Test;
@@ -34,6 +32,8 @@ import org.junit.runner.RunWith;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
@@ -195,7 +195,12 @@ public class MirrorE2ETest {
                 .getText();
         Discovery.Endpoint connect = Discovery.Endpoint.parse(shown.substring(shown.indexOf('：') + 1));
         shell("settings put global development_settings_enabled 1");
-        shell("am start -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS");
+        device.pressHome();
+        String started = shell("am start -W -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS"
+                + " --es :settings:fragment_args_key toggle_adb_wireless");
+        assertTrue("開発者向けオプションが開かない: " + started,
+                device.wait(Until.hasObject(By.pkg("com.android.settings")), 15_000));
+        device.takeScreenshot(new File(context.getExternalFilesDir("shots"), "5-developer-options.png"));
         scrollAndClick("Wireless debugging");
         scrollAndClick("Pair device with pairing code");
         String code = device.wait(Until.findObject(By.text(Pattern.compile("\\d{6}"))), 15_000).getText();
@@ -240,13 +245,22 @@ public class MirrorE2ETest {
         }
     }
 
-    private void scrollAndClick(String label) throws Exception {
-        if (device.wait(Until.findObject(By.text(label)), 3_000) == null) {
-            UiScrollable list = new UiScrollable(new UiSelector().scrollable(true));
-            list.setMaxSearchSwipes(50);
-            list.scrollTextIntoView(label);
+    private void scrollAndClick(String label) {
+        for (int i = 0; i < 25; i++) {
+            UiObject2 found = device.wait(Until.findObject(By.text(label)), i == 0 ? 8_000 : 1_000);
+            if (found != null) {
+                found.click();
+                return;
+            }
+            int x = device.getDisplayWidth() / 2;
+            int height = device.getDisplayHeight();
+            device.swipe(x, height * 3 / 4, x, height / 4, 20);
         }
-        device.wait(Until.findObject(By.text(label)), 5_000).click();
+        List<String> texts = new ArrayList<>();
+        for (UiObject2 view : device.findObjects(By.clazz("android.widget.TextView"))) {
+            texts.add(view.getText());
+        }
+        fail(label + " が見つからない。表示中: " + device.getCurrentPackageName() + " " + texts);
     }
 
     private String shell(String command) {

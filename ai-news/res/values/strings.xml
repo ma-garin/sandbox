@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">きょうの見出しを表示します。タップするとその記事が開きます</string>
+    <string name="empty">見出しを読み込めませんでした</string>
+    <dimen name="widget_radius">20dp</dimen>
+</resources>

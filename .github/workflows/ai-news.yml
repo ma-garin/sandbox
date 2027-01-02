@@ -31,8 +31,9 @@ jobs:
       - name: Test and build
         env:
           KEYSTORE: ${{ github.workspace }}/.ci-key/mincho.p12
-          VERSION_CODE: ${{ github.run_number }}
-        run: bash ai-news/build.sh
+          RUN_NUMBER: ${{ github.run_number }}
+        # 旧名のときに配った版（3）より大きくして、上書き更新できるようにする
+        run: VERSION_CODE=$((RUN_NUMBER + 10)) bash ai-news/build.sh
       - uses: actions/cache/save@v4
         if: steps.key.outputs.cache-hit != 'true'
         with:

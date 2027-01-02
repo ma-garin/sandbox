@@ -12,15 +12,20 @@ for i in "$(adb shell wm size | tr '\n' ' ')"; do echo "$i" | tee -a $R; done
 adb install -r $O/ai-news.apk | tail -1 | tee -a $R
 adb logcat -c; adb shell am start -W -n jp.magarin.mincho/.MainActivity | grep -E 'Status|TotalTime' | tee -a $R; sleep 6
 t "閉じた画面・圏外で起動" "$(page)" '^1 / [0-9]+$'; shot 1-cover
-for _ in 1 2 3; do adb shell input swipe 950 1300 120 1300 180; sleep 2; done
-t "スワイプ3回" "$(page)" '^4 / '; shot 2-swiped
-# 1回のスワイプで必ず1ページ動くかを、往復16回で数える
-miss=0; log=""; prev=$(page); prev=${prev%% *}
-for k in 1 2 3 4 5 -1 -2 -3 -4 -5 -6 -7 -8 1 2 3; do
-  if [ "$k" -gt 0 ]; then adb shell input swipe 950 1300 120 1300 180; want=$((prev+1)); else adb shell input swipe 120 1300 950 1300 180; want=$((prev-1)); fi
+adb shell input swipe 950 1300 120 1300 180; sleep 2
+shot 2-swiped
+# 1回のスワイプで必ず1ページ動くかを、往復で数える（画面の読み取りを始めたあと）
+miss=0; n=0; log=""; prev=$(page); prev=${prev%% *}
+for k in 1 1 1 1 -1 -1 -1 -1 -1 1 1 1 1; do
+  want=$((prev+k)); [ "$want" -lt 1 ] && continue; n=$((n+1))
+  if [ "$k" -gt 0 ]; then adb shell input swipe 950 1300 120 1300 180; else adb shell input swipe 120 1300 950 1300 180; fi
   sleep 1.5; now=$(page); now=${now%% *}; [ "$now" = "$want" ] || miss=$((miss+1)); log="$log $now"; prev=$now
 done
-t "往復16回のスワイプで外れた回数" "$miss（$log ）" '^0（'
+t "反復スワイプ${n}回で外れた回数" "$miss ($log )" '^0 '
+# 起動直後にめくる。画面の読み取りは操作のあとに1回だけ行い、試験側の負荷を除く
+got=""; for _ in 1 2 3 4 5; do adb shell am force-stop jp.magarin.mincho; sleep 1; adb shell am start -W -n jp.magarin.mincho/.MainActivity >/dev/null; sleep 3
+  for _ in 1 2 3; do adb shell input swipe 950 1300 120 1300 180; sleep 1.2; done; r=$(page); got="$got ${r%% *}"; done
+t "起動直後のスワイプ3回を5度" "$got" '^ 4 4 4 4 4$'
 pid=$(adb shell pidof jp.magarin.mincho)
 adb shell wm size 2256x2504; sleep 4; adb exec-out screencap -p | head -c 24 | tail -c 8 | xxd -p | tee -a $R
 t "開くと見開きで同じ記事" "$(page)" '^3–4 / '; shot 3-main

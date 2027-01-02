@@ -184,7 +184,17 @@ const label=()=>{const a=spreadNow()*per+1,b=Math.min(pages,a+per-1);$('no').tex
 const show=(i,smooth)=>view.scrollTo({left:Math.max(0,Math.min(Math.ceil(pages/per)-1,i))*W,behavior:smooth&&!calm.matches?'smooth':'instant'});
 const go=(e,smooth)=>show(Math.floor(pageOf(e)/per),smooth);
 
+const blocks=[...flow.querySelectorAll('section,article,p,h2,.you,dl div,.toc,figure')];
+let H=0,done=-1,moved=0,again;
+const same=()=>W===view.clientWidth&&H===view.clientHeight&&done===sz;
+const atTop=p=>blocks.find(e=>pageOf(e)>=p)||here;
 const layout=()=>{
+  // 書体の読み込み後の組み直しが、めくっている最中の操作を打ち消さないようにする
+  if(same()){
+    if(Date.now()-moved<350){clearTimeout(again);again=setTimeout(layout,200);return}
+    here=atTop(spreadNow()*per);
+  }
+  H=view.clientHeight;done=sz;
   W=view.clientWidth;per=W>=600?2:1;
   document.body.classList.toggle('spread',per===2);
   root.style.setProperty('--fs',sizes[sz][1]+'px');$('size').textContent='文字 '+sizes[sz][0];
@@ -197,8 +207,8 @@ const layout=()=>{
   go(here);label();draw();
 };
 // 折りたたみ・展開のあとも読んでいた場所に戻すため、先頭の要素を覚えておく
-const blocks=[...flow.querySelectorAll('section,article,p,h2,.you,dl div,.toc,figure')];
-let t;view.addEventListener('scroll',()=>{label();clearTimeout(t);t=setTimeout(()=>{const p=spreadNow()*per;here=blocks.find(e=>pageOf(e)>=p)||here},140)});
+let t;for(const k of['touchstart','touchmove'])view.addEventListener(k,()=>moved=Date.now(),{passive:true});
+view.addEventListener('scroll',()=>{moved=Date.now();label();clearTimeout(t);t=setTimeout(()=>{const p=spreadNow()*per;here=atTop(p)},140)});
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g)return go($(g.dataset.go),true);
   if(e.target.closest('a,button')||!view.contains(e.target)||String(getSelection()))return;
@@ -238,7 +248,7 @@ function draw(){
     for(let q=0;q<=w;q+=1.5){const k=(Math.min(h-1,y|0)*w+Math.min(w-1,q|0))*4;let v=im[k]/255;v=dark?v:1-v;const th=Math.max(0,v*1.12-.06)*st*.5,yy=y+Math.sin(q/w*5)*.9;up.push([q,yy-th]);dn.push([q,yy+th])}
     x.beginPath();up.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));dn.reverse().forEach(([a,b])=>x.lineTo(a,b));x.fill()}
 }
-const fold=new ResizeObserver(layout);fold.observe(view);
+const fold=new ResizeObserver(()=>same()||layout());fold.observe(view);
 const theme=new MutationObserver(()=>draw());theme.observe(root,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>draw());
 layout();document.fonts.ready.then(layout);

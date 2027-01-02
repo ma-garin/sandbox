@@ -20,6 +20,7 @@ adb shell input tap 2150 1200; sleep 2; t "右端タップで次の見開き" "$
 adb shell input tap 100 1200; sleep 2; t "左端タップで戻る" "$(page)" '^3–4 / '
 adb shell wm size 1080x2520; sleep 4; t "閉じても読んでいた場所" "$(page)" '^[34] / '
 t "開閉でアプリが作り直されない" "$([ "$pid" = "$(adb shell pidof jp.magarin.mincho)" ] && echo same || echo changed)" same
+for i in 05 06 07 08 09 10 11 12; do adb shell input swipe 950 1300 120 1300 180; sleep 2; shot p$i; done
 adb shell input keyevent BACK; sleep 2; t "戻るで1面" "$(page)" '^1 / '
 adb shell input keyevent BACK; sleep 2; t "1面で戻ると終了" "$(adb shell dumpsys activity activities | grep -E 'ResumedActivity' | grep -c mincho)" '^0$'
 adb shell cmd uimode night yes; adb shell wm size 2256x2504; sleep 3

@@ -9,7 +9,7 @@
     </LinearLayout>
     <FrameLayout android:layout_width="match_parent" android:layout_height="2dp" android:layout_marginTop="7dp" android:background="@color/ink" />
     <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical"
-        android:text="きょうの見出し" android:textColor="@color/ink" android:textSize="17sp" android:textLocale="ja" android:lineBreakStyle="strict" android:lineBreakWordStyle="phrase" android:textStyle="bold" android:maxLines="3" android:ellipsize="end" />
+        android:text="きょうの見出し" android:textColor="@color/ink" android:textSize="17sp" android:breakStrategy="balanced" android:textStyle="bold" android:maxLines="3" android:ellipsize="end" />
     <TextView android:id="@+id/more" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/soft"
         android:textSize="11sp" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
 </LinearLayout>

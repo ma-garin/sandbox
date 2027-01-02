@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.SizeF;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 import java.time.LocalDate;
@@ -73,6 +74,10 @@ public class Widget extends AppWidgetProvider {
         if (small) {
             long urgent = heads.stream().filter(h -> h.urgent).count();
             v.setTextViewText(R.id.title, heads.isEmpty() ? c.getString(R.string.empty) : heads.get(0).title);
+            if (size[3] == 0) {
+                v.setInt(R.id.title, "setMaxLines", 2);
+                v.setTextViewTextSize(R.id.title, TypedValue.COMPLEX_UNIT_SP, 15);
+            }
             v.setTextViewText(R.id.more, heads.size() < 2 ? "" : "ほか" + (heads.size() - 1) + "本" + (urgent > 0 ? "・要対応" + (size[3] == 1 ? urgent + "件" : "") : ""));
             return v;
         }

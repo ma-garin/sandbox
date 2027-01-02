@@ -1,0 +1,5 @@
+package: name='jp.magarin.mincho' versionCode='15' versionName='1.15' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'26'
+targetSdkVersion:'34'
+application-label:'AI-News'
+launchable-activity: name='jp.magarin.mincho.MainActivity'  label='' icon=''

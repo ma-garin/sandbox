@@ -49,7 +49,7 @@ jobs:
           api-level: 36
           target: google_apis
           arch: x86_64
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -skin 2256x2504 -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash mincho/e2e.sh
       - name: Publish APK and results
         if: always()

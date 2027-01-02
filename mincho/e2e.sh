@@ -8,13 +8,14 @@ t(){ if [[ "$2" =~ $3 ]]; then echo "OK  $1: $2" | tee -a $R; else echo "NG  $1:
 adb shell settings put global hide_error_dialogs 1
 adb shell svc wifi disable; adb shell svc data disable
 adb shell wm density 420; adb shell wm size 1080x2520; sleep 3
+for i in "$(adb shell wm size | tr '\n' ' ')"; do echo "$i" | tee -a $R; done
 adb install -r $O/mincho.apk | tail -1 | tee -a $R
 adb logcat -c; adb shell am start -W -n jp.magarin.mincho/.MainActivity | grep -E 'Status|TotalTime' | tee -a $R; sleep 6
 t "閉じた画面・圏外で起動" "$(page)" '^1 / [0-9]+$'; shot 1-cover
 for _ in 1 2 3; do adb shell input swipe 950 1300 120 1300 180; sleep 2; done
 t "スワイプ3回" "$(page)" '^4 / '; shot 2-swiped
 pid=$(adb shell pidof jp.magarin.mincho)
-adb shell wm size 2256x2504; sleep 4
+adb shell wm size 2256x2504; sleep 4; adb exec-out screencap -p | head -c 24 | tail -c 8 | xxd -p | tee -a $R
 t "開くと見開きで同じ記事" "$(page)" '^3–4 / '; shot 3-main
 adb shell input tap 2150 1200; sleep 2; t "右端タップで次の見開き" "$(page)" '^5–6 / '; shot 4-next
 adb shell input tap 100 1200; sleep 2; t "左端タップで戻る" "$(page)" '^3–4 / '

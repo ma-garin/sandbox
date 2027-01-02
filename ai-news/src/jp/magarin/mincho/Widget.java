@@ -22,9 +22,9 @@ import java.util.Map;
 
 /** ホーム画面の見出し一覧。大きさに合わせて本数と詳しさを変える。 */
 public class Widget extends AppWidgetProvider {
-    /** 幅dp, 高さdp, 見出しの本数（0は小型）, 理由を出すか */
+    /** 幅dp, 高さdp, 見出しの本数（0は小型）, 1なら詳しく出す（小型は日付と件数、一覧は理由） */
     private static final int[][] SIZES = {
-        {110, 110, 0, 0}, {240, 110, 2, 0}, {240, 160, 3, 0}, {240, 230, 5, 0}, {240, 330, 5, 1},
+        {110, 110, 0, 0}, {150, 110, 0, 1}, {240, 110, 2, 0}, {240, 160, 3, 0}, {240, 230, 5, 0}, {240, 330, 5, 1},
     };
 
     static void redraw(Context c) {
@@ -68,12 +68,12 @@ public class Widget extends AppWidgetProvider {
     private static RemoteViews view(Context c, String date, List<Issue.Head> heads, int[] size) {
         boolean small = size[2] == 0;
         RemoteViews v = new RemoteViews(c.getPackageName(), small ? R.layout.widget_small : R.layout.widget_list);
-        v.setTextViewText(R.id.date, date);
+        v.setTextViewText(R.id.date, small && size[3] == 0 ? date.replaceAll("月(\\d+)日.*", "/$1") : date);
         v.setOnClickPendingIntent(android.R.id.background, open(c, ""));
         if (small) {
             long urgent = heads.stream().filter(h -> h.urgent).count();
             v.setTextViewText(R.id.title, heads.isEmpty() ? c.getString(R.string.empty) : heads.get(0).title);
-            v.setTextViewText(R.id.more, heads.size() < 2 ? "" : "ほか" + (heads.size() - 1) + "本" + (urgent > 0 ? "・要対応" + urgent + "件" : ""));
+            v.setTextViewText(R.id.more, heads.size() < 2 ? "" : "ほか" + (heads.size() - 1) + "本" + (urgent > 0 ? "・要対応" + (size[3] == 1 ? urgent + "件" : "") : ""));
             return v;
         }
         v.removeAllViews(R.id.rows);

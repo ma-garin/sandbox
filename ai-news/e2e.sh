@@ -34,6 +34,7 @@ adb shell cmd uimode night no; adb shell wm size 1080x2520; sleep 3
 adb shell am force-stop jp.magarin.mincho; adb shell am start -W -n $W/.Host >/dev/null; sleep 5; shot w1-cover
 x=$(texts); t "ウィジェット5つが見出しを表示" "$(grep -o 'text="中東、ふたたび戦火"' <<<"$x" | wc -l)" '^5$'
 t "大きさで本数が変わる" "$(grep -o 'text="早大、19年ぶり往路優勝"' <<<"$x" | wc -l)" '^1$'
+t "最小サイズの日付" "$(grep -o 'text="1/3"' <<<"$x" | wc -l)" '^1$'
 t "要対応の印" "$(grep -o 'text="要対応"' <<<"$x" | wc -l)" '^3$'
 b=$(grep -oE 'text="米5州、AI攻撃で緊急事態"[^>]*bounds="[^"]+"' <<<"$x" | tail -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' '); read -r x1 y1 x2 y2 <<<"$b"
 adb shell input tap $(((x1+x2)/2)) $(((y1+y2)/2)); sleep 7

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>明朝</title>
+<meta name="claude:search" content="「明朝」は、Claudeが夜のうちに選んで書く自分専用の朝刊です。電子ペーパー風の白黒紙面をページめくりで読みます。折りたたみスマホでは、閉じると1ページ、開くと見開き2ページになります。personal morning newspaper, e-reader style, foldable phone reader.">
+<meta name="issue" content="2027-01-03">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho&family=Shippori+Mincho+B1:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ebebe8,#131313);--ink:light-dark(#141414,#dcdcd7);--soft:light-dark(#555552,#a2a29d);--hair:light-dark(#b4b4af,#454543);--fs:17px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.8 "BIZ UDPMincho","Hiragino Mincho ProN","Noto Serif JP",serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh;line-break:strict}
+h1,h2,h3{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Noto Serif JP",serif;font-weight:800;margin:0;line-height:1.3;text-wrap:balance;word-break:auto-phrase}
+p{margin:0 0 .85em;text-align:justify}
+a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#view{flex:1;position:relative;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x}
+#view::-webkit-scrollbar{display:none}
+#flow{height:100%;padding-block:16px 8px;column-fill:auto;orphans:2;widows:2}
+.snap{position:absolute;top:0;height:1px;scroll-snap-align:start;pointer-events:none}
+.leaf{break-after:column}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<main id="view" tabindex="0" aria-label="紙面。左右にめくります"><div id="flow">
+
+<style>
+.front{height:100%;display:flex;flex-direction:column;padding-bottom:2px}
+.front h1{font-size:clamp(64px,23vw,104px);line-height:1;display:flex;justify-content:space-between;padding-inline:.06em}
+.date{display:flex;justify-content:space-between;gap:10px;border-block:3px double var(--ink);margin-top:10px;padding:5px 1px;font-size:13px;line-height:1.5;white-space:nowrap}
+.plate{flex:1;min-height:110px;position:relative;margin-top:10px}
+.plate canvas{position:absolute;inset:0;width:100%;height:100%}
+.cap{font-size:13px;line-height:1.5;color:var(--soft);margin:6px 0 10px;text-align:start}
+.front h2{font-size:clamp(27px,8vw,34px)}
+.front .sub{margin:6px 0 0;padding-bottom:10px;text-align:start;line-height:1.6}
+.urgent{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;text-align:start;background:var(--ink);color:var(--bg);padding:8px 14px;line-height:1.45;font-size:15px}
+.urgent b{font-family:"Shippori Mincho B1",serif;font-size:17px;flex:none}
+@media(min-width:600px){.front h1{font-size:clamp(70px,13vw,112px)}.front h2{font-size:clamp(28px,4.3vw,38px)}}
+</style>
+<section class="front leaf" id="front">
+<h1 aria-label="明朝"><span>明</span><span>朝</span></h1>
+<div class="date"><span>創刊準備号</span><span>2027年1月3日（日）</span><span id="mins">約6分</span></div>
+<div class="plate"><canvas id="art" role="img" aria-label="芦ノ湖の鳥居と、湖の向こうの富士山に昇る朝日の線画"></canvas></div>
+<p class="cap">芦ノ湖と富士（挿絵）。箱根駅伝の往路は2日、この湖畔で決着した。</p>
+<h2>中東、ふたたび戦火</h2>
+<p class="sub">米国とイスラエルがイランを攻撃し、イランは報復を始めた。</p>
+<button class="urgent" data-go="claude"><b>要対応 1件</b><span>Claudeアプリの更新と再起動</span></button>
+</section>
+
+<style>
+.head{font-size:22px;border-bottom:3px double var(--ink);padding-bottom:6px;margin-bottom:2px}
+.toc{display:block;width:100%;text-align:start;padding:10px 0;border-bottom:1px solid var(--hair);break-inside:avoid;line-height:1.5}
+.toc b{display:block;font:800 18px/1.45 "Shippori Mincho B1","Hiragino Mincho ProN",serif}
+.toc span{font-size:14px;color:var(--soft)}
+.wx{display:flex;align-items:baseline;gap:14px;padding:14px 0 10px;break-inside:avoid;line-height:1.3}
+.wx b{font:800 30px/1 "Shippori Mincho B1",serif;white-space:nowrap}
+.wx span{font-size:14px}
+.drop{font-size:14px;line-height:1.7;color:var(--soft);break-inside:avoid;margin:0;text-align:start}
+.drop b{color:var(--ink)}
+</style>
+<section class="index leaf" id="index">
+<h2 class="head">きょうの5本</h2>
+<button class="toc" data-go="iran"><b>中東、ふたたび戦火</b><span>世の中として大きい</span></button>
+<button class="toc" data-go="claude"><b>Claudeの題名情報、外部へ誤送信</b><span>自分に関係する・要対応</span></button>
+<button class="toc" data-go="cyber"><b>米5州、AI攻撃で緊急事態</b><span>仕事に関係する</span></button>
+<button class="toc" data-go="money"><b>1月に変わるお金</b><span>暮らしに関係する</span></button>
+<button class="toc" data-go="hakone"><b>早大、19年ぶり往路優勝</b><span>世の中として大きい・きょう復路</span></button>
+<div class="wx"><b>7°／1°</b><span>東京は晴れ。降水確率20%。<br>朝は冷え込み、4日の最低は0°。</span></div>
+<p class="drop"><b>載せなかった記事</b><br>英イプスウィッチの新監督／BYD傘下企業の幹部拘束／渋谷の貴金属店強盗／各国の年越し花火。生活に影響せず、大きさも基準に届かないため。</p>
+</section>
+
+<style>
+article{break-after:column}
+article h2{font-size:clamp(25px,7vw,31px);margin-bottom:6px;break-after:avoid}
+@media(min-width:600px){article h2{font-size:clamp(25px,3.8vw,34px)}}
+.why{font-size:14px;color:var(--soft);border-bottom:1px solid var(--ink);padding-bottom:8px;margin-bottom:14px;line-height:1.5;text-align:start}
+.you{border-block:1px solid var(--ink);padding:10px 0;margin:4px 0 12px;break-inside:avoid}
+.you h3{font-size:17px;margin-bottom:3px}
+.you p,.you ol{margin:0}.you ol{padding-inline-start:1.4em}.you li{padding-block:2px;line-height:1.6}
+.src{font-size:13px;line-height:1.9;color:var(--soft);text-align:start;break-inside:avoid}
+.src a{display:inline-block;padding-block:3px;margin-inline-end:10px}
+</style>
+<article id="iran">
+<h2>中東、ふたたび戦火</h2>
+<p class="why">載せた理由：世の中として大きい</p>
+<p>トランプ米大統領は日本時間2日朝、イランへの大規模攻撃に踏み切ったと表明した。イスラエル軍も加わり、200機を超える航空機でイラン西部と中部のミサイル施設や防空網を狙ったと説明している。</p>
+<p>国際原子力機関には、フォルドゥの核施設が被弾したとの連絡がイランから入った。施設の外で放射線量が上がったという報告はない。</p>
+<p>イランは報復を始めた。革命防衛隊は、ペルシャ湾とオマーン湾の石油ターミナルにタンカーを着けることを禁じるとしている。</p>
+<p>高市首相は2日夕、湾岸諸国などを対象に渡航中止勧告を出す考えを示した。日本人の被害情報は、この時点で入っていない。</p>
+<p>イランの死者数は「少なくとも58人」から「100人近く」まで報道に幅がある。まだ確定していない数字として扱う。</p>
+<div class="you"><h3>自分への影響</h3><p>前回の攻撃後はホルムズ海峡が封鎖され、原油が高騰した。ガソリン代や電気代に響くかは、週明けの原油相場が最初の目安になる。</p></div>
+<p class="src">出典 <a href="https://www.nikkei.com/article/DGXZQOGR0203H0S7A100C2000000/">日本経済新聞</a><a href="https://www.jiji.com/jc/article?k=2027010200358&g=pol">時事通信</a><a href="https://news.ksb.co.jp/ann/article/17176044">ANN</a><a href="https://www.euronews.com/bulletin">Euronews</a><a href="https://www.cnn.com/2027/01/01/world/live-news/us-iran-strikes">CNN</a></p>
+</article>
+
+<article id="claude">
+<h2>Claudeの題名情報、外部へ誤送信</h2>
+<p class="why">載せた理由：自分に関係する・要対応</p>
+<p>Anthropicは、Claudeのチャット、プロジェクト、アーティファクトの題名が、不正検知を任せているSift社へ意図せず渡っていたと公表した。</p>
+<div class="you"><h3>やること</h3><ol><li>スマホのClaudeアプリを1.260709以降に更新する</li><li>開いているWeb版のタブをすべて再読み込みする</li><li>Claude Desktopを再起動する</li></ol></div>
+<p>Web版とデスクトップ版は全プランが対象で、期間は2024年6月から2026年12月まで。デスクトップ版の中で使うClaude Codeも、2026年1月から12月分が含まれる。</p>
+<p>スマホでは、位置情報を許可していた人の一部で端末の位置も送られた。APIとターミナル版のClaude Codeは対象外。人数は明らかにされていない。</p>
+<p>Siftは受け取ったデータの削除を進めており、Anthropicはほかの委託先への送信内容も点検するとしている。</p>
+<div class="you"><h3>仕事への影響</h3><p>題名に顧客名や案件名を入れていた場合は、外部に渡った可能性がある情報として洗い出しの対象になる。</p></div>
+<p class="src">出典 <a href="https://engadget.com/2361715/anthropic-claude-user-data-unintentionally-sent-to-a-fraud-detection-vendor">Engadget</a><a href="https://gizmodo.com/anthropic-apologizes-for-another-privacy-mishap-while-everyones-celebrating-the-new-year-2000859371">Gizmodo</a><br>この紙面はAnthropicのClaudeが書いている。</p>
+</article>
+
+<article id="cyber">
+<h2>米5州、AI攻撃で緊急事態</h2>
+<p class="why">載せた理由：仕事に関係する</p>
+<p>米バージニア州が12月31日、45日間の緊急事態を宣言した。AIを使ったサイバー攻撃が州の機関に及んだためで、最大1,200万ドルの緊急予算と州兵の支援を充てる。</p>
+<p>12月の宣言はメリーランド、ミズーリ、カンザス、ワイオミングに続いて5州目になる。ワイオミングでは12月にサイバー事案が相次ぎ、直近はクリスマス当日だった。</p>
+<p>宣言を出すと、州は通常の契約手続きを飛ばして人員や予算を動かせる。攻撃者が特定されたかどうかは、確認できた報道には書かれていない。</p>
+<div class="you"><h3>仕事への影響</h3><p>公共系の案件では、脆弱性診断や復旧手順の検証を前倒しで求められる可能性がある。これは報道ではなく、この紙面の見立て。</p></div>
+<p class="src">出典 <a href="https://thehill.com/policy/technology/6310606-ai-states-of-emergency-cyberattacks-virginia-wyoming-kansas/">The Hill</a><a href="https://hothardware.com/news/five-us-states-declare-state-of-emergency-over-escalating-ai-cyberattacks">HotHardware</a><a href="https://justthenews.com/nation/states/center-square/five-states-declare-emergencies-over-growing-ai-powered-cyber-threats">The Center Square</a></p>
+</article>
+
+<style>
+dl{margin:0 0 12px}dl div{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:0 12px;padding:9px 0;border-bottom:1px solid var(--hair);break-inside:avoid;line-height:1.55}
+dt{font-weight:bold}dd{margin:0}dd b{font:800 1.12em/1.4 "Shippori Mincho B1",serif}dd small{display:block;font-size:14px;color:var(--soft)}
+</style>
+<article id="money">
+<h2>1月に変わるお金</h2>
+<p class="why">載せた理由：暮らしに関係する</p>
+<dl>
+<div><dt>電気・ガス</dt><dd><b>値引きが拡大</b><small>1月使用分から。電気は1kWhあたり4.5円、都市ガスは1m³あたり18円引き。300kWhと30m³の家庭で1,890円安くなる。申し込みは不要</small></dd></div>
+<div><dt>食品</dt><dd><b>1,620品目が値上げ</b><small>帝国データバンクの11月30日時点の集計</small></dd></div>
+<div><dt>宅配便</dt><dd><b>佐川が平均約13.8%上げ</b><small>1月1日から</small></dd></div>
+<div><dt>dカード</dt><dd><b>通常還元が半分の0.5%に</b><small>1月4日の利用分から。d払い経由なら1%のまま</small></dd></div>
+<div><dt>iDeCo</dt><dd><b>手数料が月105円から120円に</b><small>1月26日から</small></dd></div>
+<div><dt>所得税</dt><dd><b>合計の税率は変わらず</b><small>防衛特別所得税1%が加わり、復興特別所得税が同じだけ下がる</small></dd></div>
+</dl>
+<p class="src">出典 <a href="https://coki.jp/article/column/105293/">coki</a></p>
+</article>
+
+<style>
+.gap{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3.6em;gap:0 10px;align-items:center;line-height:1.4;padding:5px 0;break-inside:avoid}
+.gap i{display:block;height:12px;background:var(--ink);min-width:2px}.gap span:last-child{text-align:end;font-variant-numeric:tabular-nums}
+.gaps{margin:0 0 14px;break-inside:avoid}.gaps figcaption{font-size:14px;color:var(--soft)}
+.colo p{font-size:15px;line-height:1.75}
+</style>
+<article id="hakone">
+<h2>早大、19年ぶり往路優勝</h2>
+<p class="why">載せた理由：世の中として大きい・きょう復路</p>
+<p>第103回箱根駅伝の往路は2日、早稲田大が5時間29分30秒で制した。山上りの5区で工藤慎作が3人を抜き、先頭でゴールした。往路優勝は14度目。</p>
+<figure class="gaps"><figcaption>往路の先頭との差</figcaption><div id="gap"></div></figure>
+<p>早大は出雲と全日本もすでに勝っており、総合優勝なら2度目の学生三冠になる。きょう3日の復路は、1分15秒差の中央大がどこまで詰めるかが見どころになる。</p>
+<p class="src">出典 <a href="https://www.rikujyokyogi.co.jp/archives/227330">月陸Online</a><a href="https://news.web.nhk/newsweb/na/nd-20270102de00225">NHK</a><a href="https://news.yahoo.co.jp/pickup/6608546">Yahoo!ニュース</a></p>
+</article>
+
+<section class="colo" id="end">
+<h2 class="head">おしまい</h2>
+<p style="margin-top:12px">きょうの分はここまで。続きのフィードはない。</p>
+<p>載せる基準は「自分の生活や仕事に影響するか」「知っておくべき大きさか」の2つ。どちらにも当たらない記事は落とす。</p>
+<p>この号は試作で、1月2日22時台までの報道から作った。天気はウェザーニューズ提供。</p>
+</section>
+</div></main>
+
+<style>
+#bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-top:1px solid var(--hair);padding-inline:10px;font-size:14px;line-height:1;flex:none}
+#bar button{min-height:46px;min-width:52px;padding-inline:10px}#bar button:first-child{justify-self:start}#bar button:last-child{justify-self:end}
+#no{font-variant-numeric:tabular-nums}
+#hinge{position:absolute;left:50%;top:0;bottom:47px;width:1px;background:var(--hair);display:none;pointer-events:none}
+.spread #hinge{display:block}
+</style>
+<nav id="bar"><button id="toc" data-go="index">目次</button><span id="no" aria-live="polite"></span><button id="size" aria-label="文字の大きさを変える">文字 中</button></nav>
+<div id="hinge"></div>
+
+<script>{
+const $=i=>document.getElementById(i),view=$('view'),flow=$('flow'),root=document.documentElement;
+const gaps=[['早稲田大',0],['中央大',75],['國學院大',124],['順天堂大',159],['青山学院大',159]];
+$('gap').innerHTML=gaps.map(([n,s])=>`<div class="gap"><span>${n.replace('青山学院大','青学大').replace('順天堂大','順大')}</span><i style="width:${s/159*100}%"></i><span>${s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'先頭'}</span></div>`).join('');
+const chars=[...document.querySelectorAll('article p:not(.src):not(.why),article li,article dd')].reduce((n,e)=>n+e.textContent.length,0);
+$('mins').textContent=`約${Math.max(1,Math.round(chars/450))}分`;
+
+const sizes=[['小',15.5],['中',17],['大',20]];let sz=1,pages=1,per=1,W=1,here=$('front');
+try{const s=+localStorage.getItem('asa-size');if(localStorage.getItem('asa-size')!==null&&sizes[s])sz=s}catch{}
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const pageOf=e=>Math.max(0,Math.floor((e.getBoundingClientRect().left-flow.getBoundingClientRect().left+2)/(W/per)));
+const spreadNow=()=>Math.round(view.scrollLeft/W);
+const label=()=>{const a=spreadNow()*per+1,b=Math.min(pages,a+per-1);$('no').textContent=(a===b?a:`${a}–${b}`)+` / ${pages}`};
+const show=(i,smooth)=>view.scrollTo({left:Math.max(0,Math.min(Math.ceil(pages/per)-1,i))*W,behavior:smooth&&!calm.matches?'smooth':'instant'});
+const go=(e,smooth)=>show(Math.floor(pageOf(e)/per),smooth);
+
+const layout=()=>{
+  W=view.clientWidth;per=W>=600?2:1;
+  document.body.classList.toggle('spread',per===2);
+  root.style.setProperty('--fs',sizes[sz][1]+'px');$('size').textContent='文字 '+sizes[sz][0];
+  const pad=per===2?Math.round(W*.034):20;
+  Object.assign(flow.style,{width:W+'px',paddingInline:pad+'px',columnWidth:(W/per-2*pad)+'px',columnCount:per,columnGap:2*pad+'px'});
+  const last=$('end').getClientRects();
+  pages=Math.floor((last[last.length-1].left-flow.getBoundingClientRect().left+2)/(W/per))+1;
+  view.querySelectorAll('.snap').forEach(s=>s.remove());
+  for(let i=0;i<Math.ceil(pages/per);i++){const s=document.createElement('div');s.className='snap';s.style.cssText=`left:${i*W}px;width:${W}px`;view.append(s)}
+  go(here);label();draw();
+};
+// 折りたたみ・展開のあとも読んでいた場所に戻すため、先頭の要素を覚えておく
+const blocks=[...flow.querySelectorAll('section,article,p,h2,.you,dl div,.toc,figure')];
+let t;view.addEventListener('scroll',()=>{label();clearTimeout(t);t=setTimeout(()=>{const p=spreadNow()*per;here=blocks.find(e=>pageOf(e)>=p)||here},140)});
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g)return go($(g.dataset.go),true);
+  if(e.target.closest('a,button')||!view.contains(e.target)||String(getSelection()))return;
+  const x=e.clientX/innerWidth;if(x<.3)show(spreadNow()-1,true);else if(x>.7)show(spreadNow()+1,true);
+});
+$('size').addEventListener('click',()=>{sz=(sz+1)%3;try{localStorage.setItem('asa-size',sz)}catch{}layout()});
+addEventListener('keydown',e=>{const d={ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1}[e.key];if(d){e.preventDefault();show(spreadNow()+d,true)}});
+
+// 挿絵：濃淡の下絵を作り、横線の太さに置きかえて版画のように刷る
+function draw(){
+  const c=$('art'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+  const d=Math.min(3,devicePixelRatio||1);c.width=w*d;c.height=h*d;
+  const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d',{willReadFrequently:true});
+  const hz=h*.66,px=w*.52,py=h*.2,sx=w*.52,u=Math.min(w,h*1.5);
+  const lin=(y0,y1,...s)=>{const q=g.createLinearGradient(0,y0,0,y1);s.forEach((v,i)=>q.addColorStop(i/(s.length-1),`hsl(0 0% ${v}%)`));return q};
+  const poly=(f,...p)=>{g.fillStyle=f;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()};
+  g.fillStyle=lin(0,hz,34,58,90);g.fillRect(0,0,w,hz);
+  const r=g.createRadialGradient(sx,py,0,sx,py,u*.42);r.addColorStop(0,'#fff');r.addColorStop(.1,'#fff');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,w,hz);
+  g.save();g.translate(sx,py);for(let i=0;i<22;i++){g.rotate(Math.PI/11);poly('#ffffff48',[0,0],[u,-u*.035],[u,u*.035])}g.restore();
+  const slope=s=>{const a=[];for(let i=0;i<=24;i++){const k=i/24;a.push([px+s*(u*.045+k*u*.72),py+u*.02+(hz-py)*Math.pow(k,.72)])}return a};
+  const L=slope(-1).reverse(),R=slope(1);
+  poly(lin(py,hz,46,40,62),...L,...R);
+  const snow=[];for(let i=0;i<=12;i++){const k=i/12;snow.push([px+(k-.5)*u*.36,py+h*.17+(i%2?h*.055:-h*.012)-Math.abs(k-.5)*h*.05])}
+  g.save();g.beginPath();[...L,...R].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.clip();poly('#dedede',[px-u*.3,py-9],[px+u*.3,py-9],...snow.reverse());poly('#00000058',[px,py],[px+u,py],[px+u,hz],[px+u*.05,hz]);g.restore();
+  const hill=(b,a,f,p,v)=>{const q=[[0,hz]];for(let x=0;x<=w;x+=6)q.push([x,hz-b-a*Math.sin(x/w*f+p)-a*.35*Math.sin(x/w*f*2.7+p)]);q.push([w,hz]);poly(v,...q)};
+  hill(h*.05,h*.03,7,1,'#5a5a5a');hill(h*.02,h*.022,11,3,'#242424');
+  g.fillStyle=lin(hz,h,80,58,28);g.fillRect(0,hz,w,h-hz);
+  for(let i=0;i<60;i++){const k=i/60,y=hz+k*(h-hz),ww=u*(.03+k*.13)*(.55+.45*Math.sin(i*2.3));g.fillStyle='#fff';g.fillRect(sx-ww+Math.sin(i*1.7)*u*.02,y,ww*2,Math.max(1,(h-hz)/95))}
+  const tx=w*.23,tb=h*.86,ts=h*.36,T='#0a0a0a',bar=(x,y,a,b)=>{g.fillStyle=T;g.fillRect(x,y,a,b)};
+  poly(T,[tx-ts*.36,tb],[tx-ts*.29,tb],[tx-ts*.25,tb-ts*.86],[tx-ts*.31,tb-ts*.86]);poly(T,[tx+ts*.36,tb],[tx+ts*.29,tb],[tx+ts*.25,tb-ts*.86],[tx+ts*.31,tb-ts*.86]);
+  bar(tx-ts*.42,tb-ts*.68,ts*.84,ts*.065);bar(tx-ts*.03,tb-ts*.88,ts*.06,ts*.22);
+  g.fillStyle=T;g.beginPath();g.moveTo(tx-ts*.58,tb-ts*1.01);g.quadraticCurveTo(tx,tb-ts*.9,tx+ts*.58,tb-ts*1.01);g.lineTo(tx+ts*.54,tb-ts*.87);g.quadraticCurveTo(tx,tb-ts*.79,tx-ts*.54,tb-ts*.87);g.fill();
+  g.fillStyle='#0a0a0a90';for(let i=0;i<9;i++){const y=tb+i*h*.016,j=Math.sin(i*2)*ts*.03;g.fillRect(tx-ts*.37+j,y,ts*.09,h*.008);g.fillRect(tx+ts*.28+j,y,ts*.09,h*.008)}
+  const im=g.getImageData(0,0,w,h).data,x=c.getContext('2d'),css=getComputedStyle(document.body);
+  const dark=(css.backgroundColor.match(/\d+/g)||[255])[0]<100,st=3;
+  x.scale(d,d);x.fillStyle=css.color;
+  for(let y=st/2;y<h;y+=st){const up=[],dn=[];
+    for(let q=0;q<=w;q+=1.5){const k=(Math.min(h-1,y|0)*w+Math.min(w-1,q|0))*4;let v=im[k]/255;v=dark?v:1-v;const th=Math.max(0,v*1.12-.06)*st*.5,yy=y+Math.sin(q/w*5)*.9;up.push([q,yy-th]);dn.push([q,yy+th])}
+    x.beginPath();up.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));dn.reverse().forEach(([a,b])=>x.lineTo(a,b));x.fill()}
+}
+const fold=new ResizeObserver(layout);fold.observe(view);
+const theme=new MutationObserver(()=>draw());theme.observe(root,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>draw());
+layout();document.fonts.ready.then(layout);
+}</script>
+</body></html>

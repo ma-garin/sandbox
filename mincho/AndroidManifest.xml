@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="jp.magarin.mincho">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application android:label="明朝" android:icon="@mipmap/ic_launcher" android:theme="@style/Paper"
+        android:allowBackup="false" android:usesCleartextTraffic="false" android:resizeableActivity="true">
+        <!-- 開閉しても画面を作り直さず、読んでいる場所を保つ -->
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|fontScale">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
